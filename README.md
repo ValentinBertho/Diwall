@@ -1,1 +1,112 @@
 # Diwall
+
+Outil de sécurité grand public pour Windows, livré en **un seul exe portable,
+sans installation ni droits administrateur**. Il répond à une question :
+« Qu'est-ce qui a changé sur mon PC, et est-ce que c'est normal ? »
+
+État : jalon **M0 (socle)** et début du **module Extensions**. L'exe liste les
+navigateurs (Chrome, Edge, Brave, Firefox), tous leurs profils et les
+extensions des navigateurs Chromium. Il ne modifie rien et ne fait aucun
+appel réseau.
+
+- Spec produit : [`spec-v1-outil-securite-windows.md`](spec-v1-outil-securite-windows.md)
+- Règles techniques : [`CLAUDE.md`](CLAUDE.md), choix de pile : [`docs/adr/0001-stack.md`](docs/adr/0001-stack.md)
+- Suivi des critères d'acceptation : [`docs/suivi-criteres.md`](docs/suivi-criteres.md)
+- Écarts et questions : [`docs/questions-ouvertes.md`](docs/questions-ouvertes.md)
+
+## Construire l'exe (Windows)
+
+Prérequis : [Rust](https://rustup.rs) (la version est fixée par
+`rust-toolchain.toml`), Node 22+, Build Tools Visual Studio (MSVC) et le
+runtime WebView2 (présent sur Windows 10 à jour et Windows 11).
+
+```bash
+npm ci
+```
+
+```bash
+npm run tauri build -- --no-bundle
+```
+
+L'exe est produit dans `target\release\diwall.exe`. C'est le seul fichier à
+distribuer : le front est embarqué et le loader WebView2 est lié en statique
+(cible MSVC).
+
+L'exe n'est pas encore signé : Windows SmartScreen peut afficher « Windows a
+protégé votre ordinateur ». Cliquer sur « Informations complémentaires » puis
+« Exécuter quand même ».
+
+### Ce que l'exe écrit
+
+Uniquement sous `%LOCALAPPDATA%\Diwall\` : le journal technique
+(`journal\diwall.log`, 1 Mo maximum, sans donnée personnelle) et les données
+de la WebView. Rien à côté de l'exe, rien dans les profils de navigateur ni
+dans le registre.
+
+## Développer
+
+```bash
+npm run tauri dev
+```
+
+Sous Linux, l'interface tourne aussi (utile pour développer) ; le registre est
+alors vide. En build de debug, la variable `DIWALL_RACINE_DEV` fait pointer
+`%LOCALAPPDATA%` et `%APPDATA%` vers `<racine>/LocalAppData` et
+`<racine>/AppData`, par exemple vers une copie de
+`crates/extensions/tests/fixtures/poste`. Elle est ignorée dans l'exe livré.
+
+Compilation croisée depuis Linux, pour contrôler la compilation et la taille
+seulement :
+
+```bash
+npx tauri build --target x86_64-pc-windows-gnu --no-bundle
+```
+
+Attention : en cible gnu, l'exe dépend de `WebView2Loader.dll` et n'est donc
+**pas** portable. La cible MSVC (`cargo-xwin`) exige de télécharger le SDK
+Microsoft.
+
+## Tests
+
+```bash
+cargo test --workspace
+```
+
+```bash
+cargo clippy --workspace --all-targets -- -D warnings
+```
+
+```bash
+npm run typecheck
+```
+
+```bash
+npm run test
+```
+
+Les tests ne lisent jamais les vrais profils : le module Extensions est testé
+sur un faux poste (`crates/extensions/tests/fixtures/`, voir son README), avec
+un registre simulé. Un test vérifie que le scan ne crée ni ne modifie aucun
+fichier.
+
+## Architecture
+
+```
+crates/noyau        éléments normalisés, interface des modules, orchestrateur (VIG-3)
+crates/systeme      registre en lecture, dossiers connus, élévation à la demande (VIG-4)
+crates/extensions   navigateurs, profils, extensions Chromium (VIG-10, VIG-11)
+src-tauri           application Tauri : commandes, événements, journal (VIG-2)
+src                 interface Vue en français (anglais tenu à jour)
+```
+
+## Mesures
+
+Mesurées le 10/12/2026.
+
+| Mesure | Valeur | Conditions |
+|---|---|---|
+| Taille de l'exe Windows | **4,44 Mio** (4 655 104 octets) | cible `x86_64-pc-windows-gnu`, release (`opt-level = "s"`, LTO, symboles retirés). L'exe MSVC livrable reste à mesurer (job `windows` de la CI) ; on attend un ordre de grandeur voisin. Cible : < 15 Mo |
+| Taille de l'exe Linux | 4,62 Mio | même profil release |
+| Durée du scan, faux poste de test | 1 à 4 ms | 3 navigateurs, 7 profils, 13 extensions |
+| Durée du scan, poste synthétique | 27 ms (600 extensions), 83 ms (3 000 extensions) | `cargo run --release -p extensions --example mesure_scan -- 5 40` puis `-- 10 100`, conteneur Linux, cache disque chaud |
+| Durée du scan, vrai PC | **à mesurer** | durée affichée par l'écran de résultat. Cible : < 30 s |

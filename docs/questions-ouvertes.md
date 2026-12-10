@@ -40,3 +40,31 @@ trancher. La spec n'est pas modifiée ; ce fichier fait le lien.
   en console) ? Non fait dans ce jalon.
 - **Nom d'affichage des profils** : il peut contenir le vrai nom de la
   personne (compte Google) ; il est affiché mais jamais journalisé.
+
+## Constats de la session du 10/12/2026
+
+- **Exe unique = cible MSVC obligatoire.** En cible `x86_64-pc-windows-gnu`,
+  `webview2-com-sys` lie `WebView2Loader.dll` dynamiquement : l'exe ne serait
+  plus autonome. La compilation croisée MSVC depuis Linux (`cargo-xwin`)
+  télécharge le SDK Microsoft (licence à accepter) et a été bloquée par le
+  réseau de l'environnement. Le job `windows` de `.github/workflows/ci.yml`
+  produit l'exe MSVC ; il n'a pas encore tourné (rien n'a été poussé).
+- **Rien n'a été exécuté sur un vrai Windows** : registre réel, élévation
+  (`runas`), message en l'absence de WebView2, lecture de vrais profils.
+- **Identifiant Tauri** `fr.diwall.app` : Tauri avertit qu'un identifiant
+  finissant par `.app` gêne sous macOS. Sans effet pour Windows seul ; à
+  changer si macOS revient un jour.
+- **Actions GitHub** : épinglées par version, pas encore par SHA de commit
+  (exigence de `CLAUDE.md` §13).
+- **Écarts mineurs à `CLAUDE.md`** : pas de `tauri-plugin-window-state` (taille
+  et position de fenêtre non mémorisées) ; polices système (Segoe UI) plutôt
+  que `@fontsource` embarquées, pour la taille de l'exe ; pas de `deny.toml`
+  ni de `cargo deny` (outil non installé ici).
+- **Stratégie `ExtensionSettings`** (JSON dans le registre, autre façon
+  d'imposer ou de bloquer des extensions) : non lue, seule
+  `ExtensionInstallForcelist` l'est.
+- **Codes de désactivation Chromium** (`disable_reasons`) : affichés en
+  numérique ; leur traduction suppose une table par version de Chromium.
+- **Spec et consigne de session** : la consigne demande de « cocher les
+  critères de la spec » mais aussi de ne pas modifier la spec. Les cases sont
+  tenues dans `docs/suivi-criteres.md`.
