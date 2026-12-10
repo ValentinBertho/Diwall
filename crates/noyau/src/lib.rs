@@ -13,10 +13,12 @@ pub mod element;
 pub mod environnement;
 pub mod module;
 pub mod orchestrateur;
+pub mod signature;
 
 pub use element::{CleElement, Element, Genre, Motif, Valeur, Verdict};
 pub use environnement::{
-    Annulation, Environnement, ErreurRegistre, Registre, RegistreMemoire, Ruche,
+    Annulation, DossiersSysteme, Environnement, ErreurRegistre, Registre, RegistreMemoire, Ruche,
 };
 pub use module::{Avertissement, Contexte, ErreurModule, Module, SortieModule, codes};
 pub use orchestrateur::{Progression, Rapport, ResultatModule, Statut, VERSION_FORMAT, analyser};
+pub use signature::{EtatSignature, InfoFichier, Verificateur, VerificateurMemoire};
