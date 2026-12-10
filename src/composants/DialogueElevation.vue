@@ -51,12 +51,16 @@ function message(r: ResultatElevation): string {
 
 <style scoped>
 dialog {
-  max-width: 32rem;
-  border: 1px solid var(--bordure);
-  border-radius: var(--rayon);
-  background: var(--surface);
-  color: var(--texte);
+  max-width: 34rem;
+  border: none;
+  border-top: 3px solid var(--filet-fort);
+  border-radius: 0;
+  background: var(--papier);
+  color: var(--encre);
+  padding: 1.5rem 2rem 1.75rem;
 }
-dialog::backdrop { background: rgb(0 0 0 / 0.4); }
-.boutons { display: flex; gap: 0.5rem; justify-content: flex-end; }
+dialog::backdrop { background: color-mix(in srgb, var(--encre) 30%, transparent); }
+h2 { font-size: 1.6rem; margin-bottom: 1rem; }
+p { margin: 0 0 0.8rem; color: var(--encre-2); }
+.boutons { display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem; }
 </style>
