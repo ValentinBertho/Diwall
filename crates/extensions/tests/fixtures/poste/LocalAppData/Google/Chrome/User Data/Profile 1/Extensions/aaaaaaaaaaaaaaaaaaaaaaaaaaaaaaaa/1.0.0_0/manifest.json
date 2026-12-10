@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Bloqueur de pubs",
+  "version": "1.0.0",
+  "permissions": [
+    "storage"
+  ]
+}

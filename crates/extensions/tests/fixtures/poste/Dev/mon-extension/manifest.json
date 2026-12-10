@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Mon extension en développement",
+  "version": "0.0.1",
+  "permissions": [
+    "debugger"
+  ],
+  "host_permissions": [
+    "http://localhost/*"
+  ]
+}

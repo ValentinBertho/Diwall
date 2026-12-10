@@ -1,0 +1,22 @@
+{
+  "extensions": {
+    "settings": {
+      "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii": {
+        "location": 3,
+        "path": "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii/4.2_0",
+        "withholding_permissions": true,
+        "granted_permissions": {
+          "api": [
+            "cookies"
+          ],
+          "explicit_host": [
+            "*://*.banque.fr/*"
+          ]
+        }
+      },
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+        "state": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "profile": {
+    "info_cache": {
+      "Default": {
+        "name": "Personne 1"
+      },
+      "Profile 1": {
+        "name": "Travail"
+      },
+      "Profile 2": {
+        "name": "Préférences cassées"
+      },
+      "Profile 3": {
+        "name": "Profil supprimé"
+      }
+    }
+  }
+}
