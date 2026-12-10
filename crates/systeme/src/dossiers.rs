@@ -41,6 +41,15 @@ mod tests {
     use super::*;
     use noyau::RegistreMemoire;
 
+    /// Racine absolue sur l'OS courant (`/u/local` n'est pas absolu sous Windows).
+    fn abs(suffixe: &str) -> String {
+        if cfg!(windows) {
+            format!("C:{}", suffixe.replace('/', "\\"))
+        } else {
+            suffixe.to_owned()
+        }
+    }
+
     fn env(vars: &[(&str, &str)]) -> Environnement {
         let vars: Vec<(String, String)> = vars
             .iter()
@@ -66,24 +75,23 @@ mod tests {
 
     #[test]
     fn variables_presentes() {
-        let e = env(&[("LOCALAPPDATA", "/u/local"), ("USERPROFILE", "/u")]);
-        assert_eq!(e.local_app_data, Some(PathBuf::from("/u/local")));
-        assert_eq!(e.profil_utilisateur, Some(PathBuf::from("/u")));
+        let (local, profil) = (abs("/u/local"), abs("/u"));
+        let e = env(&[("LOCALAPPDATA", &local), ("USERPROFILE", &profil)]);
+        assert_eq!(e.local_app_data, Some(PathBuf::from(&local)));
+        assert_eq!(e.profil_utilisateur, Some(PathBuf::from(&profil)));
     }
 
     #[test]
     fn racine_de_developpement() {
-        let e = env(&[
-            (VARIABLE_RACINE_DEV, "/fixtures"),
-            ("LOCALAPPDATA", "/u/local"),
-        ]);
+        let (racine, local) = (abs("/fixtures"), abs("/u/local"));
+        let e = env(&[(VARIABLE_RACINE_DEV, &racine), ("LOCALAPPDATA", &local)]);
         if cfg!(debug_assertions) {
             assert_eq!(
                 e.local_app_data,
-                Some(PathBuf::from("/fixtures/LocalAppData"))
+                Some(PathBuf::from(&racine).join("LocalAppData"))
             );
         } else {
-            assert_eq!(e.local_app_data, Some(PathBuf::from("/u/local")));
+            assert_eq!(e.local_app_data, Some(PathBuf::from(&local)));
         }
     }
 }
