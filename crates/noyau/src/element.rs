@@ -121,7 +121,10 @@ impl From<BTreeSet<String>> for Valeur {
 #[serde(rename_all = "camelCase")]
 pub enum Verdict {
     Ok,
+    // Renommage explicite : specta et serde ne découpent pas « AV… » pareil.
+    #[serde(rename = "aVerifier")]
     AVerifier,
+    #[serde(rename = "aRetirer")]
     ARetirer,
     #[default]
     NonEvalue,
@@ -237,5 +240,17 @@ mod tests {
         let j2 = serde_json::to_string(&e2).unwrap_or_default();
         assert_eq!(j1, j2);
         assert!(!j1.is_empty());
+    }
+
+    #[test]
+    fn noms_des_verdicts() {
+        let j = serde_json::to_string(&[
+            Verdict::Ok,
+            Verdict::AVerifier,
+            Verdict::ARetirer,
+            Verdict::NonEvalue,
+        ])
+        .unwrap_or_default();
+        assert_eq!(j, r#"["ok","aVerifier","aRetirer","nonEvalue"]"#);
     }
 }
