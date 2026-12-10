@@ -51,6 +51,11 @@ impl CheminRelatif {
     pub fn new(chemin: impl AsRef<Path>) -> Result<Self, ErreurStore> {
         let chemin = chemin.as_ref();
         let refus = || ErreurStore::CheminRefuse(chemin.to_string_lossy().into_owned());
+        // `\` et `:` refusés dans le texte brut, avant tout découpage : sous
+        // Windows `\` serait un séparateur et « a\b » passerait inaperçu.
+        if chemin.to_string_lossy().contains(['\\', ':']) {
+            return Err(refus());
+        }
         let mut propre = PathBuf::new();
         for c in chemin.components() {
             match c {

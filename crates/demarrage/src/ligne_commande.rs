@@ -72,6 +72,9 @@ pub fn est_absolu(texte: &str) -> bool {
     let o = texte.as_bytes();
     (o.len() >= 3 && o[0].is_ascii_alphabetic() && o[1] == b':' && matches!(o[2], b'\\' | b'/'))
         || texte.starts_with("\\\\")
+        // Chemin enraciné (`\x` ou `/x`) : absolu sur le lecteur courant
+        // sous Windows, absolu tout court sous Unix (fixtures de test).
+        || texte.starts_with(['/', '\\'])
         || Path::new(texte).is_absolute()
 }
 
@@ -255,10 +258,21 @@ mod tests {
     #[test]
     fn developpement_des_variables() {
         let e = env();
-        assert_eq!(developper("%APPDATA%\\x.exe", &e), "/r/AppData\\x.exe");
-        assert_eq!(developper("%windir%", &e), "/r/Windows");
+        // Les dossiers connus sont joints avec le séparateur de l'OS hôte.
+        let r = |s: &str| Path::new("/r").join(s).display().to_string();
+        assert_eq!(
+            developper("%APPDATA%\\x.exe", &e),
+            format!("{}\\x.exe", r("AppData"))
+        );
+        assert_eq!(developper("%windir%", &e), r("Windows"));
         assert_eq!(developper("50% %INCONNUE%", &e), "50% %INCONNUE%");
-        assert_eq!(developper("%%TEMP%", &e), "%/r/LocalAppData/Temp");
+        assert_eq!(
+            developper("%%TEMP%", &e),
+            format!(
+                "%{}",
+                Path::new("/r").join("LocalAppData").join("Temp").display()
+            )
+        );
         assert_eq!(developper("a%b", &e), "a%b");
     }
 
