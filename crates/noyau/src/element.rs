@@ -64,6 +64,8 @@ pub enum Genre {
     Navigateur,
     ProfilNavigateur,
     ExtensionChromium,
+    /// Système d'exploitation (édition, version, fin de support).
+    VersionWindows,
 }
 
 impl Genre {
@@ -72,6 +74,7 @@ impl Genre {
             Genre::Navigateur => "navigateur",
             Genre::ProfilNavigateur => "profil",
             Genre::ExtensionChromium => "ext.chromium",
+            Genre::VersionWindows => "windows",
         }
     }
 }

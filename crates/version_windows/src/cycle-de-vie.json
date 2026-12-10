@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "revision": "2026-12-10",
+  "versions": [
+    { "produit": "windows10", "build": 18363, "version": "1909", "finGrandPublic": "2021-05-11", "finEntreprise": "2022-05-10", "aVerifier": true },
+    { "produit": "windows10", "build": 19041, "version": "2004", "finGrandPublic": "2021-12-14", "finEntreprise": "2021-12-14", "aVerifier": true },
+    { "produit": "windows10", "build": 19042, "version": "20H2", "finGrandPublic": "2022-05-10", "finEntreprise": "2023-05-09", "aVerifier": true },
+    { "produit": "windows10", "build": 19043, "version": "21H1", "finGrandPublic": "2022-12-13", "finEntreprise": "2022-12-13", "aVerifier": true },
+    { "produit": "windows10", "build": 19044, "version": "21H2", "finGrandPublic": "2023-06-13", "finEntreprise": "2024-06-11" },
+    { "produit": "windows10", "build": 19045, "version": "22H2", "finGrandPublic": "2025-10-14", "finEntreprise": "2025-10-14" },
+    { "produit": "windows11", "build": 22000, "version": "21H2", "finGrandPublic": "2023-10-10", "finEntreprise": "2024-10-08" },
+    { "produit": "windows11", "build": 22621, "version": "22H2", "finGrandPublic": "2024-10-08", "finEntreprise": "2025-10-14" },
+    { "produit": "windows11", "build": 22631, "version": "23H2", "finGrandPublic": "2025-11-11", "finEntreprise": "2026-11-10" },
+    { "produit": "windows11", "build": 26100, "version": "24H2", "finGrandPublic": "2026-10-13", "finEntreprise": "2027-10-12" },
+    { "produit": "windows11", "build": 26200, "version": "25H2", "finGrandPublic": "2027-10-12", "finEntreprise": "2028-10-10", "aVerifier": true }
+  ],
+  "ltsc": [
+    { "build": 10240, "nom": "LTSB 2015", "fin": "2025-10-14", "finIot": "2025-10-14", "aVerifier": true },
+    { "build": 14393, "nom": "LTSB 2016", "fin": "2026-10-13", "finIot": "2026-10-13" },
+    { "build": 17763, "nom": "LTSC 2019", "fin": "2029-01-09", "finIot": "2029-01-09" },
+    { "build": 19044, "nom": "LTSC 2021", "fin": "2027-01-12", "finIot": "2032-01-13" },
+    { "build": 26100, "nom": "LTSC 2024", "fin": "2029-10-09", "finIot": "2034-10-10", "aVerifier": true }
+  ],
+  "esuWindows10": {
+    "build": 19045,
+    "finGrandPublic": "2026-10-13",
+    "finEntreprise": "2028-10-10",
+    "aVerifier": true
+  }
+}
