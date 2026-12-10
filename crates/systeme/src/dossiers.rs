@@ -91,6 +91,22 @@ mod tests {
     }
 
     #[test]
+    fn dossiers_de_la_machine() {
+        let (win, pf64, pf, tmp) = (abs("/w"), abs("/pf64"), abs("/pf"), abs("/t"));
+        let e = env(&[
+            ("windir", &win),
+            ("ProgramW6432", &pf64),
+            ("ProgramFiles", &pf),
+            ("TMP", &tmp),
+        ]);
+        assert_eq!(e.systeme.windows, Some(PathBuf::from(&win)));
+        // Processus 32 bits : ProgramFiles pointe vers (x86), ProgramW6432 non.
+        assert_eq!(e.systeme.program_files, Some(PathBuf::from(&pf64)));
+        assert_eq!(e.systeme.temp, Some(PathBuf::from(&tmp)));
+        assert!(e.systeme.program_data.is_none());
+    }
+
+    #[test]
     fn racine_de_developpement() {
         let (racine, local) = (abs("/fixtures"), abs("/u/local"));
         let e = env(&[(VARIABLE_RACINE_DEV, &racine), ("LOCALAPPDATA", &local)]);
