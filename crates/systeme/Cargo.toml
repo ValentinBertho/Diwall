@@ -1,0 +1,31 @@
+[package]
+name = "systeme"
+description = "Accès Windows : registre en lecture seule, dossiers connus, élévation à la demande"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+noyau.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.56"
+windows-sys = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_Security",
+  "Win32_System_Threading",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
+# Exception documentée (ADR 0001, questions ouvertes n° 3) : les appels Win32
+# de l'élévation exigent `unsafe`. Seule crate du workspace où il est permis.
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"

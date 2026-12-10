@@ -1,0 +1,73 @@
+{
+  "extensions": {
+    "settings": {
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+        "location": 1,
+        "from_webstore": true,
+        "path": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/2.0.0_0",
+        "state": 1,
+        "active_permissions": {
+          "api": [
+            "storage",
+            "tabs"
+          ],
+          "explicit_host": [
+            "<all_urls>"
+          ],
+          "scriptable_host": []
+        }
+      },
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb": {
+        "location": 1,
+        "from_webstore": true,
+        "path": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/3.1_0",
+        "disable_reasons": [
+          1
+        ]
+      },
+      "cccccccccccccccccccccccccccccccc": {
+        "location": 4,
+        "path": "{{RACINE}}/Dev/mon-extension"
+      },
+      "dddddddddddddddddddddddddddddddd": {
+        "location": 1,
+        "from_webstore": true,
+        "path": "dddddddddddddddddddddddddddddddd/1.0_0"
+      },
+      "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee": {
+        "location": 7,
+        "path": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/5.0_0"
+      },
+      "ffffffffffffffffffffffffffffffff": {
+        "location": 1,
+        "from_webstore": true,
+        "path": "ffffffffffffffffffffffffffffffff/1.0_0"
+      },
+      "gggggggggggggggggggggggggggggggg": {
+        "location": 1,
+        "from_webstore": true,
+        "path": "gggggggggggggggggggggggggggggggg/1.0_0"
+      },
+      "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh": {
+        "location": 5,
+        "path": "/composant/interne"
+      },
+      "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk": {
+        "location": 1,
+        "from_webstore": true,
+        "path": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk/0.1_0"
+      },
+      "llllllllllllllllllllllllllllllll": {
+        "location": 1,
+        "from_webstore": true,
+        "path": "llllllllllllllllllllllllllllllll/1.0_0"
+      },
+      "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm": {
+        "ack_external": true
+      },
+      "pas-un-id": {
+        "location": 1
+      }
+    }
+  }
+}

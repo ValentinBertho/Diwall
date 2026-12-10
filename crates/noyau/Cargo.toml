@@ -1,0 +1,23 @@
+[package]
+name = "noyau"
+description = "Cœur des analyses : éléments normalisés, interface des modules, orchestrateur"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Dérive `specta::Type` pour exposer les types au front (activée par src-tauri).
+specta = ["dep:specta"]
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+specta = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

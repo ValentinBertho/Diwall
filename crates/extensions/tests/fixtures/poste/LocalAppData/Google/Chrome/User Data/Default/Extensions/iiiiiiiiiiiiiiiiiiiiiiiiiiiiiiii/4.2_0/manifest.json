@@ -1,0 +1,19 @@
+{
+  "manifest_version": 2,
+  "name": "Assistant achats",
+  "version": "4.2",
+  "permissions": [
+    "cookies",
+    "<all_urls>"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.banque.fr/*"
+      ],
+      "js": [
+        "c.js"
+      ]
+    }
+  ]
+}

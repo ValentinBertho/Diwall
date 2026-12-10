@@ -1,0 +1,11 @@
+{
+  "extensions": {
+    "settings": {
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+        "location": 1,
+        "from_webstore": true,
+        "path": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/1.0.0_0"
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Filtre imposé",
+  "version": "5.0",
+  "permissions": [
+    "webRequest"
+  ]
+}

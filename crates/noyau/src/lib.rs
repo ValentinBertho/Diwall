@@ -1,0 +1,22 @@
+//! Cœur des analyses de Diwall (VIG-3).
+//!
+//! Rôle : définir la forme normalisée d'un élément analysé ([`Element`]),
+//! l'interface commune des modules ([`Module`]), l'environnement injecté
+//! ([`Environnement`]) et l'orchestrateur ([`analyser`]) qui exécute les
+//! modules en isolant leurs échecs.
+//!
+//! Ce que cette crate ne fait PAS : aucune E/S système (ni fichier, ni
+//! registre, ni réseau). Elle ne dépend ni de Tauri ni de Windows, et se teste
+//! partout avec `cargo test`.
+
+pub mod element;
+pub mod environnement;
+pub mod module;
+pub mod orchestrateur;
+
+pub use element::{CleElement, Element, Genre, Motif, Valeur, Verdict};
+pub use environnement::{
+    Annulation, Environnement, ErreurRegistre, Registre, RegistreMemoire, Ruche,
+};
+pub use module::{Avertissement, Contexte, ErreurModule, Module, SortieModule, codes};
+pub use orchestrateur::{Progression, Rapport, ResultatModule, Statut, VERSION_FORMAT, analyser};
