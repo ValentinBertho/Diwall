@@ -64,6 +64,32 @@ trancher. La spec n'est pas modifiée ; ce fichier fait le lien.
   `ExtensionInstallForcelist` l'est.
 - **Codes de désactivation Chromium** (`disable_reasons`) : affichés en
   numérique ; leur traduction suppose une table par version de Chromium.
+- **Firefox (VIG-12) : modules exclus.** Thèmes, langues, dictionnaires et
+  modules `sitepermission` (`type` différent de `extension`) ne sont pas
+  inventoriés : ils n'exécutent pas de code de page. Les modules livrés avec
+  Firefox (`location` `app-builtin`, `app-system-defaults`,
+  `app-system-addons`) sont exclus comme les composants Chromium. À
+  confirmer : un module `sitepermission` accorde des droits (MIDI…) à un site ;
+  faut-il le montrer ?
+- **Firefox : hôtes accordés.** Manifest V2 : hôtes demandés accordés à
+  l'installation, plus les origines facultatives de
+  `extension-preferences.json`. Manifest V3 : seules ces dernières (accès aux
+  sites retirable). Format non documenté par Mozilla, à valider sur de vrais
+  profils, de même que le champ `requestedPermissions` (présent selon la
+  version de Firefox). Les `content_scripts` ne sont pas dans
+  `extensions.json` : le XPI n'est pas ouvert (pas de lecteur zip, taille de
+  l'exe), ils ne sont donc pas comptés dans les hôtes déclarés.
+- **Firefox : source.** Priorité : stratégie (`installTelemetryInfo.source`
+  `enterprise-policy`, ou ID dans `ExtensionSettings` / `Extensions\Locked`)
+  > mode développeur (`app-temporary`, ou `signedState` ≤ 0 : temporaire ou
+  non signée) > externe (`location` dans un dossier partagé ou le registre,
+  `foreignInstall`, `distribution`) > store (`sourceURI` sur
+  addons.mozilla.org, ou télémétrie `amo` / `disco`) > inconnue.
+  `Extensions\Install` ne donne que des adresses de XPI, sans ID.
+  `policies.json` n'est cherché que dans le dossier d'installation déduit de
+  `App Paths\firefox.exe`.
+- **Registre : `REG_MULTI_SZ`.** Désormais lu (lignes jointes par `\n`) pour la
+  stratégie `ExtensionSettings` de Firefox ; vérifié sur fixtures seulement.
 - **Spec et consigne de session** : la consigne demande de « cocher les
   critères de la spec » mais aussi de ne pas modifier la spec. Les cases sont
   tenues dans `docs/suivi-criteres.md`.

@@ -39,11 +39,17 @@ export function nombreDescendants(elements: Element[], cle: string): number {
   return enfants(elements, cle).reduce((n, e) => n + 1 + nombreDescendants(elements, e.cle), 0);
 }
 
-/** Résumé « 3 navigateurs · 7 profils · 12 extensions » par genre. */
+/** Rubrique du résumé : les extensions de toutes les familles comptent
+ * ensemble. */
+function rubrique(g: Element["genre"]): string {
+  return g === "extensionChromium" || g === "extensionFirefox" ? "extension" : g;
+}
+
+/** Résumé « 3 navigateurs · 7 profils · 12 extensions » par rubrique. */
 export function resume(elements: Element[]): string {
-  const genres = [...new Set(elements.map((e) => e.genre))];
-  return genres
-    .map((g) => t(`resume.${g}`, { n: elements.filter((e) => e.genre === g).length }))
+  const rubriques = [...new Set(elements.map((e) => rubrique(e.genre)))];
+  return rubriques
+    .map((r) => t(`resume.${r}`, { n: elements.filter((e) => rubrique(e.genre) === r).length }))
     .join(" · ");
 }
 

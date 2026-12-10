@@ -42,4 +42,16 @@ describe("elements", () => {
   it("résumé par genre", () => {
     expect(resume(liste)).toBe("4 navigateurs");
   });
+
+  it("résumé : extensions Chromium et Firefox comptées ensemble", () => {
+    const ext = (cle: string, genre: Element["genre"]): Element => ({ ...el(cle, cle), genre });
+    const l = [
+      { ...el("p:1", "P"), genre: "profilNavigateur" as const },
+      ext("e:1", "extensionChromium"),
+      ext("e:2", "extensionFirefox"),
+      ext("e:3", "extensionFirefox"),
+    ];
+    expect(resume(l)).toBe("1 profil · 3 extensions");
+    expect(texteValeur({ type: "texte", valeur: "absente" }, "signature")).toBe("Non signée");
+  });
 });

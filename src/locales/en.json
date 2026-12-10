@@ -53,7 +53,8 @@
   "genre": {
     "navigateur": "Browser",
     "profilNavigateur": "Profile",
-    "extensionChromium": "Extension"
+    "extensionChromium": "Extension",
+    "extensionFirefox": "Extension"
   },
   "valeur": {
     "oui": "Yes",
@@ -108,7 +109,8 @@
     "source": "Origin",
     "chemin": "Location",
     "urlMiseAJour": "Update URL",
-    "accesSitesRestreint": "Site access restricted"
+    "accesSitesRestreint": "Site access restricted",
+    "signature": "Mozilla signature"
   },
   "code": {
     "etat": {
@@ -126,6 +128,13 @@
     "famille": {
       "chromium": "Chromium",
       "firefox": "Firefox"
+    },
+    "signature": {
+      "signee": "Signed by Mozilla",
+      "mozilla": "Mozilla component",
+      "absente": "Not signed",
+      "invalide": "Invalid signature",
+      "inconnue": "Unknown"
     }
   },
   "resume": {
@@ -139,7 +148,7 @@
       "one": "{n} profile",
       "other": "{n} profiles"
     },
-    "extensionChromium": {
+    "extension": {
       "zero": "no extensions",
       "one": "{n} extension",
       "other": "{n} extensions"

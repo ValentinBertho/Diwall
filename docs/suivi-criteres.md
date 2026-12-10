@@ -37,5 +37,9 @@ La spec n'est pas modifiée ; les cases sont cochées ici. Légende :
 - [x] Source : store, mode développeur ou stratégie (+ « externe »)
 - [x] Noms localisés (`__MSG_…__`) résolus
 
+**VIG-12 — Inventorier les extensions Firefox**
+- [x] Lecture de `extensions.json` pour chaque profil (fichier absent : profil sans extension, sans avertissement ; fichier corrompu : avertissement, profil conservé)
+- [x] Mêmes attributs que pour Chromium : mêmes attributs suivis (version, permissions, hôtes déclarés et accordés, état, source) et mêmes informatifs, plus `signature` ; nom traduit (`locales`, puis `defaultLocale`) ; source via `installTelemetryInfo`, `sourceURI`, `location`, `signedState` et les stratégies (registre `ExtensionSettings` / `Extensions\Locked`, `distribution\policies.json`)
+
 Tous ces critères sont vérifiés sur fixtures ; aucun n'a encore été confronté
 à de vrais profils Windows.

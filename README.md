@@ -5,8 +5,8 @@ sans installation ni droits administrateur**. Il répond à une question :
 « Qu'est-ce qui a changé sur mon PC, et est-ce que c'est normal ? »
 
 État : jalon **M0 (socle)** et début du **module Extensions**. L'exe liste les
-navigateurs (Chrome, Edge, Brave, Firefox), tous leurs profils et les
-extensions des navigateurs Chromium. Il ne modifie rien et ne fait aucun
+navigateurs (Chrome, Edge, Brave, Firefox), tous leurs profils et leurs
+extensions (Chromium et Firefox). Il ne modifie rien et ne fait aucun
 appel réseau.
 
 - Spec produit : [`spec-v1-outil-securite-windows.md`](spec-v1-outil-securite-windows.md)
