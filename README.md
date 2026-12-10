@@ -39,8 +39,10 @@ protégé votre ordinateur ». Cliquer sur « Informations complémentaires » p
 ### Ce que l'exe écrit
 
 Uniquement sous `%LOCALAPPDATA%\Diwall\` : le journal technique
-(`journal\diwall.log`, 1 Mo maximum, sans donnée personnelle) et les données
-de la WebView. Rien à côté de l'exe, rien dans les profils de navigateur ni
+(`journal\diwall.log`, 1 Mo maximum, sans donnée personnelle), l'historique
+des analyses (`historique\scan-<horodatage>.json`, les 24 dernières, voir
+`docs/adr/0002-historique.md`) et les données de la WebView. Une analyse
+illisible est mise de côté (`….illisible-<horodatage>`), jamais effacée. Rien à côté de l'exe, rien dans les profils de navigateur ni
 dans le registre.
 
 ## Développer
@@ -98,6 +100,8 @@ fichier.
 ```
 crates/noyau        éléments normalisés, interface des modules, orchestrateur (VIG-3)
 crates/systeme      registre en lecture, dossiers connus, élévation à la demande (VIG-4)
+crates/store        E/S confinées au dossier de données, écriture atomique
+crates/historique   historique des analyses (JSON) et calcul des écarts (VIG-50, VIG-51)
 crates/extensions   navigateurs, profils, extensions Chromium (VIG-10, VIG-11)
 src-tauri           application Tauri : commandes, événements, journal (VIG-2)
 src                 interface Vue en français (anglais tenu à jour)
