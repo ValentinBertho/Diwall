@@ -39,3 +39,22 @@ La spec n'est pas modifiée ; les cases sont cochées ici. Légende :
 
 Tous ces critères sont vérifiés sur fixtures ; aucun n'a encore été confronté
 à de vrais profils Windows.
+
+## Epic VIG-E3 — Démarrage et tâches planifiées
+
+**VIG-20 — Inventorier les entrées de démarrage**
+- [~] Clés `Run` / `RunOnce` HKCU et HKLM (32 et 64 bits), dossiers Démarrage : les deux ruches, vues `WOW6432Node` comprises, plus la clé `Run` des stratégies d'Explorer ; dossiers Démarrage utilisateur et commun ; raccourcis `.lnk` résolus (parseur maison). Testé sur poste fictif, pas sur un vrai Windows
+- [~] Chemin, éditeur, signature numérique : fichier réellement lancé (y compris la DLL chargée par `rundll32` et le script lancé par PowerShell ou Windows Script Host), signature `WinVerifyTrust` intégrée ou par catalogue, sans réseau ; éditeur = signataire, sinon `CompanyName` affiché comme « déclaré ». L'implémentation Windows compile (cibles gnu et MSVC) mais n'a jamais été exécutée
+
+**VIG-21 — Inventorier les tâches planifiées non Microsoft**
+- [~] Tâches listées avec leur déclencheur et leur action : lecture des fichiers XML de `%SystemRoot%\System32\Tasks` (UTF-16), actions `Exec` et `ComHandler` (DLL retrouvée dans le registre, HKCU prioritaire). Sans droits administrateur, une partie des fichiers est illisible : ils sont comptés et signalés par un seul avertissement
+- [~] Tâches Microsoft signées exclues : tâche sous `\Microsoft\` **et** tous ses fichiers signés par Microsoft ; une tâche rangée sous `\Microsoft\` mais pas signée Microsoft reste affichée
+
+**VIG-22 — Règles de suspicion**
+- [x] Non signé dans un dossier utilisateur ou `%TEMP%` : deux règles (`nonSigneDossierUtilisateur`, `cheminTemporaire`, cette dernière même pour un programme signé, voir questions ouvertes)
+- [x] Script lancé par PowerShell ou `wscript` : aussi `pwsh`, `cscript`, `mshta`, et les fichiers de script déposés tels quels
+- [x] Nom imitant un composant Windows : nom exact hors du dossier de Windows, ou nom à une lettre près (chiffres pris pour des lettres compris)
+- [x] Chaque règle a un message explicatif (fr et en, affiché sous l'élément)
+
+Verdict : `À vérifier` dès qu'une règle se déclenche, `OK` si tout est signé
+sans motif, `Non évalué` sinon ; jamais `À retirer` sans base de réputation.
