@@ -77,6 +77,10 @@ cargo clippy --workspace --all-targets -- -D warnings
 ```
 
 ```bash
+cargo deny check
+```
+
+```bash
 npm run typecheck
 ```
 

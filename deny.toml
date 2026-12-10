@@ -1,0 +1,40 @@
+# Politique cargo-deny (CLAUDE.md §2). `cargo deny check`.
+
+[graph]
+# Seule cible livrée : Windows x64 (MSVC). Linux pour le développement et la CI.
+targets = ["x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu"]
+
+[advisories]
+version = 2
+yanked = "deny"
+
+[licenses]
+version = 2
+confidence-threshold = 0.9
+allow = [
+  "MIT", "Apache-2.0", "Apache-2.0 WITH LLVM-exception", "BSD-2-Clause", "BSD-3-Clause",
+  "ISC", "Zlib", "Unicode-3.0", "MPL-2.0", "CC0-1.0", "BSL-1.0", "CDLA-Permissive-2.0",
+]
+# Crates du workspace : non publiées.
+private = { ignore = true }
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+# Dépendances internes par chemin (crates non publiées).
+allow-wildcard-paths = true
+# Garde-fou « aucun appel réseau » : aucun client HTTP ne doit entrer dans
+# l'arbre des dépendances. Lever cette interdiction demande une décision
+# explicite (base de réputation en ligne, REP-01).
+deny = [
+  { crate = "reqwest", reason = "aucun appel réseau dans ce jalon" },
+  { crate = "hyper", reason = "aucun appel réseau dans ce jalon" },
+  { crate = "ureq", reason = "aucun appel réseau dans ce jalon" },
+  { crate = "isahc", reason = "aucun appel réseau dans ce jalon" },
+  { crate = "curl", reason = "aucun appel réseau dans ce jalon" },
+  { crate = "openssl", reason = "pas d'OpenSSL" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

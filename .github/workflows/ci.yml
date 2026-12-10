@@ -33,6 +33,8 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
+      - name: cargo deny (licences, avis de sécurité, aucun client HTTP)
+        run: cargo install cargo-deny --locked && cargo deny check
       - name: bindings.ts à jour
         run: git diff --exit-code src/bindings.ts
       - run: npm run typecheck

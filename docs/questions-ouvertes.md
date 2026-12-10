@@ -58,8 +58,7 @@ trancher. La spec n'est pas modifiée ; ce fichier fait le lien.
   (exigence de `CLAUDE.md` §13).
 - **Écarts mineurs à `CLAUDE.md`** : pas de `tauri-plugin-window-state` (taille
   et position de fenêtre non mémorisées) ; polices système (Segoe UI) plutôt
-  que `@fontsource` embarquées, pour la taille de l'exe ; pas de `deny.toml`
-  ni de `cargo deny` (outil non installé ici).
+  que `@fontsource` embarquées, pour la taille de l'exe.
 - **Stratégie `ExtensionSettings`** (JSON dans le registre, autre façon
   d'imposer ou de bloquer des extensions) : non lue, seule
   `ExtensionInstallForcelist` l'est.
