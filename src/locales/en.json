@@ -22,8 +22,16 @@
     "realiseeLe": "Scanned on {date}, in {duree}",
     "relancer": "Scan again",
     "inventaire": "Detailed inventory",
-    "elements": { "zero": "No items", "one": "{n} item", "other": "{n} items" },
-    "avertissements": { "zero": "No warnings", "one": "{n} warning", "other": "{n} warnings" },
+    "elements": {
+      "zero": "No items",
+      "one": "{n} item",
+      "other": "{n} items"
+    },
+    "avertissements": {
+      "zero": "No warnings",
+      "one": "{n} warning",
+      "other": "{n} warnings"
+    },
     "detailsTechniques": "Technical details",
     "attributs": "Properties"
   },
@@ -51,14 +59,16 @@
     "oui": "Yes",
     "non": "No",
     "inconnu": "Unknown",
-    "vide": "None"
+    "vide": "—"
   },
   "avertissement": {
     "fichierIllisible": "A file could not be read",
     "formatInattendu": "A file is not in the expected format",
     "registreIllisible": "A registry key could not be read",
     "dossierIllisible": "A folder could not be listed",
-    "inconnu": "Non-blocking issue"
+    "inconnu": "Non-blocking issue",
+    "manifestIntrouvable": "An extension's files are missing or unreadable",
+    "profilIntrouvable": "A declared profile no longer exists"
   },
   "erreur": {
     "analyseEnCours": "A scan is already running",
@@ -77,5 +87,62 @@
     "nonPriseEnCharge": "This feature only exists on Windows",
     "echec": "The request failed ({detail})",
     "dejaEleve": "Diwall is already running with administrator rights"
+  },
+  "attribut": {
+    "famille": "Engine",
+    "installe": "Installed",
+    "dossier": "Folder",
+    "nombreProfils": "Profiles",
+    "dossierProfil": "Profile folder",
+    "extensionsAnalysees": "Extensions scanned",
+    "id": "Identifier",
+    "version": "Version",
+    "versionManifest": "Manifest version",
+    "permissions": "Permissions",
+    "hotesDeclares": "Requested sites",
+    "hotesAccordes": "Allowed sites",
+    "permissionsOptionnelles": "Optional permissions",
+    "hotesOptionnels": "Optional sites",
+    "etat": "Status",
+    "raisonsDesactivation": "Disable codes",
+    "source": "Origin",
+    "chemin": "Location",
+    "urlMiseAJour": "Update URL",
+    "accesSitesRestreint": "Site access restricted"
+  },
+  "code": {
+    "etat": {
+      "activee": "Enabled",
+      "desactivee": "Disabled",
+      "inconnu": "Unknown"
+    },
+    "source": {
+      "store": "Official store",
+      "modeDeveloppeur": "Developer mode",
+      "strategie": "Enforced by policy",
+      "externe": "Installed by other software",
+      "inconnue": "Unknown"
+    },
+    "famille": {
+      "chromium": "Chromium",
+      "firefox": "Firefox"
+    }
+  },
+  "resume": {
+    "navigateur": {
+      "zero": "no browsers",
+      "one": "{n} browser",
+      "other": "{n} browsers"
+    },
+    "profilNavigateur": {
+      "zero": "no profiles",
+      "one": "{n} profile",
+      "other": "{n} profiles"
+    },
+    "extensionChromium": {
+      "zero": "no extensions",
+      "one": "{n} extension",
+      "other": "{n} extensions"
+    }
   }
 }

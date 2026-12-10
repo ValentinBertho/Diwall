@@ -2,6 +2,7 @@
 import type { Rapport } from "../bindings";
 import ArbreElements from "../composants/ArbreElements.vue";
 import { dateHeure, duree } from "../lib/format";
+import { resume } from "../lib/elements";
 import { existe, t } from "../lib/i18n";
 
 defineProps<{ rapport: Rapport }>();
@@ -34,6 +35,7 @@ function texteAvertissement(code: string): string {
         {{ t("resultat.avertissements", { n: m.avertissements.length }) }} ·
         <span class="chiffre">{{ duree(m.dureeMs) }}</span>
       </p>
+      <p v-if="m.elements.length > 0" class="resume">{{ resume(m.elements) }}</p>
 
       <details>
         <summary>{{ t("resultat.inventaire") }}</summary>
@@ -59,6 +61,7 @@ function texteAvertissement(code: string): string {
 .entete { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 h1 { margin-bottom: 0; }
 .module { margin-top: 1rem; }
+.resume { font-weight: 600; margin: 0.25rem 0; }
 h2 { font-size: 1.15rem; margin: 0; }
 summary { cursor: pointer; font-weight: 600; margin-top: 0.5rem; }
 .avertissements { font-size: 0.85rem; }

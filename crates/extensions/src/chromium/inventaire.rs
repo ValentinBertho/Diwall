@@ -229,6 +229,9 @@ pub fn inventorier_profil(
         }
 
         // Manifest : sur disque, à défaut recopié dans les préférences.
+        // Un manifest présent mais corrompu est déjà signalé : on n'ajoute
+        // « introuvable » que s'il manque vraiment.
+        let mut deja_signale = false;
         let manifest_json = match &chemin {
             Some(dossier) => {
                 let fichier = dossier.join("manifest.json");
@@ -237,6 +240,7 @@ pub fn inventorier_profil(
                     Err(ProblemeFichier::Absent) => None,
                     Err(p) => {
                         avertissements.extend(p.avertissement(env, &fichier));
+                        deja_signale = true;
                         None
                     }
                 }
@@ -246,7 +250,7 @@ pub fn inventorier_profil(
         .or_else(|| reglage.as_ref().and_then(|r| r.manifest.clone()));
 
         let m = manifest_json.as_ref().map(manifest::analyser);
-        if manifest_json.is_none() {
+        if manifest_json.is_none() && !deja_signale {
             avertissements.push(Avertissement::new(
                 MANIFEST_INTROUVABLE,
                 chemin.as_deref().map(|c| env.chemin_affiche(c)),

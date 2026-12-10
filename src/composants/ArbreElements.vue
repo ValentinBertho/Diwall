@@ -3,7 +3,7 @@
 // par défaut. Ne connaît aucun module : les libellés viennent de l'i18n.
 import { computed } from "vue";
 import type { Element } from "../bindings";
-import { enfants, libelleAttribut, nombreDescendants, texteValeur } from "../lib/elements";
+import { afficherVerdict, attributsOrdonnes, enfants, libelleAttribut, nombreDescendants, texteValeur } from "../lib/elements";
 import { t } from "../lib/i18n";
 
 defineOptions({ name: "ArbreElements" });
@@ -21,12 +21,12 @@ const niveau = computed(() => enfants(props.elements, props.parent));
           <span v-if="nombreDescendants(elements, e.cle) > 0" class="doux chiffre">
             {{ nombreDescendants(elements, e.cle) }}
           </span>
-          <span :class="['verdict', e.verdict]">{{ t(`verdict.${e.verdict}`) }}</span>
+          <span v-if="afficherVerdict(e)" :class="['verdict', e.verdict]">{{ t(`verdict.${e.verdict}`) }}</span>
         </summary>
         <dl class="attributs">
-          <template v-for="(v, nom) in e.attributs" :key="nom">
-            <dt>{{ libelleAttribut(String(nom)) }}</dt>
-            <dd :class="{ mono: v && v.type !== 'booleen' }">{{ v ? texteValeur(v) : "" }}</dd>
+          <template v-for="[nom, v] in attributsOrdonnes(e)" :key="nom">
+            <dt>{{ libelleAttribut(nom) }}</dt>
+            <dd :class="{ mono: v.type !== 'booleen' }">{{ texteValeur(v, nom) }}</dd>
           </template>
         </dl>
         <ArbreElements :elements="elements" :parent="e.cle" />

@@ -21,7 +21,7 @@ pub const DOSSIER_DONNEES: &str = "Diwall";
 
 /// Modules d'analyse, dans l'ordre d'affichage.
 pub fn modules() -> Vec<Box<dyn Module>> {
-    Vec::new()
+    vec![Box::new(extensions::ModuleExtensions)]
 }
 
 fn constructeur_specta() -> tauri_specta::Builder<tauri::Wry> {

@@ -22,8 +22,16 @@
     "realiseeLe": "Analyse du {date}, en {duree}",
     "relancer": "Relancer l'analyse",
     "inventaire": "Inventaire détaillé",
-    "elements": { "zero": "Aucun élément", "one": "{n} élément", "other": "{n} éléments" },
-    "avertissements": { "zero": "Aucun avertissement", "one": "{n} avertissement", "other": "{n} avertissements" },
+    "elements": {
+      "zero": "Aucun élément",
+      "one": "{n} élément",
+      "other": "{n} éléments"
+    },
+    "avertissements": {
+      "zero": "Aucun avertissement",
+      "one": "{n} avertissement",
+      "other": "{n} avertissements"
+    },
     "detailsTechniques": "Détails techniques",
     "attributs": "Caractéristiques"
   },
@@ -51,14 +59,16 @@
     "oui": "Oui",
     "non": "Non",
     "inconnu": "Inconnu",
-    "vide": "Aucune"
+    "vide": "—"
   },
   "avertissement": {
     "fichierIllisible": "Un fichier n'a pas pu être lu",
     "formatInattendu": "Un fichier n'a pas le format attendu",
     "registreIllisible": "Une clé du registre n'a pas pu être lue",
     "dossierIllisible": "Un dossier n'a pas pu être parcouru",
-    "inconnu": "Problème non bloquant"
+    "inconnu": "Problème non bloquant",
+    "manifestIntrouvable": "Les fichiers d'une extension sont introuvables ou illisibles",
+    "profilIntrouvable": "Un profil déclaré n'existe plus"
   },
   "erreur": {
     "analyseEnCours": "Une analyse est déjà en cours",
@@ -77,5 +87,62 @@
     "nonPriseEnCharge": "Cette fonction n'existe que sous Windows",
     "echec": "La demande n'a pas abouti ({detail})",
     "dejaEleve": "Diwall tourne déjà avec les droits administrateur"
+  },
+  "attribut": {
+    "famille": "Moteur",
+    "installe": "Installé",
+    "dossier": "Dossier",
+    "nombreProfils": "Profils",
+    "dossierProfil": "Dossier du profil",
+    "extensionsAnalysees": "Extensions analysées",
+    "id": "Identifiant",
+    "version": "Version",
+    "versionManifest": "Version du manifeste",
+    "permissions": "Permissions",
+    "hotesDeclares": "Sites demandés",
+    "hotesAccordes": "Sites autorisés",
+    "permissionsOptionnelles": "Permissions facultatives",
+    "hotesOptionnels": "Sites facultatifs",
+    "etat": "État",
+    "raisonsDesactivation": "Codes de désactivation",
+    "source": "Origine",
+    "chemin": "Emplacement",
+    "urlMiseAJour": "Adresse de mise à jour",
+    "accesSitesRestreint": "Accès aux sites restreint"
+  },
+  "code": {
+    "etat": {
+      "activee": "Activée",
+      "desactivee": "Désactivée",
+      "inconnu": "Inconnu"
+    },
+    "source": {
+      "store": "Boutique officielle",
+      "modeDeveloppeur": "Mode développeur",
+      "strategie": "Imposée par une stratégie",
+      "externe": "Installée par un autre logiciel",
+      "inconnue": "Inconnue"
+    },
+    "famille": {
+      "chromium": "Chromium",
+      "firefox": "Firefox"
+    }
+  },
+  "resume": {
+    "navigateur": {
+      "zero": "aucun navigateur",
+      "one": "{n} navigateur",
+      "other": "{n} navigateurs"
+    },
+    "profilNavigateur": {
+      "zero": "aucun profil",
+      "one": "{n} profil",
+      "other": "{n} profils"
+    },
+    "extensionChromium": {
+      "zero": "aucune extension",
+      "one": "{n} extension",
+      "other": "{n} extensions"
+    }
   }
 }

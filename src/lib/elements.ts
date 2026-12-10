@@ -2,11 +2,14 @@
 import type { Element, Valeur } from "../bindings";
 import { existe, t } from "./i18n";
 
-/** Texte affichable d'une valeur d'attribut. */
-export function texteValeur(v: Valeur): string {
+/** Texte affichable d'une valeur d'attribut. Une valeur codée (ex. `etat`
+ * = `desactivee`) est traduite si `code.<attribut>.<valeur>` existe. */
+export function texteValeur(v: Valeur, nom?: string): string {
   switch (v.type) {
-    case "texte":
-      return v.valeur;
+    case "texte": {
+      const cle = `code.${nom}.${v.valeur}`;
+      return nom !== undefined && existe(cle) ? t(cle) : v.valeur;
+    }
     case "booleen":
       return t(v.valeur ? "valeur.oui" : "valeur.non");
     case "entier":
@@ -34,4 +37,29 @@ export function enfants(elements: Element[], parent: string | null): Element[] {
 /** Nombre total de descendants (tous niveaux). */
 export function nombreDescendants(elements: Element[], cle: string): number {
   return enfants(elements, cle).reduce((n, e) => n + 1 + nombreDescendants(elements, e.cle), 0);
+}
+
+/** Résumé « 3 navigateurs · 7 profils · 12 extensions » par genre. */
+export function resume(elements: Element[]): string {
+  const genres = [...new Set(elements.map((e) => e.genre))];
+  return genres
+    .map((g) => t(`resume.${g}`, { n: elements.filter((e) => e.genre === g).length }))
+    .join(" · ");
+}
+
+/** Genres qui regroupent d'autres éléments : pas de verdict propre affiché
+ * tant qu'il n'est pas évalué. */
+const CONTENEURS = new Set<Element["genre"]>(["navigateur", "profilNavigateur"]);
+
+export function afficherVerdict(e: Element): boolean {
+  return e.verdict !== "nonEvalue" || !CONTENEURS.has(e.genre);
+}
+
+/** Attributs à afficher : les suivis (ceux qui comptent entre deux scans)
+ * d'abord, puis les informatifs. */
+export function attributsOrdonnes(e: Element): [string, Valeur][] {
+  const suivis = new Set(e.attributsSuivis);
+  return Object.entries(e.attributs)
+    .filter((paire): paire is [string, Valeur] => paire[1] !== undefined)
+    .sort(([a], [b]) => Number(suivis.has(b)) - Number(suivis.has(a)) || a.localeCompare(b));
 }

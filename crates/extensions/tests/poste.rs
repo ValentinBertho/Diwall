@@ -446,6 +446,13 @@ fn vig11_extension_corrompue_ou_absente_avertit_sans_bloquer() {
             .is_some_and(|c| c.contains(F) && c.ends_with("manifest.json"))
     }));
 
+    // Un seul avertissement pour le manifest corrompu.
+    assert!(
+        !r.avertissements("manifestIntrouvable")
+            .iter()
+            .any(|a| a.detail.contains(F))
+    );
+
     let g = r.ext("chrome", "Default", G);
     assert_eq!(g.valeur("version"), Some(&Valeur::Inconnu));
     assert!(

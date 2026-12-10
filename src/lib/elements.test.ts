@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Element } from "../bindings";
-import { enfants, nombreDescendants, texteValeur } from "./elements";
+import { afficherVerdict, attributsOrdonnes, enfants, nombreDescendants, resume, texteValeur } from "./elements";
 
 function el(cle: string, libelle: string, parent: string | null = null): Element {
   return { cle, genre: "navigateur", parent, libelle, attributs: {}, attributsSuivis: [], verdict: "nonEvalue", motifs: [] };
@@ -17,8 +17,29 @@ describe("elements", () => {
 
   it("valeurs", () => {
     expect(texteValeur({ type: "booleen", valeur: true })).toBe("Oui");
-    expect(texteValeur({ type: "ensemble", valeur: [] })).toBe("Aucune");
+    expect(texteValeur({ type: "ensemble", valeur: [] })).toBe("—");
     expect(texteValeur({ type: "ensemble", valeur: ["a", "b"] })).toBe("a, b");
     expect(texteValeur({ type: "inconnu" })).toBe("Inconnu");
+  });
+
+  it("valeurs codées traduites, texte libre inchangé", () => {
+    expect(texteValeur({ type: "texte", valeur: "desactivee" }, "etat")).toBe("Désactivée");
+    expect(texteValeur({ type: "texte", valeur: "modeDeveloppeur" }, "source")).toBe("Mode développeur");
+    expect(texteValeur({ type: "texte", valeur: "desactivee" }, "version")).toBe("desactivee");
+  });
+
+  it("pas de verdict « non évalué » sur un conteneur", () => {
+    expect(afficherVerdict(el("n:x", "X"))).toBe(false);
+    expect(afficherVerdict({ ...el("e:x", "X"), genre: "extensionChromium" })).toBe(true);
+    expect(afficherVerdict({ ...el("n:x", "X"), verdict: "aVerifier" })).toBe(true);
+  });
+
+  it("attributs suivis en premier", () => {
+    const e = { ...el("e:x", "X"), attributs: { a: { type: "inconnu" as const }, z: { type: "inconnu" as const } }, attributsSuivis: ["z"] };
+    expect(attributsOrdonnes(e).map(([n]) => n)).toEqual(["z", "a"]);
+  });
+
+  it("résumé par genre", () => {
+    expect(resume(liste)).toBe("4 navigateurs");
   });
 });
