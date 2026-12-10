@@ -3,7 +3,15 @@
 // par défaut. Ne connaît aucun module : les libellés viennent de l'i18n.
 import { computed } from "vue";
 import type { Element } from "../bindings";
-import { afficherVerdict, attributsOrdonnes, enfants, libelleAttribut, nombreDescendants, texteValeur } from "../lib/elements";
+import {
+  afficherVerdict,
+  attributsOrdonnes,
+  enfants,
+  libelleAttribut,
+  motifsAffiches,
+  nombreDescendants,
+  texteValeur,
+} from "../lib/elements";
 import { t } from "../lib/i18n";
 
 defineOptions({ name: "ArbreElements" });
@@ -23,6 +31,14 @@ const niveau = computed(() => enfants(props.elements, props.parent));
           </span>
           <span v-if="afficherVerdict(e)" :class="['verdict', e.verdict]">{{ t(`verdict.${e.verdict}`) }}</span>
         </summary>
+        <ul v-if="e.motifs.length > 0" class="motifs">
+          <li v-for="(m, i) in motifsAffiches(e)" :key="i">
+            <p>{{ m.texte }}</p>
+            <ol v-if="m.etapes.length > 0">
+              <li v-for="(etape, n) in m.etapes" :key="n">{{ etape }}</li>
+            </ol>
+          </li>
+        </ul>
         <dl class="attributs">
           <template v-for="[nom, v] in attributsOrdonnes(e)" :key="nom">
             <dt>{{ libelleAttribut(nom) }}</dt>
@@ -53,6 +69,9 @@ summary { cursor: pointer; display: flex; gap: 0.6rem; align-items: baseline; pa
   margin: 0.25rem 0 0.5rem 1rem;
   font-size: 0.85rem;
 }
+.motifs { margin: 0.25rem 0 0.25rem 1rem; padding-left: 1rem; font-size: 0.9rem; }
+.motifs p { margin: 0.15rem 0; }
+.motifs ol { margin: 0.15rem 0 0.4rem; padding-left: 1.25rem; color: var(--texte-doux); }
 dt { color: var(--texte-doux); }
 dd { margin: 0; word-break: break-word; }
 </style>

@@ -93,3 +93,31 @@ trancher. La spec n'est pas modifiée ; ce fichier fait le lien.
 - **Spec et consigne de session** : la consigne demande de « cocher les
   critères de la spec » mais aussi de ne pas modifier la spec. Les cases sont
   tenues dans `docs/suivi-criteres.md`.
+
+## Version de Windows (VIG-40, VIG-41)
+
+- **Dates « à vérifier » dans `cycle-de-vie.json`** (marquées `"aVerifier":
+  true`) : Windows 11 25H2 (2027-10-12 / 2028-10-10), Windows 10 1909, 2004,
+  20H2, 21H1 (déjà expirées, sans effet sur le verdict), LTSB 2015, LTSC
+  2024 (IoT 2034-10-10), fin de l'ESU organisations (2028-10-10). À confronter
+  à la page de cycle de vie Microsoft avant la bêta, puis à livrer avec la
+  base de réputation (VIG-60).
+- **Windows 11 IoT Entreprise (hors LTSC)** est rangé avec Entreprise/Éducation ;
+  **Windows 11 SE** (`CloudEdition`…) n'est pas reconnu (calendrier grand
+  public par prudence). À vérifier.
+- **ESU organisations sur une édition Professionnel** : traité comme grand
+  public (fin ESU 13/10/2026). Après cette date, le guide ESU disparaît alors
+  que le poste peut être couvert ; le verdict reste « À vérifier ».
+- **Verdict d'un système hors support** : « À vérifier » et non « À retirer »
+  (on ne retire pas Windows). La spec ne précise pas le verdict d'un élément
+  « système » ; à valider produit.
+- **Date du jour en UTC** (pas l'heure locale) : écart d'au plus un jour sur
+  les seuils J-90 / J-30, assumé pour ne pas lire le fuseau horaire.
+- **Windows Server** : un élément est produit avec l'état « Non évalué » et un
+  avertissement `systemeHorsPerimetre` ; faut-il plutôt refuser l'analyse
+  entière sur Server ?
+- **Texte du guide ESU** : écrit d'après l'interface de Windows Update telle
+  que connue, sans vérification sur un vrai poste ; à relire au mot près.
+- **Nouveau motif affiché dans l'arbre** : les motifs (`motif.<code>.texte`,
+  `etape1…`) sont désormais affichés sous le libellé ; les modules
+  Extensions (VIG-13) pourront s'en servir.

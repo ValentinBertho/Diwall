@@ -55,6 +55,21 @@ pub trait Registre: Send + Sync {
             .and_then(|v| v.into_iter().find(|(n, _)| n.eq_ignore_ascii_case(nom)))
             .map(|(_, val)| val))
     }
+
+    /// Une valeur entière (`REG_DWORD` ou `REG_QWORD`). `Ok(None)` si la clé
+    /// ou la valeur n'existe pas, ou si la valeur n'est pas un entier.
+    ///
+    /// Méthode par défaut (`Ok(None)`) pour qu'un registre qui ne connaît que
+    /// le texte reste valable ; les deux implémentations de Diwall la
+    /// fournissent.
+    fn valeur_entier(
+        &self,
+        _ruche: Ruche,
+        _chemin: &str,
+        _nom: &str,
+    ) -> Result<Option<u64>, ErreurRegistre> {
+        Ok(None)
+    }
 }
 
 /// Registre en mémoire pour les tests (et registre vide hors Windows).
@@ -62,6 +77,8 @@ pub trait Registre: Send + Sync {
 pub struct RegistreMemoire {
     /// Clé : (ruche, chemin en minuscules) → valeurs.
     cles: BTreeMap<(Ruche, String), Vec<(String, String)>>,
+    /// Valeurs entières : (ruche, chemin en minuscules, nom en minuscules).
+    entiers: BTreeMap<(Ruche, String, String), u64>,
     illisibles: Vec<(Ruche, String)>,
 }
 
@@ -78,6 +95,17 @@ impl RegistreMemoire {
         valeurs.retain(|(n, _)| !n.eq_ignore_ascii_case(nom));
         valeurs.push((nom.to_owned(), valeur.to_owned()));
         valeurs.sort();
+        self
+    }
+
+    /// Ajoute une valeur entière (`REG_DWORD`/`REG_QWORD`). La clé existe
+    /// alors aussi pour [`Registre::valeurs_texte`] (éventuellement sans
+    /// valeur texte), comme dans le vrai registre.
+    pub fn avec_entier(mut self, ruche: Ruche, chemin: &str, nom: &str, valeur: u64) -> Self {
+        let chemin = chemin.to_ascii_lowercase();
+        self.cles.entry((ruche, chemin.clone())).or_default();
+        self.entiers
+            .insert((ruche, chemin, nom.to_ascii_lowercase()), valeur);
         self
     }
 
@@ -99,6 +127,22 @@ impl Registre for RegistreMemoire {
             return Err(ErreurRegistre::Illisible(chemin.to_owned()));
         }
         Ok(self.cles.get(&cle).cloned())
+    }
+
+    fn valeur_entier(
+        &self,
+        ruche: Ruche,
+        chemin: &str,
+        nom: &str,
+    ) -> Result<Option<u64>, ErreurRegistre> {
+        let chemin_min = chemin.to_ascii_lowercase();
+        if self.illisibles.contains(&(ruche, chemin_min.clone())) {
+            return Err(ErreurRegistre::Illisible(chemin.to_owned()));
+        }
+        Ok(self
+            .entiers
+            .get(&(ruche, chemin_min, nom.to_ascii_lowercase()))
+            .copied())
     }
 }
 
@@ -209,6 +253,29 @@ mod tests {
         assert_eq!(
             r.valeur_texte(Ruche::Machine, r"SOFTWARE\Policies\X", "1"),
             Ok(Some("abc;url".into()))
+        );
+    }
+
+    #[test]
+    fn registre_memoire_entiers() {
+        let r = RegistreMemoire::new()
+            .avec_entier(Ruche::Machine, r"SOFTWARE\X", "UBR", 4317)
+            .avec_cle_illisible(Ruche::Machine, r"SOFTWARE\Y");
+        assert_eq!(
+            r.valeur_entier(Ruche::Machine, r"software\x", "ubr"),
+            Ok(Some(4317))
+        );
+        assert_eq!(
+            r.valeur_entier(Ruche::Machine, r"SOFTWARE\X", "Autre"),
+            Ok(None)
+        );
+        assert_eq!(
+            r.valeurs_texte(Ruche::Machine, r"SOFTWARE\X"),
+            Ok(Some(vec![]))
+        );
+        assert!(
+            r.valeur_entier(Ruche::Machine, r"SOFTWARE\Y", "UBR")
+                .is_err()
         );
     }
 

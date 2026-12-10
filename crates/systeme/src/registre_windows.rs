@@ -6,20 +6,50 @@ use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ, RegType};
 
 pub struct RegistreWindows;
 
+/// Ouvre une clé en lecture seule ; `Ok(None)` si elle n'existe pas.
+fn ouvrir(ruche: Ruche, chemin: &str) -> Result<Option<RegKey>, ErreurRegistre> {
+    let racine = RegKey::predef(match ruche {
+        Ruche::Utilisateur => HKEY_CURRENT_USER,
+        Ruche::Machine => HKEY_LOCAL_MACHINE,
+    });
+    match racine.open_subkey_with_flags(chemin, KEY_READ) {
+        Ok(c) => Ok(Some(c)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(ErreurRegistre::Illisible(format!("{chemin} : {e}"))),
+    }
+}
+
 impl Registre for RegistreWindows {
+    fn valeur_entier(
+        &self,
+        ruche: Ruche,
+        chemin: &str,
+        nom: &str,
+    ) -> Result<Option<u64>, ErreurRegistre> {
+        let Some(cle) = ouvrir(ruche, chemin)? else {
+            return Ok(None);
+        };
+        let Ok(brute) = cle.get_raw_value(nom) else {
+            return Ok(None);
+        };
+        Ok(match brute.vtype {
+            RegType::REG_DWORD => <[u8; 4]>::try_from(&brute.bytes[..])
+                .ok()
+                .map(|o| u64::from(u32::from_le_bytes(o))),
+            RegType::REG_QWORD => <[u8; 8]>::try_from(&brute.bytes[..])
+                .ok()
+                .map(u64::from_le_bytes),
+            _ => None,
+        })
+    }
+
     fn valeurs_texte(
         &self,
         ruche: Ruche,
         chemin: &str,
     ) -> Result<Option<Vec<(String, String)>>, ErreurRegistre> {
-        let racine = RegKey::predef(match ruche {
-            Ruche::Utilisateur => HKEY_CURRENT_USER,
-            Ruche::Machine => HKEY_LOCAL_MACHINE,
-        });
-        let cle = match racine.open_subkey_with_flags(chemin, KEY_READ) {
-            Ok(c) => c,
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-            Err(e) => return Err(ErreurRegistre::Illisible(format!("{chemin} : {e}"))),
+        let Some(cle) = ouvrir(ruche, chemin)? else {
+            return Ok(None);
         };
         let mut valeurs = Vec::new();
         for entree in cle.enum_values() {

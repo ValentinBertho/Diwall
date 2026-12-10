@@ -48,13 +48,15 @@
     "nonEvalue": "Non évalué"
   },
   "module": {
-    "extensions": "Extensions de navigateur"
+    "extensions": "Extensions de navigateur",
+    "versionWindows": "Version de Windows"
   },
   "genre": {
     "navigateur": "Navigateur",
     "profilNavigateur": "Profil",
     "extensionChromium": "Extension",
-    "extensionFirefox": "Extension"
+    "extensionFirefox": "Extension",
+    "versionWindows": "Système"
   },
   "valeur": {
     "oui": "Oui",
@@ -69,7 +71,10 @@
     "dossierIllisible": "Un dossier n'a pas pu être parcouru",
     "inconnu": "Problème non bloquant",
     "manifestIntrouvable": "Les fichiers d'une extension sont introuvables ou illisibles",
-    "profilIntrouvable": "Un profil déclaré n'existe plus"
+    "profilIntrouvable": "Un profil déclaré n'existe plus",
+    "versionIntrouvable": "La version de Windows n'a pas pu être déterminée",
+    "systemeHorsPerimetre": "Windows Server n'est pas pris en charge par Diwall",
+    "versionHorsTable": "Cette version de Windows est plus récente que les dates de support connues de Diwall"
   },
   "erreur": {
     "analyseEnCours": "Une analyse est déjà en cours",
@@ -110,7 +115,18 @@
     "chemin": "Emplacement",
     "urlMiseAJour": "Adresse de mise à jour",
     "accesSitesRestreint": "Accès aux sites restreint",
-    "signature": "Signature Mozilla"
+    "signature": "Signature Mozilla",
+    "edition": "Édition",
+    "etatSupport": "Mises à jour de sécurité",
+    "produit": "Produit",
+    "familleEditions": "Calendrier de support",
+    "build": "Build",
+    "typeInstallation": "Type d'installation",
+    "finSupport": "Fin du support",
+    "finSupportApproximative": "Date de fin approximative",
+    "joursAvantFin": "Jours avant la fin du support",
+    "finEsu": "Fin des mises à jour étendues (ESU)",
+    "revisionTable": "Dates de support à jour au"
   },
   "code": {
     "etat": {
@@ -135,6 +151,50 @@
       "absente": "Non signée",
       "invalide": "Signature invalide",
       "inconnue": "Inconnue"
+    },
+    "etatSupport": {
+      "supporte": "Reçues",
+      "finProche90": "Fin dans moins de 3 mois",
+      "finProche30": "Fin dans moins d'un mois",
+      "expire": "Terminées",
+      "inconnu": "Inconnu",
+      "horsPerimetre": "Non évalué"
+    },
+    "produit": {
+      "windows10": "Windows 10",
+      "windows11": "Windows 11",
+      "ancien": "Ancienne version de Windows"
+    },
+    "familleEditions": {
+      "grandPublic": "Famille et Professionnel",
+      "entreprise": "Entreprise et Éducation",
+      "ltsc": "Entreprise LTSC",
+      "ltscIot": "IoT Entreprise LTSC",
+      "serveur": "Windows Server",
+      "inconnue": "Inconnu"
+    },
+    "edition": {
+      "Core": "Famille",
+      "CoreN": "Famille N",
+      "CoreSingleLanguage": "Famille unilingue",
+      "CoreCountrySpecific": "Famille (Chine)",
+      "Professional": "Professionnel",
+      "ProfessionalN": "Professionnel N",
+      "ProfessionalEducation": "Professionnel Éducation",
+      "ProfessionalWorkstation": "Professionnel pour les stations de travail",
+      "Enterprise": "Entreprise",
+      "EnterpriseN": "Entreprise N",
+      "Education": "Éducation",
+      "EducationN": "Éducation N",
+      "EnterpriseS": "Entreprise LTSC",
+      "EnterpriseSN": "Entreprise N LTSC",
+      "IoTEnterprise": "IoT Entreprise",
+      "IoTEnterpriseS": "IoT Entreprise LTSC",
+      "ServerRdsh": "Entreprise multisession"
+    },
+    "typeInstallation": {
+      "Client": "Poste de travail",
+      "Server": "Serveur"
     }
   },
   "resume": {
@@ -152,6 +212,33 @@
       "zero": "aucune extension",
       "one": "{n} extension",
       "other": "{n} extensions"
+    },
+    "versionWindows": {
+      "zero": "aucun système",
+      "one": "{n} système",
+      "other": "{n} systèmes"
+    }
+  },
+  "motif": {
+    "finSupportJ90": {
+      "texte": "Windows ne recevra plus de mises à jour de sécurité dans moins de 3 mois",
+      "etape1": "Ouvrez Paramètres, puis Windows Update, et installez la dernière version proposée"
+    },
+    "finSupportJ30": {
+      "texte": "Windows ne recevra plus de mises à jour de sécurité dans moins d'un mois",
+      "etape1": "Ouvrez Paramètres, puis Windows Update, et installez la dernière version proposée"
+    },
+    "supportExpire": {
+      "texte": "Cette version de Windows ne reçoit plus de mises à jour de sécurité",
+      "etape1": "Ouvrez Paramètres, puis Windows Update, et installez la dernière version proposée",
+      "etape2": "Si aucune version plus récente n'est proposée, votre PC ne peut peut-être pas l'installer : demandez conseil avant de continuer à l'utiliser sur Internet"
+    },
+    "esuAVerifier": {
+      "texte": "Votre PC reçoit peut-être encore des mises à jour de sécurité étendues (ESU). Diwall ne peut pas le vérifier",
+      "etape1": "Ouvrez Paramètres, puis Mise à jour et sécurité, puis Windows Update",
+      "etape2": "Si la page indique que votre PC est inscrit aux mises à jour de sécurité étendues, il reste protégé jusqu'à la date de fin indiquée ci-dessous",
+      "etape3": "Sinon, la page propose de vous inscrire tant que l'offre est ouverte",
+      "etape4": "Sur un PC d'entreprise, posez la question à votre service informatique"
     }
   }
 }

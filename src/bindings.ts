@@ -89,7 +89,11 @@ modules: string[]; analyseEnCours: boolean; dernierRapport: Rapport | null; estE
 /**
  * Nature d'un élément. Énumération fermée : l'interface traduit chaque valeur.
  */
-export type Genre = "navigateur" | "profilNavigateur" | "extensionChromium" | "extensionFirefox"
+export type Genre = "navigateur" | "profilNavigateur" | "extensionChromium" | "extensionFirefox" | 
+/**
+ * Système d'exploitation (édition, version, fin de support).
+ */
+"versionWindows"
 /**
  * Raison d'un verdict : un code stable (traduit par l'interface) et sa source.
  */

@@ -67,6 +67,8 @@ pub enum Genre {
     // Distinct d'`ExtensionChromium` : identifiants, boutique et réputation
     // (VIG-13) diffèrent. Commentaire simple pour ne pas polluer bindings.ts.
     ExtensionFirefox,
+    /// Système d'exploitation (édition, version, fin de support).
+    VersionWindows,
 }
 
 impl Genre {
@@ -76,6 +78,7 @@ impl Genre {
             Genre::ProfilNavigateur => "profil",
             Genre::ExtensionChromium => "ext.chromium",
             Genre::ExtensionFirefox => "ext.firefox",
+            Genre::VersionWindows => "windows",
         }
     }
 }
