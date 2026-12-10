@@ -21,7 +21,7 @@ const numero = (i: number) => String(i + 1).padStart(2, "0");
     <p class="chapeau">{{ t("accueil.explication") }}</p>
 
     <div class="action">
-      <button class="principal grand" type="button" autofocus @click="$emit('analyser')">
+      <button class="principal grand" type="button" @click="$emit('analyser')">
         {{ t("accueil.analyser") }} <span aria-hidden="true">→</span>
       </button>
       <span class="mono doux">

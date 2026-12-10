@@ -37,6 +37,7 @@ const PLANS = [
   } },
   { nom: "rien", scenario: "rien" },
   { nom: "premiere", scenario: "premiere" },
+  { nom: "non-evalue", scenario: "inventaire" },
 ];
 
 const navigateur = await chromium.launch();

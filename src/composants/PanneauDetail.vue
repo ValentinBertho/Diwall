@@ -93,7 +93,7 @@ onUnmounted(() => document.removeEventListener("keydown", clavier));
 </template>
 
 <style scoped>
-.voile { position: fixed; inset: 0; background: color-mix(in srgb, var(--encre) 28%, transparent); z-index: 10; }
+.voile { position: fixed; inset: 0; background: var(--voile); z-index: 10; }
 .panneau {
   position: absolute;
   top: 0;
@@ -109,6 +109,7 @@ onUnmounted(() => document.removeEventListener("keydown", clavier));
 @keyframes entree {
   from { transform: translateX(1.5rem); opacity: 0; }
 }
+.haut .surtitre { display: flex; gap: 0.6rem; align-items: baseline; }
 .haut { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--filet-fort); }
 h2 { font-size: 1.9rem; line-height: 1.1; margin-top: 1.25rem; }
 .ou { font-size: 0.8rem; color: var(--encre-3); margin-top: 0.4rem; }

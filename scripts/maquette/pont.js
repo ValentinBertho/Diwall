@@ -89,6 +89,9 @@
   ext("profil:firefox/default-release", "extensionFirefox", "uBlock0@raymondhill.net", "uBlock Origin", "1.62.0", { permissions: ["storage", "webRequest", "webRequestBlocking", "tabs"], hotes: ["<all_urls>"], mv: 2 });
   ext("profil:firefox/default-release", "extensionFirefox", "{446900e4-71c2-419f-a6a7-df9c091e268b}", "Bitwarden Password Manager", "2025.11.1", { permissions: ["storage", "tabs", "clipboardRead"], hotes: ["<all_urls>"] });
 
+  if (scenario === "inventaire") {
+    for (const e of elements) Object.assign(e, { verdict: "nonEvalue", motifs: [] });
+  }
   if (scenario === "rien") {
     const w = elements.find((e) => e.genre === "versionWindows");
     Object.assign(w, { libelle: "Windows 11 Professionnel 24H2", verdict: "ok", motifs: [] });
@@ -136,7 +139,7 @@
   };
 
   const suivi =
-    scenario === "premiere" ? { type: "premiereAnalyse" } : { type: "ecart", ecart };
+    scenario === "premiere" || scenario === "inventaire" ? { type: "premiereAnalyse" } : { type: "ecart", ecart };
 
   const dernierResultat = { rapport, suivi, avis: [] };
   const etat = {

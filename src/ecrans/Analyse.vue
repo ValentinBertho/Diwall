@@ -52,20 +52,21 @@ function libelle(e: EtatModule): string {
 .analyse { padding-top: clamp(2.5rem, 9vh, 6rem); }
 h1 { font-size: clamp(2.2rem, 4.5vw, 3.6rem); line-height: 1.05; margin: 1rem 0 2.5rem; }
 .points { color: var(--signal); }
-ol { list-style: none; padding: 0; margin: 0 0 2.5rem; border-top: 2px solid var(--filet-fort); }
+ol { list-style: none; padding: 0; margin: 0 0 2.5rem; }
 li {
   display: grid;
   grid-template-columns: 2.6rem 1fr auto;
   align-items: baseline;
   padding: 0.9rem 0 0;
-  border-bottom: 1px solid var(--filet);
 }
 .num { font-family: var(--mono); font-size: 0.8rem; color: var(--encre-3); }
 .nom { font-family: var(--titre); font-size: 1.3rem; }
 .etat { font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--encre-3); }
 .enCours .etat { color: var(--signal); }
 .fini .etat { color: var(--encre); }
-.jauge { grid-column: 1 / -1; height: 2px; margin-top: 0.9rem; overflow: hidden; }
+/* Le filet de chaque ligne sert de jauge : gris en attente, balayé pendant
+ * l'analyse, plein une fois le module terminé. */
+.jauge { grid-column: 1 / -1; height: 2px; margin-top: 0.9rem; overflow: hidden; background: var(--filet); }
 .jauge span { display: block; height: 100%; width: 0; background: var(--encre); }
 .enCours .jauge span { width: 35%; background: var(--signal); animation: balayage 1.4s ease-in-out infinite; }
 .fini .jauge span { width: 100%; }

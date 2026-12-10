@@ -9,7 +9,7 @@
   --papier-2: #e9e3d8; /* bandeaux, survol */
   --encre: #17140f;
   --encre-2: #4d473e; /* texte secondaire (≥ 7:1 sur papier) */
-  --encre-3: #6e675c; /* mentions, légendes (≥ 4.5:1) */
+  --encre-3: #655e52; /* mentions, légendes (≥ 4.5:1, même au survol) */
   --filet: #cbc3b4;
   --filet-fort: #17140f;
   --signal: #b5321a; /* À vérifier : vermillon (texte ≥ 5:1) */
@@ -17,6 +17,7 @@
   --grave: #7f160d; /* À retirer : rouge sang */
   --calme: #3d5a40; /* OK : vert de gris, discret */
   --focus: #b5321a;
+  --voile: rgb(23 20 15 / 0.32);
 
   --titre: "Fraunces", Georgia, "Times New Roman", serif;
   --texte: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
@@ -40,6 +41,7 @@
     --grave: #ff9d8a;
     --calme: #9cc09e;
     --focus: #ff7350;
+    --voile: rgb(0 0 0 / 0.62);
     color-scheme: dark;
   }
 }

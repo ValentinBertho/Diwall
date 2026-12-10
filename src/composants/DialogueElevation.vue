@@ -59,7 +59,7 @@ dialog {
   color: var(--encre);
   padding: 1.5rem 2rem 1.75rem;
 }
-dialog::backdrop { background: color-mix(in srgb, var(--encre) 30%, transparent); }
+dialog::backdrop { background: var(--voile); }
 h2 { font-size: 1.6rem; margin-bottom: 1rem; }
 p { margin: 0 0 0.8rem; color: var(--encre-2); }
 .boutons { display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem; }

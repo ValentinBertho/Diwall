@@ -73,7 +73,8 @@
       "aVerifier": "To check",
       "ok": "No remark",
       "nonEvalue": "Not assessed"
-    }
+    },
+    "pointsNonEvalues": "Diwall cannot assess these items yet: the inventory below lists them all"
   },
   "statut": {
     "complet": "Done",

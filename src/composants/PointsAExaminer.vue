@@ -7,7 +7,7 @@ import { t } from "../lib/i18n";
 import { phrasesCapacites } from "../lib/permissions";
 import { localisation } from "../lib/rapport";
 
-defineProps<{ points: Element[]; elements: Element[]; numero: string }>();
+defineProps<{ points: Element[]; elements: Element[]; numero: string; evalue: boolean }>();
 defineEmits<{ ouvrir: [e: Element, declencheur: HTMLElement] }>();
 
 const num = (i: number) => String(i + 1).padStart(2, "0");
@@ -22,7 +22,7 @@ const larges = (e: Element) => phrasesCapacites(e).filter((c) => c.large);
       <span class="compte">{{ points.length }}</span>
     </header>
 
-    <p v-if="points.length === 0" class="rien">{{ t("resultat.aucunPoint") }}</p>
+    <p v-if="points.length === 0" class="rien">{{ t(evalue ? "resultat.aucunPoint" : "resultat.pointsNonEvalues") }}</p>
 
     <ol v-else class="points">
       <li v-for="(e, i) in points" :key="e.cle">

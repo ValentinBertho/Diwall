@@ -72,9 +72,8 @@ h1 {
   line-height: 1;
   letter-spacing: -0.03em;
   margin-top: 1.75rem;
-  max-width: 16ch;
 }
-h1 em { font-style: italic; font-weight: 400; color: var(--encre-3); }
+h1 em { display: block; font-style: italic; font-weight: 400; color: var(--encre-3); }
 .marque {
   display: inline-block;
   width: 0.42em;

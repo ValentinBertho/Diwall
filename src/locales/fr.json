@@ -12,8 +12,8 @@
     "explication": "Diwall regarde vos navigateurs et leurs extensions, sans rien modifier.",
     "derniereAnalyse": "Dernière analyse : {quand}",
     "surtitre": "Vigie locale pour Windows",
-    "titre1": "Qu'est-ce qui a changé sur mon PC,",
-    "titre2": "et est-ce que c'est normal ?",
+    "titre1": "Qu’est-ce qui a changé sur mon PC,",
+    "titre2": "et est-ce que c’est normal ?",
     "ceQueRegarde": "Ce que Diwall examine",
     "garanties": "Ce que Diwall ne fait pas",
     "garantie1": "Ne modifie rien sur votre PC",
@@ -56,7 +56,7 @@
       "one": "{n} élément à retirer",
       "other": "{n} éléments à retirer"
     },
-    "titreRien": "Rien d'anormal",
+    "titreRien": "Rien d’anormal",
     "titreNonEvalue": "Inventaire établi",
     "surCePc": "sur ce PC.",
     "chapeauNonEvalue": "Diwall a recensé ce qui est installé, mais ne sait pas encore juger ces éléments",
@@ -73,7 +73,8 @@
       "aVerifier": "À vérifier",
       "ok": "Sans remarque",
       "nonEvalue": "Non évalués"
-    }
+    },
+    "pointsNonEvalues": "Diwall ne peut pas encore juger ces éléments : l’inventaire ci-dessous les liste tous"
   },
   "statut": {
     "complet": "Terminé",
