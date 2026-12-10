@@ -733,6 +733,7 @@ dependencies = [
 name = "diwall"
 version = "0.1.0"
 dependencies = [
+ "demarrage",
  "extensions",
  "log",
  "noyau",

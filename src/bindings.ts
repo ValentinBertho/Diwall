@@ -89,7 +89,20 @@ modules: string[]; analyseEnCours: boolean; dernierRapport: Rapport | null; estE
 /**
  * Nature d'un élément. Énumération fermée : l'interface traduit chaque valeur.
  */
-export type Genre = "navigateur" | "profilNavigateur" | "extensionChromium"
+export type Genre = "navigateur" | "profilNavigateur" | "extensionChromium" | 
+/**
+ * Emplacement d'où Windows lance des programmes (clé `Run`, dossier
+ * Démarrage, tâches planifiées) : conteneur.
+ */
+"emplacementDemarrage" | 
+/**
+ * Programme lancé à l'ouverture de session (clé `Run`, raccourci…).
+ */
+"entreeDemarrage" | 
+/**
+ * Tâche planifiée non Microsoft.
+ */
+"tachePlanifiee"
 /**
  * Raison d'un verdict : un code stable (traduit par l'interface) et sa source.
  */
