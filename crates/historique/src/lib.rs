@@ -125,6 +125,7 @@ enum Lecture {
     Absent,
 }
 
+#[derive(Debug, Clone)]
 pub struct Historique {
     store: Store,
     reglages: Reglages,
