@@ -50,14 +50,18 @@
   },
   "module": {
     "extensions": "Browser extensions",
-    "versionWindows": "Windows version"
+    "versionWindows": "Windows version",
+    "demarrage": "Startup and scheduled tasks"
   },
   "genre": {
     "navigateur": "Browser",
     "profilNavigateur": "Profile",
     "extensionChromium": "Extension",
     "extensionFirefox": "Extension",
-    "versionWindows": "System"
+    "versionWindows": "System",
+    "emplacementDemarrage": "Location",
+    "entreeDemarrage": "Startup",
+    "tachePlanifiee": "Task"
   },
   "valeur": {
     "oui": "Yes",
@@ -75,7 +79,8 @@
     "profilIntrouvable": "A declared profile no longer exists",
     "versionIntrouvable": "The Windows version could not be determined",
     "systemeHorsPerimetre": "Windows Server is not supported by Diwall",
-    "versionHorsTable": "This Windows version is newer than the support dates Diwall knows"
+    "versionHorsTable": "This Windows version is newer than the support dates Diwall knows",
+    "tachesIllisibles": "Some scheduled tasks can only be read with administrator rights"
   },
   "erreur": {
     "analyseEnCours": "A scan is already running",
@@ -116,7 +121,7 @@
     "chemin": "Location",
     "urlMiseAJour": "Update URL",
     "accesSitesRestreint": "Site access restricted",
-    "signature": "Mozilla signature",
+    "signature": "Signature",
     "edition": "Edition",
     "etatSupport": "Security updates",
     "produit": "Product",
@@ -127,7 +132,23 @@
     "finSupportApproximative": "Approximate end date",
     "joursAvantFin": "Days until end of support",
     "finEsu": "End of Extended Security Updates (ESU)",
-    "revisionTable": "Support dates as of"
+    "revisionTable": "Support dates as of",
+    "commande": "Command",
+    "cible": "File launched",
+    "editeur": "Publisher (signature)",
+    "declencheurs": "Triggers",
+    "programme": "Program",
+    "arguments": "Arguments",
+    "fichierPresent": "File present",
+    "editeurDeclare": "Declared publisher (unverified)",
+    "auteur": "Author",
+    "masquee": "Hidden",
+    "privilegesEleves": "Elevated rights",
+    "cheminTache": "Task path",
+    "autresActions": "Other actions",
+    "nature": "Type",
+    "tachesMicrosoftExclues": "Microsoft tasks skipped",
+    "tachesIllisibles": "Unreadable tasks"
   },
   "code": {
     "etat": {
@@ -151,7 +172,9 @@
       "mozilla": "Mozilla component",
       "absente": "Not signed",
       "invalide": "Invalid signature",
-      "inconnue": "Unknown"
+      "inconnue": "Unknown",
+      "valide": "Valid",
+      "nonSigne": "Not signed"
     },
     "etatSupport": {
       "supporte": "Received",
@@ -196,6 +219,22 @@
     "typeInstallation": {
       "Client": "Workstation",
       "Server": "Server"
+    },
+    "nature": {
+      "registre": "Registry key",
+      "dossier": "Startup folder",
+      "taches": "Scheduled tasks"
+    },
+    "declencheurs": {
+      "ouvertureSession": "Sign-in",
+      "demarrage": "Computer startup",
+      "horaire": "At a set time",
+      "calendrier": "Schedule",
+      "inactivite": "Computer idle",
+      "evenement": "System event",
+      "enregistrement": "Task creation",
+      "changementSession": "Session change",
+      "etatSysteme": "System state change"
     }
   },
   "resume": {
@@ -218,6 +257,21 @@
       "zero": "no system",
       "one": "{n} system",
       "other": "{n} systems"
+    },
+    "emplacementDemarrage": {
+      "zero": "no locations",
+      "one": "{n} location",
+      "other": "{n} locations"
+    },
+    "entreeDemarrage": {
+      "zero": "no startup programs",
+      "one": "{n} startup program",
+      "other": "{n} startup programs"
+    },
+    "tachePlanifiee": {
+      "zero": "no tasks",
+      "one": "{n} task",
+      "other": "{n} tasks"
     }
   },
   "motif": {
@@ -240,6 +294,18 @@
       "etape2": "If the page says your PC is enrolled in Extended Security Updates, it stays protected until the end date shown below",
       "etape3": "Otherwise, the page offers to enroll while the offer is open",
       "etape4": "On a work PC, ask your IT department"
+    },
+    "nonSigneDossierUtilisateur": {
+      "texte": "Unsigned program in your personal folders, where any software can install itself without permission"
+    },
+    "cheminTemporaire": {
+      "texte": "Launched from the temporary folder, which installed software normally never does"
+    },
+    "scriptInterprete": {
+      "texte": "Runs a script, a technique often used by malware"
+    },
+    "imitationWindows": {
+      "texte": "Uses the name of a Windows component without being one"
     }
   },
   "ecart": {

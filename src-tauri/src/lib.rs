@@ -3,7 +3,7 @@
 //! Rôle : brancher les modules d'analyse, exposer des commandes minces au
 //! front, publier l'avancement par événements, tenir le journal technique.
 //!
-//! Ce qu'elle ne fait PAS : aucune analyse elle-même (crates `noyau`,
+//! Ce qu'elle ne fait PAS : aucune analyse elle-même (crates `noyau`, `demarrage`,
 //! `extensions`) ni aucun appel Win32 (crate `systeme`). Aucun appel réseau.
 
 mod commandes;
@@ -25,6 +25,9 @@ pub fn modules() -> Vec<Box<dyn Module>> {
     vec![
         Box::new(version_windows::ModuleVersionWindows::default()),
         Box::new(extensions::ModuleExtensions),
+        Box::new(demarrage::ModuleDemarrage::new(
+            systeme::verificateur_systeme(),
+        )),
     ]
 }
 

@@ -17,12 +17,27 @@ pub mod dossiers;
 pub mod elevation;
 #[cfg(windows)]
 mod registre_windows;
+#[cfg(windows)]
+mod signature_windows;
 
 use std::sync::Arc;
 
+use noyau::{Environnement, Registre, Verificateur};
 #[cfg(not(windows))]
-use noyau::RegistreMemoire;
-use noyau::{Environnement, Registre};
+use noyau::{RegistreMemoire, VerificateurMemoire};
+
+/// Vérificateur de signature réel sous Windows (`WinVerifyTrust`, sans
+/// réseau) ; ailleurs, toutes les signatures sont « inconnues ».
+pub fn verificateur_systeme() -> Arc<dyn Verificateur> {
+    #[cfg(windows)]
+    {
+        Arc::new(signature_windows::VerificateurWindows)
+    }
+    #[cfg(not(windows))]
+    {
+        Arc::new(VerificateurMemoire::new())
+    }
+}
 
 /// Registre réel sous Windows, registre vide ailleurs (développement).
 pub fn registre_systeme() -> Arc<dyn Registre> {

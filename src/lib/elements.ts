@@ -15,7 +15,9 @@ export function texteValeur(v: Valeur, nom?: string): string {
     case "entier":
       return String(v.valeur);
     case "ensemble":
-      return v.valeur.length === 0 ? t("valeur.vide") : v.valeur.join(", ");
+      return v.valeur.length === 0
+        ? t("valeur.vide")
+        : v.valeur.map((x) => texteValeur({ type: "texte", valeur: x }, nom)).join(", ");
     case "inconnu":
       return t("valeur.inconnu");
   }
@@ -55,7 +57,15 @@ export function resume(elements: Element[]): string {
 
 /** Genres qui regroupent d'autres éléments : pas de verdict propre affiché
  * tant qu'il n'est pas évalué. */
-const CONTENEURS = new Set<Element["genre"]>(["navigateur", "profilNavigateur"]);
+const CONTENEURS = new Set<Element["genre"]>(["navigateur", "profilNavigateur", "emplacementDemarrage"]);
+
+/** Phrase expliquant un motif de verdict, avec sa source éventuelle
+ * (« … (powershell.exe) »). Code inconnu : le code lui-même. */
+export function texteMotif(m: Element["motifs"][number]): string {
+  const cle = `motif.${m.code}.texte`;
+  const texte = existe(cle) ? t(cle) : m.code;
+  return m.source ? `${texte} (${m.source})` : texte;
+}
 
 export function afficherVerdict(e: Element): boolean {
   return e.verdict !== "nonEvalue" || !CONTENEURS.has(e.genre);
@@ -79,10 +89,10 @@ export interface MotifAffiche {
 }
 
 export function motifsAffiches(e: Element): MotifAffiche[] {
-  return e.motifs.map(({ code }) => {
-    const base = `motif.${code}`;
+  return e.motifs.map((m) => {
+    const base = `motif.${m.code}`;
     const etapes: string[] = [];
     for (let i = 1; existe(`${base}.etape${i}`); i++) etapes.push(t(`${base}.etape${i}`));
-    return { texte: existe(`${base}.texte`) ? t(`${base}.texte`) : code, etapes };
+    return { texte: texteMotif(m), etapes };
   });
 }

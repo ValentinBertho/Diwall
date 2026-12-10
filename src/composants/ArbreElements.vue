@@ -68,5 +68,6 @@ summary { cursor: pointer; display: flex; gap: 0.6rem; align-items: baseline; pa
 .motifs p { margin: 0.15rem 0; }
 .motifs ol { margin: 0.15rem 0 0.4rem; padding-left: 1.25rem; color: var(--texte-doux); }
 dt { color: var(--texte-doux); }
+.motifs { margin: 0.25rem 0 0.25rem 1rem; padding-left: 1rem; color: var(--attention); font-size: 0.85rem; }
 dd { margin: 0; word-break: break-word; }
 </style>

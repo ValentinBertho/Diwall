@@ -154,3 +154,43 @@ trancher. La spec n'est pas modifiée ; ce fichier fait le lien.
 - **Nouveau motif affiché dans l'arbre** : les motifs (`motif.<code>.texte`,
   `etape1…`) sont désormais affichés sous le libellé ; les modules
   Extensions (VIG-13) pourront s'en servir.
+
+## Module Démarrage (VIG-20 à VIG-22)
+
+- **Tâches illisibles sans droits administrateur.** Les fichiers de
+  `System32\Tasks` sont lus directement (pas d'API COM `ITaskService`, qui
+  demanderait du COM en `unsafe` ou la crate `windows`, plus lourde). Sans
+  élévation, beaucoup de fichiers sont refusés : ils sont comptés
+  (`tachesIllisibles`) et signalés par un avertissement. Faut-il proposer
+  « Analyser aussi les tâches protégées » via l'élévation (VIG-4), ou passer
+  par `ITaskService`, qui voit les tâches de l'utilisateur sans droits ? À
+  mesurer sur de vrais postes.
+- **État « désactivé » dans le Gestionnaire des tâches.** Windows le stocke
+  dans `Explorer\StartupApproved\Run` (valeurs binaires). Le trait `Registre`
+  ne lit que du texte : une entrée désactivée par l'utilisateur apparaît donc
+  comme active. À ajouter (lecture binaire en lecture seule).
+- **Date d'apparition (DEM-03).** Le registre ne date pas les valeurs : la
+  date d'apparition viendra de l'historique (VIG-50/51, « vu pour la première
+  fois le … »). Non fait ici.
+- **Révocation non vérifiée.** La signature est vérifiée sans réseau
+  (aucun contrôle de révocation, récupération limitée au cache) : un
+  certificat révoqué depuis peut apparaître valide. Conforme à « aucun appel
+  réseau » ; à signaler dans la documentation utilisateur.
+- **`%TEMP%` même signé.** DEM-04 cite « chemin dans `%TEMP%` » à part ;
+  VIG-22 l'associe à « non signé ». On a suivi DEM-04 (motif même si signé :
+  un programme installé n'a pas de raison de démarrer depuis `%TEMP%`). À
+  confirmer.
+- **`%ProgramData%`** est inscriptible par tout utilisateur mais n'est pas un
+  « dossier utilisateur » au sens de la spec : un programme non signé qui y
+  est installé ne déclenche pas la règle. À trancher.
+- **Raccourcis sans chemin lisible** (cible désignée uniquement par une liste
+  d'identifiants du Shell, ex. applications du Store) : élément affiché avec
+  une cible inconnue et un avertissement `formatInattendu`.
+- **Vue 32 bits** : une entrée de `WOW6432Node` qui cite `System32` désigne en
+  réalité `SysWOW64` ; la signature est vérifiée sur le fichier de
+  `System32`. Écart sans conséquence pour les binaires Microsoft, à corriger
+  si besoin.
+- **Verdict sans motif** : `OK` seulement si tout fichier lancé est signé ;
+  sinon `Non évalué` (pas de base de réputation pour conclure).
+- **Rien n'a tourné sur un vrai Windows** : `WinVerifyTrust` (fichier et
+  catalogue), `CompanyName`, lecture réelle de `System32\Tasks`.

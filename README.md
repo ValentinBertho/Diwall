@@ -92,8 +92,10 @@ npm run test
 
 Les tests ne lisent jamais les vrais profils : le module Extensions est testé
 sur un faux poste (`crates/extensions/tests/fixtures/`, voir son README), avec
-un registre simulé. Un test vérifie que le scan ne crée ni ne modifie aucun
-fichier.
+un registre simulé. Le module Démarrage l'est sur un poste construit par le
+test lui-même (`crates/demarrage/tests/poste.rs` : raccourcis et tâches
+générés, registre et signatures simulés). Pour chacun, un test vérifie que le
+scan ne crée ni ne modifie aucun fichier.
 
 ## Architecture
 
@@ -103,6 +105,7 @@ crates/systeme      registre en lecture, dossiers connus, élévation à la dema
 crates/store        E/S confinées au dossier de données, écriture atomique
 crates/historique   historique des analyses (JSON) et calcul des écarts (VIG-50, VIG-51)
 crates/extensions   navigateurs, profils, extensions Chromium (VIG-10, VIG-11)
+crates/demarrage    clés Run/RunOnce, dossiers Démarrage, tâches planifiées, règles de suspicion (VIG-20 à 22)
 src-tauri           application Tauri : commandes, événements, journal (VIG-2)
 src                 interface Vue en français (anglais tenu à jour)
 ```
@@ -115,6 +118,7 @@ Mesurées le 10/12/2026.
 |---|---|---|
 | Taille de l'exe Windows (livrable) | **6,32 Mio** (6 623 232 octets) | cible `x86_64-pc-windows-msvc`, job `windows` de la CI, release (`opt-level = "s"`, LTO, symboles retirés). N'importe que des DLL du système (CRT liée statiquement, loader WebView2 statique). Cible : < 15 Mo |
 | Taille de l'exe Windows (gnu, contrôle) | 4,44 Mio (4 655 104 octets) | cible `x86_64-pc-windows-gnu` depuis Linux ; non portable (dépend de `WebView2Loader.dll`) |
+| Effet du module Démarrage | + 88 Kio (4 744 704 octets en gnu) | aucune nouvelle crate (parseurs `.lnk` et XML écrits à la main) ; l'exe MSVC devrait passer d'environ 6,32 à 6,4 Mio, à confirmer par la CI |
 | Taille de l'exe Linux | 4,62 Mio | même profil release |
 | Durée du scan, faux poste de test | 1 à 4 ms | 3 navigateurs, 7 profils, 13 extensions |
 | Durée du scan, poste synthétique | 27 ms (600 extensions), 83 ms (3 000 extensions) | `cargo run --release -p extensions --example mesure_scan -- 5 40` puis `-- 10 100`, conteneur Linux, cache disque chaud |

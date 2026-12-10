@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Element } from "../bindings";
-import { afficherVerdict, attributsOrdonnes, enfants, motifsAffiches, nombreDescendants, resume, texteValeur } from "./elements";
+import { afficherVerdict, attributsOrdonnes, enfants, motifsAffiches, nombreDescendants, resume, texteMotif, texteValeur } from "./elements";
 
 function el(cle: string, libelle: string, parent: string | null = null): Element {
   return { cle, genre: "navigateur", parent, libelle, attributs: {}, attributsSuivis: [], verdict: "nonEvalue", motifs: [] };
@@ -26,6 +26,21 @@ describe("elements", () => {
     expect(texteValeur({ type: "texte", valeur: "desactivee" }, "etat")).toBe("Désactivée");
     expect(texteValeur({ type: "texte", valeur: "modeDeveloppeur" }, "source")).toBe("Mode développeur");
     expect(texteValeur({ type: "texte", valeur: "desactivee" }, "version")).toBe("desactivee");
+    expect(texteValeur({ type: "ensemble", valeur: ["ouvertureSession", "autre"] }, "declencheurs")).toBe(
+      "Ouverture de session, autre",
+    );
+  });
+
+  it("motifs traduits avec leur source", () => {
+    expect(texteMotif({ code: "scriptInterprete", source: "powershell.exe" })).toBe(
+      "Lance un script, une technique fréquente des logiciels malveillants (powershell.exe)",
+    );
+    expect(texteMotif({ code: "inconnu.x", source: null })).toBe("inconnu.x");
+  });
+
+  it("conteneurs du démarrage sans verdict propre", () => {
+    expect(afficherVerdict({ ...el("emplacement:taches", "Tâches"), genre: "emplacementDemarrage" })).toBe(false);
+    expect(afficherVerdict({ ...el("tache:a", "A"), genre: "tachePlanifiee" })).toBe(true);
   });
 
   it("pas de verdict « non évalué » sur un conteneur", () => {

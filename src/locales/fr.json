@@ -50,14 +50,18 @@
   },
   "module": {
     "extensions": "Extensions de navigateur",
-    "versionWindows": "Version de Windows"
+    "versionWindows": "Version de Windows",
+    "demarrage": "Démarrage et tâches planifiées"
   },
   "genre": {
     "navigateur": "Navigateur",
     "profilNavigateur": "Profil",
     "extensionChromium": "Extension",
     "extensionFirefox": "Extension",
-    "versionWindows": "Système"
+    "versionWindows": "Système",
+    "emplacementDemarrage": "Emplacement",
+    "entreeDemarrage": "Démarrage",
+    "tachePlanifiee": "Tâche"
   },
   "valeur": {
     "oui": "Oui",
@@ -75,7 +79,8 @@
     "profilIntrouvable": "Un profil déclaré n'existe plus",
     "versionIntrouvable": "La version de Windows n'a pas pu être déterminée",
     "systemeHorsPerimetre": "Windows Server n'est pas pris en charge par Diwall",
-    "versionHorsTable": "Cette version de Windows est plus récente que les dates de support connues de Diwall"
+    "versionHorsTable": "Cette version de Windows est plus récente que les dates de support connues de Diwall",
+    "tachesIllisibles": "Certaines tâches planifiées ne sont lisibles qu'avec les droits administrateur"
   },
   "erreur": {
     "analyseEnCours": "Une analyse est déjà en cours",
@@ -116,7 +121,7 @@
     "chemin": "Emplacement",
     "urlMiseAJour": "Adresse de mise à jour",
     "accesSitesRestreint": "Accès aux sites restreint",
-    "signature": "Signature Mozilla",
+    "signature": "Signature",
     "edition": "Édition",
     "etatSupport": "Mises à jour de sécurité",
     "produit": "Produit",
@@ -127,7 +132,23 @@
     "finSupportApproximative": "Date de fin approximative",
     "joursAvantFin": "Jours avant la fin du support",
     "finEsu": "Fin des mises à jour étendues (ESU)",
-    "revisionTable": "Dates de support à jour au"
+    "revisionTable": "Dates de support à jour au",
+    "commande": "Commande",
+    "cible": "Fichier lancé",
+    "editeur": "Éditeur (signature)",
+    "declencheurs": "Déclencheurs",
+    "programme": "Programme",
+    "arguments": "Arguments",
+    "fichierPresent": "Fichier présent",
+    "editeurDeclare": "Éditeur déclaré (non vérifié)",
+    "auteur": "Auteur",
+    "masquee": "Masquée",
+    "privilegesEleves": "Droits élevés",
+    "cheminTache": "Chemin de la tâche",
+    "autresActions": "Autres actions",
+    "nature": "Type",
+    "tachesMicrosoftExclues": "Tâches Microsoft ignorées",
+    "tachesIllisibles": "Tâches illisibles"
   },
   "code": {
     "etat": {
@@ -151,7 +172,9 @@
       "mozilla": "Composant de Mozilla",
       "absente": "Non signée",
       "invalide": "Signature invalide",
-      "inconnue": "Inconnue"
+      "inconnue": "Inconnue",
+      "valide": "Valide",
+      "nonSigne": "Non signé"
     },
     "etatSupport": {
       "supporte": "Reçues",
@@ -196,6 +219,22 @@
     "typeInstallation": {
       "Client": "Poste de travail",
       "Server": "Serveur"
+    },
+    "nature": {
+      "registre": "Clé du registre",
+      "dossier": "Dossier Démarrage",
+      "taches": "Tâches planifiées"
+    },
+    "declencheurs": {
+      "ouvertureSession": "Ouverture de session",
+      "demarrage": "Démarrage de l'ordinateur",
+      "horaire": "À une heure donnée",
+      "calendrier": "Planification",
+      "inactivite": "Ordinateur inactif",
+      "evenement": "Événement système",
+      "enregistrement": "Création de la tâche",
+      "changementSession": "Changement de session",
+      "etatSysteme": "Changement d'état du système"
     }
   },
   "resume": {
@@ -218,6 +257,21 @@
       "zero": "aucun système",
       "one": "{n} système",
       "other": "{n} systèmes"
+    },
+    "emplacementDemarrage": {
+      "zero": "aucun emplacement",
+      "one": "{n} emplacement",
+      "other": "{n} emplacements"
+    },
+    "entreeDemarrage": {
+      "zero": "aucun programme au démarrage",
+      "one": "{n} programme au démarrage",
+      "other": "{n} programmes au démarrage"
+    },
+    "tachePlanifiee": {
+      "zero": "aucune tâche",
+      "one": "{n} tâche",
+      "other": "{n} tâches"
     }
   },
   "motif": {
@@ -240,6 +294,18 @@
       "etape2": "Si la page indique que votre PC est inscrit aux mises à jour de sécurité étendues, il reste protégé jusqu'à la date de fin indiquée ci-dessous",
       "etape3": "Sinon, la page propose de vous inscrire tant que l'offre est ouverte",
       "etape4": "Sur un PC d'entreprise, posez la question à votre service informatique"
+    },
+    "nonSigneDossierUtilisateur": {
+      "texte": "Programme non signé installé dans vos dossiers personnels, là où n'importe quel logiciel peut s'installer sans autorisation"
+    },
+    "cheminTemporaire": {
+      "texte": "Lancé depuis le dossier temporaire, ce que ne fait normalement aucun logiciel installé"
+    },
+    "scriptInterprete": {
+      "texte": "Lance un script, une technique fréquente des logiciels malveillants"
+    },
+    "imitationWindows": {
+      "texte": "Porte le nom d'un composant de Windows sans en être un"
     }
   },
   "ecart": {

@@ -69,6 +69,13 @@ pub enum Genre {
     ExtensionFirefox,
     /// Système d'exploitation (édition, version, fin de support).
     VersionWindows,
+    /// Emplacement d'où Windows lance des programmes (clé `Run`, dossier
+    /// Démarrage, tâches planifiées) : conteneur.
+    EmplacementDemarrage,
+    /// Programme lancé à l'ouverture de session (clé `Run`, raccourci…).
+    EntreeDemarrage,
+    /// Tâche planifiée non Microsoft.
+    TachePlanifiee,
 }
 
 impl Genre {
@@ -79,6 +86,9 @@ impl Genre {
             Genre::ExtensionChromium => "ext.chromium",
             Genre::ExtensionFirefox => "ext.firefox",
             Genre::VersionWindows => "windows",
+            Genre::EmplacementDemarrage => "emplacement",
+            Genre::EntreeDemarrage => "demarrage",
+            Genre::TachePlanifiee => "tache",
         }
     }
 }

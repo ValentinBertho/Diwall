@@ -6,7 +6,7 @@ use std::ffi::OsString;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use noyau::{Environnement, Registre};
+use noyau::{DossiersSysteme, Environnement, Registre};
 
 /// Variable de développement : fait pointer tous les dossiers connus vers une
 /// racine de fixtures (`<racine>/LocalAppData`, `<racine>/AppData`). Lue
@@ -32,6 +32,15 @@ pub fn environnement_depuis(
         local_app_data: chemin_absolu(getenv("LOCALAPPDATA")),
         app_data: chemin_absolu(getenv("APPDATA")),
         profil_utilisateur: chemin_absolu(getenv("USERPROFILE")),
+        systeme: DossiersSysteme {
+            windows: chemin_absolu(getenv("SystemRoot"))
+                .or_else(|| chemin_absolu(getenv("windir"))),
+            program_data: chemin_absolu(getenv("ProgramData")),
+            program_files: chemin_absolu(getenv("ProgramW6432"))
+                .or_else(|| chemin_absolu(getenv("ProgramFiles"))),
+            program_files_x86: chemin_absolu(getenv("ProgramFiles(x86)")),
+            temp: chemin_absolu(getenv("TEMP")).or_else(|| chemin_absolu(getenv("TMP"))),
+        },
         registre,
     }
 }
@@ -79,6 +88,22 @@ mod tests {
         let e = env(&[("LOCALAPPDATA", &local), ("USERPROFILE", &profil)]);
         assert_eq!(e.local_app_data, Some(PathBuf::from(&local)));
         assert_eq!(e.profil_utilisateur, Some(PathBuf::from(&profil)));
+    }
+
+    #[test]
+    fn dossiers_de_la_machine() {
+        let (win, pf64, pf, tmp) = (abs("/w"), abs("/pf64"), abs("/pf"), abs("/t"));
+        let e = env(&[
+            ("windir", &win),
+            ("ProgramW6432", &pf64),
+            ("ProgramFiles", &pf),
+            ("TMP", &tmp),
+        ]);
+        assert_eq!(e.systeme.windows, Some(PathBuf::from(&win)));
+        // Processus 32 bits : ProgramFiles pointe vers (x86), ProgramW6432 non.
+        assert_eq!(e.systeme.program_files, Some(PathBuf::from(&pf64)));
+        assert_eq!(e.systeme.temp, Some(PathBuf::from(&tmp)));
+        assert!(e.systeme.program_data.is_none());
     }
 
     #[test]

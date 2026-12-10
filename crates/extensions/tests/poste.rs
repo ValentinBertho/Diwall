@@ -311,6 +311,7 @@ fn vig10_poste_sans_navigateur_ni_erreur() {
         local_app_data: None,
         app_data: None,
         profil_utilisateur: None,
+        systeme: Default::default(),
         registre: Arc::new(RegistreMemoire::new()),
     };
     let s = analyser(env, Annulation::new());
