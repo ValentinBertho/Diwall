@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Aiguillage des écrans selon l'état renvoyé par `commands.etat()`.
 import { onMounted, ref } from "vue";
-import { commands, type EtatApp, type Rapport } from "./bindings";
+import { commands, type EtatApp, type ResultatAnalyse } from "./bindings";
 import { t } from "./lib/i18n";
 import Accueil from "./ecrans/Accueil.vue";
 import Analyse from "./ecrans/Analyse.vue";
@@ -12,15 +12,15 @@ type Ecran = "chargement" | "accueil" | "analyse" | "resultat";
 
 const ecran = ref<Ecran>("chargement");
 const etat = ref<EtatApp | null>(null);
-const rapport = ref<Rapport | null>(null);
+const resultat = ref<ResultatAnalyse | null>(null);
 const erreur = ref<string | null>(null);
 const dialogueElevation = ref(false);
 
 async function recharger() {
   etat.value = await commands.etat();
-  rapport.value = etat.value.dernierRapport;
+  resultat.value = etat.value.dernierResultat;
   if (etat.value.analyseEnCours) ecran.value = "analyse";
-  else ecran.value = rapport.value ? "resultat" : "accueil";
+  else ecran.value = resultat.value ? "resultat" : "accueil";
 }
 
 async function analyser() {
@@ -28,7 +28,7 @@ async function analyser() {
   ecran.value = "analyse";
   const r = await commands.analyser();
   if (r.status === "ok") {
-    rapport.value = r.data;
+    resultat.value = r.data;
     ecran.value = "resultat";
   } else {
     erreur.value = t(`erreur.${r.error.code}`);
@@ -48,9 +48,13 @@ onMounted(recharger);
 
     <main>
       <p v-if="erreur" class="erreur" role="alert">{{ erreur }}</p>
-      <Accueil v-if="ecran === 'accueil'" @analyser="analyser" />
+      <Accueil
+        v-if="ecran === 'accueil'"
+        :derniere-analyse-ms="etat?.historique?.derniereUnixMs ?? null"
+        @analyser="analyser"
+      />
       <Analyse v-else-if="ecran === 'analyse' && etat" :modules="etat.modules" />
-      <Resultat v-else-if="ecran === 'resultat' && rapport" :rapport="rapport" @relancer="analyser" />
+      <Resultat v-else-if="ecran === 'resultat' && resultat" :resultat="resultat" @relancer="analyser" />
     </main>
 
     <footer class="doux">

@@ -7,7 +7,8 @@
   },
   "accueil": {
     "analyser": "Scan",
-    "explication": "Diwall looks at your browsers and their extensions without changing anything."
+    "explication": "Diwall looks at your browsers and their extensions without changing anything.",
+    "derniereAnalyse": "Last scan: {quand}"
   },
   "analyse": {
     "titre": "Scanning",
@@ -143,6 +144,53 @@
       "zero": "no extensions",
       "one": "{n} extension",
       "other": "{n} extensions"
+    }
+  },
+  "ecart": {
+    "titre": "Since your last scan ({quand})",
+    "aujourdhui": "today",
+    "hier": "yesterday",
+    "ilYaJours": {
+      "one": "{n} day ago",
+      "other": "{n} days ago"
+    },
+    "rienDeNouveau": "Nothing new, everything is as it was last time",
+    "nombre": {
+      "one": "{n} change",
+      "other": "{n} changes"
+    },
+    "disparus": {
+      "one": "{n} item gone (for information)",
+      "other": "{n} items gone (for information)"
+    },
+    "incertain": "maybe just not read this time (incomplete scan)",
+    "nature": {
+      "ajout": "New",
+      "modification": "Changed",
+      "nouvellementSignale": "Flagged",
+      "suppression": "Gone"
+    },
+    "nonCompare": {
+      "echecActuel": "{module}: not compared, this part could not be scanned",
+      "echecPrecedent": "{module}: not compared, this part could not be scanned last time",
+      "nouveauModule": "{module}: scanned for the first time, it will be the reference",
+      "moduleRetire": "{module}: no longer scanned by this version"
+    },
+    "premiereAnalyse": {
+      "titre": "First scan",
+      "texte": "This scan is the reference. Next time, Diwall will show you what changed since"
+    },
+    "nonEnregistree": {
+      "titre": "Scan cancelled",
+      "texte": "It was not saved and is not used for comparison"
+    },
+    "indisponible": {
+      "titre": "History unavailable",
+      "texte": "This scan could not be saved: comparing with the previous one is not possible this time"
+    },
+    "avis": {
+      "misDeCote": "An unreadable previous scan was set aside, not deleted",
+      "formatPlusRecent": "A scan made by a newer version of Diwall was ignored, not deleted"
     }
   }
 }

@@ -41,11 +41,6 @@ const niveau = computed(() => enfants(props.elements, props.parent));
 summary { cursor: pointer; display: flex; gap: 0.6rem; align-items: baseline; padding: 0.15rem 0; }
 .genre { font-size: 0.8rem; min-width: 5.5rem; }
 .libelle { font-weight: 600; flex: 1; }
-.verdict { font-size: 0.8rem; border-radius: 999px; padding: 0 0.5rem; border: 1px solid currentColor; }
-.verdict.ok { color: var(--ok); }
-.verdict.aVerifier { color: var(--attention); }
-.verdict.aRetirer { color: var(--danger); }
-.verdict.nonEvalue { color: var(--neutre); }
 .attributs {
   display: grid;
   grid-template-columns: max-content 1fr;

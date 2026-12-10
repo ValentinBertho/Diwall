@@ -7,7 +7,8 @@
   },
   "accueil": {
     "analyser": "Analyser",
-    "explication": "Diwall regarde vos navigateurs et leurs extensions, sans rien modifier."
+    "explication": "Diwall regarde vos navigateurs et leurs extensions, sans rien modifier.",
+    "derniereAnalyse": "Dernière analyse : {quand}"
   },
   "analyse": {
     "titre": "Analyse en cours",
@@ -143,6 +144,53 @@
       "zero": "aucune extension",
       "one": "{n} extension",
       "other": "{n} extensions"
+    }
+  },
+  "ecart": {
+    "titre": "Depuis votre dernière analyse ({quand})",
+    "aujourdhui": "aujourd'hui",
+    "hier": "hier",
+    "ilYaJours": {
+      "one": "il y a {n} jour",
+      "other": "il y a {n} jours"
+    },
+    "rienDeNouveau": "Rien de nouveau, tout est comme la dernière fois",
+    "nombre": {
+      "one": "{n} changement",
+      "other": "{n} changements"
+    },
+    "disparus": {
+      "one": "{n} élément disparu (pour information)",
+      "other": "{n} éléments disparus (pour information)"
+    },
+    "incertain": "peut-être seulement non lu cette fois (analyse incomplète)",
+    "nature": {
+      "ajout": "Nouveau",
+      "modification": "Modifié",
+      "nouvellementSignale": "Signalé",
+      "suppression": "Disparu"
+    },
+    "nonCompare": {
+      "echecActuel": "{module} : pas de comparaison, cette partie n'a pas pu être analysée",
+      "echecPrecedent": "{module} : pas de comparaison, cette partie n'avait pas pu être analysée la dernière fois",
+      "nouveauModule": "{module} : analysé pour la première fois, il servira de référence",
+      "moduleRetire": "{module} : n'est plus analysé par cette version"
+    },
+    "premiereAnalyse": {
+      "titre": "Première analyse",
+      "texte": "Cette analyse sert de référence. La prochaine fois, Diwall vous montrera ce qui a changé depuis"
+    },
+    "nonEnregistree": {
+      "titre": "Analyse annulée",
+      "texte": "Elle n'a pas été enregistrée et ne sert pas de comparaison"
+    },
+    "indisponible": {
+      "titre": "Historique indisponible",
+      "texte": "Cette analyse n'a pas pu être enregistrée : la comparaison avec la précédente est impossible cette fois"
+    },
+    "avis": {
+      "misDeCote": "Une analyse précédente illisible a été mise de côté, sans être effacée",
+      "formatPlusRecent": "Une analyse faite par une version plus récente de Diwall a été ignorée, sans être effacée"
     }
   }
 }
