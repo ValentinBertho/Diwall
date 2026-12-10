@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { elementsDeSection } from "./sections";
+import { basculerTri, colonnes, filtrer, FILTRE_VIDE, origines, texteAttribut, trier, TRI_DEFAUT, type Filtre } from "./tableau";
+import { elements } from "./fixtures.test-utils";
+
+const ext = elementsDeSection(elements, "extensions");
+const cols = colonnes("extensions");
+const cles = (l: { cle: string }[]) => l.map((e) => e.cle);
+
+describe("tableau", () => {
+  it("tri par défaut : gravité décroissante, « non évalué » après « OK », puis nom", () => {
+    expect(cles(trier(ext, cols, TRI_DEFAUT, elements))).toEqual(["e:3", "e:2", "e:1", "e:4"]);
+  });
+
+  it("tri par nom (accents ignorés) et par version (ordre numérique)", () => {
+    expect(cles(trier(ext, cols, { colonne: "nom", sens: "asc" }, elements))).toEqual(["e:2", "e:3", "e:4", "e:1"]);
+    expect(cles(trier(ext, cols, { colonne: "version", sens: "asc" }, elements))).toEqual(["e:3", "e:4", "e:2", "e:1"]);
+    expect(cles(trier(ext, cols, { colonne: "version", sens: "desc" }, elements))).toEqual(["e:1", "e:2", "e:4", "e:3"]);
+  });
+
+  it("bascule du tri : même colonne inverse, statut décroissant d'abord", () => {
+    expect(basculerTri({ colonne: "nom", sens: "asc" }, "nom")).toEqual({ colonne: "nom", sens: "desc" });
+    expect(basculerTri({ colonne: "nom", sens: "asc" }, "statut")).toEqual({ colonne: "statut", sens: "desc" });
+    expect(basculerTri(TRI_DEFAUT, "version")).toEqual({ colonne: "version", sens: "asc" });
+  });
+
+  it("filtres : statut, emplacement, texte (accents, casse, identifiant, colonnes)", () => {
+    const f = (x: Partial<Filtre>) => cles(filtrer(ext, { ...FILTRE_VIDE, ...x }, cols, elements));
+    expect(f({ statut: "attention" })).toEqual(["e:2", "e:3"]);
+    expect(f({ statut: "nonEvalue" })).toEqual(["e:4"]);
+    expect(f({ origine: "n:firefox" })).toEqual(["e:4"]);
+    expect(f({ origine: "p:anne", statut: "ok" })).toEqual(["e:1"]);
+    expect(f({ texte: "elan" })).toEqual(["e:3"]);
+    expect(f({ texte: "OBMC" })).toEqual(["e:2"]);
+    expect(f({ texte: "boutique" })).toEqual(["e:1"]);
+  });
+
+  it("emplacements proposés : chemins complets, dans l'ordre alphabétique", () => {
+    expect(origines(ext, elements).map((o) => [o.libelle, o.profondeur])).toEqual([
+      ["Firefox", 0],
+      ["Firefox · default", 1],
+      ["Google Chrome", 0],
+      ["Google Chrome · Anne", 1],
+    ]);
+  });
+
+  it("colonnes du démarrage : éditeur vérifié, sinon état de la signature", () => {
+    const editeur = colonnes("demarrage").find((c) => c.id === "editeur")!;
+    const d = elementsDeSection(elements, "demarrage");
+    expect(d.map((e) => editeur.valeur(e, elements))).toEqual(["Microsoft Corporation", "Non signé", ""]);
+  });
+
+  it("attribut absent ou inconnu : chaîne vide", () => {
+    expect(texteAttribut(elements[0]!, "absent")).toBe("");
+    expect(texteAttribut({ ...elements[0]!, attributs: { x: { type: "inconnu" } } }, "x")).toBe("");
+  });
+});

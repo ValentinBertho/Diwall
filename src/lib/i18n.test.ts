@@ -8,9 +8,9 @@ describe("i18n", () => {
 
   it("remplace les paramètres et gère les pluriels", () => {
     definirLangue("fr");
-    expect(t("resultat.elements", { n: 0 })).toBe("Aucun élément");
-    expect(t("resultat.elements", { n: 1 })).toBe("1 élément");
-    expect(t("resultat.elements", { n: 3 })).toBe("3 éléments");
+    expect(t("liste.resultats", { n: 0 })).toBe("Aucun élément");
+    expect(t("liste.resultats", { n: 1 })).toBe("1 élément");
+    expect(t("liste.resultats", { n: 3 })).toBe("3 éléments");
   });
 
   it("se replie sur la clé si elle n'existe pas", () => {

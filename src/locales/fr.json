@@ -3,78 +3,168 @@
     "nom": "Diwall",
     "promesse": "Qu'est-ce qui a changé sur mon PC, et est-ce que c'est normal ?",
     "version": "Version {v}",
-    "localUniquement": "Analyse 100 % locale : rien ne quitte votre ordinateur.",
-    "sousTitre": "Rapport local",
-    "localCourt": "100 % local · rien ne quitte ce PC"
+    "local": "Analyse locale, aucune donnée ne quitte ce PC",
+    "lectureSeule": "Lecture seule"
   },
-  "accueil": {
-    "analyser": "Lancer l'analyse",
-    "explication": "Diwall regarde vos navigateurs et leurs extensions, sans rien modifier.",
-    "derniereAnalyse": "Dernière analyse : {quand}",
-    "surtitre": "Vigie locale pour Windows",
-    "titre1": "Qu’est-ce qui a changé sur mon PC,",
-    "titre2": "et est-ce que c’est normal ?",
-    "ceQueRegarde": "Ce que Diwall examine",
-    "garanties": "Ce que Diwall ne fait pas",
-    "garantie1": "Ne modifie rien sur votre PC",
-    "garantie2": "N'envoie rien sur Internet",
-    "garantie3": "Ne s'installe pas",
-    "jamais": "Aucune analyse pour l'instant"
+  "barre": {
+    "analyser": "Analyser",
+    "analyseEnCours": "Analyse en cours",
+    "derniere": "Dernière analyse : {quand} · {duree}",
+    "aucune": "Aucune analyse",
+    "options": "Plus d'options",
+    "elevation": "Tester l'accès administrateur"
   },
-  "analyse": {
-    "titre": "Analyse en cours",
-    "annuler": "Annuler",
-    "enCours": "En cours",
-    "termine": "Terminé",
-    "attente": "En attente",
-    "aucunModule": "Aucun module d'analyse n'est encore disponible",
-    "sousTitre": "Lecture seule : Diwall ne modifie rien pendant l'analyse"
+  "vue": {
+    "navigation": "Navigation",
+    "apercu": "Vue d'ensemble",
+    "changements": "Changements"
   },
-  "resultat": {
-    "titre": "Résultat de l'analyse",
-    "realiseeLe": "Analyse du {date}, en {duree}",
-    "relancer": "Relancer l'analyse",
-    "inventaire": "Inventaire détaillé",
+  "section": {
+    "extensions": "Extensions",
+    "demarrage": "Démarrage",
+    "systeme": "Système",
+    "autres": "Autres"
+  },
+  "sectionDescription": {
+    "extensions": "Extensions des navigateurs Chrome, Edge, Brave et Firefox",
+    "demarrage": "Programmes lancés à l'ouverture de session et tâches planifiées",
+    "systeme": "Version de Windows et fin du support",
+    "autres": "Autres éléments analysés"
+  },
+  "apercu": {
+    "etatAttention": {
+      "one": "{n} élément à vérifier",
+      "other": "{n} éléments à vérifier"
+    },
+    "etatRetirer": {
+      "one": "{n} élément à retirer",
+      "other": "{n} éléments à retirer"
+    },
+    "etatOk": "Aucun problème détecté",
+    "etatNonEvalue": "Inventaire terminé",
+    "detailNonEvalue": "Les éléments trouvés n'ont pas encore de règle d'évaluation",
+    "detail": "Analyse du {date} · {duree} · {elements}",
     "elements": {
-      "zero": "Aucun élément",
+      "zero": "aucun élément",
       "one": "{n} élément",
       "other": "{n} éléments"
     },
+    "aVerifier": {
+      "one": "{n} à vérifier",
+      "other": "{n} à vérifier"
+    },
+    "aucunProbleme": "Aucun problème",
+    "nonEvalues": {
+      "one": "{n} non évalué",
+      "other": "{n} non évalués"
+    },
+    "aExaminer": "Éléments à vérifier",
+    "aucunAExaminer": "Aucun élément ne demande votre attention",
+    "changements": "Changements depuis la dernière analyse",
+    "voirChangements": "Afficher tous les changements",
+    "journal": "Détails de l'analyse",
+    "colonneModule": "Module",
+    "colonneEtat": "État",
+    "colonneElements": "Éléments",
+    "colonneDuree": "Durée",
+    "colonneAvertissements": "Avertissements",
     "avertissements": {
       "zero": "Aucun avertissement",
       "one": "{n} avertissement",
       "other": "{n} avertissements"
+    }
+  },
+  "colonne": {
+    "statut": "Statut",
+    "nom": "Nom",
+    "ou": "Emplacement",
+    "navigateurProfil": "Navigateur · profil",
+    "emplacement": "Emplacement",
+    "source": "Source",
+    "version": "Version",
+    "editeur": "Éditeur",
+    "type": "Type",
+    "build": "Build",
+    "support": "Mises à jour de sécurité",
+    "finSupport": "Fin du support",
+    "categorie": "Catégorie"
+  },
+  "liste": {
+    "recherche": "Rechercher",
+    "statut": "Statut",
+    "statutTous": "Tous les statuts",
+    "statutAttention": "À vérifier ou à retirer",
+    "statutOk": "OK",
+    "statutNonEvalue": "Non évalué",
+    "emplacement": "Emplacement",
+    "emplacementTous": "Tous les emplacements",
+    "resultats": {
+      "zero": "Aucun élément",
+      "one": "{n} élément",
+      "other": "{n} éléments"
     },
-    "detailsTechniques": "Détails techniques",
-    "attributs": "Caractéristiques",
-    "surtitre": "Rapport du {date}",
-    "titrePoints": {
-      "one": "{n} point à vérifier",
-      "other": "{n} points à vérifier"
+    "sur": "{n} sur {total}",
+    "aucun": "Aucun élément ne correspond aux filtres",
+    "vide": "Aucun élément trouvé",
+    "reinitialiser": "Effacer les filtres"
+  },
+  "detail": {
+    "fermer": "Fermer le volet",
+    "pourquoi": "Raison",
+    "peutFaire": "Autorisations",
+    "proprietes": "Propriétés",
+    "changements": "Depuis la dernière analyse",
+    "aucunChangement": "Aucun changement depuis la dernière analyse",
+    "premiereFois": "Première analyse de cet élément",
+    "copier": "Copier la valeur",
+    "copie": "Copié",
+    "aucuneCapacite": "Aucune autorisation notable",
+    "selection": "Sélectionnez un élément pour afficher ses détails"
+  },
+  "changements": {
+    "titre": "Changements",
+    "compare": "Comparé à l'analyse du {date} ({quand})",
+    "nouveaux": "Nouveaux et modifiés",
+    "disparus": "Supprimés",
+    "aucun": "Aucun changement depuis la dernière analyse",
+    "historique": {
+      "zero": "Aucune analyse conservée",
+      "one": "{n} analyse conservée",
+      "other": "{n} analyses conservées"
     },
-    "titreRetirer": {
-      "one": "{n} élément à retirer",
-      "other": "{n} éléments à retirer"
+    "colonneNature": "Changement",
+    "colonneDetail": "Détail"
+  },
+  "accueil": {
+    "titre": "Aucune analyse pour l'instant",
+    "texte": "Diwall recense ce qui est installé et lancé sur ce PC et signale ce qui mérite une vérification. L'analyse est en lecture seule et prend quelques secondes.",
+    "analyser": "Lancer l'analyse",
+    "examine": "Éléments analysés",
+    "garanties": "Engagements",
+    "garantie1": "Aucune modification du système",
+    "garantie2": "Aucune donnée envoyée sur Internet",
+    "garantie3": "Aucune installation, aucun service en arrière-plan",
+    "derniere": "Dernière analyse : {quand}"
+  },
+  "analyse": {
+    "titre": "Analyse en cours",
+    "texte": "Lecture seule : rien n'est modifié sur ce PC",
+    "annuler": "Annuler",
+    "attente": "En attente",
+    "enCours": "En cours",
+    "termine": "Terminé",
+    "aucunModule": "Aucun module d'analyse n'est encore disponible"
+  },
+  "temps": {
+    "instant": "à l'instant",
+    "minutes": {
+      "one": "il y a {n} min",
+      "other": "il y a {n} min"
     },
-    "titreRien": "Rien d’anormal",
-    "titreNonEvalue": "Inventaire établi",
-    "surCePc": "sur ce PC.",
-    "chapeauNonEvalue": "Diwall a recensé ce qui est installé, mais ne sait pas encore juger ces éléments",
-    "duree": "Analysé en {duree}",
-    "points": "À examiner",
-    "aucunPoint": "Aucun élément ne demande votre attention",
-    "detail": "Détail",
-    "ou": "Où",
-    "depuis": "Depuis la dernière analyse",
-    "notes": "Notes techniques",
-    "aucuneNote": "Aucune difficulté de lecture",
-    "compte": {
-      "aRetirer": "À retirer",
-      "aVerifier": "À vérifier",
-      "ok": "Sans remarque",
-      "nonEvalue": "Non évalués"
-    },
-    "pointsNonEvalues": "Diwall ne peut pas encore juger ces éléments : l’inventaire ci-dessous les liste tous"
+    "heures": {
+      "one": "il y a {n} h",
+      "other": "il y a {n} h"
+    }
   },
   "statut": {
     "complet": "Terminé",
@@ -157,7 +247,7 @@
     "hotesOptionnels": "Sites facultatifs",
     "etat": "État",
     "raisonsDesactivation": "Codes de désactivation",
-    "source": "Origine",
+    "source": "Source",
     "chemin": "Emplacement",
     "urlMiseAJour": "Adresse de mise à jour",
     "accesSitesRestreint": "Accès aux sites restreint",
@@ -418,29 +508,6 @@
       "misDeCote": "Une analyse précédente illisible a été mise de côté, sans être effacée",
       "formatPlusRecent": "Une analyse faite par une version plus récente de Diwall a été ignorée, sans être effacée"
     }
-  },
-  "inventaire": {
-    "titre": "Inventaire",
-    "recherche": "Rechercher un nom, un identifiant",
-    "tout": "Tout",
-    "partout": "Partout",
-    "origine": "Emplacement",
-    "rubrique": "Type",
-    "aucun": "Aucun élément ne correspond",
-    "colonneElement": "Élément",
-    "colonneOu": "Emplacement",
-    "colonneVerdict": "Verdict",
-    "rubriques": {
-      "extension": "Extensions",
-      "versionWindows": "Système"
-    }
-  },
-  "panneau": {
-    "fermer": "Fermer",
-    "pourquoi": "Pourquoi",
-    "peutFaire": "Ce qu'elle peut faire",
-    "caracteristiques": "Caractéristiques",
-    "aucuneCapacite": "Aucune permission notable"
   },
   "capacite": {
     "tousLesSites": "Peut lire et modifier tous les sites que vous visitez",

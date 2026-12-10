@@ -1,6 +1,11 @@
 // Captures de la maquette : sert `dist/` (npm run build) avec `vite
 // preview`, injecte le faux pont Tauri et photographie chaque écran en
 // clair et en sombre. Usage : node scripts/maquette/capture.mjs <dossier> [echelle]
+//
+// Segoe UI et Cascadia Mono n'existent pas hors de Windows : pour que les
+// captures prises sous Linux restent proches du rendu réel, la page reçoit
+// Inter et JetBrains Mono (s'ils sont installés) comme substituts. Le
+// bundle, lui, ne déclare que les polices du système.
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -15,11 +20,27 @@ const sortie = resolve(process.argv[2] ?? join(racine, "docs/captures/refonte"))
 const echelle = Number(process.argv[3] ?? 2);
 mkdirSync(sortie, { recursive: true });
 
-const PORT = 4317;
-const serveur = spawn("npx", ["vite", "preview", "--port", String(PORT), "--strictPort"], { cwd: racine, stdio: "ignore" });
-await new Promise((r) => setTimeout(r, 2500));
+// Port peu courant + --strictPort : on ne photographie jamais par erreur
+// un autre serveur resté ouvert sur la machine.
+const PORT = Number(process.env.PORT_MAQUETTE ?? 4391);
+const serveur = spawn(process.execPath, [join(racine, "node_modules/vite/bin/vite.js"), "preview", "--port", String(PORT), "--strictPort"], { cwd: racine, stdio: ["ignore", "ignore", "inherit"] });
+let pret = false;
+serveur.on("exit", (code) => { if (!pret) { console.error(`vite preview arrêté (code ${code}) : port ${PORT} occupé ?`); process.exit(1); } });
+for (let i = 0; i < 50 && !pret; i++) {
+  await new Promise((r) => setTimeout(r, 200));
+  pret = await fetch(`http://localhost:${PORT}/`).then((r) => r.ok, () => false);
+}
 
-const TAILLES = { large: { width: 1440, height: 900 }, etroit: { width: 1024, height: 700 } };
+const SUBSTITUTS = `:root {
+  --police: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif;
+  --police-titre: "Segoe UI Variable Display", "Segoe UI", "Inter Display", Inter, system-ui, sans-serif;
+  --police-mono: "Cascadia Mono", Consolas, "JetBrains Mono", ui-monospace, monospace;
+}`;
+
+const TAILLES = { large: { width: 1440, height: 900 }, etroit: { width: 1100, height: 720 } };
+const nav = (nom) => async (p) => p.locator(".navigation button", { hasText: nom }).first().click();
+const premiereLigne = async (p) => p.locator(".donnee").first().click();
+
 const PLANS = [
   { nom: "accueil", scenario: "accueil" },
   { nom: "analyse", scenario: "analyse", apres: async (p) => {
@@ -28,39 +49,34 @@ const PLANS = [
       window.__emettre("progression-analyse", { module: "extensions", statut: null });
     });
   } },
-  { nom: "resultat", scenario: "resultat" },
-  { nom: "resultat-long", scenario: "resultat", hauteur: 3400, apres: async (p) => {
-    await p.click(".inventaire summary");
-  } },
-  { nom: "panneau", scenario: "resultat", apres: async (p) => {
-    await p.click(".points .detail >> nth=0");
-  } },
-  { nom: "rien", scenario: "rien" },
-  { nom: "premiere", scenario: "premiere" },
-  { nom: "non-evalue", scenario: "inventaire" },
+  { nom: "vue-ensemble", scenario: "resultat" },
+  { nom: "extensions", scenario: "resultat", apres: async (p) => { await nav("Extensions")(p); await premiereLigne(p); } },
+  { nom: "demarrage", scenario: "resultat", apres: async (p) => { await nav("Démarrage")(p); await premiereLigne(p); } },
+  { nom: "systeme", scenario: "resultat", apres: async (p) => { await nav("Système")(p); await premiereLigne(p); } },
+  { nom: "changements", scenario: "resultat", apres: nav("Changements") },
+  { nom: "aucun-probleme", scenario: "rien" },
+  { nom: "premiere-analyse", scenario: "premiere" },
 ];
 
 const navigateur = await chromium.launch();
+let erreurs = 0;
 try {
   for (const theme of ["light", "dark"]) {
     for (const [taille, vue] of Object.entries(TAILLES)) {
       for (const plan of PLANS) {
-        if (plan.hauteur && taille !== "large") continue;
-        const page = await navigateur.newPage({
-          viewport: { width: vue.width, height: plan.hauteur ?? vue.height },
-          deviceScaleFactor: echelle,
-          colorScheme: theme,
-          reducedMotion: "reduce",
-        });
-        page.on("pageerror", (e) => console.error(`[${plan.nom}] ${e.message}`));
+        const page = await navigateur.newPage({ viewport: vue, deviceScaleFactor: echelle, colorScheme: theme, reducedMotion: "reduce" });
+        page.on("pageerror", (e) => { erreurs++; console.error(`[${plan.nom}] ${e.message}`); });
         page.on("console", (m) => m.type() === "error" && console.error(`[${plan.nom}] ${m.text()}`));
         await page.addInitScript(`window.__SCENARIO__ = ${JSON.stringify(plan.scenario)};`);
         await page.addInitScript({ path: join(ici, "pont.js") });
         await page.goto(`http://localhost:${PORT}/`);
-        await page.waitForSelector(".colonne > *");
-        await page.evaluate(() => document.fonts.ready);
+        await page.addStyleTag({ content: SUBSTITUTS });
+        await page.waitForSelector(".cadre .zone > *", { timeout: 10000 });
         if (plan.apres) await plan.apres(page);
-        await page.waitForTimeout(250);
+        // Une capture ne doit pas montrer un focus clavier dû au clic.
+        await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+        await page.mouse.move(0, vue.height - 1);
+        await page.waitForTimeout(200);
         const fichier = join(sortie, `${plan.nom}-${taille}-${theme === "light" ? "clair" : "sombre"}.png`);
         await page.screenshot({ path: fichier });
         await page.close();
@@ -72,3 +88,4 @@ try {
   await navigateur.close();
   serveur.kill();
 }
+if (erreurs > 0) process.exitCode = 1;

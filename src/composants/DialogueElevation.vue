@@ -50,17 +50,27 @@ function message(r: ResultatElevation): string {
 </template>
 
 <style scoped>
+/* Boîte de dialogue Windows 11 : contenu sur la surface, rangée de
+ * boutons sur un pied légèrement plus sombre. */
 dialog {
-  max-width: 34rem;
-  border: none;
-  border-top: 3px solid var(--filet-fort);
-  border-radius: 0;
-  background: var(--papier);
-  color: var(--encre);
-  padding: 1.5rem 2rem 1.75rem;
+  width: min(480px, calc(100vw - 48px));
+  padding: 0;
+  border: 1px solid var(--bordure-forte);
+  border-radius: var(--rayon-surface);
+  background: var(--surface);
+  color: var(--texte);
 }
-dialog::backdrop { background: var(--voile); }
-h2 { font-size: 1.6rem; margin-bottom: 1rem; }
-p { margin: 0 0 0.8rem; color: var(--encre-2); }
-.boutons { display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem; }
+dialog::backdrop { background: rgb(0 0 0 / 0.3); }
+h2 { font-size: 20px; line-height: 28px; padding: 24px 24px 12px; }
+p { margin: 0 24px 12px; color: var(--texte-2); }
+.boutons {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 12px;
+  padding: 20px 24px;
+  background: var(--surface-2);
+  border-top: 1px solid var(--bordure);
+}
+.boutons button { min-width: 120px; justify-content: center; }
 </style>
