@@ -34,8 +34,9 @@ pub enum ErreurRegistre {
 /// (ex. `SOFTWARE\Policies\Google\Chrome\ExtensionInstallForcelist`). Pour la
 /// vue 32 bits, l'appelant passe explicitement `SOFTWARE\WOW6432Node\…`.
 pub trait Registre: Send + Sync {
-    /// Valeurs texte d'une clé (`REG_SZ`, `REG_EXPAND_SZ` non développée),
-    /// triées par nom. `Ok(None)` si la clé n'existe pas.
+    /// Valeurs texte d'une clé (`REG_SZ`, `REG_EXPAND_SZ` non développée,
+    /// `REG_MULTI_SZ` avec ses lignes jointes par `\n`), triées par nom.
+    /// `Ok(None)` si la clé n'existe pas.
     fn valeurs_texte(
         &self,
         ruche: Ruche,

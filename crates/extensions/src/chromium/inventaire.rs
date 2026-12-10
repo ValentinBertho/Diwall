@@ -25,28 +25,7 @@ use crate::fichiers::{self, ProblemeFichier};
 /// Code d'avertissement propre au module.
 pub const MANIFEST_INTROUVABLE: &str = "manifestIntrouvable";
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Source {
-    Store,
-    ModeDeveloppeur,
-    Strategie,
-    /// Installée par un logiciel tiers (registre ou fichier de préférences
-    /// externe) : écart assumé à la spec, voir questions ouvertes n° 8.
-    Externe,
-    Inconnue,
-}
-
-impl Source {
-    pub fn code(self) -> &'static str {
-        match self {
-            Source::Store => "store",
-            Source::ModeDeveloppeur => "modeDeveloppeur",
-            Source::Strategie => "strategie",
-            Source::Externe => "externe",
-            Source::Inconnue => "inconnue",
-        }
-    }
-}
+pub use crate::source::Source;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ExtensionInventoriee {
@@ -120,7 +99,7 @@ fn relatif_sur(chemin: &str) -> Option<PathBuf> {
 
 /// Est-ce un chemin absolu Windows (`C:\…`, `\\serveur\…`) ou du système
 /// courant ?
-fn est_absolu(chemin: &str) -> bool {
+pub(crate) fn est_absolu(chemin: &str) -> bool {
     let b = chemin.as_bytes();
     Path::new(chemin).is_absolute()
         || chemin.starts_with(r"\\")
