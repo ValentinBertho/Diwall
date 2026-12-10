@@ -3,12 +3,23 @@
     "nom": "Diwall",
     "promesse": "What changed on my PC, and is it normal?",
     "version": "Version {v}",
-    "localUniquement": "100% local analysis: nothing leaves your computer."
+    "localUniquement": "100% local analysis: nothing leaves your computer.",
+    "sousTitre": "Local report",
+    "localCourt": "100% local · nothing leaves this PC"
   },
   "accueil": {
-    "analyser": "Scan",
+    "analyser": "Start the analysis",
     "explication": "Diwall looks at your browsers and their extensions without changing anything.",
-    "derniereAnalyse": "Last scan: {quand}"
+    "derniereAnalyse": "Last scan: {quand}",
+    "surtitre": "Local watch for Windows",
+    "titre1": "What changed on my PC,",
+    "titre2": "and is it normal?",
+    "ceQueRegarde": "What Diwall examines",
+    "garanties": "What Diwall does not do",
+    "garantie1": "Changes nothing on your PC",
+    "garantie2": "Sends nothing over the Internet",
+    "garantie3": "Installs nothing",
+    "jamais": "No analysis yet"
   },
   "analyse": {
     "titre": "Scanning",
@@ -16,7 +27,8 @@
     "enCours": "In progress",
     "termine": "Done",
     "attente": "Waiting",
-    "aucunModule": "No scan module is available yet"
+    "aucunModule": "No scan module is available yet",
+    "sousTitre": "Read-only: Diwall changes nothing during the analysis"
   },
   "resultat": {
     "titre": "Scan result",
@@ -34,7 +46,35 @@
       "other": "{n} warnings"
     },
     "detailsTechniques": "Technical details",
-    "attributs": "Properties"
+    "attributs": "Properties",
+    "surtitre": "Report of {date}",
+    "titrePoints": {
+      "one": "{n} item to check",
+      "other": "{n} items to check"
+    },
+    "titreRetirer": {
+      "one": "{n} item to remove",
+      "other": "{n} items to remove"
+    },
+    "titreRien": "Nothing unusual",
+    "titreNonEvalue": "Inventory taken",
+    "surCePc": "on this PC.",
+    "chapeauNonEvalue": "Diwall has listed what is installed, but cannot assess these items yet",
+    "duree": "Analysed in {duree}",
+    "points": "To examine",
+    "aucunPoint": "Nothing needs your attention",
+    "detail": "Details",
+    "ou": "Where",
+    "depuis": "Since the last analysis",
+    "notes": "Technical notes",
+    "aucuneNote": "No reading problems",
+    "compte": {
+      "aRetirer": "To remove",
+      "aVerifier": "To check",
+      "ok": "No remark",
+      "nonEvalue": "Not assessed"
+    },
+    "pointsNonEvalues": "Diwall cannot assess these items yet: the inventory below lists them all"
   },
   "statut": {
     "complet": "Done",
@@ -378,5 +418,51 @@
       "misDeCote": "An unreadable previous scan was set aside, not deleted",
       "formatPlusRecent": "A scan made by a newer version of Diwall was ignored, not deleted"
     }
+  },
+  "inventaire": {
+    "titre": "Inventory",
+    "recherche": "Search a name or an identifier",
+    "tout": "All",
+    "partout": "Everywhere",
+    "origine": "Location",
+    "rubrique": "Type",
+    "aucun": "No item matches",
+    "colonneElement": "Item",
+    "colonneOu": "Location",
+    "colonneVerdict": "Verdict",
+    "rubriques": {
+      "extension": "Extensions",
+      "versionWindows": "System"
+    }
+  },
+  "panneau": {
+    "fermer": "Close",
+    "pourquoi": "Why",
+    "peutFaire": "What it can do",
+    "caracteristiques": "Characteristics",
+    "aucuneCapacite": "No notable permission"
+  },
+  "capacite": {
+    "tousLesSites": "Can read and change every site you visit",
+    "fichiersLocaux": "Can read files from your PC opened in the browser",
+    "sitesPrecis": {
+      "one": "Accesses one specific site: {exemples}",
+      "other": "Accesses {n} specific sites, including {exemples}"
+    },
+    "debogueur": "Can take full control of pages (debugging tool)",
+    "proxy": "Can route your connection through another server",
+    "reseau": "Can watch, block or change site traffic",
+    "programme": "Can talk to a program installed on the PC",
+    "extensions": "Can manage your other extensions",
+    "cookies": "Can read your cookies, hence your open sessions",
+    "historique": "Can read your browsing history",
+    "navigation": "Follows every page you open",
+    "onglets": "Sees your open tabs and their addresses",
+    "capture": "Can capture the screen or tab contents",
+    "pressePapiers": "Can read your clipboard",
+    "telechargements": "Can manage your downloads",
+    "favoris": "Can read and change your bookmarks",
+    "position": "Can know your location",
+    "reglages": "Can change browser privacy settings"
   }
 }

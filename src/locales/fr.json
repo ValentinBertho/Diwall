@@ -3,12 +3,23 @@
     "nom": "Diwall",
     "promesse": "Qu'est-ce qui a changé sur mon PC, et est-ce que c'est normal ?",
     "version": "Version {v}",
-    "localUniquement": "Analyse 100 % locale : rien ne quitte votre ordinateur."
+    "localUniquement": "Analyse 100 % locale : rien ne quitte votre ordinateur.",
+    "sousTitre": "Rapport local",
+    "localCourt": "100 % local · rien ne quitte ce PC"
   },
   "accueil": {
-    "analyser": "Analyser",
+    "analyser": "Lancer l'analyse",
     "explication": "Diwall regarde vos navigateurs et leurs extensions, sans rien modifier.",
-    "derniereAnalyse": "Dernière analyse : {quand}"
+    "derniereAnalyse": "Dernière analyse : {quand}",
+    "surtitre": "Vigie locale pour Windows",
+    "titre1": "Qu’est-ce qui a changé sur mon PC,",
+    "titre2": "et est-ce que c’est normal ?",
+    "ceQueRegarde": "Ce que Diwall examine",
+    "garanties": "Ce que Diwall ne fait pas",
+    "garantie1": "Ne modifie rien sur votre PC",
+    "garantie2": "N'envoie rien sur Internet",
+    "garantie3": "Ne s'installe pas",
+    "jamais": "Aucune analyse pour l'instant"
   },
   "analyse": {
     "titre": "Analyse en cours",
@@ -16,7 +27,8 @@
     "enCours": "En cours",
     "termine": "Terminé",
     "attente": "En attente",
-    "aucunModule": "Aucun module d'analyse n'est encore disponible"
+    "aucunModule": "Aucun module d'analyse n'est encore disponible",
+    "sousTitre": "Lecture seule : Diwall ne modifie rien pendant l'analyse"
   },
   "resultat": {
     "titre": "Résultat de l'analyse",
@@ -34,7 +46,35 @@
       "other": "{n} avertissements"
     },
     "detailsTechniques": "Détails techniques",
-    "attributs": "Caractéristiques"
+    "attributs": "Caractéristiques",
+    "surtitre": "Rapport du {date}",
+    "titrePoints": {
+      "one": "{n} point à vérifier",
+      "other": "{n} points à vérifier"
+    },
+    "titreRetirer": {
+      "one": "{n} élément à retirer",
+      "other": "{n} éléments à retirer"
+    },
+    "titreRien": "Rien d’anormal",
+    "titreNonEvalue": "Inventaire établi",
+    "surCePc": "sur ce PC.",
+    "chapeauNonEvalue": "Diwall a recensé ce qui est installé, mais ne sait pas encore juger ces éléments",
+    "duree": "Analysé en {duree}",
+    "points": "À examiner",
+    "aucunPoint": "Aucun élément ne demande votre attention",
+    "detail": "Détail",
+    "ou": "Où",
+    "depuis": "Depuis la dernière analyse",
+    "notes": "Notes techniques",
+    "aucuneNote": "Aucune difficulté de lecture",
+    "compte": {
+      "aRetirer": "À retirer",
+      "aVerifier": "À vérifier",
+      "ok": "Sans remarque",
+      "nonEvalue": "Non évalués"
+    },
+    "pointsNonEvalues": "Diwall ne peut pas encore juger ces éléments : l’inventaire ci-dessous les liste tous"
   },
   "statut": {
     "complet": "Terminé",
@@ -378,5 +418,51 @@
       "misDeCote": "Une analyse précédente illisible a été mise de côté, sans être effacée",
       "formatPlusRecent": "Une analyse faite par une version plus récente de Diwall a été ignorée, sans être effacée"
     }
+  },
+  "inventaire": {
+    "titre": "Inventaire",
+    "recherche": "Rechercher un nom, un identifiant",
+    "tout": "Tout",
+    "partout": "Partout",
+    "origine": "Emplacement",
+    "rubrique": "Type",
+    "aucun": "Aucun élément ne correspond",
+    "colonneElement": "Élément",
+    "colonneOu": "Emplacement",
+    "colonneVerdict": "Verdict",
+    "rubriques": {
+      "extension": "Extensions",
+      "versionWindows": "Système"
+    }
+  },
+  "panneau": {
+    "fermer": "Fermer",
+    "pourquoi": "Pourquoi",
+    "peutFaire": "Ce qu'elle peut faire",
+    "caracteristiques": "Caractéristiques",
+    "aucuneCapacite": "Aucune permission notable"
+  },
+  "capacite": {
+    "tousLesSites": "Peut lire et modifier tous les sites que vous visitez",
+    "fichiersLocaux": "Peut lire les fichiers de votre PC ouverts dans le navigateur",
+    "sitesPrecis": {
+      "one": "Accède à un site précis : {exemples}",
+      "other": "Accède à {n} sites précis, dont {exemples}"
+    },
+    "debogueur": "Peut prendre le contrôle complet des pages (outil de débogage)",
+    "proxy": "Peut faire passer votre connexion par un autre serveur",
+    "reseau": "Peut observer, bloquer ou modifier le trafic des sites",
+    "programme": "Peut dialoguer avec un programme installé sur le PC",
+    "extensions": "Peut gérer vos autres extensions",
+    "cookies": "Peut lire vos cookies, donc vos sessions ouvertes",
+    "historique": "Peut lire votre historique de navigation",
+    "navigation": "Suit chaque page que vous ouvrez",
+    "onglets": "Voit vos onglets ouverts et leurs adresses",
+    "capture": "Peut capturer le contenu de l'écran ou des onglets",
+    "pressePapiers": "Peut lire votre presse-papiers",
+    "telechargements": "Peut gérer vos téléchargements",
+    "favoris": "Peut lire et modifier vos favoris",
+    "position": "Peut connaître votre position",
+    "reglages": "Peut modifier des réglages de confidentialité du navigateur"
   }
 }

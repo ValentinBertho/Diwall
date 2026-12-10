@@ -68,6 +68,32 @@ Attention : en cible gnu, l'exe dépend de `WebView2Loader.dll` et n'est donc
 **pas** portable. La cible MSVC (`cargo-xwin`) exige de télécharger le SDK
 Microsoft.
 
+### Interface et maquette
+
+Direction visuelle « rapport d'audit » : papier, encre, une seule couleur
+signal, thème sombre selon le système. Polices embarquées dans l'exe (aucun
+appel réseau), sous-ensemble latin en woff2, 6 fichiers, environ 118 Ko :
+
+| Police | Usage | Licence |
+|---|---|---|
+| Fraunces (600, 400 italique) | titres | SIL Open Font License 1.1 (`@fontsource/fraunces`) |
+| IBM Plex Sans (400, 600) | texte | SIL Open Font License 1.1 (`@fontsource/ibm-plex-sans`) |
+| IBM Plex Mono (400, 500) | chiffres, chemins, mentions | SIL Open Font License 1.1 (`@fontsource/ibm-plex-mono`) |
+
+Pour voir l'interface sans Windows ni Tauri, un faux pont Tauri
+(`scripts/maquette/pont.js`, données fictives) sert `dist/` et photographie
+chaque écran en clair et en sombre :
+
+```bash
+npm run build
+```
+
+```bash
+node scripts/maquette/capture.mjs docs/captures/refonte 2
+```
+
+Les captures de référence sont dans `docs/captures/refonte/`.
+
 ## Tests
 
 ```bash
