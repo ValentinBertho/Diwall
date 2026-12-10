@@ -78,6 +78,11 @@ export function contexte(c: Changement, elements: Element[]): string {
   return chaine.join(" › ");
 }
 
+/** Changements de l'écart qui concernent un élément (par sa clé). */
+export function changementsDe(cle: string, e: Ecart | null): Changement[] {
+  return e ? e.changements.filter((c) => c.cle === cle) : [];
+}
+
 const JOUR_MS = 86_400_000;
 
 /** « aujourd'hui », « hier », « il y a 3 jours » (jours calendaires locaux). */

@@ -1,0 +1,163 @@
+// Tableaux de l'interface : colonnes par section, tri, filtres. Fonctions
+// pures ; les textes viennent de l'i18n.
+import type { Element, Verdict } from "../bindings";
+import { gravite } from "./ecart";
+import { texteValeur } from "./elements";
+import { t } from "./i18n";
+import { ancetres, localisation, parLibelle } from "./rapport";
+import { sectionDuGenre, type IdSection } from "./sections";
+
+export interface Colonne {
+  id: string;
+  /** Clé i18n de l'en-tête. */
+  titre: string;
+  /** Texte de la cellule (et clé de tri, sauf pour le statut). */
+  valeur: (e: Element, elements: Element[]) => string;
+  mono?: boolean;
+  /** Largeur CSS de la colonne (`grid-template-columns`). */
+  largeur: string;
+}
+
+/** Texte d'un attribut, ou chaîne vide s'il est absent. */
+export function texteAttribut(e: Element, nom: string): string {
+  const v = e.attributs[nom];
+  return v === undefined || v.type === "inconnu" ? "" : texteValeur(v, nom);
+}
+
+// Les minimums tiennent dans 1100 px de large avec le volet de détail
+// ouvert : au-delà, les colonnes « fr » se partagent la place.
+const STATUT: Colonne = { id: "statut", titre: "colonne.statut", valeur: (e) => t(`verdict.${e.verdict}`), largeur: "116px" };
+const NOM: Colonne = { id: "nom", titre: "colonne.nom", valeur: (e) => e.libelle, largeur: "minmax(150px, 1.6fr)" };
+const OU: Colonne = { id: "ou", titre: "colonne.ou", valeur: localisation, largeur: "minmax(120px, 1.1fr)" };
+const TYPE: Colonne = { id: "type", titre: "colonne.type", valeur: (e) => t(`genre.${e.genre}`), largeur: "92px" };
+
+const COLONNES: Record<IdSection | "apercu", Colonne[]> = {
+  extensions: [
+    STATUT,
+    NOM,
+    { ...OU, titre: "colonne.navigateurProfil" },
+    { id: "source", titre: "colonne.source", valeur: (e) => texteAttribut(e, "source"), largeur: "minmax(110px, 0.8fr)" },
+    { id: "version", titre: "colonne.version", valeur: (e) => texteAttribut(e, "version"), mono: true, largeur: "88px" },
+  ],
+  demarrage: [
+    STATUT,
+    NOM,
+    { ...OU, titre: "colonne.emplacement", largeur: "minmax(130px, 1.4fr)" },
+    {
+      id: "editeur",
+      titre: "colonne.editeur",
+      // Éditeur vérifié par la signature, sinon l'état de la signature.
+      valeur: (e) => texteAttribut(e, "editeur") || texteAttribut(e, "signature"),
+      largeur: "minmax(100px, 0.9fr)",
+    },
+    TYPE,
+  ],
+  systeme: [
+    STATUT,
+    NOM,
+    { id: "build", titre: "colonne.build", valeur: (e) => texteAttribut(e, "build"), mono: true, largeur: "128px" },
+    { id: "support", titre: "colonne.support", valeur: (e) => texteAttribut(e, "etatSupport"), largeur: "minmax(140px, 1fr)" },
+    { id: "fin", titre: "colonne.finSupport", valeur: (e) => texteAttribut(e, "finSupport"), mono: true, largeur: "120px" },
+  ],
+  autres: [STATUT, NOM, OU, TYPE],
+  apercu: [
+    STATUT,
+    { ...NOM, largeur: "minmax(180px, 1fr)" },
+    { id: "categorie", titre: "colonne.categorie", valeur: (e) => t(`section.${sectionDuGenre(e.genre)}`), largeur: "128px" },
+    { ...OU, titre: "colonne.emplacement", largeur: "minmax(160px, 1.4fr)" },
+  ],
+};
+
+export function colonnes(id: IdSection | "apercu"): Colonne[] {
+  return COLONNES[id];
+}
+
+export interface Tri {
+  colonne: string;
+  sens: "asc" | "desc";
+}
+
+/** Tri par défaut : les plus graves en tête, puis par nom. */
+export const TRI_DEFAUT: Tri = { colonne: "statut", sens: "desc" };
+
+const collation = new Intl.Collator("fr", { sensitivity: "base", numeric: true });
+
+export function trier(lignes: Element[], cols: Colonne[], tri: Tri, elements: Element[]): Element[] {
+  const col = cols.find((c) => c.id === tri.colonne);
+  const signe = tri.sens === "asc" ? 1 : -1;
+  return [...lignes].sort((a, b) => {
+    let r = 0;
+    if (tri.colonne === "statut") r = gravite(a.verdict) - gravite(b.verdict) || rangNonEvalue(a.verdict) - rangNonEvalue(b.verdict);
+    else if (col) r = collation.compare(col.valeur(a, elements), col.valeur(b, elements));
+    // À égalité, toujours par nom croissant : l'ordre reste stable.
+    return signe * r || parLibelle(a, b);
+  });
+}
+
+/** « Non évalué » après « OK » dans le tri par statut décroissant. */
+function rangNonEvalue(v: Verdict): number {
+  return v === "nonEvalue" ? 0 : 1;
+}
+
+/** Bascule le tri sur une colonne : même colonne → sens inverse ; autre
+ * colonne → croissant (décroissant pour le statut, les graves d'abord). */
+export function basculerTri(tri: Tri, colonne: string): Tri {
+  if (tri.colonne === colonne) return { colonne, sens: tri.sens === "asc" ? "desc" : "asc" };
+  return { colonne, sens: colonne === "statut" ? "desc" : "asc" };
+}
+
+export type FiltreStatut = "tous" | "attention" | "ok" | "nonEvalue";
+
+export interface Filtre {
+  texte: string;
+  statut: FiltreStatut;
+  /** Clé d'un conteneur : ne garder que ses descendants. */
+  origine: string | null;
+}
+
+export const FILTRE_VIDE: Filtre = { texte: "", statut: "tous", origine: null };
+
+function normaliser(s: string): string {
+  return s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+}
+
+function statutRetenu(v: Verdict, f: FiltreStatut): boolean {
+  if (f === "tous") return true;
+  if (f === "attention") return gravite(v) > 0;
+  return v === f;
+}
+
+/** Recherche sur le nom, l'emplacement, l'identifiant et le texte des
+ * colonnes, sans tenir compte des accents ni de la casse. */
+export function filtrer(lignes: Element[], f: Filtre, cols: Colonne[], elements: Element[]): Element[] {
+  const texte = normaliser(f.texte.trim());
+  return lignes
+    .filter((e) => statutRetenu(e.verdict, f.statut))
+    .filter((e) => f.origine === null || ancetres(e, elements).some((a) => a.cle === f.origine))
+    .filter((e) => {
+      if (texte === "") return true;
+      const champs = [e.libelle, localisation(e, elements), texteAttribut(e, "id"), ...cols.map((c) => c.valeur(e, elements))];
+      return champs.some((s) => normaliser(s).includes(texte));
+    });
+}
+
+export interface Origine {
+  cle: string;
+  libelle: string;
+  profondeur: number;
+}
+
+/** Conteneurs des lignes, proposés comme filtre d'emplacement, dans l'ordre
+ * de l'arbre (« Google Chrome », puis « Google Chrome · Anne »). */
+export function origines(lignes: Element[], elements: Element[]): Origine[] {
+  const vus = new Map<string, Origine>();
+  for (const e of lignes) {
+    const chaine = ancetres(e, elements);
+    chaine.forEach((a, i) => {
+      if (!vus.has(a.cle)) {
+        vus.set(a.cle, { cle: a.cle, libelle: chaine.slice(0, i + 1).map((x) => x.libelle).join(" · "), profondeur: i });
+      }
+    });
+  }
+  return [...vus.values()].sort((a, b) => collation.compare(a.libelle, b.libelle));
+}
