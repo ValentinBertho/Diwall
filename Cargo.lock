@@ -624,6 +624,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "demarrage"
+version = "0.1.0"
+dependencies = [
+ "noyau",
+ "proptest",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "deranged"
 version = "0.5.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"

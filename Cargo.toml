@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/noyau", "crates/systeme", "crates/extensions", "src-tauri"]
+members = ["crates/noyau", "crates/systeme", "crates/extensions", "crates/demarrage", "src-tauri"]
 
 [workspace.package]
 version = "0.1.0"
@@ -12,6 +12,7 @@ publish = false
 noyau = { path = "crates/noyau" }
 systeme = { path = "crates/systeme" }
 extensions = { path = "crates/extensions" }
+demarrage = { path = "crates/demarrage" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
