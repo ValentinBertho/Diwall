@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Element } from "../bindings";
-import { afficherVerdict, attributsOrdonnes, enfants, nombreDescendants, resume, texteValeur } from "./elements";
+import { afficherVerdict, attributsOrdonnes, enfants, motifsAffiches, nombreDescendants, resume, texteValeur } from "./elements";
 
 function el(cle: string, libelle: string, parent: string | null = null): Element {
   return { cle, genre: "navigateur", parent, libelle, attributs: {}, attributsSuivis: [], verdict: "nonEvalue", motifs: [] };
@@ -41,5 +41,18 @@ describe("elements", () => {
 
   it("résumé par genre", () => {
     expect(resume(liste)).toBe("4 navigateurs");
+  });
+
+  it("motifs traduits avec leurs étapes", () => {
+    const e: Element = {
+      ...el("windows:systeme", "Windows 10 22H2"),
+      genre: "versionWindows",
+      motifs: [{ code: "esuAVerifier", source: null }, { code: "inconnuXyz", source: null }],
+    };
+    const [esu, brut] = motifsAffiches(e);
+    expect(esu.texte).toContain("ESU");
+    expect(esu.etapes).toHaveLength(4);
+    expect(brut).toEqual({ texte: "inconnuXyz", etapes: [] });
+    expect(texteValeur({ type: "texte", valeur: "Core" }, "edition")).toBe("Famille");
   });
 });

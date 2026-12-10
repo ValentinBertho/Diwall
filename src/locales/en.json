@@ -48,12 +48,14 @@
     "nonEvalue": "Not rated"
   },
   "module": {
-    "extensions": "Browser extensions"
+    "extensions": "Browser extensions",
+    "versionWindows": "Windows version"
   },
   "genre": {
     "navigateur": "Browser",
     "profilNavigateur": "Profile",
-    "extensionChromium": "Extension"
+    "extensionChromium": "Extension",
+    "versionWindows": "System"
   },
   "valeur": {
     "oui": "Yes",
@@ -68,7 +70,10 @@
     "dossierIllisible": "A folder could not be listed",
     "inconnu": "Non-blocking issue",
     "manifestIntrouvable": "An extension's files are missing or unreadable",
-    "profilIntrouvable": "A declared profile no longer exists"
+    "profilIntrouvable": "A declared profile no longer exists",
+    "versionIntrouvable": "The Windows version could not be determined",
+    "systemeHorsPerimetre": "Windows Server is not supported by Diwall",
+    "versionHorsTable": "This Windows version is newer than the support dates Diwall knows"
   },
   "erreur": {
     "analyseEnCours": "A scan is already running",
@@ -108,7 +113,18 @@
     "source": "Origin",
     "chemin": "Location",
     "urlMiseAJour": "Update URL",
-    "accesSitesRestreint": "Site access restricted"
+    "accesSitesRestreint": "Site access restricted",
+    "edition": "Edition",
+    "etatSupport": "Security updates",
+    "produit": "Product",
+    "familleEditions": "Support schedule",
+    "build": "Build",
+    "typeInstallation": "Installation type",
+    "finSupport": "End of support",
+    "finSupportApproximative": "Approximate end date",
+    "joursAvantFin": "Days until end of support",
+    "finEsu": "End of Extended Security Updates (ESU)",
+    "revisionTable": "Support dates as of"
   },
   "code": {
     "etat": {
@@ -126,6 +142,50 @@
     "famille": {
       "chromium": "Chromium",
       "firefox": "Firefox"
+    },
+    "etatSupport": {
+      "supporte": "Received",
+      "finProche90": "Ending in less than 3 months",
+      "finProche30": "Ending in less than a month",
+      "expire": "Ended",
+      "inconnu": "Unknown",
+      "horsPerimetre": "Not assessed"
+    },
+    "produit": {
+      "windows10": "Windows 10",
+      "windows11": "Windows 11",
+      "ancien": "Older Windows version"
+    },
+    "familleEditions": {
+      "grandPublic": "Home and Pro",
+      "entreprise": "Enterprise and Education",
+      "ltsc": "Enterprise LTSC",
+      "ltscIot": "IoT Enterprise LTSC",
+      "serveur": "Windows Server",
+      "inconnue": "Unknown"
+    },
+    "edition": {
+      "Core": "Home",
+      "CoreN": "Home N",
+      "CoreSingleLanguage": "Home Single Language",
+      "CoreCountrySpecific": "Home (China)",
+      "Professional": "Pro",
+      "ProfessionalN": "Pro N",
+      "ProfessionalEducation": "Pro Education",
+      "ProfessionalWorkstation": "Pro for Workstations",
+      "Enterprise": "Enterprise",
+      "EnterpriseN": "Enterprise N",
+      "Education": "Education",
+      "EducationN": "Education N",
+      "EnterpriseS": "Enterprise LTSC",
+      "EnterpriseSN": "Enterprise N LTSC",
+      "IoTEnterprise": "IoT Enterprise",
+      "IoTEnterpriseS": "IoT Enterprise LTSC",
+      "ServerRdsh": "Enterprise multi-session"
+    },
+    "typeInstallation": {
+      "Client": "Workstation",
+      "Server": "Server"
     }
   },
   "resume": {
@@ -143,6 +203,33 @@
       "zero": "no extensions",
       "one": "{n} extension",
       "other": "{n} extensions"
+    },
+    "versionWindows": {
+      "zero": "no system",
+      "one": "{n} system",
+      "other": "{n} systems"
+    }
+  },
+  "motif": {
+    "finSupportJ90": {
+      "texte": "Windows will stop receiving security updates in less than 3 months",
+      "etape1": "Open Settings, then Windows Update, and install the latest version offered"
+    },
+    "finSupportJ30": {
+      "texte": "Windows will stop receiving security updates in less than a month",
+      "etape1": "Open Settings, then Windows Update, and install the latest version offered"
+    },
+    "supportExpire": {
+      "texte": "This Windows version no longer receives security updates",
+      "etape1": "Open Settings, then Windows Update, and install the latest version offered",
+      "etape2": "If no newer version is offered, your PC may not be able to install it: ask for advice before using it on the Internet any further"
+    },
+    "esuAVerifier": {
+      "texte": "Your PC may still receive Extended Security Updates (ESU). Diwall cannot check this",
+      "etape1": "Open Settings, then Update & Security, then Windows Update",
+      "etape2": "If the page says your PC is enrolled in Extended Security Updates, it stays protected until the end date shown below",
+      "etape3": "Otherwise, the page offers to enroll while the offer is open",
+      "etape4": "On a work PC, ask your IT department"
     }
   }
 }

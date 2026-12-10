@@ -63,3 +63,20 @@ export function attributsOrdonnes(e: Element): [string, Valeur][] {
     .filter((paire): paire is [string, Valeur] => paire[1] !== undefined)
     .sort(([a], [b]) => Number(suivis.has(b)) - Number(suivis.has(a)) || a.localeCompare(b));
 }
+
+/** Motif d'un verdict prêt à afficher : une phrase et, si elles existent,
+ * les étapes à suivre (`motif.<code>.etape1`, `etape2`…). Un code inconnu
+ * de l'i18n s'affiche tel quel. */
+export interface MotifAffiche {
+  texte: string;
+  etapes: string[];
+}
+
+export function motifsAffiches(e: Element): MotifAffiche[] {
+  return e.motifs.map(({ code }) => {
+    const base = `motif.${code}`;
+    const etapes: string[] = [];
+    for (let i = 1; existe(`${base}.etape${i}`); i++) etapes.push(t(`${base}.etape${i}`));
+    return { texte: existe(`${base}.texte`) ? t(`${base}.texte`) : code, etapes };
+  });
+}
