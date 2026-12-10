@@ -16,8 +16,10 @@
 //! - les dossiers connus et le registre sont injectés : les tests tournent
 //!   sur des fixtures, sans jamais lire les vrais profils.
 //!
-//! Ce que cette crate ne fait PAS (encore) : verdict (VIG-13), actions
-//! (VIG-14, VIG-15). Elle n'ouvre jamais les archives XPI de Firefox.
+//! Le verdict (VIG-13, [`verdict`]) ne regarde que la source et les
+//! permissions : la base de réputation (VIG-60) n'existe pas encore.
+//!
+//! Ce que cette crate ne fait PAS (encore) : actions (VIG-14, VIG-15). Elle n'ouvre jamais les archives XPI de Firefox.
 
 pub mod chromium;
 pub mod fichiers;
@@ -25,5 +27,6 @@ pub mod firefox;
 pub mod module;
 pub mod navigateurs;
 pub mod source;
+pub mod verdict;
 
 pub use module::{ID_MODULE, ModuleExtensions};

@@ -41,6 +41,12 @@ La spec n'est pas modifiée ; les cases sont cochées ici. Légende :
 - [x] Lecture de `extensions.json` pour chaque profil (fichier absent : profil sans extension, sans avertissement ; fichier corrompu : avertissement, profil conservé)
 - [x] Mêmes attributs que pour Chromium : mêmes attributs suivis (version, permissions, hôtes déclarés et accordés, état, source) et mêmes informatifs, plus `signature` ; nom traduit (`locales`, puis `defaultLocale`) ; source via `installTelemetryInfo`, `sourceURI`, `location`, `signedState` et les stratégies (registre `ExtensionSettings` / `Extensions\Locked`, `distribution\policies.json`)
 
+**VIG-13 — Verdict à partir de la réputation et des permissions** (partiel, sans base de réputation)
+- [ ] Extension signalée : `À retirer`, avec la source — logique prête (`verdict::Reputation`, motif `extSignalee` avec sa source), mais aucune base ne la fournit : dépend de VIG-60
+- [x] Permissions larges + hors store : `À vérifier` (hors store = mode développeur, logiciel tiers, source inconnue, non signée sous Firefox ; aussi : imposée par stratégie + tous les sites)
+- [x] Autres cas : `OK`
+- [x] Explication en une phrase non technique (`motif.<code>.texte`, fr et en, avec étapes)
+
 Tous ces critères sont vérifiés sur fixtures ; aucun n'a encore été confronté
 à de vrais profils Windows.
 

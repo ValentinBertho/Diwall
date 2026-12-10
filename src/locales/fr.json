@@ -148,7 +148,8 @@
     "autresActions": "Autres actions",
     "nature": "Type",
     "tachesMicrosoftExclues": "Tâches Microsoft ignorées",
-    "tachesIllisibles": "Tâches illisibles"
+    "tachesIllisibles": "Tâches illisibles",
+    "accesTousSites": "Accès à tous les sites"
   },
   "code": {
     "etat": {
@@ -306,6 +307,29 @@
     },
     "imitationWindows": {
       "texte": "Porte le nom d'un composant de Windows sans en être un"
+    },
+    "extHorsStoreTousSites": {
+      "texte": "Cette extension peut lire et modifier tous les sites que vous visitez, et elle n'a pas été installée depuis la boutique officielle du navigateur",
+      "etape1": "Si vous ne l'avez pas installée vous-même, ou si vous ne savez plus à quoi elle sert, retirez-la depuis la page des extensions du navigateur",
+      "etape2": "Si vous la reconnaissez et l'utilisez, vous pouvez la garder"
+    },
+    "extHorsStorePermissionSensible": {
+      "texte": "Cette extension a des droits étendus sur le navigateur (par exemple dialoguer avec un programme du PC ou faire passer votre navigation par un autre serveur), et elle n'a pas été installée depuis la boutique officielle",
+      "etape1": "Si vous ne l'avez pas installée vous-même, retirez-la depuis la page des extensions du navigateur",
+      "etape2": "Si elle vient d'un logiciel que vous utilisez (gestionnaire de mots de passe, antivirus…), vous pouvez la garder"
+    },
+    "extHorsStorePermissionsInconnues": {
+      "texte": "Cette extension n'a pas été installée depuis la boutique officielle, et Diwall n'a pas pu lire ce qu'elle a le droit de faire",
+      "etape1": "Ouvrez la page des extensions du navigateur et vérifiez que vous la reconnaissez"
+    },
+    "extStrategieTousSites": {
+      "texte": "Cette extension a été imposée par une règle de l'ordinateur, vous ne pouvez pas la retirer vous-même, et elle peut lire et modifier tous les sites que vous visitez",
+      "etape1": "Sur un PC d'entreprise ou d'école, c'est normal : posez la question à votre service informatique",
+      "etape2": "Sur un PC personnel, ce n'est pas normal : certains logiciels indésirables s'installent ainsi"
+    },
+    "extSignalee": {
+      "texte": "Cette extension est signalée comme dangereuse",
+      "etape1": "Retirez-la depuis la page des extensions du navigateur"
     }
   },
   "ecart": {
