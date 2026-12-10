@@ -79,6 +79,13 @@ fn registre() -> RegistreMemoire {
             "1",
             &format!("{D};https://clients2.google.com/service/update2/crx"),
         )
+        // REG_MULTI_SZ rendu avec des `\n` (stratégie Firefox en JSON).
+        .avec_valeur(
+            Ruche::Machine,
+            r"SOFTWARE\Policies\Mozilla\Firefox",
+            "ExtensionSettings",
+            "{\n\"registre@entreprise.fr\": {\"installation_mode\": \"force_installed\"},\n\"*\": {\"installation_mode\": \"blocked\"}\n}",
+        )
 }
 
 struct Poste {
@@ -97,7 +104,21 @@ impl Poste {
         }
     }
 
+    /// Le registre fourni, plus Firefox installé pour l'utilisateur seul
+    /// (`App Paths` dans HKCU) dans `poste/Programmes`, qui contient
+    /// `distribution\policies.json`.
     fn env(&self, registre: RegistreMemoire) -> Environnement {
+        let exe = self
+            .racine
+            .join("Programmes")
+            .join("Mozilla Firefox")
+            .join("firefox.exe");
+        let registre = registre.avec_valeur(
+            Ruche::Utilisateur,
+            r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\firefox.exe",
+            "",
+            &format!("\"{}\"", exe.to_string_lossy()),
+        );
         Environnement::sous_racine(&self.racine, Arc::new(registre))
     }
 }
@@ -190,7 +211,15 @@ fn vig10_navigateurs_detectes_et_brave_absent_ignore() {
         r.el("navigateur:edge").valeur("installe"),
         Some(&Valeur::Booleen(true))
     );
-    // Firefox : données présentes, pas d'App Paths.
+    // Firefox : App Paths dans HKCU (installation pour l'utilisateur seul).
+    assert_eq!(
+        r.el("navigateur:firefox").valeur("installe"),
+        Some(&Valeur::Booleen(true))
+    );
+    // Sans App Paths nulle part : données présentes, non installé.
+    let poste = Poste::nouveau();
+    let env = Environnement::sous_racine(&poste.racine, Arc::new(registre()));
+    let r = Resultat::depuis(analyser(env, Annulation::new()));
     assert_eq!(
         r.el("navigateur:firefox").valeur("installe"),
         Some(&Valeur::Booleen(false))
@@ -259,12 +288,13 @@ fn vig10_profils_firefox() {
     );
     assert_eq!(
         travail.valeur("extensionsAnalysees"),
-        Some(&Valeur::Booleen(false))
+        Some(&Valeur::Booleen(true))
     );
+    assert_eq!(r.el("profil:firefox/efgh5678.casse").libelle, "Cassé");
     assert_eq!(r.avertissements("profilIntrouvable").len(), 1);
     assert_eq!(
         r.el("navigateur:firefox").valeur("nombreProfils"),
-        Some(&Valeur::Entier(2))
+        Some(&Valeur::Entier(3))
     );
 }
 
@@ -475,6 +505,232 @@ fn vig11_preferences_illisibles_avertissent() {
     r.el("profil:chrome/Profile 2");
 }
 
+// ---------------------------------------------------------------- VIG-12 --
+
+const PROFIL_FF: &str = "abcd1234.default-release";
+
+impl Resultat {
+    fn ff(&self, id: &str) -> &Element {
+        self.el(&format!("ext.firefox:firefox/{PROFIL_FF}/{id}"))
+    }
+}
+
+#[test]
+fn vig12_extensions_listees_internes_themes_et_dictionnaires_exclus() {
+    let (_p, r) = Resultat::sur_le_poste();
+    let ids: BTreeSet<String> = r
+        .cles(Genre::ExtensionFirefox)
+        .into_iter()
+        .filter_map(|c| {
+            c.strip_prefix(&format!("ext.firefox:firefox/{PROFIL_FF}/"))
+                .map(str::to_owned)
+        })
+        .collect();
+    assert_eq!(
+        ids,
+        [
+            "bloqueur@exemple.org",
+            "desactivee@exemple.org",
+            "mv3@exemple.org",
+            "temporaire@exemple.org",
+            "non-signee@exemple.org",
+            "imposee@entreprise.fr",
+            "verrouillee@entreprise.fr",
+            "registre@entreprise.fr",
+            "{8f3c2a10-0000-4000-8000-123456789abc}",
+            "global@exemple.org",
+            "bizarre@exemple.org",
+        ]
+        .map(String::from)
+        .into()
+    );
+    // Toutes les extensions Firefox sont sous le profil par défaut : le
+    // profil « Travail » n'a pas d'extensions.json (sans avertissement).
+    assert_eq!(r.cles(Genre::ExtensionFirefox).len(), 11);
+    assert_eq!(
+        r.ff("bloqueur@exemple.org")
+            .parent
+            .as_ref()
+            .map(|p| p.as_str()),
+        Some("profil:firefox/abcd1234.default-release")
+    );
+    assert!(!r.sortie.avertissements.iter().any(|a| {
+        a.chemin
+            .as_deref()
+            .is_some_and(|c| c.contains("firefox-travail"))
+    }));
+}
+
+#[test]
+fn vig12_memes_attributs_que_chromium() {
+    let (_p, r) = Resultat::sur_le_poste();
+    let a = r.ff("bloqueur@exemple.org");
+    let chromium = r.ext("chrome", "Default", A);
+    assert_eq!(a.attributs_suivis, chromium.attributs_suivis);
+    assert_eq!(a.libelle, "Bloqueur de pubs");
+    assert_eq!(a.valeur("id"), Some(&txt("bloqueur@exemple.org")));
+    assert_eq!(a.valeur("version"), Some(&txt("1.58.0")));
+    assert_eq!(a.valeur("versionManifest"), Some(&Valeur::Entier(2)));
+    assert_eq!(
+        a.valeur("permissions"),
+        Some(&ens(&[
+            "storage",
+            "tabs",
+            "webRequest",
+            "webRequestBlocking"
+        ]))
+    );
+    assert_eq!(a.valeur("hotesDeclares"), Some(&ens(&["<all_urls>"])));
+    assert_eq!(a.valeur("hotesAccordes"), Some(&ens(&["<all_urls>"])));
+    assert_eq!(a.valeur("etat"), Some(&txt("activee")));
+    assert_eq!(a.valeur("source"), Some(&txt("store")));
+    assert_eq!(a.valeur("signature"), Some(&txt("signee")));
+    assert_eq!(
+        a.valeur("chemin"),
+        Some(&txt(&format!(
+            r"%APPDATA%\Mozilla\Firefox\Profiles\{PROFIL_FF}\extensions\bloqueur@exemple.org.xpi"
+        )))
+    );
+
+    // MV3 : hôtes demandés, seuls ceux accordés dans extension-preferences.
+    let m = r.ff("mv3@exemple.org");
+    assert_eq!(m.libelle, "Notes rapides");
+    assert_eq!(
+        m.valeur("hotesDeclares"),
+        Some(&ens(&["*://*.exemple.org/*", "*://docs.exemple.org/*"]))
+    );
+    assert_eq!(
+        m.valeur("hotesAccordes"),
+        Some(&ens(&["*://docs.exemple.org/*"]))
+    );
+    assert_eq!(
+        m.valeur("permissionsOptionnelles"),
+        Some(&ens(&["downloads"]))
+    );
+    assert_eq!(m.valeur("hotesOptionnels"), Some(&ens(&["<all_urls>"])));
+}
+
+#[test]
+fn vig12_etat_active_ou_desactive() {
+    let (_p, r) = Resultat::sur_le_poste();
+    let d = r.ff("desactivee@exemple.org");
+    assert_eq!(d.valeur("etat"), Some(&txt("desactivee")));
+    assert_eq!(
+        d.valeur("raisonsDesactivation"),
+        Some(&ens(&["userDisabled"]))
+    );
+    let n = r.ff("non-signee@exemple.org");
+    assert_eq!(n.valeur("etat"), Some(&txt("desactivee")));
+    assert_eq!(
+        n.valeur("raisonsDesactivation"),
+        Some(&ens(&["appDisabled"]))
+    );
+    assert_eq!(n.valeur("signature"), Some(&txt("absente")));
+}
+
+#[test]
+fn vig12_source_store_developpeur_strategie_externe() {
+    let (_p, r) = Resultat::sur_le_poste();
+    let source = |id: &str| r.ff(id).valeur("source").cloned();
+    assert_eq!(source("bloqueur@exemple.org"), Some(txt("store")));
+    assert_eq!(
+        source("temporaire@exemple.org"),
+        Some(txt("modeDeveloppeur"))
+    );
+    assert_eq!(
+        source("non-signee@exemple.org"),
+        Some(txt("modeDeveloppeur"))
+    );
+    // installTelemetryInfo, policies.json (Locked), registre (ExtensionSettings).
+    assert_eq!(source("imposee@entreprise.fr"), Some(txt("strategie")));
+    assert_eq!(source("verrouillee@entreprise.fr"), Some(txt("strategie")));
+    assert_eq!(source("registre@entreprise.fr"), Some(txt("strategie")));
+    assert_eq!(
+        source("{8f3c2a10-0000-4000-8000-123456789abc}"),
+        Some(txt("externe"))
+    );
+    assert_eq!(source("global@exemple.org"), Some(txt("externe")));
+    assert_eq!(
+        r.ff("temporaire@exemple.org").valeur("chemin"),
+        Some(&txt(r"%USERPROFILE%\Dev\extension-firefox"))
+    );
+}
+
+#[test]
+fn vig12_champs_inattendus_et_fichiers_corrompus_avertissent_sans_bloquer() {
+    let (_p, r) = Resultat::sur_le_poste();
+    let b = r.ff("bizarre@exemple.org");
+    assert_eq!(b.libelle, "bizarre@exemple.org");
+    for attribut in [
+        "version",
+        "permissions",
+        "hotesDeclares",
+        "etat",
+        "versionManifest",
+    ] {
+        assert!(
+            matches!(
+                b.valeur(attribut),
+                Some(Valeur::Inconnu) | Some(Valeur::Texte(_))
+            ),
+            "{attribut}"
+        );
+    }
+    assert_eq!(b.valeur("version"), Some(&Valeur::Inconnu));
+    assert_eq!(b.valeur("etat"), Some(&txt("inconnu")));
+    assert_eq!(b.valeur("chemin"), Some(&Valeur::Inconnu));
+
+    let format = r.avertissements("formatInattendu");
+    // Entrée sans identifiant.
+    assert!(format.iter().any(|a| {
+        a.chemin.as_deref()
+            == Some(&format!(r"%APPDATA%\Mozilla\Firefox\Profiles\{PROFIL_FF}\extensions.json")[..])
+            && a.detail.contains("1 entrée")
+    }));
+    // JSON tronqué : le profil reste listé, sans extension.
+    assert!(format.iter().any(|a| {
+        a.chemin.as_deref()
+            == Some(r"%APPDATA%\Mozilla\Firefox\Profiles\efgh5678.casse\extensions.json")
+    }));
+    assert!(
+        !r.cles(Genre::ExtensionFirefox)
+            .iter()
+            .any(|c| c.contains("efgh5678"))
+    );
+}
+
+#[test]
+fn vig12_strategie_firefox_illisible_avertit_sans_bloquer() {
+    let poste = Poste::nouveau();
+    let reg = registre()
+        .avec_valeur(
+            Ruche::Utilisateur,
+            r"SOFTWARE\Policies\Mozilla\Firefox",
+            "ExtensionSettings",
+            "{ pas du json",
+        )
+        .avec_cle_illisible(
+            Ruche::Utilisateur,
+            r"SOFTWARE\Policies\Mozilla\Firefox\Extensions\Locked",
+        );
+    let r = Resultat::depuis(analyser(poste.env(reg), Annulation::new()));
+    assert!(!r.avertissements("registreIllisible").is_empty());
+    assert!(
+        r.avertissements("formatInattendu")
+            .iter()
+            .any(|a| a.chemin.is_none() && a.detail.contains("ExtensionSettings"))
+    );
+    // HKLM et policies.json restent lus.
+    assert_eq!(
+        r.ff("registre@entreprise.fr").valeur("source"),
+        Some(&txt("strategie"))
+    );
+    assert_eq!(
+        r.ff("verrouillee@entreprise.fr").valeur("source"),
+        Some(&txt("strategie"))
+    );
+}
+
 // ------------------------------------------------- Robustesse et sécurité --
 
 #[test]
@@ -556,6 +812,7 @@ fn annulation_avant_les_profils() {
     annulation.annuler();
     let r = Resultat::depuis(analyser(poste.env(registre()), annulation));
     assert!(r.cles(Genre::ExtensionChromium).is_empty());
+    assert!(r.cles(Genre::ExtensionFirefox).is_empty());
     assert!(r.cles(Genre::ProfilNavigateur).is_empty());
 }
 

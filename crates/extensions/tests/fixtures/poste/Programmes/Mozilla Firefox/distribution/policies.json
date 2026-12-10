@@ -1,0 +1,12 @@
+{
+  "policies": {
+    "Extensions": {
+      "Install": ["https://intranet.entreprise.fr/outil.xpi"],
+      "Locked": ["verrouillee@entreprise.fr"]
+    },
+    "ExtensionSettings": {
+      "*": { "installation_mode": "allowed" },
+      "absente@entreprise.fr": { "installation_mode": "blocked" }
+    }
+  }
+}

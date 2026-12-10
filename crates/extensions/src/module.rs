@@ -10,6 +10,8 @@ use noyau::{
 use crate::chromium::inventaire::{self, ExtensionInventoriee};
 use crate::chromium::preferences::EtatActivation;
 use crate::chromium::strategies;
+use crate::firefox::extensions_json::{ExtensionFirefox, signature};
+use crate::firefox::{inventaire as inventaire_firefox, strategies as strategies_firefox};
 use crate::navigateurs::{self, Famille, NavigateurDetecte, Profil};
 
 pub const ID_MODULE: &str = "extensions";
@@ -37,6 +39,22 @@ pub mod attr {
     pub const CHEMIN: &str = "chemin";
     pub const URL_MISE_A_JOUR: &str = "urlMiseAJour";
     pub const ACCES_SITES_RESTREINT: &str = "accesSitesRestreint";
+    /// Firefox : état de la signature Mozilla (`code.signature.*`).
+    pub const SIGNATURE: &str = "signature";
+}
+
+fn code_etat(etat: Option<EtatActivation>) -> &'static str {
+    match etat {
+        Some(EtatActivation::Activee) => "activee",
+        Some(EtatActivation::Desactivee) => "desactivee",
+        None => "inconnu",
+    }
+}
+
+fn chemin_affiche(chemin: Option<&std::path::Path>, ctx: &Contexte) -> Valeur {
+    chemin
+        .map(|c| Valeur::Texte(ctx.env.chemin_affiche(c)))
+        .unwrap_or(Valeur::Inconnu)
 }
 
 /// Module « extensions ».
@@ -77,10 +95,7 @@ fn element_profil(
         .avec_parent(parent)
         .attribut(attr::DOSSIER_PROFIL, p.id_dossier.clone())
         .attribut(attr::DOSSIER, ctx.env.chemin_affiche(&p.dossier))
-        .attribut(
-            attr::EXTENSIONS_ANALYSEES,
-            n.def.famille == Famille::Chromium,
-        )
+        .attribut(attr::EXTENSIONS_ANALYSEES, true)
 }
 
 fn element_extension(
@@ -91,11 +106,7 @@ fn element_extension(
     ctx: &Contexte,
 ) -> Element {
     let cle = CleElement::nouvelle(Genre::ExtensionChromium, &[nav, &profil.id_dossier, &e.id]);
-    let etat = match e.etat {
-        Some(EtatActivation::Activee) => "activee",
-        Some(EtatActivation::Desactivee) => "desactivee",
-        None => "inconnu",
-    };
+    let etat = code_etat(e.etat);
     let raisons: BTreeSet<String> = e.raisons_desactivation.iter().map(i64::to_string).collect();
     Element::nouveau(
         cle,
@@ -124,13 +135,7 @@ fn element_extension(
     )
     .attribut(attr::HOTES_OPTIONNELS, ensemble(&e.hotes_optionnels))
     .attribut(attr::RAISONS_DESACTIVATION, raisons)
-    .attribut(
-        attr::CHEMIN,
-        e.chemin
-            .as_deref()
-            .map(|c| Valeur::Texte(ctx.env.chemin_affiche(c)))
-            .unwrap_or(Valeur::Inconnu),
-    )
+    .attribut(attr::CHEMIN, chemin_affiche(e.chemin.as_deref(), ctx))
     .attribut(attr::URL_MISE_A_JOUR, texte(&e.url_mise_a_jour))
     .attribut(
         attr::ACCES_SITES_RESTREINT,
@@ -138,6 +143,51 @@ fn element_extension(
             .map(Valeur::Booleen)
             .unwrap_or(Valeur::Inconnu),
     )
+}
+
+/// Même contrat d'attributs que [`element_extension`] (suivis identiques),
+/// pour que l'historique et le verdict traitent les deux familles pareil.
+fn element_extension_firefox(
+    profil: &Profil,
+    e: &ExtensionFirefox,
+    parent: &CleElement,
+    ctx: &Contexte,
+) -> Element {
+    let cle = CleElement::nouvelle(
+        Genre::ExtensionFirefox,
+        &["firefox", &profil.id_dossier, &e.id],
+    );
+    Element::nouveau(
+        cle,
+        Genre::ExtensionFirefox,
+        e.nom.clone().unwrap_or_else(|| e.id.clone()),
+    )
+    .avec_parent(parent)
+    .attribut(attr::ID, e.id.clone())
+    .attribut_suivi(attr::VERSION, texte(&e.version))
+    .attribut_suivi(attr::PERMISSIONS, ensemble(&e.permissions))
+    .attribut_suivi(attr::HOTES_DECLARES, ensemble(&e.hotes_declares))
+    .attribut_suivi(attr::HOTES_ACCORDES, ensemble(&e.hotes_accordes))
+    .attribut_suivi(attr::ETAT, code_etat(e.etat))
+    .attribut_suivi(attr::SOURCE, e.source.code())
+    .attribut(
+        attr::VERSION_MANIFEST,
+        e.manifest_version
+            .map(Valeur::Entier)
+            .unwrap_or(Valeur::Inconnu),
+    )
+    .attribut(
+        attr::PERMISSIONS_OPTIONNELLES,
+        ensemble(&e.permissions_optionnelles),
+    )
+    .attribut(attr::HOTES_OPTIONNELS, ensemble(&e.hotes_optionnels))
+    .attribut(attr::RAISONS_DESACTIVATION, e.raisons_desactivation.clone())
+    .attribut(attr::SIGNATURE, signature::code(e.signature))
+    .attribut(
+        attr::CHEMIN,
+        chemin_affiche(e.chemin.as_deref().map(std::path::Path::new), ctx),
+    )
+    .attribut(attr::URL_MISE_A_JOUR, texte(&e.url_mise_a_jour))
 }
 
 impl Module for ModuleExtensions {
@@ -158,6 +208,9 @@ impl Module for ModuleExtensions {
                 (Famille::Chromium, Some(cle)) => {
                     strategies::ids_imposes(cle, &ctx.env, &mut avertissements)
                 }
+                (Famille::Firefox, _) => {
+                    strategies_firefox::ids_imposes(&ctx.env, &mut avertissements)
+                }
                 _ => BTreeSet::new(),
             };
 
@@ -172,25 +225,41 @@ impl Module for ModuleExtensions {
                 let cle_profil = el_profil.cle.clone();
                 elements.push(el_profil);
 
-                if nav.def.famille == Famille::Chromium {
-                    let extensions = inventaire::inventorier_profil(
-                        &profil.dossier,
-                        &imposees,
-                        &ctx.env,
-                        &mut avertissements,
-                    );
-                    tracing::info!(
-                        navigateur = nav.def.id,
-                        profil = %profil.id_dossier,
-                        extensions = extensions.len(),
-                        "profil inventorié"
-                    );
-                    elements.extend(
-                        extensions
-                            .iter()
-                            .map(|e| element_extension(nav.def.id, profil, e, &cle_profil, ctx)),
-                    );
+                let avant = elements.len();
+                match nav.def.famille {
+                    Famille::Chromium => {
+                        let extensions = inventaire::inventorier_profil(
+                            &profil.dossier,
+                            &imposees,
+                            &ctx.env,
+                            &mut avertissements,
+                        );
+                        elements.extend(
+                            extensions.iter().map(|e| {
+                                element_extension(nav.def.id, profil, e, &cle_profil, ctx)
+                            }),
+                        );
+                    }
+                    Famille::Firefox => {
+                        let extensions = inventaire_firefox::inventorier_profil(
+                            &profil.dossier,
+                            &imposees,
+                            &ctx.env,
+                            &mut avertissements,
+                        );
+                        elements.extend(
+                            extensions
+                                .iter()
+                                .map(|e| element_extension_firefox(profil, e, &cle_profil, ctx)),
+                        );
+                    }
                 }
+                tracing::info!(
+                    navigateur = nav.def.id,
+                    profil = %profil.id_dossier,
+                    extensions = elements.len() - avant,
+                    "profil inventorié"
+                );
             }
         }
 
