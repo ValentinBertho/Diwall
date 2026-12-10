@@ -39,3 +39,14 @@ La spec n'est pas modifiée ; les cases sont cochées ici. Légende :
 
 Tous ces critères sont vérifiés sur fixtures ; aucun n'a encore été confronté
 à de vrais profils Windows.
+
+## Epic VIG-E5 — Version de Windows
+
+**VIG-40 — Détecter version et support**
+- [~] Édition, `DisplayVersion`, build : lus dans `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion` (+ `UBR`, repli `ReleaseId` et `CurrentBuildNumber`) ; produit déduit du build (Windows 11 dès 22000). Testé sur registres simulés (10 22H2 Famille, 11 23H2 Pro, 11 Entreprise, LTSC 2021 et IoT, Server, 8.1, valeurs manquantes ou corrompues), pas sur un vrai Windows
+- [x] Date de fin de support d'après la table de cycle de vie : `crates/version_windows/src/cycle-de-vie.json` (format 1, embarquée, remplaçable par la base de réputation) ; certaines dates sont « à vérifier » (voir `docs/questions-ouvertes.md`)
+- [x] Alertes à J-90, J-30 et à l'échéance : `etat_support(fin, aujourdhui)` pure, date injectée ; verdict « À vérifier » avec motif `finSupportJ90`, `finSupportJ30` ou `supportExpire` (« À retirer » n'a pas de sens pour le système)
+
+**VIG-41 — Étude : état ESU de Windows 10 (spike)**
+- [x] Méthode fiable identifiée, ou conclusion « non détectable » : `docs/etudes/vig-41-esu-windows10.md` — pas de méthode à la fois fiable et légère pour le grand public ; piste « UBR postérieur à la fin de support » à valider sur de vrais postes
+- [x] Repli : guide pour vérifier soi-même (motif `esuAVerifier`, étapes fr/en affichées dans l'arbre, aucun lien ouvert automatiquement)
