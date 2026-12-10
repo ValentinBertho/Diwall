@@ -3,7 +3,7 @@
 // par défaut. Ne connaît aucun module : les libellés viennent de l'i18n.
 import { computed } from "vue";
 import type { Element } from "../bindings";
-import { afficherVerdict, attributsOrdonnes, enfants, libelleAttribut, nombreDescendants, texteValeur } from "../lib/elements";
+import { afficherVerdict, attributsOrdonnes, enfants, libelleAttribut, nombreDescendants, texteMotif, texteValeur } from "../lib/elements";
 import { t } from "../lib/i18n";
 
 defineOptions({ name: "ArbreElements" });
@@ -23,6 +23,9 @@ const niveau = computed(() => enfants(props.elements, props.parent));
           </span>
           <span v-if="afficherVerdict(e)" :class="['verdict', e.verdict]">{{ t(`verdict.${e.verdict}`) }}</span>
         </summary>
+        <ul v-if="e.motifs.length > 0" class="motifs">
+          <li v-for="(m, i) in e.motifs" :key="i">{{ texteMotif(m) }}</li>
+        </ul>
         <dl class="attributs">
           <template v-for="[nom, v] in attributsOrdonnes(e)" :key="nom">
             <dt>{{ libelleAttribut(nom) }}</dt>
@@ -54,5 +57,6 @@ summary { cursor: pointer; display: flex; gap: 0.6rem; align-items: baseline; pa
   font-size: 0.85rem;
 }
 dt { color: var(--texte-doux); }
+.motifs { margin: 0.25rem 0 0.25rem 1rem; padding-left: 1rem; color: var(--attention); font-size: 0.85rem; }
 dd { margin: 0; word-break: break-word; }
 </style>
