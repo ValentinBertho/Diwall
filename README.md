@@ -109,7 +109,8 @@ Mesurées le 10/12/2026.
 
 | Mesure | Valeur | Conditions |
 |---|---|---|
-| Taille de l'exe Windows | **4,44 Mio** (4 655 104 octets) | cible `x86_64-pc-windows-gnu`, release (`opt-level = "s"`, LTO, symboles retirés). L'exe MSVC livrable reste à mesurer (job `windows` de la CI) ; on attend un ordre de grandeur voisin. Cible : < 15 Mo |
+| Taille de l'exe Windows (livrable) | **6,32 Mio** (6 623 232 octets) | cible `x86_64-pc-windows-msvc`, job `windows` de la CI, release (`opt-level = "s"`, LTO, symboles retirés). N'importe que des DLL du système (CRT liée statiquement, loader WebView2 statique). Cible : < 15 Mo |
+| Taille de l'exe Windows (gnu, contrôle) | 4,44 Mio (4 655 104 octets) | cible `x86_64-pc-windows-gnu` depuis Linux ; non portable (dépend de `WebView2Loader.dll`) |
 | Taille de l'exe Linux | 4,62 Mio | même profil release |
 | Durée du scan, faux poste de test | 1 à 4 ms | 3 navigateurs, 7 profils, 13 extensions |
 | Durée du scan, poste synthétique | 27 ms (600 extensions), 83 ms (3 000 extensions) | `cargo run --release -p extensions --example mesure_scan -- 5 40` puis `-- 10 100`, conteneur Linux, cache disque chaud |

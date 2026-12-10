@@ -7,11 +7,11 @@ La spec n'est pas modifiée ; les cases sont cochées ici. Légende :
 
 **VIG-1 — Choisir la stack (ADR)**
 - [ ] Prototype « hello registre + tâches planifiées » dans au moins 2 stacks : non fait, la pile est imposée par `CLAUDE.md`
-- [~] Taille de l'exe et temps de démarrage mesurés : taille mesurée (cible gnu) ; démarrage non mesuré
+- [~] Taille de l'exe et temps de démarrage mesurés : taille mesurée (6,32 Mio, exe MSVC de la CI) ; démarrage non mesuré
 - [x] ADR rédigé et validé : `docs/adr/0001-stack.md`
 
 **VIG-2 — Squelette de l'exe portable**
-- [~] Un seul exe, aucun fichier à côté : exe brut, front embarqué, données sous `%LOCALAPPDATA%\Diwall` ; l'unicité réelle (loader WebView2 statique) ne vaut qu'en cible MSVC, à vérifier sur le build CI
+- [x] Un seul exe, aucun fichier à côté : exe brut, front embarqué, données sous `%LOCALAPPDATA%\Diwall` ; vérifié sur l'exe MSVC de la CI : `dumpbin /dependents` ne liste que des DLL du système (ni `vcruntime140.dll`, ni `WebView2Loader.dll`)
 - [~] Démarre sans droits administrateur : manifeste `asInvoker` embarqué (vérifié dans l'exe gnu) ; lancement réel sous Windows non testé
 - [x] Interface en français
 
