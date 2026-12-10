@@ -113,5 +113,29 @@ proptest! {
         let _ = locales::cle_message(&a);
         let _ = analyser_profiles_ini(&format!("[Profile0]\n{a}\n{b}"));
         let _ = extensions::chromium::strategies::id_depuis_valeur(&a);
+        let _ = extensions::verdict::est_hote_large(&a);
+    }
+
+    /// VIG-13 : le verdict ne panique jamais et ne produit jamais « À
+    /// retirer » ni « Non évalué » sans base de réputation.
+    #[test]
+    fn verdict_total(
+        perms in proptest::option::of(proptest::collection::btree_set(".{0,20}", 0..5)),
+        hotes in proptest::option::of(proptest::collection::btree_set(".{0,20}", 0..5)),
+        accordes in proptest::option::of(proptest::collection::btree_set(".{0,20}", 0..5)),
+        n in 0usize..5,
+    ) {
+        use extensions::source::Source;
+        use extensions::verdict::{decider, Entree};
+        let source = [Source::Store, Source::ModeDeveloppeur, Source::Strategie, Source::Externe, Source::Inconnue][n];
+        let d = decider(Entree {
+            source,
+            permissions: perms.as_ref(),
+            hotes_declares: hotes.as_ref(),
+            hotes_accordes: accordes.as_ref(),
+            reputation: None,
+        });
+        prop_assert!(matches!(d.verdict, noyau::Verdict::Ok | noyau::Verdict::AVerifier));
+        prop_assert_eq!(d.verdict == noyau::Verdict::Ok, d.motifs.is_empty());
     }
 }

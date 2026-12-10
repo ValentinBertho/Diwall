@@ -8,7 +8,7 @@ use std::sync::Arc;
 use extensions::ModuleExtensions;
 use noyau::{
     Annulation, Contexte, Element, Environnement, Genre, Module, RegistreMemoire, Ruche,
-    SortieModule, Statut, Valeur,
+    SortieModule, Statut, Valeur, Verdict,
 };
 use sha2::{Digest, Sha256};
 
@@ -508,6 +508,67 @@ fn vig11_preferences_illisibles_avertissent() {
 // ---------------------------------------------------------------- VIG-12 --
 
 const PROFIL_FF: &str = "abcd1234.default-release";
+
+fn verdict_et_motifs(e: &Element) -> (Verdict, Vec<&str>) {
+    (
+        e.verdict,
+        e.motifs.iter().map(|m| m.code.as_str()).collect(),
+    )
+}
+
+#[test]
+fn vig13_verdict_selon_source_et_permissions() {
+    let (_p, r) = Resultat::sur_le_poste();
+    let chrome = |id| verdict_et_motifs(r.ext("chrome", "Default", id));
+    // Boutique, accès à tous les sites : OK, l'attribut le dit.
+    assert_eq!(chrome(A), (Verdict::Ok, vec![]));
+    assert_eq!(
+        r.ext("chrome", "Default", A).valeur("accesTousSites"),
+        Some(&Valeur::Booleen(true))
+    );
+    // Mode développeur avec une permission sensible.
+    assert_eq!(
+        chrome(C),
+        (Verdict::AVerifier, vec!["extHorsStorePermissionSensible"])
+    );
+    // Imposée par stratégie avec accès à tous les sites.
+    assert_eq!(
+        chrome(D),
+        (Verdict::AVerifier, vec!["extStrategieTousSites"])
+    );
+    // Imposée sans accès large, logiciel tiers sans accès large : OK.
+    assert_eq!(chrome(E), (Verdict::Ok, vec![]));
+    assert_eq!(chrome(I), (Verdict::Ok, vec![]));
+    // Manifest corrompu mais boutique : OK, accès inconnu.
+    assert_eq!(chrome(F), (Verdict::Ok, vec![]));
+    assert_eq!(
+        r.ext("chrome", "Default", F).valeur("accesTousSites"),
+        Some(&Valeur::Inconnu)
+    );
+
+    let ff = |id| verdict_et_motifs(r.ff(id));
+    assert_eq!(ff("bloqueur@exemple.org"), (Verdict::Ok, vec![]));
+    assert_eq!(
+        ff("{8f3c2a10-0000-4000-8000-123456789abc}"),
+        (Verdict::AVerifier, vec!["extHorsStoreTousSites"])
+    );
+    assert_eq!(
+        ff("global@exemple.org"),
+        (Verdict::AVerifier, vec!["extHorsStorePermissionsInconnues"])
+    );
+    assert_eq!(ff("temporaire@exemple.org"), (Verdict::Ok, vec![]));
+
+    // Jamais « À retirer » sans base de réputation, jamais « Non évalué ».
+    for e in &r.sortie.elements {
+        if matches!(e.genre, Genre::ExtensionChromium | Genre::ExtensionFirefox) {
+            assert!(
+                matches!(e.verdict, Verdict::Ok | Verdict::AVerifier),
+                "{}",
+                e.cle.as_str()
+            );
+        }
+    }
+}
 
 impl Resultat {
     fn ff(&self, id: &str) -> &Element {

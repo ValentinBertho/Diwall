@@ -13,6 +13,8 @@ use crate::chromium::strategies;
 use crate::firefox::extensions_json::{ExtensionFirefox, signature};
 use crate::firefox::{inventaire as inventaire_firefox, strategies as strategies_firefox};
 use crate::navigateurs::{self, Famille, NavigateurDetecte, Profil};
+use crate::source::Source;
+use crate::verdict;
 
 pub const ID_MODULE: &str = "extensions";
 
@@ -41,6 +43,8 @@ pub mod attr {
     pub const ACCES_SITES_RESTREINT: &str = "accesSitesRestreint";
     /// Firefox : état de la signature Mozilla (`code.signature.*`).
     pub const SIGNATURE: &str = "signature";
+    /// Accès effectif à tous les sites (informatif, calculé par le verdict).
+    pub const ACCES_TOUS_SITES: &str = "accesTousSites";
 }
 
 fn code_etat(etat: Option<EtatActivation>) -> &'static str {
@@ -67,6 +71,31 @@ fn ensemble(v: &Option<BTreeSet<String>>) -> Valeur {
 
 fn texte(v: &Option<String>) -> Valeur {
     v.clone().map(Valeur::Texte).unwrap_or(Valeur::Inconnu)
+}
+
+/// Applique le verdict (VIG-13). Pas encore de base de réputation (VIG-60).
+fn avec_verdict(
+    mut el: Element,
+    source: Source,
+    permissions: Option<&BTreeSet<String>>,
+    hotes_declares: Option<&BTreeSet<String>>,
+    hotes_accordes: Option<&BTreeSet<String>>,
+) -> Element {
+    let d = verdict::decider(verdict::Entree {
+        source,
+        permissions,
+        hotes_declares,
+        hotes_accordes,
+        reputation: None,
+    });
+    el.verdict = d.verdict;
+    el.motifs = d.motifs;
+    el.attribut(
+        attr::ACCES_TOUS_SITES,
+        d.acces_tous_sites
+            .map(Valeur::Booleen)
+            .unwrap_or(Valeur::Inconnu),
+    )
 }
 
 fn element_navigateur(n: &NavigateurDetecte, ctx: &Contexte) -> Element {
@@ -108,7 +137,7 @@ fn element_extension(
     let cle = CleElement::nouvelle(Genre::ExtensionChromium, &[nav, &profil.id_dossier, &e.id]);
     let etat = code_etat(e.etat);
     let raisons: BTreeSet<String> = e.raisons_desactivation.iter().map(i64::to_string).collect();
-    Element::nouveau(
+    let el = Element::nouveau(
         cle,
         Genre::ExtensionChromium,
         e.nom.clone().unwrap_or_else(|| e.id.clone()),
@@ -142,6 +171,13 @@ fn element_extension(
         e.acces_sites_restreint
             .map(Valeur::Booleen)
             .unwrap_or(Valeur::Inconnu),
+    );
+    avec_verdict(
+        el,
+        e.source,
+        e.permissions.as_ref(),
+        e.hotes_declares.as_ref(),
+        e.hotes_accordes.as_ref(),
     )
 }
 
@@ -157,7 +193,7 @@ fn element_extension_firefox(
         Genre::ExtensionFirefox,
         &["firefox", &profil.id_dossier, &e.id],
     );
-    Element::nouveau(
+    let el = Element::nouveau(
         cle,
         Genre::ExtensionFirefox,
         e.nom.clone().unwrap_or_else(|| e.id.clone()),
@@ -187,7 +223,14 @@ fn element_extension_firefox(
         attr::CHEMIN,
         chemin_affiche(e.chemin.as_deref().map(std::path::Path::new), ctx),
     )
-    .attribut(attr::URL_MISE_A_JOUR, texte(&e.url_mise_a_jour))
+    .attribut(attr::URL_MISE_A_JOUR, texte(&e.url_mise_a_jour));
+    avec_verdict(
+        el,
+        e.source,
+        e.permissions.as_ref(),
+        e.hotes_declares.as_ref(),
+        e.hotes_accordes.as_ref(),
+    )
 }
 
 impl Module for ModuleExtensions {

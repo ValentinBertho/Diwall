@@ -53,7 +53,7 @@ Extensions du profil Chrome `Default` (ID = 32 fois la même lettre) :
 | `a…` | store, active, MV3, `__MSG_appName__` résolu en français, ancienne version restée sur disque, hôtes accordés |
 | `b…` | désactivée (`disable_reasons`) |
 | `c…` | mode développeur, chemin absolu hors du profil (`Dev/`) |
-| `d…` | imposée par stratégie via le registre (`ExtensionInstallForcelist`) |
+| `d…` | imposée par stratégie via le registre (`ExtensionInstallForcelist`), accès à tous les sites (VIG-13 : « À vérifier ») |
 | `e…` | imposée par stratégie via `location` 7 |
 | `f…` | `manifest.json` corrompu |
 | `g…` | déclarée dans les préférences, fichiers absents |
