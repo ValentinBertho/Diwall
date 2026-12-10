@@ -512,19 +512,27 @@ fn registre_illisible_avertit_sans_bloquer() {
     );
 }
 
+/// Empreinte de l'arborescence : contenu et date de chaque fichier, liste
+/// des entrées de chaque dossier (créations et suppressions).
+///
+/// La date d'un dossier n'est pas comparée : sous NTFS, celle que renvoie le
+/// parcours du dossier parent est mise à jour en différé, ce qui donnerait
+/// de faux écarts sans rapport avec le scan.
 fn empreinte(dossier: &Path) -> BTreeMap<PathBuf, (Vec<u8>, Option<std::time::SystemTime>)> {
     let mut res = BTreeMap::new();
     let mut pile = vec![dossier.to_path_buf()];
     while let Some(d) = pile.pop() {
         for e in std::fs::read_dir(&d).into_iter().flatten().flatten() {
             let p = e.path();
-            let meta = e.metadata().ok();
             if p.is_dir() {
                 pile.push(p.clone());
-                res.insert(p, (Vec::new(), meta.and_then(|m| m.modified().ok())));
+                res.insert(p, (Vec::new(), None));
             } else {
+                // Métadonnées lues sur le fichier lui-même, pas dans l'entrée
+                // de dossier (copie potentiellement en retard sous Windows).
+                let date = std::fs::metadata(&p).and_then(|m| m.modified()).ok();
                 let h = Sha256::digest(std::fs::read(&p).unwrap_or_default()).to_vec();
-                res.insert(p, (h, meta.and_then(|m| m.modified().ok())));
+                res.insert(p, (h, date));
             }
         }
     }

@@ -53,7 +53,7 @@ jobs:
       - name: Build de l'exe portable
         run: npx tauri build --no-bundle
       - name: Tests (dont registre et élévation réels compilés)
-        run: cargo test --workspace --exclude diwall
+        run: cargo test --workspace --exclude diwall --no-fail-fast
       - name: Taille et dépendances de l'exe
         shell: pwsh
         run: |
