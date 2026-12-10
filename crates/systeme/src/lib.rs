@@ -40,3 +40,47 @@ pub fn registre_systeme() -> Arc<dyn Registre> {
 pub fn environnement_systeme() -> Environnement {
     dossiers::environnement_depuis(|nom| std::env::var_os(nom), registre_systeme())
 }
+
+/// Affiche une boîte de message native d'erreur. Sert quand l'interface ne
+/// peut pas démarrer (WebView2 absent) : c'est alors le seul moyen de
+/// prévenir l'utilisateur. Hors Windows, écrit sur la sortie d'erreur.
+pub fn message_erreur(titre: &str, texte: &str) {
+    #[cfg(windows)]
+    {
+        boite_message::afficher(titre, texte);
+    }
+    #[cfg(not(windows))]
+    {
+        eprintln!("{titre} : {texte}");
+    }
+}
+
+#[cfg(windows)]
+#[allow(unsafe_code)]
+mod boite_message {
+    use std::os::windows::ffi::OsStrExt;
+
+    use windows_sys::Win32::UI::WindowsAndMessaging::{MB_ICONERROR, MB_OK, MessageBoxW};
+
+    fn large(s: &str) -> Vec<u16> {
+        std::ffi::OsStr::new(s)
+            .encode_wide()
+            .chain(std::iter::once(0))
+            .collect()
+    }
+
+    pub fn afficher(titre: &str, texte: &str) {
+        let titre = large(titre);
+        let texte = large(texte);
+        // SAFETY : chaînes UTF-16 terminées par NUL, vivantes pendant l'appel ;
+        // fenêtre parente nulle autorisée.
+        unsafe {
+            MessageBoxW(
+                std::ptr::null_mut(),
+                texte.as_ptr(),
+                titre.as_ptr(),
+                MB_OK | MB_ICONERROR,
+            );
+        }
+    }
+}

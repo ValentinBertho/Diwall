@@ -1,0 +1,81 @@
+{
+  "app": {
+    "nom": "Diwall",
+    "promesse": "Qu'est-ce qui a changé sur mon PC, et est-ce que c'est normal ?",
+    "version": "Version {v}",
+    "localUniquement": "Analyse 100 % locale : rien ne quitte votre ordinateur."
+  },
+  "accueil": {
+    "analyser": "Analyser",
+    "explication": "Diwall regarde vos navigateurs et leurs extensions, sans rien modifier."
+  },
+  "analyse": {
+    "titre": "Analyse en cours",
+    "annuler": "Annuler",
+    "enCours": "En cours",
+    "termine": "Terminé",
+    "attente": "En attente",
+    "aucunModule": "Aucun module d'analyse n'est encore disponible"
+  },
+  "resultat": {
+    "titre": "Résultat de l'analyse",
+    "realiseeLe": "Analyse du {date}, en {duree}",
+    "relancer": "Relancer l'analyse",
+    "inventaire": "Inventaire détaillé",
+    "elements": { "zero": "Aucun élément", "one": "{n} élément", "other": "{n} éléments" },
+    "avertissements": { "zero": "Aucun avertissement", "one": "{n} avertissement", "other": "{n} avertissements" },
+    "detailsTechniques": "Détails techniques",
+    "attributs": "Caractéristiques"
+  },
+  "statut": {
+    "complet": "Terminé",
+    "partiel": "Terminé, avec des éléments illisibles",
+    "echec": "Impossible d'analyser cette partie",
+    "annule": "Annulé"
+  },
+  "verdict": {
+    "ok": "OK",
+    "aVerifier": "À vérifier",
+    "aRetirer": "À retirer",
+    "nonEvalue": "Non évalué"
+  },
+  "module": {
+    "extensions": "Extensions de navigateur"
+  },
+  "genre": {
+    "navigateur": "Navigateur",
+    "profilNavigateur": "Profil",
+    "extensionChromium": "Extension"
+  },
+  "valeur": {
+    "oui": "Oui",
+    "non": "Non",
+    "inconnu": "Inconnu",
+    "vide": "Aucune"
+  },
+  "avertissement": {
+    "fichierIllisible": "Un fichier n'a pas pu être lu",
+    "formatInattendu": "Un fichier n'a pas le format attendu",
+    "registreIllisible": "Une clé du registre n'a pas pu être lue",
+    "dossierIllisible": "Un dossier n'a pas pu être parcouru",
+    "inconnu": "Problème non bloquant"
+  },
+  "erreur": {
+    "analyseEnCours": "Une analyse est déjà en cours",
+    "interne": "Une erreur inattendue s'est produite"
+  },
+  "elevation": {
+    "lien": "Tester l'accès administrateur",
+    "titre": "Accès administrateur",
+    "pourquoi": "Certaines actions, comme bloquer une extension pour tout l'ordinateur, demandent les droits administrateur. Diwall ne les demande qu'au moment où une action en a besoin.",
+    "test": "Ce test vérifie seulement que la demande fonctionne : Windows va afficher sa fenêtre de confirmation. Rien ne sera modifié sur votre PC.",
+    "continuer": "Continuer",
+    "fermer": "Fermer",
+    "enCours": "En attente de votre réponse à Windows",
+    "reussie": "L'accès administrateur fonctionne. Aucune modification n'a été faite",
+    "refusee": "Vous avez refusé la demande de Windows. Rien n'a été fait",
+    "nonPriseEnCharge": "Cette fonction n'existe que sous Windows",
+    "echec": "La demande n'a pas abouti ({detail})",
+    "dejaEleve": "Diwall tourne déjà avec les droits administrateur"
+  }
+}

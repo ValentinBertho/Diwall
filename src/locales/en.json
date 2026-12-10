@@ -1,0 +1,81 @@
+{
+  "app": {
+    "nom": "Diwall",
+    "promesse": "What changed on my PC, and is it normal?",
+    "version": "Version {v}",
+    "localUniquement": "100% local analysis: nothing leaves your computer."
+  },
+  "accueil": {
+    "analyser": "Scan",
+    "explication": "Diwall looks at your browsers and their extensions without changing anything."
+  },
+  "analyse": {
+    "titre": "Scanning",
+    "annuler": "Cancel",
+    "enCours": "In progress",
+    "termine": "Done",
+    "attente": "Waiting",
+    "aucunModule": "No scan module is available yet"
+  },
+  "resultat": {
+    "titre": "Scan result",
+    "realiseeLe": "Scanned on {date}, in {duree}",
+    "relancer": "Scan again",
+    "inventaire": "Detailed inventory",
+    "elements": { "zero": "No items", "one": "{n} item", "other": "{n} items" },
+    "avertissements": { "zero": "No warnings", "one": "{n} warning", "other": "{n} warnings" },
+    "detailsTechniques": "Technical details",
+    "attributs": "Properties"
+  },
+  "statut": {
+    "complet": "Done",
+    "partiel": "Done, some items could not be read",
+    "echec": "This part could not be scanned",
+    "annule": "Cancelled"
+  },
+  "verdict": {
+    "ok": "OK",
+    "aVerifier": "Check",
+    "aRetirer": "Remove",
+    "nonEvalue": "Not rated"
+  },
+  "module": {
+    "extensions": "Browser extensions"
+  },
+  "genre": {
+    "navigateur": "Browser",
+    "profilNavigateur": "Profile",
+    "extensionChromium": "Extension"
+  },
+  "valeur": {
+    "oui": "Yes",
+    "non": "No",
+    "inconnu": "Unknown",
+    "vide": "None"
+  },
+  "avertissement": {
+    "fichierIllisible": "A file could not be read",
+    "formatInattendu": "A file is not in the expected format",
+    "registreIllisible": "A registry key could not be read",
+    "dossierIllisible": "A folder could not be listed",
+    "inconnu": "Non-blocking issue"
+  },
+  "erreur": {
+    "analyseEnCours": "A scan is already running",
+    "interne": "An unexpected error occurred"
+  },
+  "elevation": {
+    "lien": "Test administrator access",
+    "titre": "Administrator access",
+    "pourquoi": "Some actions, such as blocking an extension for the whole computer, require administrator rights. Diwall only asks for them when an action needs them.",
+    "test": "This test only checks that the request works: Windows will show its confirmation window. Nothing will be changed on your PC.",
+    "continuer": "Continue",
+    "fermer": "Close",
+    "enCours": "Waiting for your answer to Windows",
+    "reussie": "Administrator access works. Nothing was changed",
+    "refusee": "You declined the Windows request. Nothing was done",
+    "nonPriseEnCharge": "This feature only exists on Windows",
+    "echec": "The request failed ({detail})",
+    "dejaEleve": "Diwall is already running with administrator rights"
+  }
+}
