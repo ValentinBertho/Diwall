@@ -121,3 +121,46 @@ trancher. La spec n'est pas modifiée ; ce fichier fait le lien.
 - **Nouveau motif affiché dans l'arbre** : les motifs (`motif.<code>.texte`,
   `etape1…`) sont désormais affichés sous le libellé ; les modules
   Extensions (VIG-13) pourront s'en servir.
+
+## Verdict des extensions sans réputation (VIG-13 partiel)
+
+Validé le 10/12/2026 : un premier verdict fondé seulement sur la source et
+les permissions (`crates/extensions/src/verdict.rs`). Choix à relire :
+
+- **« Tous les sites »** : `<all_urls>`, ou un schéma `*`, `http`, `https`,
+  `ws`, `wss` avec l'hôte `*` (un port éventuel ne change rien), ou tout motif
+  `file://`. `*://*.exemple.fr/*` n'est **pas** large. Les hôtes accordés
+  priment quand ils sont connus et non vides (l'utilisateur a pu restreindre
+  l'accès) ; sinon les hôtes déclarés, `content_scripts` compris côté
+  Chromium. Côté Firefox, les `content_scripts` ne sont pas dans
+  `extensions.json` (voir plus haut) : une extension Firefox qui n'injecte
+  des scripts que via `content_scripts` n'est pas vue comme « tous les
+  sites ».
+- **Permissions sensibles**, liste volontairement courte : `debugger`,
+  `nativeMessaging`, `proxy`, `management`. Écartées car trop courantes dans
+  des extensions saines : `tabs`, `cookies`, `history`, `downloads`,
+  `clipboardRead`, `webRequest(Blocking)`, `declarativeNetRequest` (ces deux
+  dernières ne valent que combinées à des hôtes larges, déjà couverts). À
+  enrichir avec la base de réputation.
+- **Hors boutique** = `modeDeveloppeur` (dont Firefox temporaire ou non
+  signée), `externe` (logiciel tiers), `inconnue`. Hors boutique **sans**
+  accès large ni permission sensible → `OK`. Hors boutique avec permissions
+  illisibles (manifest absent ou corrompu) → `À vérifier` (motif
+  `extHorsStorePermissionsInconnues`) : on ne peut pas conclure.
+- **Stratégie** : `OK` par défaut (PC géré), mais `À vérifier` si l'extension
+  lit tous les sites (motif `extStrategieTousSites`) : sur un PC personnel,
+  forcer une extension par stratégie est un procédé connu des logiciels
+  publicitaires, et la spec (EXT-06) demande de signaler les stratégies
+  « non attendues », ce que l'on ne sait pas distinguer sans savoir si le PC
+  est géré. À rediscuter : détecter un PC géré (domaine, Intune) ?
+- **Boutique** : toujours `OK`, même avec accès à tous les sites (bloqueurs,
+  gestionnaires de mots de passe…). L'information reste visible dans
+  l'attribut informatif `accesTousSites`, sans motif (un motif n'accompagne
+  qu'un verdict autre que `OK`).
+- **Extension désactivée** : même verdict qu'activée (elle peut être
+  réactivée, y compris par un logiciel tiers) ; l'état est déjà visible.
+- **« À retirer »** n'est jamais produit tant que la base de réputation
+  (VIG-60) n'existe pas ; la fonction accepte déjà une `Reputation`
+  (`Malveillante { source }` → `À retirer`, motif `extSignalee`).
+- **Extensions de la boutique au manifest illisible** : `OK` (la source est
+  rassurante) avec `accesTousSites` inconnu. À confirmer.

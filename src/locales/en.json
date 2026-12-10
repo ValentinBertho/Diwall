@@ -126,7 +126,8 @@
     "finSupportApproximative": "Approximate end date",
     "joursAvantFin": "Days until end of support",
     "finEsu": "End of Extended Security Updates (ESU)",
-    "revisionTable": "Support dates as of"
+    "revisionTable": "Support dates as of",
+    "accesTousSites": "Access to all sites"
   },
   "code": {
     "etat": {
@@ -239,6 +240,29 @@
       "etape2": "If the page says your PC is enrolled in Extended Security Updates, it stays protected until the end date shown below",
       "etape3": "Otherwise, the page offers to enroll while the offer is open",
       "etape4": "On a work PC, ask your IT department"
+    },
+    "extHorsStoreTousSites": {
+      "texte": "This extension can read and change every site you visit, and it was not installed from the browser's official store",
+      "etape1": "If you did not install it yourself, or no longer know what it is for, remove it from the browser's extensions page",
+      "etape2": "If you recognise it and use it, you can keep it"
+    },
+    "extHorsStorePermissionSensible": {
+      "texte": "This extension has extended rights over the browser (for example talking to a program on this PC or sending your browsing through another server), and it was not installed from the official store",
+      "etape1": "If you did not install it yourself, remove it from the browser's extensions page",
+      "etape2": "If it comes from software you use (password manager, antivirus…), you can keep it"
+    },
+    "extHorsStorePermissionsInconnues": {
+      "texte": "This extension was not installed from the official store, and Diwall could not read what it is allowed to do",
+      "etape1": "Open the browser's extensions page and check that you recognise it"
+    },
+    "extStrategieTousSites": {
+      "texte": "This extension was forced by a rule on this computer, you cannot remove it yourself, and it can read and change every site you visit",
+      "etape1": "On a work or school PC, this is normal: ask your IT department",
+      "etape2": "On a personal PC, this is not normal: some unwanted software installs itself this way"
+    },
+    "extSignalee": {
+      "texte": "This extension is reported as dangerous",
+      "etape1": "Remove it from the browser's extensions page"
     }
   }
 }
