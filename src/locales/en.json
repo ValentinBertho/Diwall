@@ -3,78 +3,168 @@
     "nom": "Diwall",
     "promesse": "What changed on my PC, and is it normal?",
     "version": "Version {v}",
-    "localUniquement": "100% local analysis: nothing leaves your computer.",
-    "sousTitre": "Local report",
-    "localCourt": "100% local · nothing leaves this PC"
+    "local": "Local analysis, no data leaves this PC",
+    "lectureSeule": "Read-only"
   },
-  "accueil": {
-    "analyser": "Start the analysis",
-    "explication": "Diwall looks at your browsers and their extensions without changing anything.",
-    "derniereAnalyse": "Last scan: {quand}",
-    "surtitre": "Local watch for Windows",
-    "titre1": "What changed on my PC,",
-    "titre2": "and is it normal?",
-    "ceQueRegarde": "What Diwall examines",
-    "garanties": "What Diwall does not do",
-    "garantie1": "Changes nothing on your PC",
-    "garantie2": "Sends nothing over the Internet",
-    "garantie3": "Installs nothing",
-    "jamais": "No analysis yet"
+  "barre": {
+    "analyser": "Scan",
+    "analyseEnCours": "Scanning",
+    "derniere": "Last scan: {quand} · {duree}",
+    "aucune": "No scan yet",
+    "options": "More options",
+    "elevation": "Test administrator access"
   },
-  "analyse": {
-    "titre": "Scanning",
-    "annuler": "Cancel",
-    "enCours": "In progress",
-    "termine": "Done",
-    "attente": "Waiting",
-    "aucunModule": "No scan module is available yet",
-    "sousTitre": "Read-only: Diwall changes nothing during the analysis"
+  "vue": {
+    "navigation": "Navigation",
+    "apercu": "Overview",
+    "changements": "Changes"
   },
-  "resultat": {
-    "titre": "Scan result",
-    "realiseeLe": "Scanned on {date}, in {duree}",
-    "relancer": "Scan again",
-    "inventaire": "Detailed inventory",
+  "section": {
+    "extensions": "Extensions",
+    "demarrage": "Startup",
+    "systeme": "System",
+    "autres": "Other"
+  },
+  "sectionDescription": {
+    "extensions": "Extensions in Chrome, Edge, Brave and Firefox",
+    "demarrage": "Programs started at sign-in and scheduled tasks",
+    "systeme": "Windows version and end of support",
+    "autres": "Other scanned items"
+  },
+  "apercu": {
+    "etatAttention": {
+      "one": "{n} item to review",
+      "other": "{n} items to review"
+    },
+    "etatRetirer": {
+      "one": "{n} item to remove",
+      "other": "{n} items to remove"
+    },
+    "etatOk": "No issues found",
+    "etatNonEvalue": "Inventory complete",
+    "detailNonEvalue": "The items found have no assessment rule yet",
+    "detail": "Scanned {date} · {duree} · {elements}",
     "elements": {
-      "zero": "No items",
+      "zero": "no items",
       "one": "{n} item",
       "other": "{n} items"
     },
+    "aVerifier": {
+      "one": "{n} to review",
+      "other": "{n} to review"
+    },
+    "aucunProbleme": "No issues",
+    "nonEvalues": {
+      "one": "{n} not assessed",
+      "other": "{n} not assessed"
+    },
+    "aExaminer": "Items to review",
+    "aucunAExaminer": "Nothing needs your attention",
+    "changements": "Changes since the last scan",
+    "voirChangements": "Show all changes",
+    "journal": "Scan details",
+    "colonneModule": "Module",
+    "colonneEtat": "Status",
+    "colonneElements": "Items",
+    "colonneDuree": "Duration",
+    "colonneAvertissements": "Warnings",
     "avertissements": {
       "zero": "No warnings",
       "one": "{n} warning",
       "other": "{n} warnings"
+    }
+  },
+  "colonne": {
+    "statut": "Status",
+    "nom": "Name",
+    "ou": "Location",
+    "navigateurProfil": "Browser · profile",
+    "emplacement": "Location",
+    "source": "Source",
+    "version": "Version",
+    "editeur": "Publisher",
+    "type": "Type",
+    "build": "Build",
+    "support": "Security updates",
+    "finSupport": "End of support",
+    "categorie": "Category"
+  },
+  "liste": {
+    "recherche": "Search",
+    "statut": "Status",
+    "statutTous": "All statuses",
+    "statutAttention": "To review or remove",
+    "statutOk": "OK",
+    "statutNonEvalue": "Not assessed",
+    "emplacement": "Location",
+    "emplacementTous": "All locations",
+    "resultats": {
+      "zero": "No items",
+      "one": "{n} item",
+      "other": "{n} items"
     },
-    "detailsTechniques": "Technical details",
-    "attributs": "Properties",
-    "surtitre": "Report of {date}",
-    "titrePoints": {
-      "one": "{n} item to check",
-      "other": "{n} items to check"
+    "sur": "{n} of {total}",
+    "aucun": "No items match the filters",
+    "vide": "No items found",
+    "reinitialiser": "Clear filters"
+  },
+  "detail": {
+    "fermer": "Close pane",
+    "pourquoi": "Reason",
+    "peutFaire": "Permissions",
+    "proprietes": "Properties",
+    "changements": "Since the last scan",
+    "aucunChangement": "No change since the last scan",
+    "premiereFois": "First scan of this item",
+    "copier": "Copy value",
+    "copie": "Copied",
+    "aucuneCapacite": "No notable permissions",
+    "selection": "Select an item to see its details"
+  },
+  "changements": {
+    "titre": "Changes",
+    "compare": "Compared with the scan of {date} ({quand})",
+    "nouveaux": "New and modified",
+    "disparus": "Removed",
+    "aucun": "No changes since the last scan",
+    "historique": {
+      "zero": "No scans kept",
+      "one": "{n} scan kept",
+      "other": "{n} scans kept"
     },
-    "titreRetirer": {
-      "one": "{n} item to remove",
-      "other": "{n} items to remove"
+    "colonneNature": "Change",
+    "colonneDetail": "Detail"
+  },
+  "accueil": {
+    "titre": "No scan yet",
+    "texte": "Diwall lists what is installed and started on this PC and flags what deserves a check. The scan is read-only and takes a few seconds.",
+    "analyser": "Start scan",
+    "examine": "What is scanned",
+    "garanties": "Commitments",
+    "garantie1": "No changes to the system",
+    "garantie2": "No data sent over the Internet",
+    "garantie3": "Nothing installed, no background service",
+    "derniere": "Last scan: {quand}"
+  },
+  "analyse": {
+    "titre": "Scanning",
+    "texte": "Read-only: nothing is changed on this PC",
+    "annuler": "Cancel",
+    "attente": "Waiting",
+    "enCours": "In progress",
+    "termine": "Done",
+    "aucunModule": "No scan module is available yet"
+  },
+  "temps": {
+    "instant": "just now",
+    "minutes": {
+      "one": "{n} min ago",
+      "other": "{n} min ago"
     },
-    "titreRien": "Nothing unusual",
-    "titreNonEvalue": "Inventory taken",
-    "surCePc": "on this PC.",
-    "chapeauNonEvalue": "Diwall has listed what is installed, but cannot assess these items yet",
-    "duree": "Analysed in {duree}",
-    "points": "To examine",
-    "aucunPoint": "Nothing needs your attention",
-    "detail": "Details",
-    "ou": "Where",
-    "depuis": "Since the last analysis",
-    "notes": "Technical notes",
-    "aucuneNote": "No reading problems",
-    "compte": {
-      "aRetirer": "To remove",
-      "aVerifier": "To check",
-      "ok": "No remark",
-      "nonEvalue": "Not assessed"
-    },
-    "pointsNonEvalues": "Diwall cannot assess these items yet: the inventory below lists them all"
+    "heures": {
+      "one": "{n} h ago",
+      "other": "{n} h ago"
+    }
   },
   "statut": {
     "complet": "Done",
@@ -157,7 +247,7 @@
     "hotesOptionnels": "Optional sites",
     "etat": "Status",
     "raisonsDesactivation": "Disable codes",
-    "source": "Origin",
+    "source": "Source",
     "chemin": "Location",
     "urlMiseAJour": "Update URL",
     "accesSitesRestreint": "Site access restricted",
@@ -418,29 +508,6 @@
       "misDeCote": "An unreadable previous scan was set aside, not deleted",
       "formatPlusRecent": "A scan made by a newer version of Diwall was ignored, not deleted"
     }
-  },
-  "inventaire": {
-    "titre": "Inventory",
-    "recherche": "Search a name or an identifier",
-    "tout": "All",
-    "partout": "Everywhere",
-    "origine": "Location",
-    "rubrique": "Type",
-    "aucun": "No item matches",
-    "colonneElement": "Item",
-    "colonneOu": "Location",
-    "colonneVerdict": "Verdict",
-    "rubriques": {
-      "extension": "Extensions",
-      "versionWindows": "System"
-    }
-  },
-  "panneau": {
-    "fermer": "Close",
-    "pourquoi": "Why",
-    "peutFaire": "What it can do",
-    "caracteristiques": "Characteristics",
-    "aucuneCapacite": "No notable permission"
   },
   "capacite": {
     "tousLesSites": "Can read and change every site you visit",
