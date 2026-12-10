@@ -64,6 +64,18 @@ pub enum Genre {
     Navigateur,
     ProfilNavigateur,
     ExtensionChromium,
+    // Distinct d'`ExtensionChromium` : identifiants, boutique et réputation
+    // (VIG-13) diffèrent. Commentaire simple pour ne pas polluer bindings.ts.
+    ExtensionFirefox,
+    /// Système d'exploitation (édition, version, fin de support).
+    VersionWindows,
+    /// Emplacement d'où Windows lance des programmes (clé `Run`, dossier
+    /// Démarrage, tâches planifiées) : conteneur.
+    EmplacementDemarrage,
+    /// Programme lancé à l'ouverture de session (clé `Run`, raccourci…).
+    EntreeDemarrage,
+    /// Tâche planifiée non Microsoft.
+    TachePlanifiee,
 }
 
 impl Genre {
@@ -72,6 +84,11 @@ impl Genre {
             Genre::Navigateur => "navigateur",
             Genre::ProfilNavigateur => "profil",
             Genre::ExtensionChromium => "ext.chromium",
+            Genre::ExtensionFirefox => "ext.firefox",
+            Genre::VersionWindows => "windows",
+            Genre::EmplacementDemarrage => "emplacement",
+            Genre::EntreeDemarrage => "demarrage",
+            Genre::TachePlanifiee => "tache",
         }
     }
 }

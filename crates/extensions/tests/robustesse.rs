@@ -4,6 +4,7 @@
 use extensions::chromium::{local_state, locales, manifest, preferences, version};
 use extensions::fichiers::json_depuis_octets;
 use extensions::firefox::profils::analyser_profiles_ini;
+use extensions::firefox::{extensions_json, strategies};
 use proptest::prelude::*;
 use serde_json::Value;
 
@@ -35,6 +36,25 @@ fn json_arbitraire() -> impl Strategy<Value = Value> {
         Just("location".to_owned()),
         Just("path".to_owned()),
         Just("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa".to_owned()),
+        // Firefox : extensions.json, extension-preferences.json, policies.json.
+        Just("addons".to_owned()),
+        Just("id".to_owned()),
+        Just("type".to_owned()),
+        Just("locales".to_owned()),
+        Just("defaultLocale".to_owned()),
+        Just("userPermissions".to_owned()),
+        Just("requestedPermissions".to_owned()),
+        Just("optionalPermissions".to_owned()),
+        Just("origins".to_owned()),
+        Just("installTelemetryInfo".to_owned()),
+        Just("source".to_owned()),
+        Just("signedState".to_owned()),
+        Just("manifestVersion".to_owned()),
+        Just("policies".to_owned()),
+        Just("ExtensionSettings".to_owned()),
+        Just("Extensions".to_owned()),
+        Just("Locked".to_owned()),
+        Just("installation_mode".to_owned()),
         "[a-z_]{1,8}",
     ];
     feuille.prop_recursive(4, 64, 6, move |interne| {
@@ -46,6 +66,19 @@ fn json_arbitraire() -> impl Strategy<Value = Value> {
     })
 }
 
+/// Tous les analyseurs Firefox sur une même valeur.
+fn firefox(v: &Value) {
+    let imposees = ["x@y".to_owned()].into();
+    let prefs = extensions_json::origines_accordees(v).ok();
+    if let Ok(mut a) = extensions_json::analyser(v, &imposees) {
+        for e in &mut a.extensions {
+            extensions_json::completer_hotes_accordes(e, prefs.as_ref());
+        }
+    }
+    let _ = strategies::ids_depuis_policies_json(v);
+    let _ = strategies::ids_depuis_extension_settings(v);
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(512))]
 
@@ -55,6 +88,7 @@ proptest! {
             let _ = manifest::analyser(&v);
             let _ = local_state::noms_des_profils(&v);
             let _ = preferences::fusionner(Some(&v), Some(&v));
+            firefox(&v);
         }
         let _ = analyser_profiles_ini(&String::from_utf8_lossy(&octets));
     }
@@ -68,6 +102,9 @@ proptest! {
         for reglage in preferences::fusionner(Some(&enveloppe), Some(&v)).values() {
             let _ = preferences::analyser(reglage);
         }
+        firefox(&v);
+        // Une entrée arbitraire dans un `addons` bien formé.
+        firefox(&serde_json::json!({"addons": [v.clone(), {"id": "x@y", "userPermissions": v}]}));
     }
 
     #[test]
@@ -76,5 +113,29 @@ proptest! {
         let _ = locales::cle_message(&a);
         let _ = analyser_profiles_ini(&format!("[Profile0]\n{a}\n{b}"));
         let _ = extensions::chromium::strategies::id_depuis_valeur(&a);
+        let _ = extensions::verdict::est_hote_large(&a);
+    }
+
+    /// VIG-13 : le verdict ne panique jamais et ne produit jamais « À
+    /// retirer » ni « Non évalué » sans base de réputation.
+    #[test]
+    fn verdict_total(
+        perms in proptest::option::of(proptest::collection::btree_set(".{0,20}", 0..5)),
+        hotes in proptest::option::of(proptest::collection::btree_set(".{0,20}", 0..5)),
+        accordes in proptest::option::of(proptest::collection::btree_set(".{0,20}", 0..5)),
+        n in 0usize..5,
+    ) {
+        use extensions::source::Source;
+        use extensions::verdict::{decider, Entree};
+        let source = [Source::Store, Source::ModeDeveloppeur, Source::Strategie, Source::Externe, Source::Inconnue][n];
+        let d = decider(Entree {
+            source,
+            permissions: perms.as_ref(),
+            hotes_declares: hotes.as_ref(),
+            hotes_accordes: accordes.as_ref(),
+            reputation: None,
+        });
+        prop_assert!(matches!(d.verdict, noyau::Verdict::Ok | noyau::Verdict::AVerifier));
+        prop_assert_eq!(d.verdict == noyau::Verdict::Ok, d.motifs.is_empty());
     }
 }

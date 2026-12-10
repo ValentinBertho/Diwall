@@ -3,13 +3,14 @@
 //! Rôle : brancher les modules d'analyse, exposer des commandes minces au
 //! front, publier l'avancement par événements, tenir le journal technique.
 //!
-//! Ce qu'elle ne fait PAS : aucune analyse elle-même (crates `noyau`,
+//! Ce qu'elle ne fait PAS : aucune analyse elle-même (crates `noyau`, `demarrage`,
 //! `extensions`) ni aucun appel Win32 (crate `systeme`). Aucun appel réseau.
 
 mod commandes;
 mod erreur;
 mod etat;
 mod evenements;
+mod suivi;
 
 use std::path::PathBuf;
 
@@ -21,7 +22,13 @@ pub const DOSSIER_DONNEES: &str = "Diwall";
 
 /// Modules d'analyse, dans l'ordre d'affichage.
 pub fn modules() -> Vec<Box<dyn Module>> {
-    vec![Box::new(extensions::ModuleExtensions)]
+    vec![
+        Box::new(version_windows::ModuleVersionWindows::default()),
+        Box::new(extensions::ModuleExtensions),
+        Box::new(demarrage::ModuleDemarrage::new(
+            systeme::verificateur_systeme(),
+        )),
+    ]
 }
 
 fn constructeur_specta() -> tauri_specta::Builder<tauri::Wry> {
@@ -49,8 +56,8 @@ pub fn exporter_bindings(chemin: &std::path::Path) -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
-/// `%LOCALAPPDATA%\Diwall` : journal et données WebView2. Jamais à côté de
-/// l'exe (VIG-2 : « aucun fichier à côté »).
+/// `%LOCALAPPDATA%\Diwall` : journal, historique et données WebView2. Jamais
+/// à côté de l'exe (VIG-2 : « aucun fichier à côté »).
 fn dossier_donnees(app: &tauri::App) -> Option<PathBuf> {
     app.path()
         .local_data_dir()
@@ -85,10 +92,15 @@ fn plugin_journal(dossier: Option<PathBuf>) -> tauri::plugin::TauriPlugin<tauri:
 pub fn run() {
     let specta = constructeur_specta();
     let resultat = tauri::Builder::default()
-        .manage(etat::Etat::default())
         .invoke_handler(specta.invoke_handler())
         .setup(move |app| {
             let dossier = dossier_donnees(app);
+            // Historique sous %LOCALAPPDATA%\Diwall\historique : indépendant
+            // de l'emplacement de l'exe (VIG-50).
+            let historique = dossier
+                .clone()
+                .map(|d| historique::Historique::new(d, historique::Reglages::default()));
+            app.manage(etat::Etat::new(historique));
             app.handle().plugin(plugin_journal(dossier.clone()))?;
             specta.mount_events(app);
             tracing::info!(

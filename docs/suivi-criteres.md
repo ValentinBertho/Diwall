@@ -37,5 +37,65 @@ La spec n'est pas modifiée ; les cases sont cochées ici. Légende :
 - [x] Source : store, mode développeur ou stratégie (+ « externe »)
 - [x] Noms localisés (`__MSG_…__`) résolus
 
+**VIG-12 — Inventorier les extensions Firefox**
+- [x] Lecture de `extensions.json` pour chaque profil (fichier absent : profil sans extension, sans avertissement ; fichier corrompu : avertissement, profil conservé)
+- [x] Mêmes attributs que pour Chromium : mêmes attributs suivis (version, permissions, hôtes déclarés et accordés, état, source) et mêmes informatifs, plus `signature` ; nom traduit (`locales`, puis `defaultLocale`) ; source via `installTelemetryInfo`, `sourceURI`, `location`, `signedState` et les stratégies (registre `ExtensionSettings` / `Extensions\Locked`, `distribution\policies.json`)
+
+**VIG-13 — Verdict à partir de la réputation et des permissions** (partiel, sans base de réputation)
+- [ ] Extension signalée : `À retirer`, avec la source — logique prête (`verdict::Reputation`, motif `extSignalee` avec sa source), mais aucune base ne la fournit : dépend de VIG-60
+- [x] Permissions larges + hors store : `À vérifier` (hors store = mode développeur, logiciel tiers, source inconnue, non signée sous Firefox ; aussi : imposée par stratégie + tous les sites)
+- [x] Autres cas : `OK`
+- [x] Explication en une phrase non technique (`motif.<code>.texte`, fr et en, avec étapes)
+
 Tous ces critères sont vérifiés sur fixtures ; aucun n'a encore été confronté
 à de vrais profils Windows.
+
+## Epic VIG-E5 — Version de Windows
+
+**VIG-40 — Détecter version et support**
+- [~] Édition, `DisplayVersion`, build : lus dans `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion` (+ `UBR`, repli `ReleaseId` et `CurrentBuildNumber`) ; produit déduit du build (Windows 11 dès 22000). Testé sur registres simulés (10 22H2 Famille, 11 23H2 Pro, 11 Entreprise, LTSC 2021 et IoT, Server, 8.1, valeurs manquantes ou corrompues), pas sur un vrai Windows
+- [x] Date de fin de support d'après la table de cycle de vie : `crates/version_windows/src/cycle-de-vie.json` (format 1, embarquée, remplaçable par la base de réputation) ; certaines dates sont « à vérifier » (voir `docs/questions-ouvertes.md`)
+- [x] Alertes à J-90, J-30 et à l'échéance : `etat_support(fin, aujourdhui)` pure, date injectée ; verdict « À vérifier » avec motif `finSupportJ90`, `finSupportJ30` ou `supportExpire` (« À retirer » n'a pas de sens pour le système)
+
+**VIG-41 — Étude : état ESU de Windows 10 (spike)**
+- [x] Méthode fiable identifiée, ou conclusion « non détectable » : `docs/etudes/vig-41-esu-windows10.md` — pas de méthode à la fois fiable et légère pour le grand public ; piste « UBR postérieur à la fin de support » à valider sur de vrais postes
+- [x] Repli : guide pour vérifier soi-même (motif `esuAVerifier`, étapes fr/en affichées dans l'arbre, aucun lien ouvert automatiquement)
+
+## Epic VIG-E6 — Historique et « Ce qui a changé »
+
+**VIG-50 — Stocker l'historique des scans**
+- [x] Fichier dans `%LOCALAPPDATA%\Diwall\` (écart n° 5), versionné : un JSON par analyse sous `historique\`, champ `versionFormat` ; format choisi dans `docs/adr/0002-historique.md`
+- [x] 24 scans conservés au minimum (réglage par défaut, purge testée)
+- [x] Historique conservé quand une nouvelle version de l'exe est lancée : dossier indépendant de l'exe ; fixture de format 1 figée et relue par test
+
+**VIG-51 — Calculer les écarts**
+- [x] Ajouts, suppressions, modifications des attributs suivis (version, permissions, hôtes, état, source ; détail gagné/perdu pour les permissions, EXT-07). Chemin non suivi pour les extensions et signature pas encore disponible : voir questions ouvertes
+- [x] Éléments nouvellement signalés, même s'ils n'ont pas changé (verdict aggravé) ; testé, mais aucun verdict réel tant que VIG-13 n'existe pas
+
+**VIG-52 — Écran « Depuis votre dernière analyse »**
+- [x] Nouveautés en tête, triées par gravité
+- [x] Message explicite s'il n'y a aucun changement
+- [x] Inventaire complet accessible mais replié
+
+Vérifié par tests (Rust, Vitest) et captures de l'écran avec un faux pont
+Tauri ; pas encore sur un vrai Windows. Scan automatique au lancement
+(spec §6.2) non fait.
+
+## Epic VIG-E3 — Démarrage et tâches planifiées
+
+**VIG-20 — Inventorier les entrées de démarrage**
+- [~] Clés `Run` / `RunOnce` HKCU et HKLM (32 et 64 bits), dossiers Démarrage : les deux ruches, vues `WOW6432Node` comprises, plus la clé `Run` des stratégies d'Explorer ; dossiers Démarrage utilisateur et commun ; raccourcis `.lnk` résolus (parseur maison). Testé sur poste fictif, pas sur un vrai Windows
+- [~] Chemin, éditeur, signature numérique : fichier réellement lancé (y compris la DLL chargée par `rundll32` et le script lancé par PowerShell ou Windows Script Host), signature `WinVerifyTrust` intégrée ou par catalogue, sans réseau ; éditeur = signataire, sinon `CompanyName` affiché comme « déclaré ». L'implémentation Windows compile (cibles gnu et MSVC) mais n'a jamais été exécutée
+
+**VIG-21 — Inventorier les tâches planifiées non Microsoft**
+- [~] Tâches listées avec leur déclencheur et leur action : lecture des fichiers XML de `%SystemRoot%\System32\Tasks` (UTF-16), actions `Exec` et `ComHandler` (DLL retrouvée dans le registre, HKCU prioritaire). Sans droits administrateur, une partie des fichiers est illisible : ils sont comptés et signalés par un seul avertissement
+- [~] Tâches Microsoft signées exclues : tâche sous `\Microsoft\` **et** tous ses fichiers signés par Microsoft ; une tâche rangée sous `\Microsoft\` mais pas signée Microsoft reste affichée
+
+**VIG-22 — Règles de suspicion**
+- [x] Non signé dans un dossier utilisateur ou `%TEMP%` : deux règles (`nonSigneDossierUtilisateur`, `cheminTemporaire`, cette dernière même pour un programme signé, voir questions ouvertes)
+- [x] Script lancé par PowerShell ou `wscript` : aussi `pwsh`, `cscript`, `mshta`, et les fichiers de script déposés tels quels
+- [x] Nom imitant un composant Windows : nom exact hors du dossier de Windows, ou nom à une lettre près (chiffres pris pour des lettres compris)
+- [x] Chaque règle a un message explicatif (fr et en, affiché sous l'élément)
+
+Verdict : `À vérifier` dès qu'une règle se déclenche, `OK` si tout est signé
+sans motif, `Non évalué` sinon ; jamais `À retirer` sans base de réputation.

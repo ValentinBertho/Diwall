@@ -1,76 +1,136 @@
-/* Jetons de thème : clair par défaut, sombre selon le système. */
+/* Direction « rapport d'audit » : papier, encre, une seule couleur signal.
+ * Pas d'ombre, pas de dégradé, pas d'arrondi : la hiérarchie tient à la
+ * typographie, aux filets et à la grille. Thème sombre = encre et papier
+ * inversés, même grammaire. */
+@import "./polices.css";
+
 :root {
-  --fond: #f6f7f9;
-  --surface: #ffffff;
-  --texte: #1b1f24;
-  --texte-doux: #5a6370;
-  --bordure: #d9dde3;
-  --accent: #1f5ea8;
-  --accent-texte: #ffffff;
-  --ok: #1d7a3e;
-  --attention: #9a5b00;
-  --danger: #b3261e;
-  --neutre: #5a6370;
-  --rayon: 8px;
-  --police: "Segoe UI", system-ui, -apple-system, sans-serif;
-  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
-  color-scheme: light dark;
+  --papier: #f2eee6;
+  --papier-2: #e9e3d8; /* bandeaux, survol */
+  --encre: #17140f;
+  --encre-2: #4d473e; /* texte secondaire (≥ 7:1 sur papier) */
+  --encre-3: #655e52; /* mentions, légendes (≥ 4.5:1, même au survol) */
+  --filet: #cbc3b4;
+  --filet-fort: #17140f;
+  --signal: #b5321a; /* À vérifier : vermillon (texte ≥ 5:1) */
+  --signal-fond: #f3d9cf;
+  --grave: #7f160d; /* À retirer : rouge sang */
+  --calme: #3d5a40; /* OK : vert de gris, discret */
+  --focus: #b5321a;
+  --voile: rgb(23 20 15 / 0.32);
+
+  --titre: "Fraunces", Georgia, "Times New Roman", serif;
+  --texte: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+
+  --marge: clamp(1.25rem, 4vw, 3.5rem);
+  --colonne: 72rem;
+  color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --fond: #16191d;
-    --surface: #1f2328;
-    --texte: #e8eaed;
-    --texte-doux: #a3abb5;
-    --bordure: #353b43;
-    --accent: #6ea8ef;
-    --accent-texte: #0b1a2c;
-    --ok: #5cc98a;
-    --attention: #e0a84a;
-    --danger: #f08a82;
-    --neutre: #a3abb5;
+    --papier: #13110e;
+    --papier-2: #1d1a15;
+    --encre: #ede7db;
+    --encre-2: #c3bcae;
+    --encre-3: #9a9284;
+    --filet: #3a352d;
+    --filet-fort: #ede7db;
+    --signal: #ff7350;
+    --signal-fond: #3a1c13;
+    --grave: #ff9d8a;
+    --calme: #9cc09e;
+    --focus: #ff7350;
+    --voile: rgb(0 0 0 / 0.62);
+    color-scheme: dark;
   }
 }
+
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
+html, body, #app { margin: 0; height: 100%; }
 body {
-  font-family: var(--police);
+  font-family: var(--texte);
   font-size: 15px;
-  line-height: 1.5;
-  background: var(--fond);
-  color: var(--texte);
+  line-height: 1.55;
+  background: var(--papier);
+  color: var(--encre);
+  -webkit-font-smoothing: antialiased;
+  font-kerning: normal;
 }
+h1, h2, h3 { font-family: var(--titre); font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+p { margin: 0; }
+::selection { background: var(--signal); color: var(--papier); }
+
+/* Boutons : rectangles typographiques. */
 button {
   font: inherit;
-  border-radius: var(--rayon);
-  border: 1px solid var(--bordure);
-  background: var(--surface);
-  color: var(--texte);
-  padding: 0.45rem 1rem;
+  color: inherit;
+  background: none;
+  border: 1px solid var(--filet-fort);
+  border-radius: 0;
+  padding: 0.55rem 1.1rem;
   cursor: pointer;
-}
-button.principal {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-texte);
   font-weight: 600;
+  letter-spacing: 0.01em;
 }
+button:hover:not(:disabled) { background: var(--papier-2); }
+button:disabled { opacity: 0.45; cursor: default; }
+button.principal { background: var(--encre); color: var(--papier); }
+button.principal:hover:not(:disabled) { background: var(--signal); border-color: var(--signal); }
 button.lien {
   border: none;
-  background: none;
-  color: var(--accent);
   padding: 0;
+  font-weight: 400;
   text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
 }
-button:focus-visible, summary:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
+button.lien:hover:not(:disabled) { background: none; color: var(--signal); }
+input, select { font: inherit; color: inherit; }
+
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+/* Utilitaires. */
 .mono, .chiffre { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-.doux { color: var(--texte-doux); }
-.carte {
-  background: var(--surface);
-  border: 1px solid var(--bordure);
-  border-radius: var(--rayon);
-  padding: 1rem 1.25rem;
+.doux { color: var(--encre-3); }
+.surtitre {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--encre-3);
+}
+.visuellement-masque {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Verdict : un mot en capitales, pas une pastille. */
+.verdict {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.verdict.ok { color: var(--calme); }
+.verdict.aVerifier { color: var(--signal); }
+.verdict.aRetirer { color: var(--grave); }
+.verdict.nonEvalue { color: var(--encre-3); }
+
+/* Section numérotée du rapport : « 01 — Titre » sur un filet épais. */
+.section { border-top: 2px solid var(--filet-fort); padding-top: 1rem; margin-top: 3.5rem; }
+.section > header { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 1.25rem; }
+.section > header .numero { font-family: var(--mono); font-size: 0.8rem; color: var(--encre-3); min-width: 2.2rem; }
+.section > header h2 { font-size: 1.6rem; line-height: 1.15; }
+.section > header .compte { margin-left: auto; font-family: var(--mono); font-size: 0.8rem; color: var(--encre-3); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

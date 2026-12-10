@@ -3,11 +3,23 @@
     "nom": "Diwall",
     "promesse": "What changed on my PC, and is it normal?",
     "version": "Version {v}",
-    "localUniquement": "100% local analysis: nothing leaves your computer."
+    "localUniquement": "100% local analysis: nothing leaves your computer.",
+    "sousTitre": "Local report",
+    "localCourt": "100% local · nothing leaves this PC"
   },
   "accueil": {
-    "analyser": "Scan",
-    "explication": "Diwall looks at your browsers and their extensions without changing anything."
+    "analyser": "Start the analysis",
+    "explication": "Diwall looks at your browsers and their extensions without changing anything.",
+    "derniereAnalyse": "Last scan: {quand}",
+    "surtitre": "Local watch for Windows",
+    "titre1": "What changed on my PC,",
+    "titre2": "and is it normal?",
+    "ceQueRegarde": "What Diwall examines",
+    "garanties": "What Diwall does not do",
+    "garantie1": "Changes nothing on your PC",
+    "garantie2": "Sends nothing over the Internet",
+    "garantie3": "Installs nothing",
+    "jamais": "No analysis yet"
   },
   "analyse": {
     "titre": "Scanning",
@@ -15,7 +27,8 @@
     "enCours": "In progress",
     "termine": "Done",
     "attente": "Waiting",
-    "aucunModule": "No scan module is available yet"
+    "aucunModule": "No scan module is available yet",
+    "sousTitre": "Read-only: Diwall changes nothing during the analysis"
   },
   "resultat": {
     "titre": "Scan result",
@@ -33,7 +46,35 @@
       "other": "{n} warnings"
     },
     "detailsTechniques": "Technical details",
-    "attributs": "Properties"
+    "attributs": "Properties",
+    "surtitre": "Report of {date}",
+    "titrePoints": {
+      "one": "{n} item to check",
+      "other": "{n} items to check"
+    },
+    "titreRetirer": {
+      "one": "{n} item to remove",
+      "other": "{n} items to remove"
+    },
+    "titreRien": "Nothing unusual",
+    "titreNonEvalue": "Inventory taken",
+    "surCePc": "on this PC.",
+    "chapeauNonEvalue": "Diwall has listed what is installed, but cannot assess these items yet",
+    "duree": "Analysed in {duree}",
+    "points": "To examine",
+    "aucunPoint": "Nothing needs your attention",
+    "detail": "Details",
+    "ou": "Where",
+    "depuis": "Since the last analysis",
+    "notes": "Technical notes",
+    "aucuneNote": "No reading problems",
+    "compte": {
+      "aRetirer": "To remove",
+      "aVerifier": "To check",
+      "ok": "No remark",
+      "nonEvalue": "Not assessed"
+    },
+    "pointsNonEvalues": "Diwall cannot assess these items yet: the inventory below lists them all"
   },
   "statut": {
     "complet": "Done",
@@ -48,12 +89,19 @@
     "nonEvalue": "Not rated"
   },
   "module": {
-    "extensions": "Browser extensions"
+    "extensions": "Browser extensions",
+    "versionWindows": "Windows version",
+    "demarrage": "Startup and scheduled tasks"
   },
   "genre": {
     "navigateur": "Browser",
     "profilNavigateur": "Profile",
-    "extensionChromium": "Extension"
+    "extensionChromium": "Extension",
+    "extensionFirefox": "Extension",
+    "versionWindows": "System",
+    "emplacementDemarrage": "Location",
+    "entreeDemarrage": "Startup",
+    "tachePlanifiee": "Task"
   },
   "valeur": {
     "oui": "Yes",
@@ -68,7 +116,11 @@
     "dossierIllisible": "A folder could not be listed",
     "inconnu": "Non-blocking issue",
     "manifestIntrouvable": "An extension's files are missing or unreadable",
-    "profilIntrouvable": "A declared profile no longer exists"
+    "profilIntrouvable": "A declared profile no longer exists",
+    "versionIntrouvable": "The Windows version could not be determined",
+    "systemeHorsPerimetre": "Windows Server is not supported by Diwall",
+    "versionHorsTable": "This Windows version is newer than the support dates Diwall knows",
+    "tachesIllisibles": "Some scheduled tasks can only be read with administrator rights"
   },
   "erreur": {
     "analyseEnCours": "A scan is already running",
@@ -108,7 +160,36 @@
     "source": "Origin",
     "chemin": "Location",
     "urlMiseAJour": "Update URL",
-    "accesSitesRestreint": "Site access restricted"
+    "accesSitesRestreint": "Site access restricted",
+    "signature": "Signature",
+    "edition": "Edition",
+    "etatSupport": "Security updates",
+    "produit": "Product",
+    "familleEditions": "Support schedule",
+    "build": "Build",
+    "typeInstallation": "Installation type",
+    "finSupport": "End of support",
+    "finSupportApproximative": "Approximate end date",
+    "joursAvantFin": "Days until end of support",
+    "finEsu": "End of Extended Security Updates (ESU)",
+    "revisionTable": "Support dates as of",
+    "commande": "Command",
+    "cible": "File launched",
+    "editeur": "Publisher (signature)",
+    "declencheurs": "Triggers",
+    "programme": "Program",
+    "arguments": "Arguments",
+    "fichierPresent": "File present",
+    "editeurDeclare": "Declared publisher (unverified)",
+    "auteur": "Author",
+    "masquee": "Hidden",
+    "privilegesEleves": "Elevated rights",
+    "cheminTache": "Task path",
+    "autresActions": "Other actions",
+    "nature": "Type",
+    "tachesMicrosoftExclues": "Microsoft tasks skipped",
+    "tachesIllisibles": "Unreadable tasks",
+    "accesTousSites": "Access to all sites"
   },
   "code": {
     "etat": {
@@ -126,6 +207,75 @@
     "famille": {
       "chromium": "Chromium",
       "firefox": "Firefox"
+    },
+    "signature": {
+      "signee": "Signed by Mozilla",
+      "mozilla": "Mozilla component",
+      "absente": "Not signed",
+      "invalide": "Invalid signature",
+      "inconnue": "Unknown",
+      "valide": "Valid",
+      "nonSigne": "Not signed"
+    },
+    "etatSupport": {
+      "supporte": "Received",
+      "finProche90": "Ending in less than 3 months",
+      "finProche30": "Ending in less than a month",
+      "expire": "Ended",
+      "inconnu": "Unknown",
+      "horsPerimetre": "Not assessed"
+    },
+    "produit": {
+      "windows10": "Windows 10",
+      "windows11": "Windows 11",
+      "ancien": "Older Windows version"
+    },
+    "familleEditions": {
+      "grandPublic": "Home and Pro",
+      "entreprise": "Enterprise and Education",
+      "ltsc": "Enterprise LTSC",
+      "ltscIot": "IoT Enterprise LTSC",
+      "serveur": "Windows Server",
+      "inconnue": "Unknown"
+    },
+    "edition": {
+      "Core": "Home",
+      "CoreN": "Home N",
+      "CoreSingleLanguage": "Home Single Language",
+      "CoreCountrySpecific": "Home (China)",
+      "Professional": "Pro",
+      "ProfessionalN": "Pro N",
+      "ProfessionalEducation": "Pro Education",
+      "ProfessionalWorkstation": "Pro for Workstations",
+      "Enterprise": "Enterprise",
+      "EnterpriseN": "Enterprise N",
+      "Education": "Education",
+      "EducationN": "Education N",
+      "EnterpriseS": "Enterprise LTSC",
+      "EnterpriseSN": "Enterprise N LTSC",
+      "IoTEnterprise": "IoT Enterprise",
+      "IoTEnterpriseS": "IoT Enterprise LTSC",
+      "ServerRdsh": "Enterprise multi-session"
+    },
+    "typeInstallation": {
+      "Client": "Workstation",
+      "Server": "Server"
+    },
+    "nature": {
+      "registre": "Registry key",
+      "dossier": "Startup folder",
+      "taches": "Scheduled tasks"
+    },
+    "declencheurs": {
+      "ouvertureSession": "Sign-in",
+      "demarrage": "Computer startup",
+      "horaire": "At a set time",
+      "calendrier": "Schedule",
+      "inactivite": "Computer idle",
+      "evenement": "System event",
+      "enregistrement": "Task creation",
+      "changementSession": "Session change",
+      "etatSysteme": "System state change"
     }
   },
   "resume": {
@@ -139,10 +289,180 @@
       "one": "{n} profile",
       "other": "{n} profiles"
     },
-    "extensionChromium": {
+    "extension": {
       "zero": "no extensions",
       "one": "{n} extension",
       "other": "{n} extensions"
+    },
+    "versionWindows": {
+      "zero": "no system",
+      "one": "{n} system",
+      "other": "{n} systems"
+    },
+    "emplacementDemarrage": {
+      "zero": "no locations",
+      "one": "{n} location",
+      "other": "{n} locations"
+    },
+    "entreeDemarrage": {
+      "zero": "no startup programs",
+      "one": "{n} startup program",
+      "other": "{n} startup programs"
+    },
+    "tachePlanifiee": {
+      "zero": "no tasks",
+      "one": "{n} task",
+      "other": "{n} tasks"
     }
+  },
+  "motif": {
+    "finSupportJ90": {
+      "texte": "Windows will stop receiving security updates in less than 3 months",
+      "etape1": "Open Settings, then Windows Update, and install the latest version offered"
+    },
+    "finSupportJ30": {
+      "texte": "Windows will stop receiving security updates in less than a month",
+      "etape1": "Open Settings, then Windows Update, and install the latest version offered"
+    },
+    "supportExpire": {
+      "texte": "This Windows version no longer receives security updates",
+      "etape1": "Open Settings, then Windows Update, and install the latest version offered",
+      "etape2": "If no newer version is offered, your PC may not be able to install it: ask for advice before using it on the Internet any further"
+    },
+    "esuAVerifier": {
+      "texte": "Your PC may still receive Extended Security Updates (ESU). Diwall cannot check this",
+      "etape1": "Open Settings, then Update & Security, then Windows Update",
+      "etape2": "If the page says your PC is enrolled in Extended Security Updates, it stays protected until the end date shown below",
+      "etape3": "Otherwise, the page offers to enroll while the offer is open",
+      "etape4": "On a work PC, ask your IT department"
+    },
+    "nonSigneDossierUtilisateur": {
+      "texte": "Unsigned program in your personal folders, where any software can install itself without permission"
+    },
+    "cheminTemporaire": {
+      "texte": "Launched from the temporary folder, which installed software normally never does"
+    },
+    "scriptInterprete": {
+      "texte": "Runs a script, a technique often used by malware"
+    },
+    "imitationWindows": {
+      "texte": "Uses the name of a Windows component without being one"
+    },
+    "extHorsStoreTousSites": {
+      "texte": "This extension can read and change every site you visit, and it was not installed from the browser's official store",
+      "etape1": "If you did not install it yourself, or no longer know what it is for, remove it from the browser's extensions page",
+      "etape2": "If you recognise it and use it, you can keep it"
+    },
+    "extHorsStorePermissionSensible": {
+      "texte": "This extension has extended rights over the browser (for example talking to a program on this PC or sending your browsing through another server), and it was not installed from the official store",
+      "etape1": "If you did not install it yourself, remove it from the browser's extensions page",
+      "etape2": "If it comes from software you use (password manager, antivirus…), you can keep it"
+    },
+    "extHorsStorePermissionsInconnues": {
+      "texte": "This extension was not installed from the official store, and Diwall could not read what it is allowed to do",
+      "etape1": "Open the browser's extensions page and check that you recognise it"
+    },
+    "extStrategieTousSites": {
+      "texte": "This extension was forced by a rule on this computer, you cannot remove it yourself, and it can read and change every site you visit",
+      "etape1": "On a work or school PC, this is normal: ask your IT department",
+      "etape2": "On a personal PC, this is not normal: some unwanted software installs itself this way"
+    },
+    "extSignalee": {
+      "texte": "This extension is reported as dangerous",
+      "etape1": "Remove it from the browser's extensions page"
+    }
+  },
+  "ecart": {
+    "titre": "Since your last scan ({quand})",
+    "aujourdhui": "today",
+    "hier": "yesterday",
+    "ilYaJours": {
+      "one": "{n} day ago",
+      "other": "{n} days ago"
+    },
+    "rienDeNouveau": "Nothing new, everything is as it was last time",
+    "nombre": {
+      "one": "{n} change",
+      "other": "{n} changes"
+    },
+    "disparus": {
+      "one": "{n} item gone (for information)",
+      "other": "{n} items gone (for information)"
+    },
+    "incertain": "maybe just not read this time (incomplete scan)",
+    "nature": {
+      "ajout": "New",
+      "modification": "Changed",
+      "nouvellementSignale": "Flagged",
+      "suppression": "Gone"
+    },
+    "nonCompare": {
+      "echecActuel": "{module}: not compared, this part could not be scanned",
+      "echecPrecedent": "{module}: not compared, this part could not be scanned last time",
+      "nouveauModule": "{module}: scanned for the first time, it will be the reference",
+      "moduleRetire": "{module}: no longer scanned by this version"
+    },
+    "premiereAnalyse": {
+      "titre": "First scan",
+      "texte": "This scan is the reference. Next time, Diwall will show you what changed since"
+    },
+    "nonEnregistree": {
+      "titre": "Scan cancelled",
+      "texte": "It was not saved and is not used for comparison"
+    },
+    "indisponible": {
+      "titre": "History unavailable",
+      "texte": "This scan could not be saved: comparing with the previous one is not possible this time"
+    },
+    "avis": {
+      "misDeCote": "An unreadable previous scan was set aside, not deleted",
+      "formatPlusRecent": "A scan made by a newer version of Diwall was ignored, not deleted"
+    }
+  },
+  "inventaire": {
+    "titre": "Inventory",
+    "recherche": "Search a name or an identifier",
+    "tout": "All",
+    "partout": "Everywhere",
+    "origine": "Location",
+    "rubrique": "Type",
+    "aucun": "No item matches",
+    "colonneElement": "Item",
+    "colonneOu": "Location",
+    "colonneVerdict": "Verdict",
+    "rubriques": {
+      "extension": "Extensions",
+      "versionWindows": "System"
+    }
+  },
+  "panneau": {
+    "fermer": "Close",
+    "pourquoi": "Why",
+    "peutFaire": "What it can do",
+    "caracteristiques": "Characteristics",
+    "aucuneCapacite": "No notable permission"
+  },
+  "capacite": {
+    "tousLesSites": "Can read and change every site you visit",
+    "fichiersLocaux": "Can read files from your PC opened in the browser",
+    "sitesPrecis": {
+      "one": "Accesses one specific site: {exemples}",
+      "other": "Accesses {n} specific sites, including {exemples}"
+    },
+    "debogueur": "Can take full control of pages (debugging tool)",
+    "proxy": "Can route your connection through another server",
+    "reseau": "Can watch, block or change site traffic",
+    "programme": "Can talk to a program installed on the PC",
+    "extensions": "Can manage your other extensions",
+    "cookies": "Can read your cookies, hence your open sessions",
+    "historique": "Can read your browsing history",
+    "navigation": "Follows every page you open",
+    "onglets": "Sees your open tabs and their addresses",
+    "capture": "Can capture the screen or tab contents",
+    "pressePapiers": "Can read your clipboard",
+    "telechargements": "Can manage your downloads",
+    "favoris": "Can read and change your bookmarks",
+    "position": "Can know your location",
+    "reglages": "Can change browser privacy settings"
   }
 }

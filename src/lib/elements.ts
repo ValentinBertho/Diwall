@@ -15,7 +15,9 @@ export function texteValeur(v: Valeur, nom?: string): string {
     case "entier":
       return String(v.valeur);
     case "ensemble":
-      return v.valeur.length === 0 ? t("valeur.vide") : v.valeur.join(", ");
+      return v.valeur.length === 0
+        ? t("valeur.vide")
+        : v.valeur.map((x) => texteValeur({ type: "texte", valeur: x }, nom)).join(", ");
     case "inconnu":
       return t("valeur.inconnu");
   }
@@ -39,17 +41,31 @@ export function nombreDescendants(elements: Element[], cle: string): number {
   return enfants(elements, cle).reduce((n, e) => n + 1 + nombreDescendants(elements, e.cle), 0);
 }
 
-/** Résumé « 3 navigateurs · 7 profils · 12 extensions » par genre. */
+/** Rubrique du résumé : les extensions de toutes les familles comptent
+ * ensemble. */
+function rubrique(g: Element["genre"]): string {
+  return g === "extensionChromium" || g === "extensionFirefox" ? "extension" : g;
+}
+
+/** Résumé « 3 navigateurs · 7 profils · 12 extensions » par rubrique. */
 export function resume(elements: Element[]): string {
-  const genres = [...new Set(elements.map((e) => e.genre))];
-  return genres
-    .map((g) => t(`resume.${g}`, { n: elements.filter((e) => e.genre === g).length }))
+  const rubriques = [...new Set(elements.map((e) => rubrique(e.genre)))];
+  return rubriques
+    .map((r) => t(`resume.${r}`, { n: elements.filter((e) => rubrique(e.genre) === r).length }))
     .join(" · ");
 }
 
 /** Genres qui regroupent d'autres éléments : pas de verdict propre affiché
  * tant qu'il n'est pas évalué. */
-const CONTENEURS = new Set<Element["genre"]>(["navigateur", "profilNavigateur"]);
+const CONTENEURS = new Set<Element["genre"]>(["navigateur", "profilNavigateur", "emplacementDemarrage"]);
+
+/** Phrase expliquant un motif de verdict, avec sa source éventuelle
+ * (« … (powershell.exe) »). Code inconnu : le code lui-même. */
+export function texteMotif(m: Element["motifs"][number]): string {
+  const cle = `motif.${m.code}.texte`;
+  const texte = existe(cle) ? t(cle) : m.code;
+  return m.source ? `${texte} (${m.source})` : texte;
+}
 
 export function afficherVerdict(e: Element): boolean {
   return e.verdict !== "nonEvalue" || !CONTENEURS.has(e.genre);
@@ -62,4 +78,21 @@ export function attributsOrdonnes(e: Element): [string, Valeur][] {
   return Object.entries(e.attributs)
     .filter((paire): paire is [string, Valeur] => paire[1] !== undefined)
     .sort(([a], [b]) => Number(suivis.has(b)) - Number(suivis.has(a)) || a.localeCompare(b));
+}
+
+/** Motif d'un verdict prêt à afficher : une phrase et, si elles existent,
+ * les étapes à suivre (`motif.<code>.etape1`, `etape2`…). Un code inconnu
+ * de l'i18n s'affiche tel quel. */
+export interface MotifAffiche {
+  texte: string;
+  etapes: string[];
+}
+
+export function motifsAffiches(e: Element): MotifAffiche[] {
+  return e.motifs.map((m) => {
+    const base = `motif.${m.code}`;
+    const etapes: string[] = [];
+    for (let i = 1; existe(`${base}.etape${i}`); i++) etapes.push(t(`${base}.etape${i}`));
+    return { texte: texteMotif(m), etapes };
+  });
 }

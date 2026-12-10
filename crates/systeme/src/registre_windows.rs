@@ -6,25 +6,56 @@ use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ, RegType};
 
 pub struct RegistreWindows;
 
+/// Ouvre une clé en lecture seule ; `Ok(None)` si elle n'existe pas.
+fn ouvrir(ruche: Ruche, chemin: &str) -> Result<Option<RegKey>, ErreurRegistre> {
+    let racine = RegKey::predef(match ruche {
+        Ruche::Utilisateur => HKEY_CURRENT_USER,
+        Ruche::Machine => HKEY_LOCAL_MACHINE,
+    });
+    match racine.open_subkey_with_flags(chemin, KEY_READ) {
+        Ok(c) => Ok(Some(c)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(ErreurRegistre::Illisible(format!("{chemin} : {e}"))),
+    }
+}
+
 impl Registre for RegistreWindows {
+    fn valeur_entier(
+        &self,
+        ruche: Ruche,
+        chemin: &str,
+        nom: &str,
+    ) -> Result<Option<u64>, ErreurRegistre> {
+        let Some(cle) = ouvrir(ruche, chemin)? else {
+            return Ok(None);
+        };
+        let Ok(brute) = cle.get_raw_value(nom) else {
+            return Ok(None);
+        };
+        Ok(match brute.vtype {
+            RegType::REG_DWORD => <[u8; 4]>::try_from(&brute.bytes[..])
+                .ok()
+                .map(|o| u64::from(u32::from_le_bytes(o))),
+            RegType::REG_QWORD => <[u8; 8]>::try_from(&brute.bytes[..])
+                .ok()
+                .map(u64::from_le_bytes),
+            _ => None,
+        })
+    }
+
     fn valeurs_texte(
         &self,
         ruche: Ruche,
         chemin: &str,
     ) -> Result<Option<Vec<(String, String)>>, ErreurRegistre> {
-        let racine = RegKey::predef(match ruche {
-            Ruche::Utilisateur => HKEY_CURRENT_USER,
-            Ruche::Machine => HKEY_LOCAL_MACHINE,
-        });
-        let cle = match racine.open_subkey_with_flags(chemin, KEY_READ) {
-            Ok(c) => c,
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-            Err(e) => return Err(ErreurRegistre::Illisible(format!("{chemin} : {e}"))),
+        let Some(cle) = ouvrir(ruche, chemin)? else {
+            return Ok(None);
         };
         let mut valeurs = Vec::new();
         for entree in cle.enum_values() {
             let Ok((nom, brute)) = entree else { continue };
-            if matches!(brute.vtype, RegType::REG_SZ | RegType::REG_EXPAND_SZ) {
+            let multi = matches!(brute.vtype, RegType::REG_MULTI_SZ);
+            if multi || matches!(brute.vtype, RegType::REG_SZ | RegType::REG_EXPAND_SZ) {
                 // Chaîne UTF-16 terminée par un NUL éventuel.
                 let unites: Vec<u16> = brute
                     .bytes
@@ -32,7 +63,15 @@ impl Registre for RegistreWindows {
                     .map(|p| u16::from_le_bytes([p[0], p[1]]))
                     .collect();
                 let texte = String::from_utf16_lossy(&unites);
-                valeurs.push((nom, texte.trim_end_matches('\0').to_owned()));
+                let texte = texte.trim_end_matches('\0');
+                // REG_MULTI_SZ : lignes séparées par NUL, rendues avec `\n`
+                // (ex. stratégie `ExtensionSettings` de Firefox, en JSON).
+                let texte = if multi {
+                    texte.replace('\0', "\n")
+                } else {
+                    texte.to_owned()
+                };
+                valeurs.push((nom, texte));
             }
         }
         valeurs.sort();

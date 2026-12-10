@@ -18,7 +18,33 @@ test.
 | `Guest Profile`, `System Profile`, `Crashpad` | ignorés |
 | Edge | `Local State` corrompu (repli sur les dossiers) ; extension du store Edge avec `from_webstore: false` |
 | Brave | absent : ignoré sans avertissement |
-| Firefox `profiles.ini` | profil relatif, profil absolu (`AutreDisque`), profil déclaré mais disparu |
+| Firefox `profiles.ini` | profil relatif, profil absolu (`AutreDisque`), profil déclaré mais disparu, profil « Cassé » |
+| Firefox `abcd1234.default-release` | `extensions.json` (voir ci-dessous) et `extension-preferences.json` |
+| Firefox `firefox-travail` (`AutreDisque`) | pas d'`extensions.json` : aucune extension, aucun avertissement |
+| Firefox `efgh5678.casse` | `extensions.json` tronqué : avertissement, profil conservé |
+| `Programmes/Mozilla Firefox` | dossier d'installation (App Paths HKCU posé par le test) ; `distribution/policies.json` verrouille une extension |
+
+Le test ajoute aussi au registre simulé la stratégie Firefox
+`ExtensionSettings` (HKLM, JSON multiligne comme un `REG_MULTI_SZ`).
+
+Modules du profil Firefox `abcd1234.default-release` :
+
+| ID | Cas |
+|---|---|
+| `bloqueur@exemple.org` | store (AMO), active, MV2, nom en français parmi plusieurs langues, `<all_urls>` |
+| `desactivee@exemple.org` | désactivée par l'utilisateur |
+| `mv3@exemple.org` | MV3 : hôtes dans `requestedPermissions`, un seul accordé dans `extension-preferences.json` |
+| `temporaire@exemple.org` | chargée temporairement (`app-temporary`), chemin hors du profil |
+| `non-signee@exemple.org` | non signée (`signedState` 0), désactivée par Firefox |
+| `imposee@entreprise.fr` | installée par stratégie (`installTelemetryInfo`) |
+| `verrouillee@entreprise.fr` | imposée par `policies.json` (`Extensions.Locked`) |
+| `registre@entreprise.fr` | imposée par `ExtensionSettings` du registre |
+| `{8f3c2a10-…}` | ID au format GUID, déposée par un logiciel tiers (`foreignInstall`) |
+| `global@exemple.org` | installée via le registre (`winreg-app-global`) |
+| `bizarre@exemple.org` | champs de types inattendus : valeurs « inconnu », pas de plantage |
+| `formautofill@mozilla.org`, `default-theme@mozilla.org` | modules internes de Firefox : exclus |
+| `theme-sombre@…`, `fr-dicollecte@…` | thème et dictionnaire : exclus |
+| (sans `id`) | entrée ignorée, un avertissement |
 
 Extensions du profil Chrome `Default` (ID = 32 fois la même lettre) :
 
@@ -27,7 +53,7 @@ Extensions du profil Chrome `Default` (ID = 32 fois la même lettre) :
 | `a…` | store, active, MV3, `__MSG_appName__` résolu en français, ancienne version restée sur disque, hôtes accordés |
 | `b…` | désactivée (`disable_reasons`) |
 | `c…` | mode développeur, chemin absolu hors du profil (`Dev/`) |
-| `d…` | imposée par stratégie via le registre (`ExtensionInstallForcelist`) |
+| `d…` | imposée par stratégie via le registre (`ExtensionInstallForcelist`), accès à tous les sites (VIG-13 : « À vérifier ») |
 | `e…` | imposée par stratégie via `location` 7 |
 | `f…` | `manifest.json` corrompu |
 | `g…` | déclarée dans les préférences, fichiers absents |

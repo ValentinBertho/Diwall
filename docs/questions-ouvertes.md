@@ -21,6 +21,39 @@ trancher. La spec n'est pas modifiée ; ce fichier fait le lien.
 | 12 | VIG-4 sans action | — | « Mécanisme seulement » | Action `Diagnostic` en lecture seule |
 | 13 | Branches | — | `feat/vig-e*` | Branches locales ; push sur accord |
 
+## Historique et écarts (VIG-50 à VIG-52), à valider
+
+- **Écart à `CLAUDE.md` §4 : pas de SQLite.** L'historique est un fichier
+  JSON par analyse (`docs/adr/0002-historique.md`) : rien de plus dans l'exe,
+  une corruption ne touche qu'une analyse. À valider.
+- **Arborescence** : `CLAUDE.md` distingue `cache/` et `travail/`.
+  L'historique n'est pas re-dérivable (une analyse passée ne se refait pas) :
+  il relève de `travail/`. Il est rangé dans `historique/` directement, sans
+  sous-dossier par compte (Diwall n'a pas de comptes).
+- **Module partiel** : il suffit d'un fichier illisible pour qu'un module
+  soit `Partiel`. Ses disparitions sont alors montrées, mais marquées
+  « peut-être seulement non lu » ; les ajouts et modifications restent
+  certains. Un module en échec ou annulé n'est pas comparé du tout.
+- **Référence par module** : on compare à la dernière analyse lisible, en
+  entier. Si un module y était en échec, il n'est pas comparé cette fois,
+  même si une analyse plus ancienne l'avait réussi. Améliorable si besoin.
+- **« Chemin » et « signature » (HIS-02)** : un écart ne porte que sur les
+  attributs que le module déclare « suivis ». Pour les extensions, le chemin
+  n'est pas suivi (il change à chaque mise à jour, en double de la version) ;
+  la signature n'existe pas encore (module Démarrage, VIG-20).
+- **Nouveau module** (ex. Firefox, Démarrage) : à sa première analyse, il
+  n'est pas comparé (« analysé pour la première fois »), pour ne pas afficher
+  tout son inventaire comme « nouveau ». En revanche, si un module existant
+  se met à produire un nouveau **genre** d'élément (ex. extensions Firefox
+  dans le module Extensions), elles apparaîtront toutes comme nouvelles une
+  fois.
+- **Scan automatique au lancement** (spec §6.2) : non fait ; l'accueil
+  affiche la date de la dernière analyse et l'utilisateur clique sur
+  Analyser. Le choix « automatique ou sur clic » demande une préférence.
+- **Gravité** : tant que VIG-13 ne donne pas de verdicts, toutes les
+  nouveautés ont la même gravité ; l'ordre est alors : signalés, nouveaux,
+  modifiés.
+
 ## Questions encore ouvertes
 
 - **Tests sur données réelles** : `CLAUDE.md` §11 autorise des tests
@@ -64,6 +97,143 @@ trancher. La spec n'est pas modifiée ; ce fichier fait le lien.
   `ExtensionInstallForcelist` l'est.
 - **Codes de désactivation Chromium** (`disable_reasons`) : affichés en
   numérique ; leur traduction suppose une table par version de Chromium.
+- **Firefox (VIG-12) : modules exclus.** Thèmes, langues, dictionnaires et
+  modules `sitepermission` (`type` différent de `extension`) ne sont pas
+  inventoriés : ils n'exécutent pas de code de page. Les modules livrés avec
+  Firefox (`location` `app-builtin`, `app-system-defaults`,
+  `app-system-addons`) sont exclus comme les composants Chromium. À
+  confirmer : un module `sitepermission` accorde des droits (MIDI…) à un site ;
+  faut-il le montrer ?
+- **Firefox : hôtes accordés.** Manifest V2 : hôtes demandés accordés à
+  l'installation, plus les origines facultatives de
+  `extension-preferences.json`. Manifest V3 : seules ces dernières (accès aux
+  sites retirable). Format non documenté par Mozilla, à valider sur de vrais
+  profils, de même que le champ `requestedPermissions` (présent selon la
+  version de Firefox). Les `content_scripts` ne sont pas dans
+  `extensions.json` : le XPI n'est pas ouvert (pas de lecteur zip, taille de
+  l'exe), ils ne sont donc pas comptés dans les hôtes déclarés.
+- **Firefox : source.** Priorité : stratégie (`installTelemetryInfo.source`
+  `enterprise-policy`, ou ID dans `ExtensionSettings` / `Extensions\Locked`)
+  > mode développeur (`app-temporary`, ou `signedState` ≤ 0 : temporaire ou
+  non signée) > externe (`location` dans un dossier partagé ou le registre,
+  `foreignInstall`, `distribution`) > store (`sourceURI` sur
+  addons.mozilla.org, ou télémétrie `amo` / `disco`) > inconnue.
+  `Extensions\Install` ne donne que des adresses de XPI, sans ID.
+  `policies.json` n'est cherché que dans le dossier d'installation déduit de
+  `App Paths\firefox.exe`.
+- **Registre : `REG_MULTI_SZ`.** Désormais lu (lignes jointes par `\n`) pour la
+  stratégie `ExtensionSettings` de Firefox ; vérifié sur fixtures seulement.
 - **Spec et consigne de session** : la consigne demande de « cocher les
   critères de la spec » mais aussi de ne pas modifier la spec. Les cases sont
   tenues dans `docs/suivi-criteres.md`.
+
+## Version de Windows (VIG-40, VIG-41)
+
+- **Dates « à vérifier » dans `cycle-de-vie.json`** (marquées `"aVerifier":
+  true`) : Windows 11 25H2 (2027-10-12 / 2028-10-10), Windows 10 1909, 2004,
+  20H2, 21H1 (déjà expirées, sans effet sur le verdict), LTSB 2015, LTSC
+  2024 (IoT 2034-10-10), fin de l'ESU organisations (2028-10-10). À confronter
+  à la page de cycle de vie Microsoft avant la bêta, puis à livrer avec la
+  base de réputation (VIG-60).
+- **Windows 11 IoT Entreprise (hors LTSC)** est rangé avec Entreprise/Éducation ;
+  **Windows 11 SE** (`CloudEdition`…) n'est pas reconnu (calendrier grand
+  public par prudence). À vérifier.
+- **ESU organisations sur une édition Professionnel** : traité comme grand
+  public (fin ESU 13/10/2026). Après cette date, le guide ESU disparaît alors
+  que le poste peut être couvert ; le verdict reste « À vérifier ».
+- **Verdict d'un système hors support** : « À vérifier » et non « À retirer »
+  (on ne retire pas Windows). La spec ne précise pas le verdict d'un élément
+  « système » ; à valider produit.
+- **Date du jour en UTC** (pas l'heure locale) : écart d'au plus un jour sur
+  les seuils J-90 / J-30, assumé pour ne pas lire le fuseau horaire.
+- **Windows Server** : un élément est produit avec l'état « Non évalué » et un
+  avertissement `systemeHorsPerimetre` ; faut-il plutôt refuser l'analyse
+  entière sur Server ?
+- **Texte du guide ESU** : écrit d'après l'interface de Windows Update telle
+  que connue, sans vérification sur un vrai poste ; à relire au mot près.
+- **Nouveau motif affiché dans l'arbre** : les motifs (`motif.<code>.texte`,
+  `etape1…`) sont désormais affichés sous le libellé ; les modules
+  Extensions (VIG-13) pourront s'en servir.
+
+## Module Démarrage (VIG-20 à VIG-22)
+
+- **Tâches illisibles sans droits administrateur.** Les fichiers de
+  `System32\Tasks` sont lus directement (pas d'API COM `ITaskService`, qui
+  demanderait du COM en `unsafe` ou la crate `windows`, plus lourde). Sans
+  élévation, beaucoup de fichiers sont refusés : ils sont comptés
+  (`tachesIllisibles`) et signalés par un avertissement. Faut-il proposer
+  « Analyser aussi les tâches protégées » via l'élévation (VIG-4), ou passer
+  par `ITaskService`, qui voit les tâches de l'utilisateur sans droits ? À
+  mesurer sur de vrais postes.
+- **État « désactivé » dans le Gestionnaire des tâches.** Windows le stocke
+  dans `Explorer\StartupApproved\Run` (valeurs binaires). Le trait `Registre`
+  ne lit que du texte : une entrée désactivée par l'utilisateur apparaît donc
+  comme active. À ajouter (lecture binaire en lecture seule).
+- **Date d'apparition (DEM-03).** Le registre ne date pas les valeurs : la
+  date d'apparition viendra de l'historique (VIG-50/51, « vu pour la première
+  fois le … »). Non fait ici.
+- **Révocation non vérifiée.** La signature est vérifiée sans réseau
+  (aucun contrôle de révocation, récupération limitée au cache) : un
+  certificat révoqué depuis peut apparaître valide. Conforme à « aucun appel
+  réseau » ; à signaler dans la documentation utilisateur.
+- **`%TEMP%` même signé.** DEM-04 cite « chemin dans `%TEMP%` » à part ;
+  VIG-22 l'associe à « non signé ». On a suivi DEM-04 (motif même si signé :
+  un programme installé n'a pas de raison de démarrer depuis `%TEMP%`). À
+  confirmer.
+- **`%ProgramData%`** est inscriptible par tout utilisateur mais n'est pas un
+  « dossier utilisateur » au sens de la spec : un programme non signé qui y
+  est installé ne déclenche pas la règle. À trancher.
+- **Raccourcis sans chemin lisible** (cible désignée uniquement par une liste
+  d'identifiants du Shell, ex. applications du Store) : élément affiché avec
+  une cible inconnue et un avertissement `formatInattendu`.
+- **Vue 32 bits** : une entrée de `WOW6432Node` qui cite `System32` désigne en
+  réalité `SysWOW64` ; la signature est vérifiée sur le fichier de
+  `System32`. Écart sans conséquence pour les binaires Microsoft, à corriger
+  si besoin.
+- **Verdict sans motif** : `OK` seulement si tout fichier lancé est signé ;
+  sinon `Non évalué` (pas de base de réputation pour conclure).
+- **Rien n'a tourné sur un vrai Windows** : `WinVerifyTrust` (fichier et
+  catalogue), `CompanyName`, lecture réelle de `System32\Tasks`.
+
+## Verdict des extensions sans réputation (VIG-13 partiel)
+
+Validé le 10/12/2026 : un premier verdict fondé seulement sur la source et
+les permissions (`crates/extensions/src/verdict.rs`). Choix à relire :
+
+- **« Tous les sites »** : `<all_urls>`, ou un schéma `*`, `http`, `https`,
+  `ws`, `wss` avec l'hôte `*` (un port éventuel ne change rien), ou tout motif
+  `file://`. `*://*.exemple.fr/*` n'est **pas** large. Les hôtes accordés
+  priment quand ils sont connus et non vides (l'utilisateur a pu restreindre
+  l'accès) ; sinon les hôtes déclarés, `content_scripts` compris côté
+  Chromium. Côté Firefox, les `content_scripts` ne sont pas dans
+  `extensions.json` (voir plus haut) : une extension Firefox qui n'injecte
+  des scripts que via `content_scripts` n'est pas vue comme « tous les
+  sites ».
+- **Permissions sensibles**, liste volontairement courte : `debugger`,
+  `nativeMessaging`, `proxy`, `management`. Écartées car trop courantes dans
+  des extensions saines : `tabs`, `cookies`, `history`, `downloads`,
+  `clipboardRead`, `webRequest(Blocking)`, `declarativeNetRequest` (ces deux
+  dernières ne valent que combinées à des hôtes larges, déjà couverts). À
+  enrichir avec la base de réputation.
+- **Hors boutique** = `modeDeveloppeur` (dont Firefox temporaire ou non
+  signée), `externe` (logiciel tiers), `inconnue`. Hors boutique **sans**
+  accès large ni permission sensible → `OK`. Hors boutique avec permissions
+  illisibles (manifest absent ou corrompu) → `À vérifier` (motif
+  `extHorsStorePermissionsInconnues`) : on ne peut pas conclure.
+- **Stratégie** : `OK` par défaut (PC géré), mais `À vérifier` si l'extension
+  lit tous les sites (motif `extStrategieTousSites`) : sur un PC personnel,
+  forcer une extension par stratégie est un procédé connu des logiciels
+  publicitaires, et la spec (EXT-06) demande de signaler les stratégies
+  « non attendues », ce que l'on ne sait pas distinguer sans savoir si le PC
+  est géré. À rediscuter : détecter un PC géré (domaine, Intune) ?
+- **Boutique** : toujours `OK`, même avec accès à tous les sites (bloqueurs,
+  gestionnaires de mots de passe…). L'information reste visible dans
+  l'attribut informatif `accesTousSites`, sans motif (un motif n'accompagne
+  qu'un verdict autre que `OK`).
+- **Extension désactivée** : même verdict qu'activée (elle peut être
+  réactivée, y compris par un logiciel tiers) ; l'état est déjà visible.
+- **« À retirer »** n'est jamais produit tant que la base de réputation
+  (VIG-60) n'existe pas ; la fonction accepte déjà une `Reputation`
+  (`Malveillante { source }` → `À retirer`, motif `extSignalee`).
+- **Extensions de la boutique au manifest illisible** : `OK` (la source est
+  rassurante) avec `accesTousSites` inconnu. À confirmer.

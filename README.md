@@ -5,8 +5,8 @@ sans installation ni droits administrateur**. Il répond à une question :
 « Qu'est-ce qui a changé sur mon PC, et est-ce que c'est normal ? »
 
 État : jalon **M0 (socle)** et début du **module Extensions**. L'exe liste les
-navigateurs (Chrome, Edge, Brave, Firefox), tous leurs profils et les
-extensions des navigateurs Chromium. Il ne modifie rien et ne fait aucun
+navigateurs (Chrome, Edge, Brave, Firefox), tous leurs profils et leurs
+extensions (Chromium et Firefox). Il ne modifie rien et ne fait aucun
 appel réseau.
 
 - Spec produit : [`spec-v1-outil-securite-windows.md`](spec-v1-outil-securite-windows.md)
@@ -39,8 +39,10 @@ protégé votre ordinateur ». Cliquer sur « Informations complémentaires » p
 ### Ce que l'exe écrit
 
 Uniquement sous `%LOCALAPPDATA%\Diwall\` : le journal technique
-(`journal\diwall.log`, 1 Mo maximum, sans donnée personnelle) et les données
-de la WebView. Rien à côté de l'exe, rien dans les profils de navigateur ni
+(`journal\diwall.log`, 1 Mo maximum, sans donnée personnelle), l'historique
+des analyses (`historique\scan-<horodatage>.json`, les 24 dernières, voir
+`docs/adr/0002-historique.md`) et les données de la WebView. Une analyse
+illisible est mise de côté (`….illisible-<horodatage>`), jamais effacée. Rien à côté de l'exe, rien dans les profils de navigateur ni
 dans le registre.
 
 ## Développer
@@ -66,6 +68,32 @@ Attention : en cible gnu, l'exe dépend de `WebView2Loader.dll` et n'est donc
 **pas** portable. La cible MSVC (`cargo-xwin`) exige de télécharger le SDK
 Microsoft.
 
+### Interface et maquette
+
+Direction visuelle « rapport d'audit » : papier, encre, une seule couleur
+signal, thème sombre selon le système. Polices embarquées dans l'exe (aucun
+appel réseau), sous-ensemble latin en woff2, 6 fichiers, environ 118 Ko :
+
+| Police | Usage | Licence |
+|---|---|---|
+| Fraunces (600, 400 italique) | titres | SIL Open Font License 1.1 (`@fontsource/fraunces`) |
+| IBM Plex Sans (400, 600) | texte | SIL Open Font License 1.1 (`@fontsource/ibm-plex-sans`) |
+| IBM Plex Mono (400, 500) | chiffres, chemins, mentions | SIL Open Font License 1.1 (`@fontsource/ibm-plex-mono`) |
+
+Pour voir l'interface sans Windows ni Tauri, un faux pont Tauri
+(`scripts/maquette/pont.js`, données fictives) sert `dist/` et photographie
+chaque écran en clair et en sombre :
+
+```bash
+npm run build
+```
+
+```bash
+node scripts/maquette/capture.mjs docs/captures/refonte 2
+```
+
+Les captures de référence sont dans `docs/captures/refonte/`.
+
 ## Tests
 
 ```bash
@@ -90,15 +118,20 @@ npm run test
 
 Les tests ne lisent jamais les vrais profils : le module Extensions est testé
 sur un faux poste (`crates/extensions/tests/fixtures/`, voir son README), avec
-un registre simulé. Un test vérifie que le scan ne crée ni ne modifie aucun
-fichier.
+un registre simulé. Le module Démarrage l'est sur un poste construit par le
+test lui-même (`crates/demarrage/tests/poste.rs` : raccourcis et tâches
+générés, registre et signatures simulés). Pour chacun, un test vérifie que le
+scan ne crée ni ne modifie aucun fichier.
 
 ## Architecture
 
 ```
 crates/noyau        éléments normalisés, interface des modules, orchestrateur (VIG-3)
 crates/systeme      registre en lecture, dossiers connus, élévation à la demande (VIG-4)
+crates/store        E/S confinées au dossier de données, écriture atomique
+crates/historique   historique des analyses (JSON) et calcul des écarts (VIG-50, VIG-51)
 crates/extensions   navigateurs, profils, extensions Chromium (VIG-10, VIG-11)
+crates/demarrage    clés Run/RunOnce, dossiers Démarrage, tâches planifiées, règles de suspicion (VIG-20 à 22)
 src-tauri           application Tauri : commandes, événements, journal (VIG-2)
 src                 interface Vue en français (anglais tenu à jour)
 ```
@@ -111,6 +144,7 @@ Mesurées le 10/12/2026.
 |---|---|---|
 | Taille de l'exe Windows (livrable) | **6,32 Mio** (6 623 232 octets) | cible `x86_64-pc-windows-msvc`, job `windows` de la CI, release (`opt-level = "s"`, LTO, symboles retirés). N'importe que des DLL du système (CRT liée statiquement, loader WebView2 statique). Cible : < 15 Mo |
 | Taille de l'exe Windows (gnu, contrôle) | 4,44 Mio (4 655 104 octets) | cible `x86_64-pc-windows-gnu` depuis Linux ; non portable (dépend de `WebView2Loader.dll`) |
+| Effet du module Démarrage | + 88 Kio (4 744 704 octets en gnu) | aucune nouvelle crate (parseurs `.lnk` et XML écrits à la main) ; l'exe MSVC devrait passer d'environ 6,32 à 6,4 Mio, à confirmer par la CI |
 | Taille de l'exe Linux | 4,62 Mio | même profil release |
 | Durée du scan, faux poste de test | 1 à 4 ms | 3 navigateurs, 7 profils, 13 extensions |
 | Durée du scan, poste synthétique | 27 ms (600 extensions), 83 ms (3 000 extensions) | `cargo run --release -p extensions --example mesure_scan -- 5 40` puis `-- 10 100`, conteneur Linux, cache disque chaud |

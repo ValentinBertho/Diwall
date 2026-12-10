@@ -34,8 +34,9 @@ pub enum ErreurRegistre {
 /// (ex. `SOFTWARE\Policies\Google\Chrome\ExtensionInstallForcelist`). Pour la
 /// vue 32 bits, l'appelant passe explicitement `SOFTWARE\WOW6432Node\…`.
 pub trait Registre: Send + Sync {
-    /// Valeurs texte d'une clé (`REG_SZ`, `REG_EXPAND_SZ` non développée),
-    /// triées par nom. `Ok(None)` si la clé n'existe pas.
+    /// Valeurs texte d'une clé (`REG_SZ`, `REG_EXPAND_SZ` non développée,
+    /// `REG_MULTI_SZ` avec ses lignes jointes par `\n`), triées par nom.
+    /// `Ok(None)` si la clé n'existe pas.
     fn valeurs_texte(
         &self,
         ruche: Ruche,
@@ -54,6 +55,21 @@ pub trait Registre: Send + Sync {
             .and_then(|v| v.into_iter().find(|(n, _)| n.eq_ignore_ascii_case(nom)))
             .map(|(_, val)| val))
     }
+
+    /// Une valeur entière (`REG_DWORD` ou `REG_QWORD`). `Ok(None)` si la clé
+    /// ou la valeur n'existe pas, ou si la valeur n'est pas un entier.
+    ///
+    /// Méthode par défaut (`Ok(None)`) pour qu'un registre qui ne connaît que
+    /// le texte reste valable ; les deux implémentations de Diwall la
+    /// fournissent.
+    fn valeur_entier(
+        &self,
+        _ruche: Ruche,
+        _chemin: &str,
+        _nom: &str,
+    ) -> Result<Option<u64>, ErreurRegistre> {
+        Ok(None)
+    }
 }
 
 /// Registre en mémoire pour les tests (et registre vide hors Windows).
@@ -61,6 +77,8 @@ pub trait Registre: Send + Sync {
 pub struct RegistreMemoire {
     /// Clé : (ruche, chemin en minuscules) → valeurs.
     cles: BTreeMap<(Ruche, String), Vec<(String, String)>>,
+    /// Valeurs entières : (ruche, chemin en minuscules, nom en minuscules).
+    entiers: BTreeMap<(Ruche, String, String), u64>,
     illisibles: Vec<(Ruche, String)>,
 }
 
@@ -77,6 +95,17 @@ impl RegistreMemoire {
         valeurs.retain(|(n, _)| !n.eq_ignore_ascii_case(nom));
         valeurs.push((nom.to_owned(), valeur.to_owned()));
         valeurs.sort();
+        self
+    }
+
+    /// Ajoute une valeur entière (`REG_DWORD`/`REG_QWORD`). La clé existe
+    /// alors aussi pour [`Registre::valeurs_texte`] (éventuellement sans
+    /// valeur texte), comme dans le vrai registre.
+    pub fn avec_entier(mut self, ruche: Ruche, chemin: &str, nom: &str, valeur: u64) -> Self {
+        let chemin = chemin.to_ascii_lowercase();
+        self.cles.entry((ruche, chemin.clone())).or_default();
+        self.entiers
+            .insert((ruche, chemin, nom.to_ascii_lowercase()), valeur);
         self
     }
 
@@ -99,6 +128,38 @@ impl Registre for RegistreMemoire {
         }
         Ok(self.cles.get(&cle).cloned())
     }
+
+    fn valeur_entier(
+        &self,
+        ruche: Ruche,
+        chemin: &str,
+        nom: &str,
+    ) -> Result<Option<u64>, ErreurRegistre> {
+        let chemin_min = chemin.to_ascii_lowercase();
+        if self.illisibles.contains(&(ruche, chemin_min.clone())) {
+            return Err(ErreurRegistre::Illisible(chemin.to_owned()));
+        }
+        Ok(self
+            .entiers
+            .get(&(ruche, chemin_min, nom.to_ascii_lowercase()))
+            .copied())
+    }
+}
+
+/// Dossiers de la machine (communs à toutes les sessions). Regroupés pour
+/// qu'ajouter un dossier ne casse pas chaque construction d'[`Environnement`].
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct DossiersSysteme {
+    /// `%SystemRoot%` (`C:\Windows`)
+    pub windows: Option<PathBuf>,
+    /// `%ProgramData%`
+    pub program_data: Option<PathBuf>,
+    /// `%ProgramFiles%`
+    pub program_files: Option<PathBuf>,
+    /// `%ProgramFiles(x86)%`
+    pub program_files_x86: Option<PathBuf>,
+    /// `%TEMP%` de la session (en général `%LOCALAPPDATA%\Temp`).
+    pub temp: Option<PathBuf>,
 }
 
 /// Dossiers connus de l'utilisateur et accès au registre.
@@ -110,6 +171,8 @@ pub struct Environnement {
     pub app_data: Option<PathBuf>,
     /// `%USERPROFILE%`
     pub profil_utilisateur: Option<PathBuf>,
+    /// Dossiers de la machine (`%SystemRoot%`, `%ProgramData%`…).
+    pub systeme: DossiersSysteme,
     pub registre: Arc<dyn Registre>,
 }
 
@@ -132,32 +195,71 @@ impl Environnement {
             local_app_data: Some(racine.join("LocalAppData")),
             app_data: Some(racine.join("AppData")),
             profil_utilisateur: Some(racine.to_path_buf()),
+            systeme: DossiersSysteme {
+                windows: Some(racine.join("Windows")),
+                program_data: Some(racine.join("ProgramData")),
+                program_files: Some(racine.join("Program Files")),
+                program_files_x86: Some(racine.join("Program Files (x86)")),
+                temp: Some(racine.join("LocalAppData").join("Temp")),
+            },
             registre,
         }
+    }
+
+    /// Valeur d'une variable d'environnement Windows connue (insensible à la
+    /// casse), pour développer `%VAR%` dans une ligne de commande. Seules les
+    /// variables dont l'environnement connaît la valeur sont résolues.
+    pub fn variable(&self, nom: &str) -> Option<&Path> {
+        let s = &self.systeme;
+        let v = match nom.to_ascii_lowercase().as_str() {
+            "localappdata" => &self.local_app_data,
+            "appdata" => &self.app_data,
+            "userprofile" => &self.profil_utilisateur,
+            "systemroot" | "windir" => &s.windows,
+            "programdata" | "allusersprofile" => &s.program_data,
+            "programfiles" | "programw6432" => &s.program_files,
+            "programfiles(x86)" => &s.program_files_x86,
+            "temp" | "tmp" => &s.temp,
+            _ => return None,
+        };
+        v.as_deref()
     }
 
     /// Chemin présentable à l'utilisateur et sûr à journaliser : le début est
     /// remplacé par `%LOCALAPPDATA%`, `%APPDATA%` ou `%USERPROFILE%`, pour ne
     /// jamais exposer le nom de session Windows.
     pub fn chemin_affiche(&self, chemin: &Path) -> String {
+        // Le dossier connu le plus profond l'emporte : %TEMP% est sous
+        // %LOCALAPPDATA%, lui-même sous %USERPROFILE%.
         let candidats = [
+            (&self.systeme.temp, "%TEMP%"),
             (&self.local_app_data, "%LOCALAPPDATA%"),
             (&self.app_data, "%APPDATA%"),
             (&self.profil_utilisateur, "%USERPROFILE%"),
+            (&self.systeme.windows, "%SystemRoot%"),
+            (&self.systeme.program_data, "%ProgramData%"),
+            (&self.systeme.program_files_x86, "%ProgramFiles(x86)%"),
+            (&self.systeme.program_files, "%ProgramFiles%"),
         ];
-        for (base, variable) in candidats {
-            if let Some(base) = base
-                && let Ok(reste) = chemin.strip_prefix(base)
-            {
+        let meilleur = candidats
+            .into_iter()
+            .filter_map(|(base, variable)| {
+                let base = base.as_ref()?;
+                let reste = chemin.strip_prefix(base).ok()?;
+                Some((base.components().count(), variable, reste))
+            })
+            .max_by_key(|(profondeur, _, _)| *profondeur);
+        match meilleur {
+            Some((_, variable, reste)) => {
                 let mut s = String::from(variable);
                 for composant in reste.components() {
                     s.push('\\');
                     s.push_str(&composant.as_os_str().to_string_lossy());
                 }
-                return s;
+                s
             }
+            None => chemin.to_string_lossy().into_owned(),
         }
-        chemin.to_string_lossy().into_owned()
     }
 }
 
@@ -194,6 +296,23 @@ mod tests {
         assert_eq!(env.chemin_affiche(&p), "%USERPROFILE%\\Desktop\\x.crx");
         assert_eq!(env.chemin_affiche(Path::new("/opt/x")), "/opt/x");
         assert!(!format!("{env:?}").contains("anne"));
+        let p = racine.join("LocalAppData").join("Temp").join("a.exe");
+        assert_eq!(env.chemin_affiche(&p), "%TEMP%\\a.exe");
+        let p = racine.join("Windows").join("System32");
+        assert_eq!(env.chemin_affiche(&p), "%SystemRoot%\\System32");
+    }
+
+    #[test]
+    fn variables_connues() {
+        let racine = Path::new("/r");
+        let env = Environnement::sous_racine(racine, Arc::new(RegistreMemoire::new()));
+        assert_eq!(
+            env.variable("WINDIR"),
+            Some(racine.join("Windows").as_path())
+        );
+        assert_eq!(env.variable("SystemRoot"), env.variable("windir"));
+        assert_eq!(env.variable("tmp"), env.variable("TEMP"));
+        assert!(env.variable("PATH").is_none());
     }
 
     #[test]
@@ -208,6 +327,29 @@ mod tests {
         assert_eq!(
             r.valeur_texte(Ruche::Machine, r"SOFTWARE\Policies\X", "1"),
             Ok(Some("abc;url".into()))
+        );
+    }
+
+    #[test]
+    fn registre_memoire_entiers() {
+        let r = RegistreMemoire::new()
+            .avec_entier(Ruche::Machine, r"SOFTWARE\X", "UBR", 4317)
+            .avec_cle_illisible(Ruche::Machine, r"SOFTWARE\Y");
+        assert_eq!(
+            r.valeur_entier(Ruche::Machine, r"software\x", "ubr"),
+            Ok(Some(4317))
+        );
+        assert_eq!(
+            r.valeur_entier(Ruche::Machine, r"SOFTWARE\X", "Autre"),
+            Ok(None)
+        );
+        assert_eq!(
+            r.valeurs_texte(Ruche::Machine, r"SOFTWARE\X"),
+            Ok(Some(vec![]))
+        );
+        assert!(
+            r.valeur_entier(Ruche::Machine, r"SOFTWARE\Y", "UBR")
+                .is_err()
         );
     }
 

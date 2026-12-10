@@ -1,0 +1,19 @@
+[package]
+name = "demarrage"
+description = "Module Démarrage : clés Run, dossiers Démarrage, tâches planifiées (lecture seule)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+noyau.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+proptest.workspace = true
+sha2 = "0.10"
+
+[lints]
+workspace = true

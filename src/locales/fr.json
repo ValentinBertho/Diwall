@@ -3,11 +3,23 @@
     "nom": "Diwall",
     "promesse": "Qu'est-ce qui a changé sur mon PC, et est-ce que c'est normal ?",
     "version": "Version {v}",
-    "localUniquement": "Analyse 100 % locale : rien ne quitte votre ordinateur."
+    "localUniquement": "Analyse 100 % locale : rien ne quitte votre ordinateur.",
+    "sousTitre": "Rapport local",
+    "localCourt": "100 % local · rien ne quitte ce PC"
   },
   "accueil": {
-    "analyser": "Analyser",
-    "explication": "Diwall regarde vos navigateurs et leurs extensions, sans rien modifier."
+    "analyser": "Lancer l'analyse",
+    "explication": "Diwall regarde vos navigateurs et leurs extensions, sans rien modifier.",
+    "derniereAnalyse": "Dernière analyse : {quand}",
+    "surtitre": "Vigie locale pour Windows",
+    "titre1": "Qu’est-ce qui a changé sur mon PC,",
+    "titre2": "et est-ce que c’est normal ?",
+    "ceQueRegarde": "Ce que Diwall examine",
+    "garanties": "Ce que Diwall ne fait pas",
+    "garantie1": "Ne modifie rien sur votre PC",
+    "garantie2": "N'envoie rien sur Internet",
+    "garantie3": "Ne s'installe pas",
+    "jamais": "Aucune analyse pour l'instant"
   },
   "analyse": {
     "titre": "Analyse en cours",
@@ -15,7 +27,8 @@
     "enCours": "En cours",
     "termine": "Terminé",
     "attente": "En attente",
-    "aucunModule": "Aucun module d'analyse n'est encore disponible"
+    "aucunModule": "Aucun module d'analyse n'est encore disponible",
+    "sousTitre": "Lecture seule : Diwall ne modifie rien pendant l'analyse"
   },
   "resultat": {
     "titre": "Résultat de l'analyse",
@@ -33,7 +46,35 @@
       "other": "{n} avertissements"
     },
     "detailsTechniques": "Détails techniques",
-    "attributs": "Caractéristiques"
+    "attributs": "Caractéristiques",
+    "surtitre": "Rapport du {date}",
+    "titrePoints": {
+      "one": "{n} point à vérifier",
+      "other": "{n} points à vérifier"
+    },
+    "titreRetirer": {
+      "one": "{n} élément à retirer",
+      "other": "{n} éléments à retirer"
+    },
+    "titreRien": "Rien d’anormal",
+    "titreNonEvalue": "Inventaire établi",
+    "surCePc": "sur ce PC.",
+    "chapeauNonEvalue": "Diwall a recensé ce qui est installé, mais ne sait pas encore juger ces éléments",
+    "duree": "Analysé en {duree}",
+    "points": "À examiner",
+    "aucunPoint": "Aucun élément ne demande votre attention",
+    "detail": "Détail",
+    "ou": "Où",
+    "depuis": "Depuis la dernière analyse",
+    "notes": "Notes techniques",
+    "aucuneNote": "Aucune difficulté de lecture",
+    "compte": {
+      "aRetirer": "À retirer",
+      "aVerifier": "À vérifier",
+      "ok": "Sans remarque",
+      "nonEvalue": "Non évalués"
+    },
+    "pointsNonEvalues": "Diwall ne peut pas encore juger ces éléments : l’inventaire ci-dessous les liste tous"
   },
   "statut": {
     "complet": "Terminé",
@@ -48,12 +89,19 @@
     "nonEvalue": "Non évalué"
   },
   "module": {
-    "extensions": "Extensions de navigateur"
+    "extensions": "Extensions de navigateur",
+    "versionWindows": "Version de Windows",
+    "demarrage": "Démarrage et tâches planifiées"
   },
   "genre": {
     "navigateur": "Navigateur",
     "profilNavigateur": "Profil",
-    "extensionChromium": "Extension"
+    "extensionChromium": "Extension",
+    "extensionFirefox": "Extension",
+    "versionWindows": "Système",
+    "emplacementDemarrage": "Emplacement",
+    "entreeDemarrage": "Démarrage",
+    "tachePlanifiee": "Tâche"
   },
   "valeur": {
     "oui": "Oui",
@@ -68,7 +116,11 @@
     "dossierIllisible": "Un dossier n'a pas pu être parcouru",
     "inconnu": "Problème non bloquant",
     "manifestIntrouvable": "Les fichiers d'une extension sont introuvables ou illisibles",
-    "profilIntrouvable": "Un profil déclaré n'existe plus"
+    "profilIntrouvable": "Un profil déclaré n'existe plus",
+    "versionIntrouvable": "La version de Windows n'a pas pu être déterminée",
+    "systemeHorsPerimetre": "Windows Server n'est pas pris en charge par Diwall",
+    "versionHorsTable": "Cette version de Windows est plus récente que les dates de support connues de Diwall",
+    "tachesIllisibles": "Certaines tâches planifiées ne sont lisibles qu'avec les droits administrateur"
   },
   "erreur": {
     "analyseEnCours": "Une analyse est déjà en cours",
@@ -108,7 +160,36 @@
     "source": "Origine",
     "chemin": "Emplacement",
     "urlMiseAJour": "Adresse de mise à jour",
-    "accesSitesRestreint": "Accès aux sites restreint"
+    "accesSitesRestreint": "Accès aux sites restreint",
+    "signature": "Signature",
+    "edition": "Édition",
+    "etatSupport": "Mises à jour de sécurité",
+    "produit": "Produit",
+    "familleEditions": "Calendrier de support",
+    "build": "Build",
+    "typeInstallation": "Type d'installation",
+    "finSupport": "Fin du support",
+    "finSupportApproximative": "Date de fin approximative",
+    "joursAvantFin": "Jours avant la fin du support",
+    "finEsu": "Fin des mises à jour étendues (ESU)",
+    "revisionTable": "Dates de support à jour au",
+    "commande": "Commande",
+    "cible": "Fichier lancé",
+    "editeur": "Éditeur (signature)",
+    "declencheurs": "Déclencheurs",
+    "programme": "Programme",
+    "arguments": "Arguments",
+    "fichierPresent": "Fichier présent",
+    "editeurDeclare": "Éditeur déclaré (non vérifié)",
+    "auteur": "Auteur",
+    "masquee": "Masquée",
+    "privilegesEleves": "Droits élevés",
+    "cheminTache": "Chemin de la tâche",
+    "autresActions": "Autres actions",
+    "nature": "Type",
+    "tachesMicrosoftExclues": "Tâches Microsoft ignorées",
+    "tachesIllisibles": "Tâches illisibles",
+    "accesTousSites": "Accès à tous les sites"
   },
   "code": {
     "etat": {
@@ -126,6 +207,75 @@
     "famille": {
       "chromium": "Chromium",
       "firefox": "Firefox"
+    },
+    "signature": {
+      "signee": "Signée par Mozilla",
+      "mozilla": "Composant de Mozilla",
+      "absente": "Non signée",
+      "invalide": "Signature invalide",
+      "inconnue": "Inconnue",
+      "valide": "Valide",
+      "nonSigne": "Non signé"
+    },
+    "etatSupport": {
+      "supporte": "Reçues",
+      "finProche90": "Fin dans moins de 3 mois",
+      "finProche30": "Fin dans moins d'un mois",
+      "expire": "Terminées",
+      "inconnu": "Inconnu",
+      "horsPerimetre": "Non évalué"
+    },
+    "produit": {
+      "windows10": "Windows 10",
+      "windows11": "Windows 11",
+      "ancien": "Ancienne version de Windows"
+    },
+    "familleEditions": {
+      "grandPublic": "Famille et Professionnel",
+      "entreprise": "Entreprise et Éducation",
+      "ltsc": "Entreprise LTSC",
+      "ltscIot": "IoT Entreprise LTSC",
+      "serveur": "Windows Server",
+      "inconnue": "Inconnu"
+    },
+    "edition": {
+      "Core": "Famille",
+      "CoreN": "Famille N",
+      "CoreSingleLanguage": "Famille unilingue",
+      "CoreCountrySpecific": "Famille (Chine)",
+      "Professional": "Professionnel",
+      "ProfessionalN": "Professionnel N",
+      "ProfessionalEducation": "Professionnel Éducation",
+      "ProfessionalWorkstation": "Professionnel pour les stations de travail",
+      "Enterprise": "Entreprise",
+      "EnterpriseN": "Entreprise N",
+      "Education": "Éducation",
+      "EducationN": "Éducation N",
+      "EnterpriseS": "Entreprise LTSC",
+      "EnterpriseSN": "Entreprise N LTSC",
+      "IoTEnterprise": "IoT Entreprise",
+      "IoTEnterpriseS": "IoT Entreprise LTSC",
+      "ServerRdsh": "Entreprise multisession"
+    },
+    "typeInstallation": {
+      "Client": "Poste de travail",
+      "Server": "Serveur"
+    },
+    "nature": {
+      "registre": "Clé du registre",
+      "dossier": "Dossier Démarrage",
+      "taches": "Tâches planifiées"
+    },
+    "declencheurs": {
+      "ouvertureSession": "Ouverture de session",
+      "demarrage": "Démarrage de l'ordinateur",
+      "horaire": "À une heure donnée",
+      "calendrier": "Planification",
+      "inactivite": "Ordinateur inactif",
+      "evenement": "Événement système",
+      "enregistrement": "Création de la tâche",
+      "changementSession": "Changement de session",
+      "etatSysteme": "Changement d'état du système"
     }
   },
   "resume": {
@@ -139,10 +289,180 @@
       "one": "{n} profil",
       "other": "{n} profils"
     },
-    "extensionChromium": {
+    "extension": {
       "zero": "aucune extension",
       "one": "{n} extension",
       "other": "{n} extensions"
+    },
+    "versionWindows": {
+      "zero": "aucun système",
+      "one": "{n} système",
+      "other": "{n} systèmes"
+    },
+    "emplacementDemarrage": {
+      "zero": "aucun emplacement",
+      "one": "{n} emplacement",
+      "other": "{n} emplacements"
+    },
+    "entreeDemarrage": {
+      "zero": "aucun programme au démarrage",
+      "one": "{n} programme au démarrage",
+      "other": "{n} programmes au démarrage"
+    },
+    "tachePlanifiee": {
+      "zero": "aucune tâche",
+      "one": "{n} tâche",
+      "other": "{n} tâches"
     }
+  },
+  "motif": {
+    "finSupportJ90": {
+      "texte": "Windows ne recevra plus de mises à jour de sécurité dans moins de 3 mois",
+      "etape1": "Ouvrez Paramètres, puis Windows Update, et installez la dernière version proposée"
+    },
+    "finSupportJ30": {
+      "texte": "Windows ne recevra plus de mises à jour de sécurité dans moins d'un mois",
+      "etape1": "Ouvrez Paramètres, puis Windows Update, et installez la dernière version proposée"
+    },
+    "supportExpire": {
+      "texte": "Cette version de Windows ne reçoit plus de mises à jour de sécurité",
+      "etape1": "Ouvrez Paramètres, puis Windows Update, et installez la dernière version proposée",
+      "etape2": "Si aucune version plus récente n'est proposée, votre PC ne peut peut-être pas l'installer : demandez conseil avant de continuer à l'utiliser sur Internet"
+    },
+    "esuAVerifier": {
+      "texte": "Votre PC reçoit peut-être encore des mises à jour de sécurité étendues (ESU). Diwall ne peut pas le vérifier",
+      "etape1": "Ouvrez Paramètres, puis Mise à jour et sécurité, puis Windows Update",
+      "etape2": "Si la page indique que votre PC est inscrit aux mises à jour de sécurité étendues, il reste protégé jusqu'à la date de fin indiquée ci-dessous",
+      "etape3": "Sinon, la page propose de vous inscrire tant que l'offre est ouverte",
+      "etape4": "Sur un PC d'entreprise, posez la question à votre service informatique"
+    },
+    "nonSigneDossierUtilisateur": {
+      "texte": "Programme non signé installé dans vos dossiers personnels, là où n'importe quel logiciel peut s'installer sans autorisation"
+    },
+    "cheminTemporaire": {
+      "texte": "Lancé depuis le dossier temporaire, ce que ne fait normalement aucun logiciel installé"
+    },
+    "scriptInterprete": {
+      "texte": "Lance un script, une technique fréquente des logiciels malveillants"
+    },
+    "imitationWindows": {
+      "texte": "Porte le nom d'un composant de Windows sans en être un"
+    },
+    "extHorsStoreTousSites": {
+      "texte": "Cette extension peut lire et modifier tous les sites que vous visitez, et elle n'a pas été installée depuis la boutique officielle du navigateur",
+      "etape1": "Si vous ne l'avez pas installée vous-même, ou si vous ne savez plus à quoi elle sert, retirez-la depuis la page des extensions du navigateur",
+      "etape2": "Si vous la reconnaissez et l'utilisez, vous pouvez la garder"
+    },
+    "extHorsStorePermissionSensible": {
+      "texte": "Cette extension a des droits étendus sur le navigateur (par exemple dialoguer avec un programme du PC ou faire passer votre navigation par un autre serveur), et elle n'a pas été installée depuis la boutique officielle",
+      "etape1": "Si vous ne l'avez pas installée vous-même, retirez-la depuis la page des extensions du navigateur",
+      "etape2": "Si elle vient d'un logiciel que vous utilisez (gestionnaire de mots de passe, antivirus…), vous pouvez la garder"
+    },
+    "extHorsStorePermissionsInconnues": {
+      "texte": "Cette extension n'a pas été installée depuis la boutique officielle, et Diwall n'a pas pu lire ce qu'elle a le droit de faire",
+      "etape1": "Ouvrez la page des extensions du navigateur et vérifiez que vous la reconnaissez"
+    },
+    "extStrategieTousSites": {
+      "texte": "Cette extension a été imposée par une règle de l'ordinateur, vous ne pouvez pas la retirer vous-même, et elle peut lire et modifier tous les sites que vous visitez",
+      "etape1": "Sur un PC d'entreprise ou d'école, c'est normal : posez la question à votre service informatique",
+      "etape2": "Sur un PC personnel, ce n'est pas normal : certains logiciels indésirables s'installent ainsi"
+    },
+    "extSignalee": {
+      "texte": "Cette extension est signalée comme dangereuse",
+      "etape1": "Retirez-la depuis la page des extensions du navigateur"
+    }
+  },
+  "ecart": {
+    "titre": "Depuis votre dernière analyse ({quand})",
+    "aujourdhui": "aujourd'hui",
+    "hier": "hier",
+    "ilYaJours": {
+      "one": "il y a {n} jour",
+      "other": "il y a {n} jours"
+    },
+    "rienDeNouveau": "Rien de nouveau, tout est comme la dernière fois",
+    "nombre": {
+      "one": "{n} changement",
+      "other": "{n} changements"
+    },
+    "disparus": {
+      "one": "{n} élément disparu (pour information)",
+      "other": "{n} éléments disparus (pour information)"
+    },
+    "incertain": "peut-être seulement non lu cette fois (analyse incomplète)",
+    "nature": {
+      "ajout": "Nouveau",
+      "modification": "Modifié",
+      "nouvellementSignale": "Signalé",
+      "suppression": "Disparu"
+    },
+    "nonCompare": {
+      "echecActuel": "{module} : pas de comparaison, cette partie n'a pas pu être analysée",
+      "echecPrecedent": "{module} : pas de comparaison, cette partie n'avait pas pu être analysée la dernière fois",
+      "nouveauModule": "{module} : analysé pour la première fois, il servira de référence",
+      "moduleRetire": "{module} : n'est plus analysé par cette version"
+    },
+    "premiereAnalyse": {
+      "titre": "Première analyse",
+      "texte": "Cette analyse sert de référence. La prochaine fois, Diwall vous montrera ce qui a changé depuis"
+    },
+    "nonEnregistree": {
+      "titre": "Analyse annulée",
+      "texte": "Elle n'a pas été enregistrée et ne sert pas de comparaison"
+    },
+    "indisponible": {
+      "titre": "Historique indisponible",
+      "texte": "Cette analyse n'a pas pu être enregistrée : la comparaison avec la précédente est impossible cette fois"
+    },
+    "avis": {
+      "misDeCote": "Une analyse précédente illisible a été mise de côté, sans être effacée",
+      "formatPlusRecent": "Une analyse faite par une version plus récente de Diwall a été ignorée, sans être effacée"
+    }
+  },
+  "inventaire": {
+    "titre": "Inventaire",
+    "recherche": "Rechercher un nom, un identifiant",
+    "tout": "Tout",
+    "partout": "Partout",
+    "origine": "Emplacement",
+    "rubrique": "Type",
+    "aucun": "Aucun élément ne correspond",
+    "colonneElement": "Élément",
+    "colonneOu": "Emplacement",
+    "colonneVerdict": "Verdict",
+    "rubriques": {
+      "extension": "Extensions",
+      "versionWindows": "Système"
+    }
+  },
+  "panneau": {
+    "fermer": "Fermer",
+    "pourquoi": "Pourquoi",
+    "peutFaire": "Ce qu'elle peut faire",
+    "caracteristiques": "Caractéristiques",
+    "aucuneCapacite": "Aucune permission notable"
+  },
+  "capacite": {
+    "tousLesSites": "Peut lire et modifier tous les sites que vous visitez",
+    "fichiersLocaux": "Peut lire les fichiers de votre PC ouverts dans le navigateur",
+    "sitesPrecis": {
+      "one": "Accède à un site précis : {exemples}",
+      "other": "Accède à {n} sites précis, dont {exemples}"
+    },
+    "debogueur": "Peut prendre le contrôle complet des pages (outil de débogage)",
+    "proxy": "Peut faire passer votre connexion par un autre serveur",
+    "reseau": "Peut observer, bloquer ou modifier le trafic des sites",
+    "programme": "Peut dialoguer avec un programme installé sur le PC",
+    "extensions": "Peut gérer vos autres extensions",
+    "cookies": "Peut lire vos cookies, donc vos sessions ouvertes",
+    "historique": "Peut lire votre historique de navigation",
+    "navigation": "Suit chaque page que vous ouvrez",
+    "onglets": "Voit vos onglets ouverts et leurs adresses",
+    "capture": "Peut capturer le contenu de l'écran ou des onglets",
+    "pressePapiers": "Peut lire votre presse-papiers",
+    "telechargements": "Peut gérer vos téléchargements",
+    "favoris": "Peut lire et modifier vos favoris",
+    "position": "Peut connaître votre position",
+    "reglages": "Peut modifier des réglages de confidentialité du navigateur"
   }
 }

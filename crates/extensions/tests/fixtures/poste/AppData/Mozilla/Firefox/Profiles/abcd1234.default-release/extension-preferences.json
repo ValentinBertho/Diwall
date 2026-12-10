@@ -1,0 +1,10 @@
+{
+  "mv3@exemple.org": {
+    "permissions": ["internal:privateBrowsingAllowed"],
+    "origins": ["*://docs.exemple.org/*"]
+  },
+  "bloqueur@exemple.org": {
+    "permissions": [],
+    "origins": []
+  }
+}
