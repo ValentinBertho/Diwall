@@ -1,14 +1,20 @@
 <script setup lang="ts">
-// Aiguillage des écrans selon l'état renvoyé par `commands.etat()`.
-// Mise en page : bandeau et pied fixes, seul le contenu défile (l'en-tête
-// ne peut plus glisser sous la barre de titre de la fenêtre).
-import { onMounted, ref } from "vue";
+// Cadre de l'application : barre d'outils, barre latérale, contenu, barre
+// d'état. Aiguillage selon `commands.etat()` : accueil (aucune analyse),
+// analyse en cours, résultat. Pas de routeur.
+import { computed, onMounted, onUnmounted, ref } from "vue";
 import { commands, type EtatApp, type ResultatAnalyse } from "./bindings";
+import { nouveautes } from "./lib/ecart";
+import { depuis, duree } from "./lib/format";
 import { t } from "./lib/i18n";
+import { resumerSections, type IdVue } from "./lib/sections";
 import Accueil from "./ecrans/Accueil.vue";
 import Analyse from "./ecrans/Analyse.vue";
 import Resultat from "./ecrans/Resultat.vue";
+import BarreTitre from "./composants/BarreTitre.vue";
 import DialogueElevation from "./composants/DialogueElevation.vue";
+import Navigation from "./composants/Navigation.vue";
+import Icone from "./composants/icones/Icone.vue";
 
 type Ecran = "chargement" | "accueil" | "analyse" | "resultat";
 
@@ -17,7 +23,26 @@ const etat = ref<EtatApp | null>(null);
 const resultat = ref<ResultatAnalyse | null>(null);
 const erreur = ref<string | null>(null);
 const dialogueElevation = ref(false);
-const contenu = ref<HTMLElement | null>(null);
+const vue = ref<IdVue>("apercu");
+
+// Horloge pour « il y a 2 min » : rafraîchie toutes les 30 s.
+const maintenant = ref(Date.now());
+let minuteur: ReturnType<typeof setInterval> | undefined;
+
+const elements = computed(() => resultat.value?.rapport.modules.flatMap((m) => m.elements) ?? []);
+const modules = computed(() => resultat.value?.rapport.modules.map((m) => m.module) ?? etat.value?.modules ?? []);
+const sections = computed(() => resumerSections(elements.value, modules.value));
+const changements = computed(() =>
+  resultat.value?.suivi.type === "ecart" ? nouveautes(resultat.value.suivi.ecart).length : null,
+);
+
+const etatAnalyse = computed(() => {
+  const r = resultat.value?.rapport;
+  if (r) return t("barre.derniere", { quand: depuis(r.debutUnixMs, maintenant.value), duree: duree(r.dureeMs) });
+  const derniere = etat.value?.historique?.derniereUnixMs;
+  if (derniere) return t("accueil.derniere", { quand: depuis(derniere, maintenant.value) });
+  return t("barre.aucune");
+});
 
 async function recharger() {
   etat.value = await commands.etat();
@@ -32,68 +57,97 @@ async function analyser() {
   const r = await commands.analyser();
   if (r.status === "ok") {
     resultat.value = r.data;
+    maintenant.value = Date.now();
+    vue.value = "apercu";
     ecran.value = "resultat";
-    contenu.value?.scrollTo({ top: 0 });
   } else {
     erreur.value = t(`erreur.${r.error.code}`);
     await recharger();
   }
 }
 
-onMounted(recharger);
+onMounted(() => {
+  void recharger();
+  minuteur = setInterval(() => (maintenant.value = Date.now()), 30_000);
+});
+onUnmounted(() => clearInterval(minuteur));
 </script>
 
 <template>
-  <div class="coquille">
-    <header class="bandeau">
-      <div class="marque">
-        <span class="nom">{{ t("app.nom") }}</span>
-        <span class="surtitre">{{ t("app.sousTitre") }}</span>
-      </div>
-      <span class="surtitre">{{ t("app.localCourt") }}</span>
-    </header>
+  <div class="cadre">
+    <BarreTitre
+      :etat-analyse="etatAnalyse"
+      :en-cours="ecran === 'analyse'"
+      @analyser="analyser"
+      @elevation="dialogueElevation = true"
+    />
 
-    <main ref="contenu" class="contenu">
-      <div class="colonne">
-        <p v-if="erreur" class="erreur" role="alert">{{ erreur }}</p>
-        <Accueil
-          v-if="ecran === 'accueil'"
-          :modules="etat?.modules ?? []"
-          :derniere-analyse-ms="etat?.historique?.derniereUnixMs ?? null"
-          @analyser="analyser"
-        />
+    <div class="corps">
+      <Navigation
+        :sections="sections"
+        :vue="vue"
+        :changements="changements"
+        :active="ecran === 'resultat'"
+        @choisir="vue = $event"
+      />
+      <div class="zone">
+        <p v-if="erreur" class="erreur" role="alert"><Icone nom="erreur" />{{ erreur }}</p>
+        <Accueil v-if="ecran === 'accueil'" :modules="etat?.modules ?? []" @analyser="analyser" />
         <Analyse v-else-if="ecran === 'analyse' && etat" :modules="etat.modules" />
-        <Resultat v-else-if="ecran === 'resultat' && resultat" :resultat="resultat" @relancer="analyser" />
+        <Resultat
+          v-else-if="ecran === 'resultat' && resultat"
+          :resultat="resultat"
+          :elements="elements"
+          :sections="sections"
+          :vue="vue"
+          :historique="etat?.historique ?? null"
+          @naviguer="vue = $event"
+        />
       </div>
-    </main>
+    </div>
 
-    <footer class="pied">
-      <span v-if="etat" class="mono">{{ t("app.version", { v: etat.version }) }}</span>
-      <button class="lien" type="button" @click="dialogueElevation = true">{{ t("elevation.lien") }}</button>
+    <footer class="etat-bas petit secondaire">
+      <span class="local"><Icone nom="bouclierOk" :taille="14" />{{ t("app.local") }}</span>
+      <span>{{ t("app.lectureSeule") }}<template v-if="etat"> · {{ t("app.version", { v: etat.version }) }}</template></span>
     </footer>
 
-    <DialogueElevation
-      v-if="dialogueElevation"
-      :deja-eleve="etat?.estEleve ?? false"
-      @fermer="dialogueElevation = false"
-    />
+    <DialogueElevation v-if="dialogueElevation" :deja-eleve="etat?.estEleve ?? false" @fermer="dialogueElevation = false" />
   </div>
 </template>
 
 <style scoped>
-.coquille { height: 100%; display: grid; grid-template-rows: auto 1fr auto; }
-.bandeau, .pied {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.7rem var(--marge);
+.cadre { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.corps { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 0; }
+.zone {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  background: var(--fond);
+  border-left: 1px solid var(--bordure);
 }
-.bandeau { border-bottom: 1px solid var(--filet-fort); }
-.marque { display: flex; align-items: baseline; gap: 0.9rem; }
-.nom { font-family: var(--titre); font-weight: 600; font-size: 1.25rem; letter-spacing: -0.01em; }
-.contenu { overflow-y: auto; overscroll-behavior: contain; }
-.colonne { max-width: var(--colonne); margin: 0 auto; padding: 0 var(--marge) 5rem; }
-.pied { border-top: 1px solid var(--filet); font-size: 0.8rem; color: var(--encre-3); }
-.erreur { margin-top: 1.5rem; padding: 0.6rem 0.9rem; border-left: 3px solid var(--signal); color: var(--signal); font-weight: 600; }
+.zone > :last-child { min-height: 0; }
+.erreur {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 28px 0;
+  padding: 8px 12px;
+  border-radius: var(--rayon);
+  background: var(--critique-fond);
+  color: var(--texte);
+}
+.erreur .icone { color: var(--critique); }
+.etat-bas {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 26px;
+  padding: 0 16px;
+  background: var(--surface-2);
+  border-top: 1px solid var(--bordure);
+}
+.local { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 1180px) {
+  .corps { grid-template-columns: 52px minmax(0, 1fr); }
+}
 </style>

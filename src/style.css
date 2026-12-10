@@ -1,47 +1,64 @@
-/* Direction « rapport d'audit » : papier, encre, une seule couleur signal.
- * Pas d'ombre, pas de dégradé, pas d'arrondi : la hiérarchie tient à la
- * typographie, aux filets et à la grille. Thème sombre = encre et papier
- * inversés, même grammaire. */
-@import "./polices.css";
+/* Interface d'application Windows : polices du système (aucune police
+ * embarquée), neutres de Windows 11, un seul accent, couleurs sémantiques
+ * réservées aux statuts. Pas d'ombre portée, pas de dégradé, pas d'effet :
+ * la hiérarchie tient aux surfaces, aux bordures de 1 px et à la densité. */
 
 :root {
-  --papier: #f2eee6;
-  --papier-2: #e9e3d8; /* bandeaux, survol */
-  --encre: #17140f;
-  --encre-2: #4d473e; /* texte secondaire (≥ 7:1 sur papier) */
-  --encre-3: #655e52; /* mentions, légendes (≥ 4.5:1, même au survol) */
-  --filet: #cbc3b4;
-  --filet-fort: #17140f;
-  --signal: #b5321a; /* À vérifier : vermillon (texte ≥ 5:1) */
-  --signal-fond: #f3d9cf;
-  --grave: #7f160d; /* À retirer : rouge sang */
-  --calme: #3d5a40; /* OK : vert de gris, discret */
-  --focus: #b5321a;
-  --voile: rgb(23 20 15 / 0.32);
+  --fond: #f3f3f3; /* fond de l'application */
+  --surface: #ffffff; /* cartes, tableau, volet */
+  --surface-2: #f9f9f9; /* en-têtes de tableau, barre d'état */
+  --survol: #f0f0f0;
+  --selection: #e6f1f2;
+  --bordure: #e5e5e5;
+  --bordure-forte: #d1d1d1;
+  --texte: #1a1a1a;
+  --texte-2: #5c5c5c;
+  --texte-3: #6e6e6e;
 
-  --titre: "Fraunces", Georgia, "Times New Roman", serif;
-  --texte: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
-  --mono: "IBM Plex Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --accent: #0b6a73; /* sarcelle profonde : blanc dessus ≥ 6:1 */
+  --accent-survol: #095b63;
+  --accent-texte: #ffffff;
+  --accent-doux: #e6f1f2;
 
-  --marge: clamp(1.25rem, 4vw, 3.5rem);
-  --colonne: 72rem;
+  --succes: #0f7b0f;
+  --attention: #9d5d00;
+  --critique: #c42b1c;
+  --attention-fond: #fff4ce;
+  --critique-fond: #fde7e9;
+
+  --police: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --police-titre: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --police-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+
+  --rayon: 4px;
+  --rayon-surface: 8px;
+  --ligne: 34px;
   color-scheme: light;
 }
+
 @media (prefers-color-scheme: dark) {
   :root {
-    --papier: #13110e;
-    --papier-2: #1d1a15;
-    --encre: #ede7db;
-    --encre-2: #c3bcae;
-    --encre-3: #9a9284;
-    --filet: #3a352d;
-    --filet-fort: #ede7db;
-    --signal: #ff7350;
-    --signal-fond: #3a1c13;
-    --grave: #ff9d8a;
-    --calme: #9cc09e;
-    --focus: #ff7350;
-    --voile: rgb(0 0 0 / 0.62);
+    --fond: #202020;
+    --surface: #2b2b2b;
+    --surface-2: #272727;
+    --survol: #333333;
+    --selection: #1f3b3e;
+    --bordure: #3a3a3a;
+    --bordure-forte: #4a4a4a;
+    --texte: #ffffff;
+    --texte-2: #c5c5c5;
+    --texte-3: #a8a8a8;
+
+    --accent: #4cc2c4;
+    --accent-survol: #6fd0d1;
+    --accent-texte: #0b1f21;
+    --accent-doux: #1f3b3e;
+
+    --succes: #6ccb5f;
+    --attention: #ffb900;
+    --critique: #ff99a4;
+    --attention-fond: #433519;
+    --critique-fond: #442726;
     color-scheme: dark;
   }
 }
@@ -49,57 +66,69 @@
 * { box-sizing: border-box; }
 html, body, #app { margin: 0; height: 100%; }
 body {
-  font-family: var(--texte);
-  font-size: 15px;
-  line-height: 1.55;
-  background: var(--papier);
-  color: var(--encre);
+  font-family: var(--police);
+  font-size: 14px;
+  line-height: 20px;
+  background: var(--fond);
+  color: var(--texte);
   -webkit-font-smoothing: antialiased;
-  font-kerning: normal;
 }
-h1, h2, h3 { font-family: var(--titre); font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+h1, h2, h3 { font-family: var(--police-titre); font-weight: 600; margin: 0; }
+h1 { font-size: 20px; line-height: 28px; }
+h2 { font-size: 16px; line-height: 22px; }
+h3 { font-size: 14px; line-height: 20px; }
 p { margin: 0; }
-::selection { background: var(--signal); color: var(--papier); }
 
-/* Boutons : rectangles typographiques. */
+/* Boutons : standard (surface + bordure) ou principal (accent). */
 button {
   font: inherit;
-  color: inherit;
-  background: none;
-  border: 1px solid var(--filet-fort);
-  border-radius: 0;
-  padding: 0.55rem 1.1rem;
+  color: var(--texte);
+  background: var(--surface);
+  border: 1px solid var(--bordure-forte);
+  border-radius: var(--rayon);
+  min-height: 32px;
+  padding: 0 12px;
   cursor: pointer;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
-button:hover:not(:disabled) { background: var(--papier-2); }
-button:disabled { opacity: 0.45; cursor: default; }
-button.principal { background: var(--encre); color: var(--papier); }
-button.principal:hover:not(:disabled) { background: var(--signal); border-color: var(--signal); }
+button:hover:not(:disabled) { background: var(--survol); }
+button:disabled { opacity: 0.5; cursor: default; }
+button.principal { background: var(--accent); border-color: var(--accent); color: var(--accent-texte); font-weight: 600; }
+button.principal:hover:not(:disabled) { background: var(--accent-survol); border-color: var(--accent-survol); }
+button.discret { background: transparent; border-color: transparent; }
+button.discret:hover:not(:disabled) { background: var(--survol); }
 button.lien {
+  background: none;
   border: none;
+  min-height: 0;
   padding: 0;
-  font-weight: 400;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  text-decoration-thickness: 1px;
+  color: var(--accent);
 }
-button.lien:hover:not(:disabled) { background: none; color: var(--signal); }
-input, select { font: inherit; color: inherit; }
+button.lien:hover:not(:disabled) { background: none; text-decoration: underline; }
 
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+input, select { font: inherit; color: var(--texte); }
+input[type="search"], select {
+  height: 32px;
+  background: var(--surface);
+  border: 1px solid var(--bordure-forte);
+  border-radius: var(--rayon);
+  padding: 0 10px;
+}
+input[type="search"]:focus, select:focus { border-color: var(--accent); outline: none; box-shadow: inset 0 -1px 0 var(--accent); }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 /* Utilitaires. */
-.mono, .chiffre { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-.doux { color: var(--encre-3); }
-.surtitre {
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--encre-3);
+.mono { font-family: var(--police-mono); font-size: 13px; }
+.chiffre { font-variant-numeric: tabular-nums; }
+.secondaire { color: var(--texte-2); }
+.petit { font-size: 12px; line-height: 16px; }
+.surface {
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-surface);
 }
 .visuellement-masque {
   position: absolute;
@@ -110,26 +139,11 @@ input, select { font: inherit; color: inherit; }
   white-space: nowrap;
 }
 
-/* Verdict : un mot en capitales, pas une pastille. */
-.verdict {
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.verdict.ok { color: var(--calme); }
-.verdict.aVerifier { color: var(--signal); }
-.verdict.aRetirer { color: var(--grave); }
-.verdict.nonEvalue { color: var(--encre-3); }
-
-/* Section numérotée du rapport : « 01 — Titre » sur un filet épais. */
-.section { border-top: 2px solid var(--filet-fort); padding-top: 1rem; margin-top: 3.5rem; }
-.section > header { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 1.25rem; }
-.section > header .numero { font-family: var(--mono); font-size: 0.8rem; color: var(--encre-3); min-width: 2.2rem; }
-.section > header h2 { font-size: 1.6rem; line-height: 1.15; }
-.section > header .compte { margin-left: auto; font-family: var(--mono); font-size: 0.8rem; color: var(--encre-3); }
+/* Couleur d'un statut (icône et libellé). */
+.statut-aRetirer { color: var(--critique); }
+.statut-aVerifier { color: var(--attention); }
+.statut-ok { color: var(--succes); }
+.statut-nonEvalue { color: var(--texte-3); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

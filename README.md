@@ -70,19 +70,29 @@ Microsoft.
 
 ### Interface et maquette
 
-Direction visuelle « rapport d'audit » : papier, encre, une seule couleur
-signal, thème sombre selon le système. Polices embarquées dans l'exe (aucun
-appel réseau), sous-ensemble latin en woff2, 6 fichiers, environ 118 Ko :
+Interface d'application Windows classique, dans l'esprit de Paramètres de
+Windows 11 et de Sécurité Windows (conventions Fluent 2) :
 
-| Police | Usage | Licence |
-|---|---|---|
-| Fraunces (600, 400 italique) | titres | SIL Open Font License 1.1 (`@fontsource/fraunces`) |
-| IBM Plex Sans (400, 600) | texte | SIL Open Font License 1.1 (`@fontsource/ibm-plex-sans`) |
-| IBM Plex Mono (400, 500) | chiffres, chemins, mentions | SIL Open Font License 1.1 (`@fontsource/ibm-plex-mono`) |
+- barre du haut : nom de l'application, état de la dernière analyse,
+  bouton « Analyser » et menu d'options (test de l'accès administrateur) ;
+- colonne de gauche : Vue d'ensemble, une entrée par catégorie (Extensions,
+  Démarrage, Système, Autres) avec le nombre d'éléments à vérifier, et
+  Changements ;
+- vue d'ensemble : bandeau d'état, tuiles par catégorie, tableau des
+  éléments à vérifier, résumé des changements ;
+- vues de catégorie : tableau dense triable (en-têtes avec `aria-sort`),
+  recherche, filtres, navigation au clavier ; volet de détail à droite
+  (raison et étapes, autorisations, propriétés copiables, changements).
+
+Aucune police embarquée : l'exe utilise les polices du système (Segoe UI
+Variable pour le texte et les titres, Cascadia Mono ou Consolas pour les
+valeurs techniques). Une seule couleur d'accent (sarcelle, `#0b6a73` en
+clair, `#4cc2c4` en sombre), thème clair ou sombre selon Windows, icônes
+SVG dessinées dans le projet (`src/composants/icones/`).
 
 Pour voir l'interface sans Windows ni Tauri, un faux pont Tauri
 (`scripts/maquette/pont.js`, données fictives) sert `dist/` et photographie
-chaque écran en clair et en sombre :
+chaque écran en clair et en sombre, en 1440×900 et 1100×720 :
 
 ```bash
 npm run build
@@ -92,7 +102,10 @@ npm run build
 node scripts/maquette/capture.mjs docs/captures/refonte 2
 ```
 
-Les captures de référence sont dans `docs/captures/refonte/`.
+Segoe UI et Cascadia Mono n'existant pas sous Linux, le script leur
+substitue Inter et JetBrains Mono s'ils sont installés ; le rendu réel sous
+Windows est donc légèrement différent. Les captures de référence sont dans
+`docs/captures/refonte/` (réduites à 256 couleurs pour limiter leur poids).
 
 ## Tests
 
