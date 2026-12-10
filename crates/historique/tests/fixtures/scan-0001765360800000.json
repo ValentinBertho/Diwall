@@ -1,0 +1,65 @@
+{
+  "versionFormat": 1,
+  "debutUnixMs": 1765360800000.0,
+  "dureeMs": 42,
+  "modules": [
+    {
+      "module": "extensions",
+      "statut": { "type": "complet" },
+      "elements": [
+        {
+          "cle": "navigateur:chrome",
+          "genre": "navigateur",
+          "parent": null,
+          "libelle": "Google Chrome",
+          "attributs": {
+            "dossier": { "type": "texte", "valeur": "%LOCALAPPDATA%\\Google\\Chrome\\User Data" },
+            "installe": { "type": "booleen", "valeur": true },
+            "nombreProfils": { "type": "entier", "valeur": 1 }
+          },
+          "attributsSuivis": [],
+          "verdict": "nonEvalue",
+          "motifs": []
+        },
+        {
+          "cle": "profil:chrome/Default",
+          "genre": "profilNavigateur",
+          "parent": "navigateur:chrome",
+          "libelle": "Personne 1",
+          "attributs": {
+            "dossierProfil": { "type": "texte", "valeur": "Default" }
+          },
+          "attributsSuivis": [],
+          "verdict": "nonEvalue",
+          "motifs": []
+        },
+        {
+          "cle": "ext.chromium:chrome/Default/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "genre": "extensionChromium",
+          "parent": "profil:chrome/Default",
+          "libelle": "Extension A",
+          "attributs": {
+            "version": { "type": "texte", "valeur": "1.0" },
+            "permissions": { "type": "ensemble", "valeur": ["storage", "tabs"] },
+            "hotesDeclares": { "type": "inconnu" },
+            "etat": { "type": "texte", "valeur": "activee" }
+          },
+          "attributsSuivis": ["etat", "hotesDeclares", "permissions", "version"],
+          "verdict": "aVerifier",
+          "motifs": [{ "code": "horsStore", "source": null }]
+        }
+      ],
+      "avertissements": [
+        { "code": "fichierIllisible", "chemin": "%LOCALAPPDATA%\\x", "detail": "accès refusé" }
+      ],
+      "dureeMs": 40
+    },
+    {
+      "module": "autre",
+      "statut": { "type": "echec", "code": "panique", "detail": "x" },
+      "elements": [],
+      "avertissements": [],
+      "dureeMs": 0
+    }
+  ]
+}

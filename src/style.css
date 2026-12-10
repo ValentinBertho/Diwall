@@ -74,3 +74,9 @@ button:focus-visible, summary:focus-visible {
   border-radius: var(--rayon);
   padding: 1rem 1.25rem;
 }
+/* Pastille de verdict (inventaire et « depuis votre dernière analyse »). */
+.verdict { font-size: 0.8rem; border-radius: 999px; padding: 0 0.5rem; border: 1px solid currentColor; }
+.verdict.ok { color: var(--ok); }
+.verdict.aVerifier { color: var(--attention); }
+.verdict.aRetirer { color: var(--danger); }
+.verdict.nonEvalue { color: var(--neutre); }

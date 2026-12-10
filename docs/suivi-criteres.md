@@ -54,3 +54,23 @@ Tous ces critères sont vérifiés sur fixtures ; aucun n'a encore été confron
 **VIG-41 — Étude : état ESU de Windows 10 (spike)**
 - [x] Méthode fiable identifiée, ou conclusion « non détectable » : `docs/etudes/vig-41-esu-windows10.md` — pas de méthode à la fois fiable et légère pour le grand public ; piste « UBR postérieur à la fin de support » à valider sur de vrais postes
 - [x] Repli : guide pour vérifier soi-même (motif `esuAVerifier`, étapes fr/en affichées dans l'arbre, aucun lien ouvert automatiquement)
+
+## Epic VIG-E6 — Historique et « Ce qui a changé »
+
+**VIG-50 — Stocker l'historique des scans**
+- [x] Fichier dans `%LOCALAPPDATA%\Diwall\` (écart n° 5), versionné : un JSON par analyse sous `historique\`, champ `versionFormat` ; format choisi dans `docs/adr/0002-historique.md`
+- [x] 24 scans conservés au minimum (réglage par défaut, purge testée)
+- [x] Historique conservé quand une nouvelle version de l'exe est lancée : dossier indépendant de l'exe ; fixture de format 1 figée et relue par test
+
+**VIG-51 — Calculer les écarts**
+- [x] Ajouts, suppressions, modifications des attributs suivis (version, permissions, hôtes, état, source ; détail gagné/perdu pour les permissions, EXT-07). Chemin non suivi pour les extensions et signature pas encore disponible : voir questions ouvertes
+- [x] Éléments nouvellement signalés, même s'ils n'ont pas changé (verdict aggravé) ; testé, mais aucun verdict réel tant que VIG-13 n'existe pas
+
+**VIG-52 — Écran « Depuis votre dernière analyse »**
+- [x] Nouveautés en tête, triées par gravité
+- [x] Message explicite s'il n'y a aucun changement
+- [x] Inventaire complet accessible mais replié
+
+Vérifié par tests (Rust, Vitest) et captures de l'écran avec un faux pont
+Tauri ; pas encore sur un vrai Windows. Scan automatique au lancement
+(spec §6.2) non fait.

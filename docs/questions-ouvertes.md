@@ -21,6 +21,39 @@ trancher. La spec n'est pas modifiée ; ce fichier fait le lien.
 | 12 | VIG-4 sans action | — | « Mécanisme seulement » | Action `Diagnostic` en lecture seule |
 | 13 | Branches | — | `feat/vig-e*` | Branches locales ; push sur accord |
 
+## Historique et écarts (VIG-50 à VIG-52), à valider
+
+- **Écart à `CLAUDE.md` §4 : pas de SQLite.** L'historique est un fichier
+  JSON par analyse (`docs/adr/0002-historique.md`) : rien de plus dans l'exe,
+  une corruption ne touche qu'une analyse. À valider.
+- **Arborescence** : `CLAUDE.md` distingue `cache/` et `travail/`.
+  L'historique n'est pas re-dérivable (une analyse passée ne se refait pas) :
+  il relève de `travail/`. Il est rangé dans `historique/` directement, sans
+  sous-dossier par compte (Diwall n'a pas de comptes).
+- **Module partiel** : il suffit d'un fichier illisible pour qu'un module
+  soit `Partiel`. Ses disparitions sont alors montrées, mais marquées
+  « peut-être seulement non lu » ; les ajouts et modifications restent
+  certains. Un module en échec ou annulé n'est pas comparé du tout.
+- **Référence par module** : on compare à la dernière analyse lisible, en
+  entier. Si un module y était en échec, il n'est pas comparé cette fois,
+  même si une analyse plus ancienne l'avait réussi. Améliorable si besoin.
+- **« Chemin » et « signature » (HIS-02)** : un écart ne porte que sur les
+  attributs que le module déclare « suivis ». Pour les extensions, le chemin
+  n'est pas suivi (il change à chaque mise à jour, en double de la version) ;
+  la signature n'existe pas encore (module Démarrage, VIG-20).
+- **Nouveau module** (ex. Firefox, Démarrage) : à sa première analyse, il
+  n'est pas comparé (« analysé pour la première fois »), pour ne pas afficher
+  tout son inventaire comme « nouveau ». En revanche, si un module existant
+  se met à produire un nouveau **genre** d'élément (ex. extensions Firefox
+  dans le module Extensions), elles apparaîtront toutes comme nouvelles une
+  fois.
+- **Scan automatique au lancement** (spec §6.2) : non fait ; l'accueil
+  affiche la date de la dernière analyse et l'utilisateur clique sur
+  Analyser. Le choix « automatique ou sur clic » demande une préférence.
+- **Gravité** : tant que VIG-13 ne donne pas de verdicts, toutes les
+  nouveautés ont la même gravité ; l'ordre est alors : signalés, nouveaux,
+  modifiés.
+
 ## Questions encore ouvertes
 
 - **Tests sur données réelles** : `CLAUDE.md` §11 autorise des tests

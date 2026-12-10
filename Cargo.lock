@@ -723,6 +723,7 @@ name = "diwall"
 version = "0.1.0"
 dependencies = [
  "extensions",
+ "historique",
  "log",
  "noyau",
  "serde",
@@ -734,6 +735,7 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-log",
  "tauri-specta",
+ "tempfile",
  "tracing",
  "version_windows",
 ]
@@ -1368,6 +1370,21 @@ name = "hex"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
+
+[[package]]
+name = "historique"
+version = "0.1.0"
+dependencies = [
+ "noyau",
+ "proptest",
+ "serde",
+ "serde_json",
+ "specta",
+ "store",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tracing",
+]
 
 [[package]]
 name = "html5ever"
@@ -3201,6 +3218,14 @@ name = "static_vcruntime"
 version = "3.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ff7589a1859b09232522bb9edf076ca7fcf14ded96685d3fa629db73023ffbb7"
+
+[[package]]
+name = "store"
+version = "0.1.0"
+dependencies = [
+ "tempfile",
+ "thiserror 2.0.21",
+]
 
 [[package]]
 name = "string_cache"

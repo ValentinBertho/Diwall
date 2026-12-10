@@ -11,10 +11,11 @@ async etat() : Promise<EtatApp> {
     return await TAURI_INVOKE("etat");
 },
 /**
- * Lance une analyse complète (lecture seule) et renvoie le rapport.
- * L'avancement est publié par l'événement `ProgressionAnalyse`.
+ * Lance une analyse complète (lecture seule sur le système), l'enregistre
+ * dans l'historique et la compare à la précédente. L'avancement est publié
+ * par l'événement `ProgressionAnalyse`.
  */
-async analyser() : Promise<Result<Rapport, ErreurCommande>> {
+async analyser() : Promise<Result<ResultatAnalyse, ErreurCommande>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("analyser") };
 } catch (e) {
@@ -59,10 +60,50 @@ chemin: string | null;
  */
 detail: string }
 /**
+ * Signalement à l'utilisateur, jamais bloquant.
+ */
+export type Avis = 
+/**
+ * Fichier illisible, renommé pour ne pas le perdre.
+ */
+{ type: "misDeCote"; fichier: string; nouveauNom: string } | 
+/**
+ * Analyse enregistrée par une version plus récente de Diwall : ignorée,
+ * conservée telle quelle.
+ */
+{ type: "formatPlusRecent"; fichier: string; version: number }
+export type Changement = { module: string; cle: CleElement; genre: Genre; parent: CleElement | null; 
+/**
+ * Libellé le plus récent connu.
+ */
+libelle: string; nature: Nature; 
+/**
+ * Verdict actuel (ou dernier connu pour une suppression).
+ */
+verdict: Verdict; 
+/**
+ * Verdict au scan précédent (absent pour un ajout).
+ */
+verdictPrecedent: Verdict | null; attributs: DiffAttribut[]; 
+/**
+ * Disparition peut-être due à une lecture incomplète.
+ */
+incertain: boolean }
+/**
  * Identifiant stable d'un élément, de la forme `genre:segment/segment/…`.
  */
 export type CleElement = string
 export type CodeErreur = "analyseEnCours" | "interne"
+/**
+ * Différence sur un attribut suivi. Pour un ensemble, `ajouts` et `retraits`
+ * détaillent ce qui a été gagné ou perdu (ex. permissions gagnées, EXT-07).
+ */
+export type DiffAttribut = { nom: string; avant: Valeur | null; apres: Valeur | null; ajouts: string[]; retraits: string[] }
+export type Ecart = { precedentUnixMs: number; actuelUnixMs: number; 
+/**
+ * Ordre déterministe : module, puis clé.
+ */
+changements: Changement[]; modulesNonCompares: ModuleNonCompare[] }
 /**
  * Élément normalisé renvoyé par un module.
  */
@@ -85,7 +126,15 @@ export type EtatApp = { version: string;
 /**
  * Identifiants des modules disponibles, dans l'ordre d'affichage.
  */
-modules: string[]; analyseEnCours: boolean; dernierRapport: Rapport | null; estEleve: boolean }
+modules: string[]; analyseEnCours: boolean; 
+/**
+ * Résultat de la dernière analyse de cette session (mémoire).
+ */
+dernierResultat: ResultatAnalyse | null; 
+/**
+ * Historique sur disque ; `None` s'il est indisponible.
+ */
+historique: Resume | null; estEleve: boolean }
 /**
  * Nature d'un élément. Énumération fermée : l'interface traduit chaque valeur.
  */
@@ -94,10 +143,16 @@ export type Genre = "navigateur" | "profilNavigateur" | "extensionChromium" | "e
  * Système d'exploitation (édition, version, fin de support).
  */
 "versionWindows"
+export type ModuleNonCompare = { module: string; raison: RaisonNonCompare }
 /**
  * Raison d'un verdict : un code stable (traduit par l'interface) et sa source.
  */
 export type Motif = { code: string; source: string | null }
+export type Nature = "ajout" | "suppression" | "modification" | 
+/**
+ * Aucun attribut suivi n'a changé, mais le verdict s'est aggravé.
+ */
+"nouvellementSignale"
 /**
  * Avancement de l'analyse, module par module.
  */
@@ -106,12 +161,30 @@ export type ProgressionAnalyse = { module: string;
  * `None` au début du module, `Some` à sa fin.
  */
 statut: Statut | null }
+export type RaisonNonCompare = 
+/**
+ * Le module n'a pas abouti lors de l'analyse actuelle.
+ */
+"echecActuel" | 
+/**
+ * Le module n'avait pas abouti lors de l'analyse précédente.
+ */
+"echecPrecedent" | 
+/**
+ * Module absent de l'analyse précédente (nouveau module).
+ */
+"nouveauModule" | 
+/**
+ * Module absent de l'analyse actuelle.
+ */
+"moduleRetire"
 export type Rapport = { versionFormat: number; 
 /**
  * Début du scan, en millisecondes depuis l'époque Unix (f64 pour être
  * représentable tel quel côté TypeScript).
  */
 debutUnixMs: number; dureeMs: number; modules: ResultatModule[] }
+export type ResultatAnalyse = { rapport: Rapport; suivi: Suivi; avis: Avis[] }
 export type ResultatElevation = 
 /**
  * Le processus élevé a confirmé avoir les droits administrateur.
@@ -126,6 +199,10 @@ export type ResultatElevation =
  */
 { type: "nonPriseEnCharge" } | { type: "echec"; detail: string }
 export type ResultatModule = { module: string; statut: Statut; elements: Element[]; avertissements: Avertissement[]; dureeMs: number }
+/**
+ * Ce qu'on sait de l'historique sans relire les analyses.
+ */
+export type Resume = { nombreAnalyses: number; derniereUnixMs: number | null }
 export type Statut = 
 /**
  * Aucun avertissement.
@@ -143,6 +220,20 @@ export type Statut =
  * Analyse annulée avant ou pendant ce module.
  */
 { type: "annule" }
+export type Suivi = 
+/**
+ * Aucune analyse précédente : celle-ci sert de référence.
+ */
+{ type: "premiereAnalyse" } | { type: "ecart"; ecart: Ecart } | 
+/**
+ * Analyse annulée : ni enregistrée, ni comparée (elle ferait croire à
+ * des disparitions au scan suivant).
+ */
+{ type: "nonEnregistree" } | 
+/**
+ * Dossier de données introuvable ou erreur d'écriture.
+ */
+{ type: "indisponible"; detail: string }
 /**
  * Valeur d'un attribut. Volontairement pauvre : tout ce qu'un écart doit
  * pouvoir comparer et que l'interface doit pouvoir afficher.

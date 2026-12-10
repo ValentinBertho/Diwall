@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import type { Rapport } from "../bindings";
+import { computed } from "vue";
+import type { ResultatAnalyse } from "../bindings";
 import ArbreElements from "../composants/ArbreElements.vue";
+import DepuisDerniereAnalyse from "../composants/DepuisDerniereAnalyse.vue";
 import { dateHeure, duree } from "../lib/format";
 import { resume } from "../lib/elements";
 import { existe, t } from "../lib/i18n";
 
-defineProps<{ rapport: Rapport }>();
+const props = defineProps<{ resultat: ResultatAnalyse }>();
+const rapport = computed(() => props.resultat.rapport);
+const tousLesElements = computed(() => rapport.value.modules.flatMap((m) => m.elements));
 defineEmits<{ relancer: [] }>();
 
 function texteAvertissement(code: string): string {
@@ -24,6 +28,8 @@ function texteAvertissement(code: string): string {
       </div>
       <button class="principal" type="button" @click="$emit('relancer')">{{ t("resultat.relancer") }}</button>
     </div>
+
+    <DepuisDerniereAnalyse :suivi="resultat.suivi" :avis="resultat.avis" :elements="tousLesElements" />
 
     <p v-if="rapport.modules.length === 0" class="doux">{{ t("analyse.aucunModule") }}</p>
 

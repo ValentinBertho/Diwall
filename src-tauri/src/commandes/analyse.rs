@@ -1,6 +1,7 @@
 //! Commandes de l'analyse : lancement, annulation, état.
 
-use noyau::{Annulation, Contexte, Progression, Rapport};
+use historique::Resume;
+use noyau::{Annulation, Contexte, Progression};
 use serde::Serialize;
 use tauri::{AppHandle, State};
 use tauri_specta::Event;
@@ -8,6 +9,7 @@ use tauri_specta::Event;
 use crate::erreur::{CodeErreur, ErreurCommande};
 use crate::etat::Etat;
 use crate::evenements::ProgressionAnalyse;
+use crate::suivi::{ResultatAnalyse, suivre};
 
 #[derive(Debug, Clone, Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
@@ -16,7 +18,10 @@ pub struct EtatApp {
     /// Identifiants des modules disponibles, dans l'ordre d'affichage.
     pub modules: Vec<String>,
     pub analyse_en_cours: bool,
-    pub dernier_rapport: Option<Rapport>,
+    /// Résultat de la dernière analyse de cette session (mémoire).
+    pub dernier_resultat: Option<ResultatAnalyse>,
+    /// Historique sur disque ; `None` s'il est indisponible.
+    pub historique: Option<Resume>,
     pub est_eleve: bool,
 }
 
@@ -31,16 +36,28 @@ pub fn etat(app: AppHandle, etat: State<'_, Etat>) -> EtatApp {
             .lock()
             .map(|a| a.is_some())
             .unwrap_or(false),
-        dernier_rapport: etat.dernier_rapport.lock().ok().and_then(|r| r.clone()),
+        dernier_resultat: etat.dernier_resultat.lock().ok().and_then(|r| r.clone()),
+        // Simple liste du dossier : pas de relecture des analyses.
+        historique: etat.historique.as_ref().and_then(|h| match h.resume() {
+            Ok(r) => Some(r),
+            Err(e) => {
+                tracing::warn!(erreur = %e, "historique illisible");
+                None
+            }
+        }),
         est_eleve: systeme::elevation::est_eleve(),
     }
 }
 
-/// Lance une analyse complète (lecture seule) et renvoie le rapport.
-/// L'avancement est publié par l'événement `ProgressionAnalyse`.
+/// Lance une analyse complète (lecture seule sur le système), l'enregistre
+/// dans l'historique et la compare à la précédente. L'avancement est publié
+/// par l'événement `ProgressionAnalyse`.
 #[tauri::command]
 #[specta::specta]
-pub async fn analyser(app: AppHandle, etat: State<'_, Etat>) -> Result<Rapport, ErreurCommande> {
+pub async fn analyser(
+    app: AppHandle,
+    etat: State<'_, Etat>,
+) -> Result<ResultatAnalyse, ErreurCommande> {
     let annulation = Annulation::new();
     {
         let mut en_cours = etat
@@ -57,13 +74,14 @@ pub async fn analyser(app: AppHandle, etat: State<'_, Etat>) -> Result<Rapport, 
     }
 
     let app_fil = app.clone();
+    let historique = etat.historique.clone();
     let resultat = tauri::async_runtime::spawn_blocking(move || {
         let ctx = Contexte {
             env: systeme::environnement_systeme(),
             annulation,
         };
         let modules = crate::modules();
-        noyau::analyser(&modules, &ctx, &|p| {
+        let rapport = noyau::analyser(&modules, &ctx, &|p| {
             let evenement = match p {
                 Progression::Debut { module } => ProgressionAnalyse {
                     module: module.to_owned(),
@@ -77,7 +95,9 @@ pub async fn analyser(app: AppHandle, etat: State<'_, Etat>) -> Result<Rapport, 
             if let Err(e) = evenement.emit(&app_fil) {
                 tracing::warn!(erreur = %e, "événement d'avancement non émis");
             }
-        })
+        });
+        // Seule écriture : dans notre propre dossier de données.
+        suivre(historique.as_ref(), rapport)
     })
     .await;
 
@@ -85,11 +105,11 @@ pub async fn analyser(app: AppHandle, etat: State<'_, Etat>) -> Result<Rapport, 
     if let Ok(mut en_cours) = etat.analyse_en_cours.lock() {
         *en_cours = None;
     }
-    let rapport = resultat.map_err(|e| ErreurCommande::new(CodeErreur::Interne, e.to_string()))?;
-    if let Ok(mut dernier) = etat.dernier_rapport.lock() {
-        *dernier = Some(rapport.clone());
+    let resultat = resultat.map_err(|e| ErreurCommande::new(CodeErreur::Interne, e.to_string()))?;
+    if let Ok(mut dernier) = etat.dernier_resultat.lock() {
+        *dernier = Some(resultat.clone());
     }
-    Ok(rapport)
+    Ok(resultat)
 }
 
 #[tauri::command]

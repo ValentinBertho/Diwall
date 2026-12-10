@@ -1,0 +1,27 @@
+[package]
+name = "historique"
+description = "Historique des analyses (un fichier JSON par analyse) et calcul des écarts"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Dérive `specta::Type` pour exposer les types au front (activée par src-tauri).
+specta = ["dep:specta", "noyau/specta"]
+
+[dependencies]
+noyau.workspace = true
+store.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+specta = { workspace = true, optional = true }
+
+[dev-dependencies]
+tempfile.workspace = true
+proptest.workspace = true
+
+[lints]
+workspace = true

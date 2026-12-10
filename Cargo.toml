@@ -1,6 +1,14 @@
 [workspace]
 resolver = "3"
-members = ["crates/noyau", "crates/systeme", "crates/extensions", "crates/version_windows", "src-tauri"]
+members = [
+  "crates/noyau",
+  "crates/systeme",
+  "crates/store",
+  "crates/historique",
+  "crates/extensions",
+  "crates/version_windows",
+  "src-tauri",
+]
 
 [workspace.package]
 version = "0.1.0"
@@ -13,6 +21,8 @@ noyau = { path = "crates/noyau" }
 systeme = { path = "crates/systeme" }
 extensions = { path = "crates/extensions" }
 version_windows = { path = "crates/version_windows" }
+store = { path = "crates/store" }
+historique = { path = "crates/historique" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
