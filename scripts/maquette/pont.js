@@ -1,32 +1,44 @@
 // Faux pont Tauri pour la maquette : remplace `window.__TAURI_INTERNALS__`
 // avant le chargement du front, renvoie un rapport réaliste selon
-// `window.__SCENARIO__`. Outil de développement : jamais dans le bundle.
-// Données entièrement fictives (aucun vrai profil lu).
+// `window.__SCENARIO__` (accueil, analyse, resultat, rien, premiere).
+// Outil de développement : jamais dans le bundle. Données entièrement
+// fictives (aucun vrai profil, registre ou disque lu).
 (() => {
   const scenario = window.__SCENARIO__ || "resultat";
-  const maintenant = Date.UTC(2026, 11, 10, 13, 33, 0);
+  // Analyse « il y a 2 min » pour la barre d'outils.
+  const maintenant = Date.now() - 2 * 60_000;
 
   const ens = (...v) => ({ type: "ensemble", valeur: v.sort() });
   const txt = (v) => ({ type: "texte", valeur: v });
   const bool = (v) => ({ type: "booleen", valeur: v });
   const ent = (v) => ({ type: "entier", valeur: v });
+  const inconnu = { type: "inconnu" };
   const SUIVIS_EXT = ["etat", "hotesAccordes", "hotesDeclares", "permissions", "source", "version"];
+  const rien = scenario === "rien";
 
   const elements = [];
+  const ajouter = (e) => elements.push({ attributsSuivis: [], verdict: "nonEvalue", motifs: [], parent: null, ...e });
+  const motifs = (...codes) => codes.map((c) => (typeof c === "string" ? { code: c, source: null } : c));
+
+  // --- Système ---------------------------------------------------------
+  ajouter({
+    cle: "windows:systeme", genre: "versionWindows",
+    libelle: rien ? "Windows 11 Professionnel 24H2" : "Windows 10 Famille 22H2",
+    attributs: rien
+      ? { produit: txt("windows11"), edition: txt("Professional"), build: txt("26100.7462"), etatSupport: txt("supporte"), familleEditions: txt("grandPublic"), finSupport: txt("2026-10-13"), typeInstallation: txt("Client"), revisionTable: txt("2026-11-01") }
+      : { produit: txt("windows10"), edition: txt("Core"), build: txt("19045.6456"), etatSupport: txt("expire"), familleEditions: txt("grandPublic"), finSupport: txt("2025-10-14"), finEsu: txt("2026-10-13"), typeInstallation: txt("Client"), revisionTable: txt("2026-11-01") },
+    attributsSuivis: ["build", "etatSupport", "edition"],
+    verdict: rien ? "ok" : "aVerifier",
+    motifs: rien ? [] : motifs("supportExpire", "esuAVerifier"),
+  });
+
+  // --- Extensions --------------------------------------------------------
   const nav = (cle, libelle, famille, dossier, n) =>
-    elements.push({
-      cle, genre: "navigateur", parent: null, libelle,
-      attributs: { famille: txt(famille), installe: bool(true), dossier: txt(dossier), nombreProfils: ent(n) },
-      attributsSuivis: [], verdict: "nonEvalue", motifs: [],
-    });
+    ajouter({ cle, genre: "navigateur", libelle, attributs: { famille: txt(famille), installe: bool(true), dossier: txt(dossier), nombreProfils: ent(n) } });
   const profil = (cle, parent, libelle, dossier) =>
-    elements.push({
-      cle, genre: "profilNavigateur", parent, libelle,
-      attributs: { dossierProfil: txt(dossier), extensionsAnalysees: bool(true) },
-      attributsSuivis: [], verdict: "nonEvalue", motifs: [],
-    });
+    ajouter({ cle, genre: "profilNavigateur", parent, libelle, attributs: { dossierProfil: txt(dossier), extensionsAnalysees: bool(true) } });
   const ext = (parent, genre, id, libelle, version, opts = {}) =>
-    elements.push({
+    ajouter({
       cle: `${genre === "extensionFirefox" ? "ext.firefox" : "ext.chromium"}:${parent}/${id}`,
       genre, parent, libelle,
       attributs: {
@@ -38,36 +50,24 @@
         etat: txt(opts.etat || "activee"),
         source: txt(opts.source || "store"),
         versionManifest: ent(opts.mv || 3),
-        chemin: txt(`%LOCALAPPDATA%\\Google\\Chrome\\User Data\\Default\\Extensions\\${id}\\${version}_0`),
+        chemin: txt(opts.chemin || `%LOCALAPPDATA%\\Google\\Chrome\\User Data\\Default\\Extensions\\${id}\\${version}_0`),
       },
       attributsSuivis: SUIVIS_EXT,
       verdict: opts.verdict || "ok",
-      motifs: (opts.motifs || []).map((code) => ({ code, source: null })),
+      motifs: motifs(...(opts.motifs || [])),
     });
 
-  elements.push({
-    cle: "windows:systeme", genre: "versionWindows", parent: null, libelle: "Windows 10 Famille 22H2",
-    attributs: {
-      produit: txt("windows10"), edition: txt("Core"), build: txt("19045.6456"), etatSupport: txt("expire"),
-      familleEditions: txt("grandPublic"), finSupport: txt("2025-10-14"), finEsu: txt("2026-10-13"),
-      typeInstallation: txt("Client"), revisionTable: txt("2026-11-01"),
-    },
-    attributsSuivis: ["build", "etatSupport", "edition"],
-    verdict: "aVerifier", motifs: [{ code: "supportExpire", source: null }],
-  });
-
-  const tout = scenario !== "rien";
   nav("navigateur:chrome", "Google Chrome", "chromium", "%LOCALAPPDATA%\\Google\\Chrome\\User Data", 2);
   profil("profil:chrome/Default", "navigateur:chrome", "Anne", "Default");
   profil("profil:chrome/Profile 1", "navigateur:chrome", "Travail", "Profile 1");
-  ext("profil:chrome/Default", "extensionChromium", "cjpalhdlnbpafiamejdnhcphjbkeiagm", "uBlock Origin", "1.62.0", { permissions: ["storage", "tabs", "webNavigation", "webRequest", "webRequestBlocking"], hotes: ["<all_urls>"], mv: 2 });
+  ext("profil:chrome/Default", "extensionChromium", "cjpalhdlnbpafiamejdnhcphjbkeiagm", "uBlock Origin Lite", "2025.1203.1", { permissions: ["declarativeNetRequest", "scripting", "storage"], hotes: ["<all_urls>"] });
   ext("profil:chrome/Default", "extensionChromium", "nngceckbapebfimnlniiiahkandclblb", "Bitwarden Password Manager", "2025.11.1", { permissions: ["storage", "tabs", "contextMenus", "clipboardRead"], hotes: ["<all_urls>"] });
   ext("profil:chrome/Default", "extensionChromium", "eimadpbcbfnmbkopoojfekhnkhdbieeh", "Dark Reader", "4.9.92", { permissions: ["storage", "cookies"], hotes: ["<all_urls>"] });
   ext("profil:chrome/Default", "extensionChromium", "ghbmnnjooekpmoecnnnilnnbdlolhkhi", "Google Docs hors connexion", "1.94.1", { hotes: ["https://docs.google.com/*", "https://drive.google.com/*"] });
-  if (tout) {
-    ext("profil:chrome/Default", "extensionChromium", "kpbdnelgamhfojnkcemjgcjpmpbbkkld", "Convertisseur PDF Express", "0.9.4", {
+  if (!rien) {
+    ext("profil:chrome/Default", "extensionChromium", "kpbdnelgamhfojnkcemjgcjpmpbbkkld", "PDF Converter Express", "0.9.4", {
       source: "modeDeveloppeur", permissions: ["tabs", "downloads", "scripting"], hotes: ["<all_urls>"],
-      verdict: "aVerifier", motifs: ["extHorsStoreTousSites"],
+      chemin: "%USERPROFILE%\\Downloads\\pdf-converter-express", verdict: "aVerifier", motifs: ["extHorsStoreTousSites"],
     });
     ext("profil:chrome/Default", "extensionChromium", "obmcjlpgdkkmjfgjmdbmhfmlnalnffhe", "Coupons Malins", "3.1.0", {
       source: "externe", permissions: ["nativeMessaging", "proxy", "storage"], hotes: ["*://*.amazon.fr/*", "*://*.cdiscount.com/*", "*://*.fnac.com/*"],
@@ -83,32 +83,72 @@
   ext("profil:edge/Default", "extensionChromium", "jmjflgjpcpepeafmmgdpfkogkghcpiha", "Microsoft Editor", "1.4.21", { permissions: ["storage"], hotes: ["https://*.office.com/*"] });
   ext("profil:edge/Default", "extensionChromium", "odfafepnkmbhccpbejgmiehpchacaeak", "uBlock Origin", "1.62.0", { permissions: ["storage", "tabs", "webRequest"], hotes: ["<all_urls>"], mv: 2 });
 
-  nav("navigateur:firefox", "Mozilla Firefox", "firefox", "%APPDATA%\\Mozilla\\Firefox", 2);
+  nav("navigateur:firefox", "Mozilla Firefox", "firefox", "%APPDATA%\\Mozilla\\Firefox", 1);
   profil("profil:firefox/default-release", "navigateur:firefox", "default-release", "Profiles\\x4k2m1.default-release");
-  profil("profil:firefox/ancien", "navigateur:firefox", "Ancien profil", "Profiles\\9fq0lz.default");
-  ext("profil:firefox/default-release", "extensionFirefox", "uBlock0@raymondhill.net", "uBlock Origin", "1.62.0", { permissions: ["storage", "webRequest", "webRequestBlocking", "tabs"], hotes: ["<all_urls>"], mv: 2 });
-  ext("profil:firefox/default-release", "extensionFirefox", "{446900e4-71c2-419f-a6a7-df9c091e268b}", "Bitwarden Password Manager", "2025.11.1", { permissions: ["storage", "tabs", "clipboardRead"], hotes: ["<all_urls>"] });
+  const ff = "%APPDATA%\\Mozilla\\Firefox\\Profiles\\x4k2m1.default-release\\extensions";
+  ext("profil:firefox/default-release", "extensionFirefox", "uBlock0@raymondhill.net", "uBlock Origin", "1.62.0", { permissions: ["storage", "webRequest", "webRequestBlocking", "tabs"], hotes: ["<all_urls>"], mv: 2, chemin: `${ff}\\uBlock0@raymondhill.net.xpi` });
+  ext("profil:firefox/default-release", "extensionFirefox", "{446900e4-71c2-419f-a6a7-df9c091e268b}", "Bitwarden Password Manager", "2025.11.1", { permissions: ["storage", "tabs", "clipboardRead"], hotes: ["<all_urls>"], chemin: `${ff}\\{446900e4-71c2-419f-a6a7-df9c091e268b}.xpi` });
 
-  if (scenario === "inventaire") {
-    for (const e of elements) Object.assign(e, { verdict: "nonEvalue", motifs: [] });
+  // --- Démarrage ---------------------------------------------------------
+  const RUN = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+  const empl = (cle, libelle, nature, chemin) =>
+    ajouter({ cle, genre: "emplacementDemarrage", libelle, attributs: { nature: txt(nature), ...(chemin ? { chemin: txt(chemin) } : {}) } });
+  const entree = (parent, cle, libelle, commande, cible, signature, editeur, opts = {}) =>
+    ajouter({
+      cle, genre: "entreeDemarrage", parent, libelle,
+      attributs: {
+        commande: txt(commande), cible: cible ? txt(cible) : inconnu, signature: txt(signature),
+        editeur: editeur ? txt(editeur) : inconnu, fichierPresent: bool(true), ...(opts.attributs || {}),
+      },
+      attributsSuivis: ["cible", "commande", "editeur", "signature"],
+      verdict: opts.verdict || (signature === "valide" ? "ok" : "nonEvalue"),
+      motifs: motifs(...(opts.motifs || [])),
+    });
+  empl("emplacement:hkcu-run", RUN, "registre");
+  empl("emplacement:demarrage-utilisateur", "Dossier Démarrage (utilisateur)", "dossier", "%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup");
+  empl("emplacement:taches", "Tâches planifiées", "taches");
+  entree("emplacement:hkcu-run", "demarrage:hkcu-run/OneDrive", "OneDrive", "\"%LOCALAPPDATA%\\Microsoft\\OneDrive\\OneDrive.exe\" /background", "%LOCALAPPDATA%\\Microsoft\\OneDrive\\OneDrive.exe", "valide", "Microsoft Corporation");
+  entree("emplacement:hkcu-run", "demarrage:hkcu-run/Spotify", "Spotify", "\"%APPDATA%\\Spotify\\Spotify.exe\" --autostart --minimized", "%APPDATA%\\Spotify\\Spotify.exe", "valide", "Spotify AB");
+  if (!rien) {
+    entree("emplacement:hkcu-run", "demarrage:hkcu-run/SysHelper", "SysHelper", "\"%APPDATA%\\SysHelper\\syshelper.exe\" -silent", "%APPDATA%\\SysHelper\\syshelper.exe", "nonSigne", null, {
+      verdict: "aVerifier", motifs: ["nonSigneDossierUtilisateur"],
+      attributs: { editeurDeclare: txt("SysHelper Software") },
+    });
   }
-  if (scenario === "rien") {
-    const w = elements.find((e) => e.genre === "versionWindows");
-    Object.assign(w, { libelle: "Windows 11 Professionnel 24H2", verdict: "ok", motifs: [] });
-    w.attributs.produit = txt("windows11");
-    w.attributs.etatSupport = txt("supporte");
-    w.attributs.finSupport = txt("2026-10-13");
-  }
+  entree("emplacement:demarrage-utilisateur", "demarrage:dossier/Notion.lnk", "Notion.lnk", "%LOCALAPPDATA%\\Programs\\Notion\\Notion.exe", "%LOCALAPPDATA%\\Programs\\Notion\\Notion.exe", "valide", "Notion Labs, Inc.");
+  const tache = (cle, libelle, programme, editeur, declencheurs, auteur) =>
+    ajouter({
+      cle, genre: "tachePlanifiee", parent: "emplacement:taches", libelle,
+      attributs: {
+        commande: txt(`"${programme}"`), cible: txt(programme), signature: txt("valide"), editeur: txt(editeur),
+        declencheurs: ens(...declencheurs), auteur: txt(auteur), cheminTache: txt(`\\${libelle}`),
+        masquee: bool(false), privilegesEleves: bool(false), fichierPresent: bool(true),
+      },
+      attributsSuivis: ["cible", "commande", "declencheurs", "editeur", "signature"],
+      verdict: "ok",
+    });
+  tache("tache:GoogleUpdaterTaskUser", "GoogleUpdaterTaskUser", "%LOCALAPPDATA%\\Google\\GoogleUpdater\\updater.exe", "Google LLC", ["ouvertureSession", "horaire"], "Google LLC");
+  tache("tache:AdobeGCInvoker", "Adobe GC Invoker Utility", "%ProgramFiles(x86)%\\Common Files\\Adobe\\AdobeGCClient\\AGCInvokerUtility.exe", "Adobe Inc.", ["ouvertureSession"], "Adobe Systems Incorporated");
 
+  // --- Rapport -----------------------------------------------------------
+  const parModule = {
+    versionWindows: (e) => e.genre === "versionWindows",
+    extensions: (e) => ["navigateur", "profilNavigateur", "extensionChromium", "extensionFirefox"].includes(e.genre),
+    demarrage: (e) => ["emplacementDemarrage", "entreeDemarrage", "tachePlanifiee"].includes(e.genre),
+  };
   const rapport = {
     versionFormat: 1,
     debutUnixMs: maintenant,
-    dureeMs: 18,
+    dureeMs: 214,
     modules: [
-      { module: "versionWindows", statut: { type: "complet" }, elements: elements.filter((e) => e.genre === "versionWindows"), avertissements: [], dureeMs: 1 },
+      { module: "versionWindows", statut: { type: "complet" }, elements: elements.filter(parModule.versionWindows), avertissements: [], dureeMs: 1 },
       {
-        module: "extensions", statut: { type: "partiel" }, elements: elements.filter((e) => e.genre !== "versionWindows"), dureeMs: 17,
+        module: "extensions", statut: { type: "partiel" }, elements: elements.filter(parModule.extensions), dureeMs: 18,
         avertissements: [{ code: "manifestIntrouvable", chemin: "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\Profile 1\\Extensions\\hhgjkmbdkjgmhgdfgkkmldfpmgdbjnci", detail: "manifest.json absent" }],
+      },
+      {
+        module: "demarrage", statut: { type: "partiel" }, elements: elements.filter(parModule.demarrage), dureeMs: 195,
+        avertissements: [{ code: "tachesIllisibles", chemin: null, detail: "3 tâches" }],
       },
     ],
   };
@@ -118,10 +158,14 @@
     precedentUnixMs: maintenant - 12 * 86_400_000,
     actuelUnixMs: maintenant,
     modulesNonCompares: [],
-    changements: scenario === "rien" ? [] : [
+    changements: rien ? [] : [
       {
         module: "extensions", cle: cleChrome("obmcjlpgdkkmjfgjmdbmhfmlnalnffhe"), genre: "extensionChromium", parent: "profil:chrome/Default",
         libelle: "Coupons Malins", nature: "ajout", verdict: "aVerifier", verdictPrecedent: null, attributs: [], incertain: false,
+      },
+      {
+        module: "demarrage", cle: "demarrage:hkcu-run/SysHelper", genre: "entreeDemarrage", parent: "emplacement:hkcu-run",
+        libelle: "SysHelper", nature: "ajout", verdict: "aVerifier", verdictPrecedent: null, attributs: [], incertain: false,
       },
       {
         module: "extensions", cle: cleChrome("eimadpbcbfnmbkopoojfekhnkhdbieeh"), genre: "extensionChromium", parent: "profil:chrome/Default",
@@ -132,22 +176,20 @@
         ],
       },
       {
-        module: "extensions", cle: cleChrome("bmnlcjabgnpnenekpadlanbbkooimhnj"), genre: "extensionChromium", parent: "profil:chrome/Default",
-        libelle: "Honey", nature: "suppression", verdict: "ok", verdictPrecedent: "ok", attributs: [], incertain: false,
+        module: "demarrage", cle: "demarrage:hkcu-run/Discord", genre: "entreeDemarrage", parent: "emplacement:hkcu-run",
+        libelle: "Discord", nature: "suppression", verdict: "ok", verdictPrecedent: "ok", attributs: [], incertain: false,
       },
     ],
   };
 
-  const suivi =
-    scenario === "premiere" || scenario === "inventaire" ? { type: "premiereAnalyse" } : { type: "ecart", ecart };
-
+  const suivi = scenario === "premiere" ? { type: "premiereAnalyse" } : { type: "ecart", ecart };
   const dernierResultat = { rapport, suivi, avis: [] };
   const etat = {
-    version: "0.2.0",
-    modules: ["versionWindows", "extensions"],
+    version: "0.1.0",
+    modules: ["versionWindows", "extensions", "demarrage"],
     analyseEnCours: scenario === "analyse",
     dernierResultat: scenario === "accueil" || scenario === "analyse" ? null : dernierResultat,
-    historique: scenario === "accueil" ? { nombreAnalyses: 3, derniereUnixMs: Date.now() - 12 * 86_400_000 } : null,
+    historique: scenario === "accueil" ? null : { nombreAnalyses: 6, derniereUnixMs: maintenant },
     estEleve: false,
   };
 
