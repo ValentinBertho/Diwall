@@ -19,6 +19,12 @@ use crate::{DOSSIER_LOCAL, NOM_FICHIER};
 /// Copie embarquée, signée (voir `donnees/README.md`).
 const EMBARQUEE: &[u8] = include_bytes!("../donnees/base.json");
 
+/// Octets de la copie embarquée (pour comparer une base téléchargée à la
+/// base en service, VIG-61).
+pub fn copie_embarquee() -> &'static [u8] {
+    EMBARQUEE
+}
+
 /// Codes d'avertissement (contrat avec l'interface : `avertissement.<code>`).
 pub mod codes {
     /// Copie locale présente mais illisible (droits, verrou…).

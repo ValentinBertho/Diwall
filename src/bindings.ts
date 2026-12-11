@@ -82,6 +82,17 @@ async ouvrirLien(lien: LienExterne) : Promise<Result<null, ErreurCommande>> {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
+},
+async mettreAJourBase() : Promise<Result<ResultatMiseAJour, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("mettre_a_jour_base") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async annulerMiseAJourBase() : Promise<void> {
+    await TAURI_INVOKE("annuler_mise_a_jour_base");
 }
 }
 
@@ -173,7 +184,32 @@ export type CodeErreur = "analyseEnCours" |
 /**
  * Dossier de données introuvable.
  */
-"donneesIndisponibles" | "interne"
+"donneesIndisponibles" | 
+/**
+ * Une mise à jour de la base est déjà en cours.
+ */
+"miseAJourEnCours" | 
+/**
+ * Serveur de la base injoignable (hors ligne, pare-feu, DNS).
+ */
+"reseau" | 
+/**
+ * Délai dépassé.
+ */
+"delai" | 
+/**
+ * Certificat du serveur refusé par Windows.
+ */
+"certificat" | 
+/**
+ * Fichier reçu refusé (réponse illisible, signature, format) : rien n'a
+ * été écrit.
+ */
+"baseRefusee" | 
+/**
+ * Opération annulée par l'utilisateur.
+ */
+"annulee" | "interne"
 /**
  * Différence sur un attribut suivi. Pour un ensemble, `ajouts` et `retraits`
  * détaillent ce qui a été gagné ou perdu (ex. permissions gagnées, EXT-07).
@@ -289,7 +325,13 @@ export type Preferences = {
  * Lancer l'analyse dès l'ouverture quand une analyse précédente existe
  * (spec §6.2). Activé par défaut.
  */
-analyseAuLancement: boolean }
+analyseAuLancement: boolean; 
+/**
+ * Télécharger la base de réputation à chaque lancement (VIG-61).
+ * **Désactivé par défaut** : Diwall ne contacte aucun serveur tant que
+ * l'utilisateur ne l'a pas choisi (ADR 0003).
+ */
+verifierBaseAuLancement: boolean }
 /**
  * Avancement de l'analyse, module par module.
  */
@@ -348,6 +390,18 @@ export type ResultatElevation =
  * Pas d'élévation possible ici (hors Windows).
  */
 { type: "nonPriseEnCharge" } | { type: "echec"; detail: string }
+/**
+ * Ce que l'interface affiche après une mise à jour réussie.
+ */
+export type ResultatMiseAJour = 
+/**
+ * Rien de plus récent : la base en service est conservée.
+ */
+{ type: "dejaAJour"; revision: number } | 
+/**
+ * Base plus récente enregistrée : elle sert dès l'analyse suivante.
+ */
+{ type: "miseAJour"; ancienne: number; nouvelle: number; publie_le: string }
 export type ResultatModule = { module: string; statut: Statut; elements: Element[]; avertissements: Avertissement[]; dureeMs: number }
 /**
  * Ce qu'on sait de l'historique sans relire les analyses.

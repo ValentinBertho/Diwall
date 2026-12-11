@@ -4,7 +4,9 @@
 //! front, publier l'avancement par événements, tenir le journal technique.
 //!
 //! Ce qu'elle ne fait PAS : aucune analyse elle-même (crates `noyau`, `demarrage`,
-//! `extensions`) ni aucun appel Win32 (crate `systeme`). Aucun appel réseau.
+//! `extensions`) ni aucun appel Win32 (crate `systeme`). Le seul accès réseau
+//! est la mise à jour de la base de réputation (crate `telechargement`), sur
+//! demande de l'utilisateur.
 
 mod commandes;
 mod erreur;
@@ -52,6 +54,8 @@ fn constructeur_specta() -> tauri_specta::Builder<tauri::Wry> {
             commandes::approbations::retirer_approbation,
             commandes::donnees::tout_effacer,
             commandes::liens::ouvrir_lien,
+            commandes::base::mettre_a_jour_base,
+            commandes::base::annuler_mise_a_jour_base,
         ])
         .events(tauri_specta::collect_events![
             evenements::ProgressionAnalyse
@@ -148,9 +152,16 @@ pub fn run() {
         .build(tauri::generate_context!());
 
     match resultat {
-        Ok(app) => app.run(|_, evenement| {
+        Ok(app) => app.run(|app, evenement| {
             if let tauri::RunEvent::ExitRequested { .. } = evenement {
                 tracing::info!("fermeture");
+                // Une mise à jour en cours s'arrête sans rien écrire.
+                if let Some(etat) = app.try_state::<etat::Etat>()
+                    && let Ok(en_cours) = etat.mise_a_jour_base.lock()
+                    && let Some(a) = en_cours.as_ref()
+                {
+                    a.annuler();
+                }
             }
         }),
         Err(e) => {

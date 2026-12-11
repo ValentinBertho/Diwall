@@ -1,0 +1,30 @@
+[package]
+name = "telechargement"
+description = "Mise à jour en ligne de la base de réputation (VIG-61) : un GET HTTPS, rien d'autre. Seule crate de Diwall qui ouvre une connexion réseau."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+noyau.workspace = true
+reputation.workspace = true
+store.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+# TLS sans OpenSSL (CLAUDE.md §2). Sans les fonctionnalités par défaut :
+# pas d'aws-lc-rs (CMake, NASM, plusieurs centaines de Ko), pas de journal ;
+# `ring` comme fournisseur cryptographique, TLS 1.2 et 1.3.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+# Vérification du certificat par le magasin du système (CryptoAPI sous
+# Windows) : mêmes racines et mêmes révocations que le navigateur, proxy
+# d'inspection d'entreprise compris.
+rustls-platform-verifier = "0.7"
+
+[dev-dependencies]
+ed25519-compact = { workspace = true }
+proptest.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

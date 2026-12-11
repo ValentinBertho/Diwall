@@ -23,16 +23,19 @@ multiple-versions = "warn"
 wildcards = "deny"
 # Dépendances internes par chemin (crates non publiées).
 allow-wildcard-paths = true
-# Garde-fou « aucun appel réseau » : aucun client HTTP ne doit entrer dans
-# l'arbre des dépendances. Lever cette interdiction demande une décision
-# explicite (base de réputation en ligne, REP-01).
+# Garde-fou réseau : le seul accès réseau de Diwall est la mise à jour de la
+# base de réputation (VIG-61, ADR 0003), écrite à la main dans la crate
+# `telechargement` (un GET HTTPS). Aucun client HTTP généraliste n'entre dans
+# l'arbre, et TLS (`rustls`) n'est utilisable que par cette crate.
 deny = [
-  { crate = "reqwest", reason = "aucun appel réseau dans ce jalon" },
-  { crate = "hyper", reason = "aucun appel réseau dans ce jalon" },
-  { crate = "ureq", reason = "aucun appel réseau dans ce jalon" },
-  { crate = "isahc", reason = "aucun appel réseau dans ce jalon" },
-  { crate = "curl", reason = "aucun appel réseau dans ce jalon" },
+  { crate = "reqwest", reason = "client HTTP généraliste : seule la crate telechargement accède au réseau" },
+  { crate = "hyper", reason = "client HTTP généraliste : seule la crate telechargement accède au réseau" },
+  { crate = "ureq", reason = "client HTTP généraliste : seule la crate telechargement accède au réseau" },
+  { crate = "isahc", reason = "client HTTP généraliste : seule la crate telechargement accède au réseau" },
+  { crate = "curl", reason = "client HTTP généraliste : seule la crate telechargement accède au réseau" },
   { crate = "openssl", reason = "pas d'OpenSSL" },
+  { crate = "aws-lc-rs", reason = "fournisseur TLS lourd (CMake, NASM) : ring suffit pour un GET (ADR 0003)" },
+  { crate = "rustls", wrappers = ["telechargement", "rustls-platform-verifier"], reason = "TLS réservé à la crate telechargement" },
 ]
 
 [sources]
