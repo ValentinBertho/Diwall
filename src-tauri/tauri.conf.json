@@ -18,6 +18,10 @@
   },
   "bundle": {
     "active": false,
+    "publisher": "Diwall",
+    "copyright": "© 2026 Diwall. Tous droits réservés.",
+    "category": "Utility",
+    "shortDescription": "Diwall — analyse locale de la sécurité du PC",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

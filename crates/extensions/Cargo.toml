@@ -6,10 +6,17 @@ edition.workspace = true
 license.workspace = true
 publish.workspace = true
 
+[features]
+# Dérive `specta::Type` pour les types exposés au front (activée par src-tauri).
+specta = ["dep:specta", "noyau/specta"]
+
 [dependencies]
 noyau.workspace = true
+serde.workspace = true
 serde_json.workspace = true
+thiserror.workspace = true
 tracing.workspace = true
+specta = { workspace = true, optional = true }
 
 [dev-dependencies]
 tempfile.workspace = true

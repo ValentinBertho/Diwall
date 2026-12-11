@@ -7,6 +7,12 @@ use serde::Serialize;
 #[serde(rename_all = "camelCase")]
 pub enum CodeErreur {
     AnalyseEnCours,
+    /// Aucune analyse en mémoire : relancer une analyse.
+    AucuneAnalyse,
+    /// L'élément n'est pas (ou plus) une extension du dernier rapport.
+    ElementInconnu,
+    /// Exe du navigateur introuvable : l'interface affiche la marche à suivre.
+    NavigateurIntrouvable,
     Interne,
 }
 

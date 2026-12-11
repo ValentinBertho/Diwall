@@ -18,7 +18,8 @@ tauri-build = { version = "2.8", features = [] }
 noyau = { workspace = true, features = ["specta"] }
 systeme.workspace = true
 reputation.workspace = true
-extensions.workspace = true
+extensions = { workspace = true, features = ["specta"] }
+store.workspace = true
 version_windows.workspace = true
 historique = { workspace = true, features = ["specta"] }
 demarrage.workspace = true

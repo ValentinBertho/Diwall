@@ -10,6 +10,7 @@ import { t } from "../lib/i18n";
 import { phrasesCapacites } from "../lib/permissions";
 import { localisation } from "../lib/rapport";
 import Icone from "./icones/Icone.vue";
+import BlocRetrait from "./BlocRetrait.vue";
 import StatutVerdict from "./StatutVerdict.vue";
 
 const props = defineProps<{ element: Element; elements: Element[]; ecart: Ecart | null }>();
@@ -75,6 +76,8 @@ async function copier(nom: string, texte: string) {
         </ul>
         <p v-else class="secondaire">{{ t("detail.aucuneCapacite") }}</p>
       </section>
+
+      <BlocRetrait v-if="estExtension" :element="element" :elements="elements" />
 
       <section v-if="ecart" class="bloc">
         <h3>{{ t("detail.changements") }}</h3>

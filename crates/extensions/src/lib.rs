@@ -26,6 +26,7 @@ pub mod fichiers;
 pub mod firefox;
 pub mod module;
 pub mod navigateurs;
+pub mod retrait;
 pub mod source;
 pub mod verdict;
 

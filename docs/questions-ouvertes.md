@@ -47,9 +47,11 @@ trancher. La spec n'est pas modifiée ; ce fichier fait le lien.
   se met à produire un nouveau **genre** d'élément (ex. extensions Firefox
   dans le module Extensions), elles apparaîtront toutes comme nouvelles une
   fois.
-- **Scan automatique au lancement** (spec §6.2) : non fait ; l'accueil
-  affiche la date de la dernière analyse et l'utilisateur clique sur
-  Analyser. Le choix « automatique ou sur clic » demande une préférence.
+- **Scan automatique au lancement** (spec §6.2) : fait. Une analyse démarre
+  au lancement s'il en existe déjà une (au premier lancement, l'accueil
+  reste affiché) ; préférence « Analyser au lancement » dans le menu « … »,
+  active par défaut, enregistrée côté Rust
+  (`%LOCALAPPDATA%\Diwall\preferences.json`) ; l'analyse reste annulable.
 - **Gravité** : tant que VIG-13 ne donne pas de verdicts, toutes les
   nouveautés ont la même gravité ; l'ordre est alors : signalés, nouveaux,
   modifiés.
@@ -87,8 +89,12 @@ trancher. La spec n'est pas modifiée ; ce fichier fait le lien.
 - **Identifiant Tauri** `fr.diwall.app` : Tauri avertit qu'un identifiant
   finissant par `.app` gêne sous macOS. Sans effet pour Windows seul ; à
   changer si macOS revient un jour.
-- **Actions GitHub** : épinglées par version, pas encore par SHA de commit
-  (exigence de `CLAUDE.md` §13).
+- **Actions GitHub** : épinglées par SHA de commit (version en commentaire),
+  permissions par job, Dependabot mensuel ; workflow de release sur tag
+  `vX.Y.Z` (Windows seul, sans cache, publication sans exécuter de code du
+  projet). Signature Authenticode et `latest.json` (mise à jour automatique)
+  restent commentés faute de secrets. Le tag doit égaler la version de
+  `package.json` : la CI vérifie au lieu de réécrire la version.
 - **Écarts mineurs à `CLAUDE.md`** : pas de `tauri-plugin-window-state` (taille
   et position de fenêtre non mémorisées) ; polices système (Segoe UI) plutôt
   que `@fontsource` embarquées, pour la taille de l'exe.
@@ -277,3 +283,35 @@ les permissions (`crates/extensions/src/verdict.rs`). Choix à relire :
 - **Ajout d'un signalement (VIG-62)** : se fait en éditant `charge.json` ;
   une commande `ajouter` dédiée n'a pas été écrite (elle réordonnerait le
   fichier). Suffisant pour un usage interne ?
+
+## Retrait guidé, confidentialité, distribution (VIG-14, VIG-81, VIG-82)
+
+- **URL `chrome://` en argument** : Chrome, Edge et Brave acceptent
+  normalement `chrome://extensions/?id=<id>` (resp. `edge://`, `brave://`)
+  passé en ligne de commande avec `--profile-directory`, mais certaines
+  versions refusent d'ouvrir une page interne depuis la ligne de commande ou
+  ouvrent le profil déjà actif si le navigateur tourne. À vérifier sur un vrai
+  PC ; les instructions pas à pas restent affichées dans tous les cas.
+- **Firefox** : lancé sur `about:addons` sans `-P <profil>` : `-P` exige le
+  nom du profil (pas son dossier) et échoue si Firefox est déjà ouvert sur un
+  autre profil. L'utilisateur choisit le profil ; les instructions le
+  rappellent.
+- **Exe du navigateur** : pris dans `App Paths` (HKCU, HKLM, WOW6432Node) ;
+  chemin absolu se terminant par le nom attendu (`chrome.exe`, `msedge.exe`,
+  `brave.exe`, `firefox.exe`). Si rien n'est trouvé, aucun lancement, et
+  l'interface invite à ouvrir le navigateur soi-même.
+- **Demande de retrait enregistrée avant le lancement**, pour que le retrait
+  fait à la main soit aussi vérifié. Stockage : `retraits.json` (200 demandes
+  au plus) ; une demande disparaît quand l'analyse suivante confirme le
+  retrait. Si le module Extensions est partiel ou en erreur, rien n'est
+  conclu. Une extension réapparue plus tard n'est plus signalée comme telle.
+- **Éditeur affiché dans l'exe** (`CompanyName`, `LegalCopyright`) : « Diwall »
+  et « © 2026 Diwall. Tous droits réservés. », provisoires faute de nom
+  d'éditeur ou de licence (`Cargo.toml` : `UNLICENSED`). À remplacer.
+- **Certificat de signature de code** : non disponible ; sans lui,
+  SmartScreen et des antivirus continueront de signaler l'exe. Budget à
+  décider (OV ou EV).
+- **Politique de confidentialité** : texte rédigé (`docs/`), résumé dans
+  l'application. La mention « Tout effacer » suppose la fonction de l'epic
+  E4 ; sinon, l'effacement manuel est décrit. Contact RGPD à préciser quand
+  l'éditeur sera connu.

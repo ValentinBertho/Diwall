@@ -12,6 +12,7 @@ mod etat;
 mod evenements;
 mod reputation;
 mod suivi;
+mod travail;
 
 use std::path::PathBuf;
 
@@ -41,6 +42,8 @@ fn constructeur_specta() -> tauri_specta::Builder<tauri::Wry> {
             commandes::analyse::analyser,
             commandes::analyse::annuler_analyse,
             commandes::elevation::tester_elevation,
+            commandes::retrait::ouvrir_page_extensions,
+            commandes::preferences::definir_preferences,
         ])
         .events(tauri_specta::collect_events![
             evenements::ProgressionAnalyse
@@ -103,7 +106,8 @@ pub fn run() {
             let historique = dossier
                 .clone()
                 .map(|d| historique::Historique::new(d, historique::Reglages::default()));
-            app.manage(etat::Etat::new(historique, dossier.clone()));
+            let travail = dossier.clone().map(travail::Travail::new);
+            app.manage(etat::Etat::new(historique, travail, dossier.clone()));
             app.handle().plugin(plugin_journal(dossier.clone()))?;
             specta.mount_events(app);
             tracing::info!(

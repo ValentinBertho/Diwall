@@ -184,7 +184,8 @@
 
   const suivi = scenario === "premiere" ? { type: "premiereAnalyse" } : { type: "ecart", ecart };
   const reputation = { revision: 1, publieLe: "2026-12-11", origine: "embarquee", avertissements: [] };
-  const dernierResultat = { rapport, suivi, avis: [], reputation };
+  const retraits = { retirees: [], toujoursPresentes: [], nonVerifiees: [] };
+  const dernierResultat = { rapport, suivi, avis: [], reputation, retraits };
   const etat = {
     version: "0.1.0",
     modules: ["versionWindows", "extensions", "demarrage"],
@@ -192,6 +193,8 @@
     dernierResultat: scenario === "accueil" || scenario === "analyse" ? null : dernierResultat,
     historique: scenario === "accueil" ? null : { nombreAnalyses: 6, derniereUnixMs: maintenant },
     estEleve: false,
+    preferences: { analyseAuLancement: true },
+    retraitsDemandes: [],
   };
 
   const rappels = new Map();
@@ -212,6 +215,8 @@
         case "analyser": return new Promise(() => {});
         case "annuler_analyse": return null;
         case "tester_elevation": return { type: "reussie" };
+        case "ouvrir_page_extensions": return { navigateur: "chrome", lieu: "Google Chrome · Anne" };
+        case "definir_preferences": return null;
         case "plugin:event|listen": {
           const l = ecouteurs.get(args.event) || [];
           l.push(args.handler);

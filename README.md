@@ -41,9 +41,39 @@ protégé votre ordinateur ». Cliquer sur « Informations complémentaires » p
 Uniquement sous `%LOCALAPPDATA%\Diwall\` : le journal technique
 (`journal\diwall.log`, 1 Mo maximum, sans donnée personnelle), l'historique
 des analyses (`historique\scan-<horodatage>.json`, les 24 dernières, voir
-`docs/adr/0002-historique.md`) et les données de la WebView. Une analyse
+`docs/adr/0002-historique.md`), les préférences (`preferences.json`), les
+retraits d'extension demandés (`retraits.json`) et les données de la WebView. Une analyse
 illisible est mise de côté (`….illisible-<horodatage>`), jamais effacée. Rien à côté de l'exe, rien dans les profils de navigateur ni
 dans le registre.
+
+### Au lancement
+
+S'il existe déjà une analyse, Diwall en lance une nouvelle dès l'ouverture
+(annulable) et montre ce qui a changé. Au premier lancement, l'accueil
+attend un clic sur « Analyser ». Préférence : menu « … » → « Analyser au
+lancement ».
+
+### Retirer une extension
+
+Le volet de détail d'une extension propose « Ouvrir la page des extensions » :
+Diwall lance le navigateur concerné sur sa page de gestion (bon profil pour
+Chrome, Edge et Brave ; `about:addons` pour Firefox) et affiche les étapes.
+C'est le seul effet de Diwall sur le système, et uniquement sur clic. L'analyse
+suivante confirme que l'extension a disparu.
+
+### Confidentialité
+
+Aucune donnée ne quitte le PC : voir
+[`docs/politique-confidentialite.md`](docs/politique-confidentialite.md),
+résumée dans l'application (lien « Confidentialité »).
+
+## Publier une version
+
+1. Mettre `version` à jour dans `package.json` (source unique).
+2. Pousser un tag `vX.Y.Z` identique. `.github/workflows/release.yml`
+   compile l'exe sans cache, calcule `SHA256SUMS` et publie la release (une
+   release déjà publiée n'est jamais modifiée).
+3. Suivre [`docs/faux-positifs-antivirus.md`](docs/faux-positifs-antivirus.md).
 
 ## Développer
 

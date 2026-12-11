@@ -11,6 +11,7 @@ use historique::Historique;
 use noyau::Annulation;
 
 use crate::suivi::ResultatAnalyse;
+use crate::travail::Travail;
 
 pub struct Etat {
     /// `Some` pendant une analyse : permet de l'annuler et d'en refuser une
@@ -23,15 +24,22 @@ pub struct Etat {
     /// `%LOCALAPPDATA%\Diwall` : on y cherche la copie locale de la base de
     /// réputation (`reputation\base.json`).
     pub dossier_donnees: Option<PathBuf>,
+    /// Préférences et retraits demandés ; `None` sans dossier de données.
+    pub travail: Option<Travail>,
 }
 
 impl Etat {
-    pub fn new(historique: Option<Historique>, dossier_donnees: Option<PathBuf>) -> Self {
+    pub fn new(
+        historique: Option<Historique>,
+        travail: Option<Travail>,
+        dossier_donnees: Option<PathBuf>,
+    ) -> Self {
         Self {
             dossier_donnees,
             analyse_en_cours: Mutex::new(None),
             dernier_resultat: Mutex::new(None),
             historique,
+            travail,
         }
     }
 }
