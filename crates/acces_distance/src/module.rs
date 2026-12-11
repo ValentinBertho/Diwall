@@ -472,7 +472,7 @@ impl Analyse<'_> {
             let mut e = Element::nouveau(cle, Genre::OutilAccesDistance, "Bureau à distance")
                 .attribut(attr::ID, "bureauADistance")
                 .attribut(attr::INTEGRE_WINDOWS, true)
-                .attribut_suivi(attr::ETAT, "active");
+                .attribut_suivi(attr::ETAT, "activee");
             e.verdict = Verdict::Ok;
             self.sortie.elements.push(e);
         }
