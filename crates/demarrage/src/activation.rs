@@ -43,7 +43,7 @@ pub enum Activation {
 /// inattendu : l'appelant la traite comme absente).
 pub fn decoder(octets: &[u8]) -> Option<Activation> {
     let premier = *octets.first()?;
-    if premier % 2 == 0 {
+    if premier.is_multiple_of(2) {
         return Some(Activation::Activee);
     }
     let depuis = octets
