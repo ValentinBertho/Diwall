@@ -41,8 +41,8 @@ La spec n'est pas modifiée ; les cases sont cochées ici. Légende :
 - [x] Lecture de `extensions.json` pour chaque profil (fichier absent : profil sans extension, sans avertissement ; fichier corrompu : avertissement, profil conservé)
 - [x] Mêmes attributs que pour Chromium : mêmes attributs suivis (version, permissions, hôtes déclarés et accordés, état, source) et mêmes informatifs, plus `signature` ; nom traduit (`locales`, puis `defaultLocale`) ; source via `installTelemetryInfo`, `sourceURI`, `location`, `signedState` et les stratégies (registre `ExtensionSettings` / `Extensions\Locked`, `distribution\policies.json`)
 
-**VIG-13 — Verdict à partir de la réputation et des permissions** (partiel, sans base de réputation)
-- [ ] Extension signalée : `À retirer`, avec la source — logique prête (`verdict::Reputation`, motif `extSignalee` avec sa source), mais aucune base ne la fournit : dépend de VIG-60
+**VIG-13 — Verdict à partir de la réputation et des permissions**
+- [x] Extension signalée : `À retirer`, avec la source (motif `extSignalee`) ; la base de réputation (VIG-60) est branchée, testée sur fixture (`vig13_reputation_de_la_base`). En plus : extension « risquée » → au moins `À vérifier` (motif `extRisquee`). La base livrée ne contient encore **aucune** extension (aucun ID inventé)
 - [x] Permissions larges + hors store : `À vérifier` (hors store = mode développeur, logiciel tiers, source inconnue, non signée sous Firefox ; aussi : imposée par stratégie + tous les sites)
 - [x] Autres cas : `OK`
 - [x] Explication en une phrase non technique (`motif.<code>.texte`, fr et en, avec étapes)
@@ -99,3 +99,19 @@ Tauri ; pas encore sur un vrai Windows. Scan automatique au lancement
 
 Verdict : `À vérifier` dès qu'une règle se déclenche, `OK` si tout est signé
 sans motif, `Non évalué` sinon ; jamais `À retirer` sans base de réputation.
+
+## Epic VIG-E7 — Base de réputation
+
+**VIG-60 — Format et signature de la base**
+- [x] Format documenté et versionné : `crates/reputation/donnees/README.md` et `//!` de la crate ; enveloppe `enveloppe: 1`, charge `versionFormat: 1` + `revision` + `publieLe` ; sections `extensions` (chromium/firefox), `accesDistance`, `cycleDeVie`
+- [x] Signature vérifiée avant usage ; base invalide rejetée : Ed25519 (`ed25519-compact`), clés de confiance embarquées ; base absente, illisible, corrompue, mal signée, de clé inconnue ou de format plus récent → copie embarquée et avertissement, jamais de plantage (tests + proptest)
+
+**VIG-61 — Mise à jour en ligne et copie embarquée** (conception seule : `docs/adr/0003-mise-a-jour-base.md`)
+- [ ] Téléchargement simple, sans données envoyées : conçu, non écrit (aucun code réseau)
+- [x] Repli sur la copie embarquée hors ligne : copie embarquée par défaut, copie locale retenue seulement si valide et de révision supérieure
+- [x] Date de la base affichée : révision, date et origine dans « Détails de l'analyse »
+
+**VIG-62 — Outil interne de publication** (`outils/publier-base`)
+- [~] Ajout d'un signalement avec sa source : par édition de `charge.json` ; la source est obligatoire et vérifiée par `signer` (même validation que l'application). Pas de commande dédiée
+- [x] Génération et signature du fichier : `generer-cle` (ne réécrit jamais un fichier existant, 0600), `signer` (valide puis revérifie), `verifier`, `extraire`
+- [ ] Publication sur le CDN : hors périmètre tant que VIG-61 n'est pas validé (aucun CDN choisi)

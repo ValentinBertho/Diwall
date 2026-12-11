@@ -232,8 +232,48 @@ les permissions (`crates/extensions/src/verdict.rs`). Choix à relire :
   qu'un verdict autre que `OK`).
 - **Extension désactivée** : même verdict qu'activée (elle peut être
   réactivée, y compris par un logiciel tiers) ; l'état est déjà visible.
-- **« À retirer »** n'est jamais produit tant que la base de réputation
-  (VIG-60) n'existe pas ; la fonction accepte déjà une `Reputation`
-  (`Malveillante { source }` → `À retirer`, motif `extSignalee`).
+- **« À retirer »** est produit pour une extension que la base de réputation
+  signale comme malveillante (VIG-60, voir la section dédiée) ; la base
+  livrée n'en contient encore aucune.
 - **Extensions de la boutique au manifest illisible** : `OK` (la source est
   rassurante) avec `accesTousSites` inconnu. À confirmer.
+
+## Base de réputation (VIG-60 à VIG-62)
+
+- **Clé de production à générer.** La copie embarquée est signée par une
+  clé de **développement** dont la clé privée a été détruite. Avant la
+  première version publique, le mainteneur doit lancer
+  `publier-base generer-cle` hors du dépôt, remplacer `CLE_DEVELOPPEMENT`
+  dans `crates/reputation/src/enveloppe.rs` par la clé publique affichée,
+  re-signer `charge.json` et conserver la clé privée hors ligne. Qui détient
+  la clé, et où (coffre matériel, poste dédié) ?
+- **Aucune extension dans la base.** Pour ne rien inventer, `extensions` est
+  vide : « À retirer » ne se déclenche donc sur aucun vrai poste tant que la
+  base n'est pas alimentée à partir de sources vérifiables (alertes
+  publiques des éditeurs de navigateurs, chercheurs). Quelles sources
+  retient-on, et qui les relit ?
+- **Catalogue `accesDistance` à vérifier.** Seuls AnyDesk, TeamViewer,
+  Chrome Remote Desktop et l'Assistance rapide sont marqués sûrs ; les
+  onze autres (RustDesk, UltraViewer, Supremo, Splashtop, LogMeIn,
+  ScreenConnect, Ammyy Admin, AeroAdmin, RealVNC, TightVNC, UltraVNC) portent
+  `aVerifier: true` : éditeurs, noms d'exécutables et de services à
+  confronter à de vraies installations.
+- **Services : préfixes.** Les noms de service du catalogue sont comparés
+  comme des **préfixes** sans casse (certains outils suffixent leur service
+  par une version ou un identifiant). Le chantier E4 doit suivre cette
+  sémantique ; à confirmer sur de vrais postes.
+- **Table de cycle de vie en double.** `cycleDeVie` de la base est une copie
+  de `crates/version_windows/src/cycle-de-vie.json` (un test vérifie
+  qu'elles sont identiques dans la base embarquée). La table de la base
+  prime ; si elle est illisible, Diwall reprend la table embarquée avec
+  l'avertissement `tableCycleDeVieBaseRefusee`. À terme, ne garder que
+  celle de la base ?
+- **Mise à jour en ligne : option à activer ou non.** L'ADR 0003 recommande
+  un téléchargement à la demande (opt-in) plutôt qu'au lancement ; domaine et
+  hébergement de l'URL fixe à choisir.
+- **Extension « saine » dans la base** : n'influence pas le verdict (les
+  règles de permissions s'appliquent quand même). Faut-il qu'une entrée
+  `saine` neutralise un « À vérifier » dû aux permissions ?
+- **Ajout d'un signalement (VIG-62)** : se fait en éditant `charge.json` ;
+  une commande `ajouter` dédiée n'a pas été écrite (elle réordonnerait le
+  fichier). Suffisant pour un usage interne ?

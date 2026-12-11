@@ -136,6 +136,42 @@ test lui-même (`crates/demarrage/tests/poste.rs` : raccourcis et tâches
 générés, registre et signatures simulés). Pour chacun, un test vérifie que le
 scan ne crée ni ne modifie aucun fichier.
 
+## Base de réputation
+
+La base (VIG-60) donne la réputation des extensions (malveillante → « À
+retirer », risquée → « À vérifier »), le catalogue des outils d'accès à
+distance et la table de cycle de vie de Windows. C'est un fichier JSON
+unique, signé en Ed25519 (format et procédure :
+`crates/reputation/donnees/README.md`) :
+
+- une copie est **embarquée** dans l'exe ;
+- une copie **locale** `%LOCALAPPDATA%\Diwall\reputation\base.json` est lue si
+  elle existe ; elle n'est utilisée que si sa signature est valide et sa
+  révision plus récente. Sinon Diwall garde la copie embarquée et l'indique
+  dans « Détails de l'analyse », avec la révision et la date de la base.
+
+Diwall ne télécharge rien : la mise à jour en ligne est seulement conçue
+(`docs/adr/0003-mise-a-jour-base.md`).
+
+**Avant la première version publique**, le mainteneur doit générer la clé de
+production et remplacer la clé de développement embarquée (procédure dans
+`crates/reputation/src/enveloppe.rs`). La clé privée ne va **jamais** dans
+le dépôt.
+
+Outil interne de publication (non livré avec l'exe, VIG-62) :
+
+```bash
+cargo run -p publier-base -- generer-cle <fichier-hors-du-depot>
+```
+
+```bash
+cargo run -p publier-base -- signer --cle <fichier-hors-du-depot> crates/reputation/donnees/charge.json crates/reputation/donnees/base.json
+```
+
+```bash
+cargo run -p publier-base -- verifier crates/reputation/donnees/base.json
+```
+
 ## Architecture
 
 ```
@@ -145,6 +181,8 @@ crates/store        E/S confinées au dossier de données, écriture atomique
 crates/historique   historique des analyses (JSON) et calcul des écarts (VIG-50, VIG-51)
 crates/extensions   navigateurs, profils, extensions Chromium (VIG-10, VIG-11)
 crates/demarrage    clés Run/RunOnce, dossiers Démarrage, tâches planifiées, règles de suspicion (VIG-20 à 22)
+crates/reputation   base de réputation signée : format, signature, copie embarquée ou locale (VIG-60)
+outils/publier-base outil interne : générer la clé, signer, vérifier la base (VIG-62)
 src-tauri           application Tauri : commandes, événements, journal (VIG-2)
 src                 interface Vue en français (anglais tenu à jour)
 ```
@@ -158,6 +196,7 @@ Mesurées le 10/12/2026.
 | Taille de l'exe Windows (livrable) | **6,32 Mio** (6 623 232 octets) | cible `x86_64-pc-windows-msvc`, job `windows` de la CI, release (`opt-level = "s"`, LTO, symboles retirés). N'importe que des DLL du système (CRT liée statiquement, loader WebView2 statique). Cible : < 15 Mo |
 | Taille de l'exe Windows (gnu, contrôle) | 4,44 Mio (4 655 104 octets) | cible `x86_64-pc-windows-gnu` depuis Linux ; non portable (dépend de `WebView2Loader.dll`) |
 | Effet du module Démarrage | + 88 Kio (4 744 704 octets en gnu) | aucune nouvelle crate (parseurs `.lnk` et XML écrits à la main) ; l'exe MSVC devrait passer d'environ 6,32 à 6,4 Mio, à confirmer par la CI |
+| Effet de la vérification Ed25519 | + 18,5 Kio (gnu Windows), + 19,5 Kio (Linux) | `ed25519-compact` sans fonctionnalité par défaut (`opt_size`), aucune dépendance transitive ; mesuré le 11/12/2026 sur un programme témoin avec et sans vérification, même profil release. La base embarquée ajoute 8,6 Kio |
 | Taille de l'exe Linux | 4,62 Mio | même profil release |
 | Durée du scan, faux poste de test | 1 à 4 ms | 3 navigateurs, 7 profils, 13 extensions |
 | Durée du scan, poste synthétique | 27 ms (600 extensions), 83 ms (3 000 extensions) | `cargo run --release -p extensions --example mesure_scan -- 5 40` puis `-- 10 100`, conteneur Linux, cache disque chaud |
