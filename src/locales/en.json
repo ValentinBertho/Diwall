@@ -12,7 +12,8 @@
     "derniere": "Last scan: {quand} · {duree}",
     "aucune": "No scan yet",
     "options": "More options",
-    "elevation": "Test administrator access"
+    "elevation": "Test administrator access",
+    "toutEffacer": "Erase everything"
   },
   "vue": {
     "navigation": "Navigation",
@@ -23,13 +24,15 @@
     "extensions": "Extensions",
     "demarrage": "Startup",
     "systeme": "System",
-    "autres": "Other"
+    "autres": "Other",
+    "accesDistance": "Remote access"
   },
   "sectionDescription": {
     "extensions": "Extensions in Chrome, Edge, Brave and Firefox",
     "demarrage": "Programs started at sign-in and scheduled tasks",
     "systeme": "Windows version and end of support",
-    "autres": "Other scanned items"
+    "autres": "Other scanned items",
+    "accesDistance": "Software that lets someone control this PC remotely"
   },
   "apercu": {
     "etatAttention": {
@@ -176,7 +179,8 @@
     "ok": "OK",
     "aVerifier": "Check",
     "aRetirer": "Remove",
-    "nonEvalue": "Not rated"
+    "nonEvalue": "Not rated",
+    "approuve": "Approved"
   },
   "module": {
     "extensions": "Browser extensions",
@@ -191,7 +195,8 @@
     "versionWindows": "System",
     "emplacementDemarrage": "Location",
     "entreeDemarrage": "Startup",
-    "tachePlanifiee": "Task"
+    "tachePlanifiee": "Task",
+    "outilAccesDistance": "Remote access"
   },
   "valeur": {
     "oui": "Yes",
@@ -214,7 +219,11 @@
   },
   "erreur": {
     "analyseEnCours": "A scan is already running",
-    "interne": "An unexpected error occurred"
+    "interne": "An unexpected error occurred",
+    "elementInconnu": "This item is no longer in the last scan",
+    "nonApprouvable": "Only an item to check can be recognized",
+    "formatPlusRecent": "This data was saved by a newer version of Diwall",
+    "donneesIndisponibles": "Diwall's data folder cannot be found"
   },
   "elevation": {
     "lien": "Test administrator access",
@@ -279,7 +288,12 @@
     "nature": "Type",
     "tachesMicrosoftExclues": "Microsoft tasks skipped",
     "tachesIllisibles": "Unreadable tasks",
-    "accesTousSites": "Access to all sites"
+    "accesTousSites": "Access to all sites",
+    "sources": "Found in",
+    "emplacements": "Locations",
+    "demarrageAuto": "Starts with Windows",
+    "services": "Services",
+    "integreWindows": "Built into Windows"
   },
   "code": {
     "etat": {
@@ -366,6 +380,11 @@
       "enregistrement": "Task creation",
       "changementSession": "Session change",
       "etatSysteme": "System state change"
+    },
+    "sources": {
+      "programmeInstalle": "Installed programs",
+      "service": "Services",
+      "portable": "Copy run without installing"
     }
   },
   "resume": {
@@ -403,6 +422,11 @@
       "zero": "no tasks",
       "one": "{n} task",
       "other": "{n} tasks"
+    },
+    "outilAccesDistance": {
+      "zero": "no remote access tools",
+      "one": "{n} remote access tool",
+      "other": "{n} remote access tools"
     }
   },
   "motif": {
@@ -460,6 +484,23 @@
     "extSignalee": {
       "texte": "This extension is reported as dangerous",
       "etape1": "Remove it from the browser's extensions page"
+    },
+    "accesDistanceDetecte": {
+      "texte": "Software that lets someone control this PC remotely is installed",
+      "etape1": "If you use it, or someone you trust installed it to help you, say so with “I use it”",
+      "etape2": "If you don't recognize it, or a stranger asked you to install it over the phone, choose “I don't recognize it”"
+    },
+    "accesDistancePortable": {
+      "texte": "Run without installing from Downloads, the Desktop or temporary files, as tech support scammers do"
+    },
+    "accesDistanceNonSigne": {
+      "texte": "The program is not signed by its publisher, or its signature is invalid"
+    },
+    "accesDistanceEditeurInattendu": {
+      "texte": "The program is signed by a different publisher than this software's"
+    },
+    "accesDistanceDemarrageAuto": {
+      "texte": "It starts with Windows: it stays reachable even when you haven't opened it"
     }
   },
   "ecart": {
@@ -531,5 +572,33 @@
     "favoris": "Can read and change your bookmarks",
     "position": "Can know your location",
     "reglages": "Can change browser privacy settings"
+  },
+  "approbation": {
+    "reconnaitre": "I recognize this item",
+    "utilise": "I use it",
+    "inconnu": "I don't recognize it",
+    "approuve": "You recognized this item. It no longer counts as an item to check and will come back if it changes",
+    "retirer": "Remove approval",
+    "actions": "Your call"
+  },
+  "guide": {
+    "titre": "You may have been the victim of a tech support scam",
+    "intro": "A scammer poses as a technician, a bank or a public service and has you install software to take over your PC. Follow these steps in order",
+    "etape1": "Don't call back the number you were given and stop answering this person",
+    "etape2": "Disconnect from the Internet: unplug the network cable or turn off Wi-Fi",
+    "etape3": "Uninstall the software: Settings, then Apps, then Installed apps. A copy run without installing is deleted from the location shown below",
+    "etape4": "From another device, change your passwords: email first, then bank and shopping sites",
+    "etape5": "Tell your bank if you entered banking details or if a payment was made",
+    "etape6": "Report the scam and get help on cybermalveillance.gouv.fr (France)",
+    "lien": "Open cybermalveillance.gouv.fr",
+    "lienNote": "Opens in your browser. Diwall does not remove anything for you"
+  },
+  "effacer": {
+    "titre": "Erase everything",
+    "texte": "Scan history, the items you recognized and Diwall's preferences will be deleted from this computer. Nothing else is touched",
+    "irreversible": "This cannot be undone",
+    "confirmer": "Erase everything",
+    "annuler": "Cancel",
+    "enCours": "Erasing"
   }
 }

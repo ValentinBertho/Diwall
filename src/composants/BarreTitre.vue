@@ -1,12 +1,13 @@
 <script setup lang="ts">
 // Barre d'outils de l'application : nom, état de la dernière analyse,
-// bouton « Analyser », menu « Plus d'options ».
+// bouton « Analyser », menu « Plus d'options » (accès administrateur,
+// « Tout effacer »).
 import { onMounted, onUnmounted, ref } from "vue";
 import { t } from "../lib/i18n";
 import Icone from "./icones/Icone.vue";
 
 defineProps<{ etatAnalyse: string; enCours: boolean }>();
-const emit = defineEmits<{ analyser: []; elevation: [] }>();
+const emit = defineEmits<{ analyser: []; elevation: []; effacer: [] }>();
 
 const menuOuvert = ref(false);
 const menu = ref<HTMLElement | null>(null);
@@ -25,6 +26,11 @@ function fermer(rendreFocus = false) {
 function choisirElevation() {
   fermer();
   emit("elevation");
+}
+
+function choisirEffacer() {
+  fermer();
+  emit("effacer");
 }
 
 function clicDehors(ev: MouseEvent) {
@@ -65,6 +71,10 @@ onUnmounted(() => document.removeEventListener("mousedown", clicDehors));
         <button type="button" role="menuitem" class="discret" @click="choisirElevation">
           <Icone nom="cle" />
           {{ t("barre.elevation") }}
+        </button>
+        <button type="button" role="menuitem" class="discret" :disabled="enCours" @click="choisirEffacer">
+          <Icone nom="corbeille" />
+          {{ t("barre.toutEffacer") }}…
         </button>
       </div>
     </div>

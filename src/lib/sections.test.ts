@@ -7,6 +7,8 @@ describe("sections", () => {
     expect(sectionDuGenre("extensionFirefox")).toBe("extensions");
     expect(sectionDuGenre("tachePlanifiee")).toBe("demarrage");
     expect(sectionDuGenre("versionWindows")).toBe("systeme");
+    expect(sectionDuGenre("outilAccesDistance")).toBe("accesDistance");
+    expect(sectionDuModule("accesDistance")).toBe("accesDistance");
     expect(sectionDuGenre("nouveauGenre" as never)).toBe("autres");
     expect(sectionDuModule("demarrage")).toBe("demarrage");
     expect(sectionDuModule("moduleFutur")).toBe("autres");
@@ -23,5 +25,11 @@ describe("sections", () => {
     expect(r[0]).toEqual({ id: "extensions", total: 4, attention: 2, aRetirer: 1, ok: 1, nonEvalue: 1 });
     expect(r[1]?.attention).toBe(1);
     expect(resumerSections([], ["extensions"]).map((s) => [s.id, s.total])).toEqual([["extensions", 0]]);
+    // Accès à distance entre Démarrage et Système.
+    expect(resumerSections([], ["versionWindows", "accesDistance", "demarrage"]).map((s) => s.id)).toEqual([
+      "demarrage",
+      "accesDistance",
+      "systeme",
+    ]);
   });
 });
