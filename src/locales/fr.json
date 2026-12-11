@@ -210,7 +210,11 @@
     "versionIntrouvable": "La version de Windows n'a pas pu être déterminée",
     "systemeHorsPerimetre": "Windows Server n'est pas pris en charge par Diwall",
     "versionHorsTable": "Cette version de Windows est plus récente que les dates de support connues de Diwall",
-    "tachesIllisibles": "Certaines tâches planifiées ne sont lisibles qu'avec les droits administrateur"
+    "tachesIllisibles": "Certaines tâches planifiées ne sont lisibles qu'avec les droits administrateur",
+    "tableCycleDeVieBaseRefusee": "Les dates de support de la base de réputation sont illisibles : Diwall utilise celles livrées avec l'application",
+    "baseReputationIllisible": "La copie téléchargée de la base de réputation n'a pas pu être lue : Diwall utilise celle livrée avec l'application",
+    "baseReputationInvalide": "La copie téléchargée de la base de réputation a été refusée (signature ou format) : Diwall utilise celle livrée avec l'application",
+    "baseReputationEmbarqueeInvalide": "La base de réputation livrée avec l'application est inutilisable : les verdicts reposent sur les permissions seules"
   },
   "erreur": {
     "analyseEnCours": "Une analyse est déjà en cours",

@@ -24,6 +24,9 @@ pub mod code {
     pub const VERSION_HORS_TABLE: &str = "versionHorsTable";
     /// Table embarquée illisible (ne doit jamais arriver : testée).
     pub const TABLE_ILLISIBLE: &str = "tableCycleDeVieIllisible";
+    /// Table fournie par la base de réputation refusée : la table embarquée
+    /// est utilisée à la place.
+    pub const TABLE_BASE_REFUSEE: &str = "tableCycleDeVieBaseRefusee";
 
     // Motifs de verdict.
     pub const FIN_SUPPORT_J90: &str = "finSupportJ90";
@@ -74,16 +77,44 @@ impl Horloge {
     }
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub struct ModuleVersionWindows {
     pub horloge: Horloge,
+    /// Table de cycle de vie fournie par la base de réputation (VIG-60), au
+    /// format de `cycle-de-vie.json`. `None` : table embarquée seule. Une
+    /// table refusée produit un avertissement et laisse place à la table
+    /// embarquée.
+    pub table_base: Option<String>,
 }
 
 impl ModuleVersionWindows {
     pub fn avec_date(jour: Jour) -> Self {
         Self {
             horloge: Horloge::Fixe(jour),
+            table_base: None,
         }
+    }
+
+    /// Ajoute la table de la base de réputation.
+    pub fn avec_table(mut self, json: String) -> Self {
+        self.table_base = Some(json);
+        self
+    }
+
+    fn table(&self, avert: &mut Vec<Avertissement>) -> Result<Table, ErreurModule> {
+        if let Some(json) = &self.table_base {
+            match Table::depuis_json(json) {
+                Ok(t) => return Ok(t),
+                Err(detail) => {
+                    tracing::warn!(%detail, "table de cycle de vie de la base refusée");
+                    avert.push(Avertissement::new(code::TABLE_BASE_REFUSEE, None, detail));
+                }
+            }
+        }
+        Table::embarquee().map_err(|detail| ErreurModule {
+            code: code::TABLE_ILLISIBLE.to_owned(),
+            detail,
+        })
     }
 }
 
@@ -335,11 +366,8 @@ impl Module for ModuleVersionWindows {
     }
 
     fn analyser(&self, ctx: &Contexte) -> Result<SortieModule, ErreurModule> {
-        let table = Table::embarquee().map_err(|detail| ErreurModule {
-            code: code::TABLE_ILLISIBLE.to_owned(),
-            detail,
-        })?;
         let mut sortie = SortieModule::default();
+        let table = self.table(&mut sortie.avertissements)?;
         if let Some(brut) = lire(ctx.env.registre.as_ref(), &mut sortie.avertissements) {
             let e = evaluer(
                 &brut,

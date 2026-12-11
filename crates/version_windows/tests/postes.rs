@@ -329,3 +329,60 @@ fn cle_stable() {
     assert_eq!(seul(&a).cle, seul(&b).cle);
     assert_eq!(seul(&a).cle.as_str(), "windows:systeme");
 }
+
+// ------------------------------------------------- table de la base (VIG-60)
+
+fn analyser_avec_table(registre: RegistreMemoire, aujourdhui: &str, table: &str) -> SortieModule {
+    let ctx = Contexte {
+        env: Environnement::sous_racine(Path::new("/inexistant"), Arc::new(registre)),
+        annulation: Annulation::new(),
+    };
+    ModuleVersionWindows::avec_date(j(aujourdhui))
+        .avec_table(table.to_owned())
+        .analyser(&ctx)
+        .unwrap_or_else(|e| panic!("{e}"))
+}
+
+#[test]
+fn table_de_la_base_prioritaire() {
+    // Même table que l'embarquée, avec une fin de support repoussée pour
+    // 22H2 et une révision distincte : c'est elle qui est utilisée.
+    let mut table: serde_json::Value =
+        serde_json::from_str(include_str!("../src/cycle-de-vie.json")).unwrap_or_default();
+    table["revision"] = "base-test".into();
+    for v in table["versions"].as_array_mut().into_iter().flatten() {
+        if v["build"] == 19045 {
+            v["finGrandPublic"] = "2030-01-01".into();
+        }
+    }
+    let s = analyser_avec_table(windows10_22h2_famille(), "2026-03-01", &table.to_string());
+    let e = seul(&s);
+    assert!(s.avertissements.is_empty());
+    assert_eq!(e.texte(attr::FIN_SUPPORT), Some("2030-01-01"));
+    assert_eq!(e.texte(attr::REVISION_TABLE), Some("base-test"));
+}
+
+#[test]
+fn table_de_la_base_refusee_repli_embarque() {
+    for table in [
+        "{}",
+        "pas du json",
+        r#"{"format":99,"revision":"x","versions":[]}"#,
+    ] {
+        let s = analyser_avec_table(windows10_22h2_famille(), "2026-03-01", table);
+        let e = seul(&s);
+        assert_eq!(codes_avert(&s), vec![code::TABLE_BASE_REFUSEE]);
+        assert_eq!(e.texte(attr::FIN_SUPPORT), Some("2025-10-14"));
+    }
+}
+
+#[test]
+fn table_embarquee_identique_a_celle_de_la_base_embarquee() {
+    // La base de réputation embarquée porte la même table que le repli de
+    // ce module : une mise à jour doit toucher les deux (voir
+    // crates/reputation/donnees/README.md).
+    let base = reputation::charger(None, &|p| p.display().to_string());
+    let embarquee: serde_json::Value =
+        serde_json::from_str(include_str!("../src/cycle-de-vie.json")).unwrap_or_default();
+    assert_eq!(base.base.cycle_de_vie(), Some(&embarquee));
+}

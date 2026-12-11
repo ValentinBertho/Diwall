@@ -4117,6 +4117,7 @@ version = "0.1.0"
 dependencies = [
  "noyau",
  "proptest",
+ "reputation",
  "serde",
  "serde_json",
  "tracing",

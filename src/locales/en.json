@@ -210,7 +210,11 @@
     "versionIntrouvable": "The Windows version could not be determined",
     "systemeHorsPerimetre": "Windows Server is not supported by Diwall",
     "versionHorsTable": "This Windows version is newer than the support dates Diwall knows",
-    "tachesIllisibles": "Some scheduled tasks can only be read with administrator rights"
+    "tachesIllisibles": "Some scheduled tasks can only be read with administrator rights",
+    "tableCycleDeVieBaseRefusee": "The support dates in the reputation database are unreadable: Diwall uses the ones shipped with the application",
+    "baseReputationIllisible": "The downloaded copy of the reputation database could not be read: Diwall uses the one shipped with the application",
+    "baseReputationInvalide": "The downloaded copy of the reputation database was rejected (signature or format): Diwall uses the one shipped with the application",
+    "baseReputationEmbarqueeInvalide": "The reputation database shipped with the application is unusable: verdicts rely on permissions only"
   },
   "erreur": {
     "analyseEnCours": "A scan is already running",

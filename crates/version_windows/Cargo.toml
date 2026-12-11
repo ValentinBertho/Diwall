@@ -14,6 +14,8 @@ tracing.workspace = true
 
 [dev-dependencies]
 proptest.workspace = true
+# Contrôle de cohérence avec la base embarquée (tests seulement).
+reputation.workspace = true
 
 [lints]
 workspace = true
