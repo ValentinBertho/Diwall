@@ -4,7 +4,7 @@
     "promesse": "Qu'est-ce qui a changé sur mon PC, et est-ce que c'est normal ?",
     "version": "Version {v}",
     "local": "Analyse locale, aucune donnée ne quitte ce PC",
-    "lectureSeule": "Lecture seule"
+    "lectureSeule": "Aucune modification sans votre accord"
   },
   "barre": {
     "analyser": "Analyser",
@@ -19,7 +19,8 @@
   "vue": {
     "navigation": "Navigation",
     "apercu": "Vue d'ensemble",
-    "changements": "Changements"
+    "changements": "Changements",
+    "actions": "Actions"
   },
   "section": {
     "extensions": "Extensions",
@@ -235,7 +236,14 @@
     "navigateurIntrouvable": "Le navigateur n'a pas pu être ouvert automatiquement",
     "nonApprouvable": "Seul un élément à vérifier peut être reconnu",
     "formatPlusRecent": "Ces données ont été enregistrées par une version plus récente de Diwall",
-    "donneesIndisponibles": "Le dossier de données de Diwall est introuvable"
+    "donneesIndisponibles": "Le dossier de données de Diwall est introuvable",
+    "ecart": "La situation a changé depuis la revue : rien n'a été modifié. Relancez une analyse puis recommencez",
+    "dejaFait": "C'est déjà fait : rien n'a été modifié",
+    "nonPrisEnCharge": "Cette action n'est pas proposée pour cet élément",
+    "elevationRefusee": "Vous avez refusé l'autorisation administrateur : rien n'a été modifié",
+    "ecritureEchouee": "L'écriture a échoué : rien n'a été modifié",
+    "etatIncertain": "L'écriture a été interrompue. La sauvegarde est gardée : vous pouvez annuler l'action depuis la vue Actions",
+    "actionInconnue": "Cette action est introuvable dans les sauvegardes"
   },
   "elevation": {
     "lien": "Tester l'accès administrateur",
@@ -628,7 +636,7 @@
     },
     "stockage": {
       "titre": "Ce qui est conservé sur ce PC",
-      "texte": "Dans %LOCALAPPDATA%\\Diwall : l'historique des analyses (noms, versions et emplacements des éléments analysés), vos préférences, les retraits d'extension demandés, un journal technique sans donnée personnelle et les fichiers de l'affichage"
+      "texte": "Dans %LOCALAPPDATA%\\Diwall : l'historique des analyses (noms, versions et emplacements des éléments analysés), vos préférences, les retraits d'extension demandés, les sauvegardes des actions que vous avez confirmées, un journal technique sans donnée personnelle et les fichiers de l'affichage"
     },
     "duree": {
       "titre": "Durée de conservation",
@@ -636,7 +644,7 @@
     },
     "effacer": {
       "titre": "Tout effacer",
-      "texte": "Fermez Diwall puis supprimez le dossier %LOCALAPPDATA%\\Diwall. Rien d'autre n'est écrit sur ce PC, et l'exe ne s'installe pas"
+      "texte": "Annulez d'abord les actions faites sur le système (vue Actions), puis fermez Diwall et supprimez le dossier %LOCALAPPDATA%\\Diwall. En dehors des actions que vous confirmez vous-même, rien d'autre n'est écrit sur ce PC, et l'exe ne s'installe pas"
     },
     "rgpd": {
       "titre": "RGPD",
@@ -673,6 +681,70 @@
     "irreversible": "Cette opération est définitive",
     "confirmer": "Tout effacer",
     "annuler": "Annuler",
-    "enCours": "Effacement en cours"
+    "enCours": "Effacement en cours",
+    "sauvegardes": "Les sauvegardes des actions faites sur le système sont conservées, pour pouvoir toujours les annuler"
+  },
+  "action": {
+    "titre": "Action",
+    "desactiver": "Désactiver au démarrage",
+    "desactiverNote": "Comme le Gestionnaire des tâches : l'entrée reste en place, Windows ne la lance plus. Réversible depuis la vue Actions",
+    "desactiverNoteEleve": "Entrée commune à tous les comptes : l'autorisation administrateur sera demandée. Réversible depuis la vue Actions",
+    "dejaDesactivee": "Cette entrée est désactivée : Windows ne la lance pas au démarrage",
+    "avancees": "Options avancées",
+    "bloquer": "Bloquer cette extension",
+    "bloquerNote": "Ajoute l'extension à la liste de blocage du navigateur, pour tous les comptes du PC. Demande l'autorisation administrateur. Réversible depuis la vue Actions"
+  },
+  "revue": {
+    "titre": {
+      "desactivation": "Désactiver au démarrage",
+      "blocage": "Bloquer l'extension",
+      "annulation": "Annuler l'action"
+    },
+    "intro": "Voici exactement ce que Diwall va écrire pour « {nom} ». Rien n'est modifié tant que vous ne confirmez pas",
+    "introAnnulation": "Voici exactement ce que Diwall va écrire pour remettre « {nom} » dans l'état d'avant l'action",
+    "legende": "Modification du registre",
+    "cle": "Clé",
+    "valeur": "Valeur",
+    "avant": "Actuellement",
+    "apres": "Après",
+    "absente": "absente",
+    "supprimee": "supprimée",
+    "avertissement": {
+      "geree": "Le navigateur affichera « Géré par votre organisation » tant que le blocage existe",
+      "bloquee": "L'extension sera désactivée dans tous les profils et ne pourra plus être réinstallée tant que le blocage existe",
+      "elevation": "Windows va demander l'autorisation administrateur"
+    },
+    "noteSauvegarde": "L'état actuel est sauvegardé avant toute écriture ; l'action pourra être annulée depuis la vue Actions",
+    "noteAnnulation": "Si la valeur a été modifiée par un autre programme depuis l'action, rien ne sera écrit",
+    "enCours": "Écriture en cours",
+    "enCoursEleve": "En attente de l'autorisation administrateur",
+    "confirmer": {
+      "desactivation": "Désactiver",
+      "blocage": "Bloquer",
+      "annulation": "Restaurer"
+    },
+    "annuler": "Annuler"
+  },
+  "actions": {
+    "titre": "Actions",
+    "description": "Ce que Diwall a modifié sur ce PC à votre demande. Chaque action peut être annulée : l'état d'avant est restauré à l'identique",
+    "aucune": "Aucune action pour l'instant. Diwall ne modifie rien sans que vous l'ayez demandé et confirmé",
+    "colonne": {
+      "date": "Date",
+      "action": "Action",
+      "element": "Élément",
+      "etat": "État",
+      "commandes": "Commandes"
+    },
+    "genre": {
+      "desactiverDemarrage": "Désactivation au démarrage",
+      "bloquerExtension": "Blocage d'extension"
+    },
+    "etat": {
+      "preparee": "Interrompue",
+      "appliquee": "Appliquée",
+      "annulee": "Annulée"
+    },
+    "annuler": "Annuler"
   }
 }

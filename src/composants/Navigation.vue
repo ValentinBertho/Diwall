@@ -18,6 +18,7 @@ const ICONES: Record<IdVue, NomIcone> = {
   systeme: "systeme",
   autres: "autres",
   changements: "historique",
+  actions: "actualiser",
 };
 </script>
 
@@ -67,6 +68,19 @@ const ICONES: Record<IdVue, NomIcone> = {
           <Icone :nom="ICONES.changements" />
           <span class="libelle">{{ t("vue.changements") }}</span>
           <span v-if="active && changements" class="compte chiffre">{{ changements }}</span>
+        </button>
+      </li>
+      <li>
+        <button
+          type="button"
+          :class="{ courante: vue === 'actions' }"
+          :aria-current="vue === 'actions' ? 'page' : undefined"
+          :disabled="!active"
+          :title="t('vue.actions')"
+          @click="$emit('choisir', 'actions')"
+        >
+          <Icone :nom="ICONES.actions" />
+          <span class="libelle">{{ t("vue.actions") }}</span>
         </button>
       </li>
     </ul>

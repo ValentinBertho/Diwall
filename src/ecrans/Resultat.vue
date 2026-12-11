@@ -2,9 +2,10 @@
 // Résultat d'une analyse : la vue choisie dans la barre latérale et, à
 // droite, le volet de détail de l'élément sélectionné (maître/détail).
 import { computed, nextTick, ref, watch } from "vue";
-import type { Element, ResultatAnalyse, Resume } from "../bindings";
+import type { Element, ResultatAnalyse, Resume, Revue } from "../bindings";
 import type { IdVue, ResumeSection } from "../lib/sections";
 import VoletDetail from "../composants/VoletDetail.vue";
+import VueActions from "../vues/VueActions.vue";
 import VueChangements from "../vues/VueChangements.vue";
 import VueEnsemble from "../vues/VueEnsemble.vue";
 import VueSection from "../vues/VueSection.vue";
@@ -16,14 +17,16 @@ const props = defineProps<{
   vue: IdVue;
   historique: Resume | null;
   occupe?: boolean;
+  /** Change après chaque action : recharge la liste des actions. */
+  versionActions: number;
 }>();
-defineEmits<{ naviguer: [vue: IdVue]; approuver: [cle: string]; retirerApprobation: [cle: string] }>();
+defineEmits<{ naviguer: [vue: IdVue]; approuver: [cle: string]; retirerApprobation: [cle: string]; revue: [revue: Revue] }>();
 
 const contenu = ref<HTMLElement | null>(null);
 const selection = ref<string | null>(null);
 const element = computed(() => props.elements.find((e) => e.cle === selection.value) ?? null);
 const ecart = computed(() => (props.resultat.suivi.type === "ecart" ? props.resultat.suivi.ecart : null));
-const section = computed(() => (props.vue === "apercu" || props.vue === "changements" ? null : props.vue));
+const section = computed(() => (props.vue === "apercu" || props.vue === "changements" || props.vue === "actions" ? null : props.vue));
 
 watch(
   () => props.vue,
@@ -67,6 +70,7 @@ async function fermer() {
         :selection="selection"
         @selectionner="selectionner"
       />
+      <VueActions v-else-if="vue === 'actions'" :version="versionActions" :occupe="occupe" @revue="$emit('revue', $event)" />
       <VueSection
         v-else-if="section"
         :key="section"
@@ -87,6 +91,7 @@ async function fermer() {
       @fermer="fermer"
       @approuver="$emit('approuver', $event)"
       @retirer-approbation="$emit('retirerApprobation', $event)"
+      @revue="$emit('revue', $event)"
     />
   </div>
 </template>

@@ -3,9 +3,10 @@
 // autorisations en clair, propriétés copiables, changements depuis la
 // dernière analyse, et « Je reconnais cet élément » (VIG-53) avec, pour un
 // outil d'accès à distance, le guide « arnaque au faux support » (VIG-31).
+// Actions sur le système (VIG-23, VIG-15) : voir BlocActions.
 // Non modal : Échap le ferme, le parent rend le focus.
 import { computed, inject, ref } from "vue";
-import { commands, type Ecart, type Element } from "../bindings";
+import { commands, type Ecart, type Element, type Revue } from "../bindings";
 import { CLE_APPROUVES } from "../lib/approbations";
 import { changementsDe, texteDiff } from "../lib/ecart";
 import { attributsOrdonnes, libelleAttribut, motifsAffiches, texteValeur } from "../lib/elements";
@@ -13,11 +14,12 @@ import { t } from "../lib/i18n";
 import { phrasesCapacites } from "../lib/permissions";
 import { localisation } from "../lib/rapport";
 import Icone from "./icones/Icone.vue";
+import BlocActions from "./BlocActions.vue";
 import BlocRetrait from "./BlocRetrait.vue";
 import StatutVerdict from "./StatutVerdict.vue";
 
 const props = defineProps<{ element: Element; elements: Element[]; ecart: Ecart | null; occupe?: boolean }>();
-const emit = defineEmits<{ fermer: []; approuver: [cle: string]; retirerApprobation: [cle: string] }>();
+const emit = defineEmits<{ fermer: []; approuver: [cle: string]; retirerApprobation: [cle: string]; revue: [revue: Revue] }>();
 
 const approuves = inject(CLE_APPROUVES, null);
 const approuve = computed(() => approuves?.value.has(props.element.cle) ?? false);
@@ -126,7 +128,10 @@ async function copier(nom: string, texte: string) {
         <p v-else class="secondaire">{{ t("detail.aucuneCapacite") }}</p>
       </section>
 
+      <BlocActions v-if="!estExtension" :element="element" :elements="elements" :occupe="occupe" @revue="emit('revue', $event)" />
+
       <BlocRetrait v-if="estExtension" :element="element" :elements="elements" />
+      <BlocActions v-if="estExtension" :element="element" :elements="elements" :occupe="occupe" @revue="emit('revue', $event)" />
 
       <section v-if="ecart" class="bloc">
         <h3>{{ t("detail.changements") }}</h3>
