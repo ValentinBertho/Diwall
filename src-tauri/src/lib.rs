@@ -118,7 +118,7 @@ fn contexte_rappel(dossier: Option<&std::path::Path>) -> etat::ContexteRappel {
         return etat::ContexteRappel {
             planificateur: std::sync::Arc::new(::rappel::PlanificateurWindows::new(
                 racine.as_deref(),
-                d.join("travail"),
+                d.to_path_buf(),
             )),
             disponible: true,
             lance_par_rappel,

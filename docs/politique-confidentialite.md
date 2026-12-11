@@ -36,7 +36,7 @@ dans les profils de navigateur) :
 | Historique des analyses | `historique\scan-<date>.json` | la liste des éléments relevés (noms, versions, emplacements, verdicts) | les 24 dernières analyses ; les plus anciennes sont supprimées automatiquement |
 | Préférences | `preferences.json` | par exemple « analyser au lancement » | jusqu'à effacement |
 | Retraits demandés | `retraits.json` | les extensions dont vous avez demandé le retrait, pour vérifier à l'analyse suivante qu'elles ont disparu | jusqu'à confirmation du retrait |
-| Rappel mensuel | `travail\rappel.json` | si vous l'avez activé, et l'emplacement de Diwall.exe visé par la tâche | jusqu'à désactivation ou effacement |
+| Rappel mensuel | `rappel.json` | si vous l'avez activé, et l'emplacement de Diwall.exe visé par la tâche | jusqu'à désactivation ou effacement |
 | Éléments approuvés | sous `%LOCALAPPDATA%\Diwall\` | les éléments que vous avez marqués comme normaux | jusqu'à effacement |
 | Journal technique | `journal\diwall.log` | étapes et durées, pour le support ; aucune donnée personnelle | 1 Mo au plus, remplacé en continu |
 | Données de l'interface | `webview\` | cache du moteur d'affichage de Windows (WebView2) | jusqu'à effacement |

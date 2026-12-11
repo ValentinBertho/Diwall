@@ -58,7 +58,7 @@ retraits d'extension demandés (`retraits.json`) et les données de la WebView. 
 
 `docs/adr/0002-historique.md`), les éléments que vous avez reconnus
 (`approbations.json`) et les données de la WebView. « Tout effacer… », dans
-le menu de la barre d'outils, supprime l'historique, les approbations, `travail\rappel.json` et la tâche de rappel mensuel. Une analyse
+le menu de la barre d'outils, supprime l'historique, les approbations, `rappel.json` et la tâche de rappel mensuel. Une analyse
 illisible est mise de côté (`….illisible-<horodatage>`), jamais effacée. Rien à côté de l'exe, rien dans les profils de navigateur ni
 dans le registre.
 

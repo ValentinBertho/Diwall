@@ -366,7 +366,7 @@ les permissions (`crates/extensions/src/verdict.rs`). Choix à relire :
 - **Cible mémorisée plutôt que relue** : `schtasks /Query /XML` écrit dans
   la page de code de la console ; un chemin accentué y serait illisible. On
   compare donc l'exe courant à la cible enregistrée dans
-  `travail\rappel.json`, et on vérifie seulement l'existence de la tâche
+  `rappel.json`, et on vérifie seulement l'existence de la tâche
   (code de sortie). Une tâche modifiée à la main dans le Planificateur n'est
   pas détectée.
 - **Pas de notification Windows (toast)** : la spec parle de « notification
