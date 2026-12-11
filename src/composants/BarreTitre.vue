@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Barre d'outils de l'application : nom, état de la dernière analyse,
 // bouton « Analyser », menu « Plus d'options » (accès administrateur,
-// « Tout effacer »).
+// analyse au lancement, rappel mensuel, « Tout effacer »).
 import { onMounted, onUnmounted, ref } from "vue";
 import { t } from "../lib/i18n";
 import Icone from "./icones/Icone.vue";
@@ -11,6 +11,7 @@ const emit = defineEmits<{
   analyser: [];
   elevation: [];
   basculerAnalyseAuLancement: [];
+  rappel: [];
   effacer: [];
 }>();
 
@@ -36,6 +37,11 @@ function choisirElevation() {
 function basculerAnalyseAuLancement() {
   fermer();
   emit("basculerAnalyseAuLancement");
+}
+
+function choisirRappel() {
+  fermer();
+  emit("rappel");
 }
 
 function choisirEffacer() {
@@ -91,6 +97,10 @@ onUnmounted(() => document.removeEventListener("mousedown", clicDehors));
         >
           <Icone :nom="analyseAuLancement ? 'ok' : 'neutre'" />
           {{ t("barre.analyseAuLancement") }}
+        </button>
+        <button type="button" role="menuitem" class="discret" @click="choisirRappel">
+          <Icone nom="historique" />
+          {{ t("barre.rappel") }}…
         </button>
         <button type="button" role="menuitem" class="discret" :disabled="enCours" @click="choisirEffacer">
           <Icone nom="corbeille" />

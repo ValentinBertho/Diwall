@@ -74,6 +74,12 @@ const PLANS = [
     await p.getByRole("menuitem", { name: /Tout effacer/ }).click();
     await p.waitForSelector("dialog[open]");
   } },
+  { nom: "rappel", scenario: "resultat", apres: async (p) => {
+    await p.getByRole("button", { name: "Plus d'options" }).click();
+    await p.getByRole("menuitem", { name: /Rappel mensuel/ }).click();
+    await p.waitForSelector("dialog[open]");
+  } },
+  { nom: "rappel-mensuel", scenario: "mensuel" },
   { nom: "aucun-probleme", scenario: "rien" },
   { nom: "premiere-analyse", scenario: "premiere" },
 ];

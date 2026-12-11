@@ -6,6 +6,7 @@ import { computed, onMounted, onUnmounted, provide, ref } from "vue";
 import { commands, type EtatApp, type ResultatAnalyse } from "./bindings";
 import { useRetraits } from "./composables/useRetraits";
 import { aSignaler, demandesRestantes } from "./lib/retrait";
+import { analyseDemandeeParRappel, messagesRappel } from "./lib/rappel";
 import { CLE_APPROUVES, appliquerApprobations, effacerPreferences } from "./lib/approbations";
 import { nouveautes } from "./lib/ecart";
 import { depuis, duree } from "./lib/format";
@@ -14,11 +15,13 @@ import { resumerSections, type IdVue } from "./lib/sections";
 import Accueil from "./ecrans/Accueil.vue";
 import Analyse from "./ecrans/Analyse.vue";
 import Resultat from "./ecrans/Resultat.vue";
+import BandeauRappel from "./composants/BandeauRappel.vue";
 import BandeauRetraits from "./composants/BandeauRetraits.vue";
 import BarreTitre from "./composants/BarreTitre.vue";
 import DialogueConfidentialite from "./composants/DialogueConfidentialite.vue";
 import DialogueEffacer from "./composants/DialogueEffacer.vue";
 import DialogueElevation from "./composants/DialogueElevation.vue";
+import DialogueRappel from "./composants/DialogueRappel.vue";
 import Navigation from "./composants/Navigation.vue";
 import Icone from "./composants/icones/Icone.vue";
 
@@ -35,6 +38,12 @@ const occupe = ref(false);
 const vue = ref<IdVue>("apercu");
 const dialogueConfidentialite = ref(false);
 const bandeauRetraits = ref(false);
+const dialogueRappel = ref(false);
+const erreurRappel = ref<string | null>(null);
+const bandeauRappel = ref(true);
+const afficherBandeauRappel = computed(
+  () => bandeauRappel.value && etat.value !== null && messagesRappel(etat.value.rappel).length > 0,
+);
 const retraits = useRetraits();
 const analyseAuLancement = computed(() => etat.value?.preferences.analyseAuLancement ?? true);
 
@@ -74,6 +83,7 @@ async function recharger() {
 /** Spec §6.2 : aux lancements suivants, l'analyse part d'elle-même (on
  * montre directement ce qui a changé). Premier lancement : écran d'accueil. */
 function analyserAuLancement(e: EtatApp): boolean {
+  if (analyseDemandeeParRappel(e.rappel, e.analyseEnCours, e.dernierResultat !== null)) return true;
   return e.preferences.analyseAuLancement && !e.analyseEnCours && !e.dernierResultat && (e.historique?.nombreAnalyses ?? 0) > 0;
 }
 
@@ -88,6 +98,16 @@ async function basculerAnalyseAuLancement() {
   const r = await commands.definirPreferences(preferences);
   if (r.status === "ok") etat.value = { ...etat.value, preferences };
   else erreur.value = t(`erreur.${r.error.code}`);
+}
+
+async function definirRappel(actif: boolean) {
+  if (!etat.value) return;
+  erreurRappel.value = null;
+  occupe.value = true;
+  const r = await commands.definirRappel(actif);
+  occupe.value = false;
+  if (r.status === "ok") etat.value = { ...etat.value, rappel: r.data };
+  else erreurRappel.value = t(`erreur.${r.error.code}`);
 }
 
 async function analyser() {
@@ -147,6 +167,10 @@ onUnmounted(() => clearInterval(minuteur));
       @analyser="analyser"
       @elevation="dialogueElevation = true"
       @basculer-analyse-au-lancement="basculerAnalyseAuLancement"
+      @rappel="
+        erreurRappel = null;
+        dialogueRappel = true;
+      "
       @effacer="dialogueEffacer = true"
     />
 
@@ -159,8 +183,9 @@ onUnmounted(() => clearInterval(minuteur));
         @choisir="vue = $event"
       />
       <div class="zone">
-        <div v-if="erreur || (bandeauRetraits && ecran === 'resultat')" class="avis">
+        <div v-if="erreur || afficherBandeauRappel || (bandeauRetraits && ecran === 'resultat')" class="avis">
           <p v-if="erreur" class="erreur" role="alert"><Icone nom="erreur" />{{ erreur }}</p>
+          <BandeauRappel v-if="afficherBandeauRappel && etat" :rappel="etat.rappel" @fermer="bandeauRappel = false" />
           <BandeauRetraits
             v-if="bandeauRetraits && ecran === 'resultat' && resultat"
             :verification="resultat.retraits"
@@ -194,6 +219,14 @@ onUnmounted(() => clearInterval(minuteur));
 
     <DialogueConfidentialite v-if="dialogueConfidentialite" @fermer="dialogueConfidentialite = false" />
     <DialogueElevation v-if="dialogueElevation" :deja-eleve="etat?.estEleve ?? false" @fermer="dialogueElevation = false" />
+    <DialogueRappel
+      v-if="dialogueRappel && etat"
+      :rappel="etat.rappel"
+      :en-cours="occupe"
+      :erreur="erreurRappel"
+      @fermer="dialogueRappel = false"
+      @definir="definirRappel"
+    />
     <DialogueEffacer v-if="dialogueEffacer" :en-cours="occupe" @fermer="dialogueEffacer = false" @confirmer="toutEffacer" />
   </div>
 </template>

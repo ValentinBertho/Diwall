@@ -223,6 +223,12 @@
     estEleve: false,
     preferences: { analyseAuLancement: true },
     retraitsDemandes: [],
+    rappel: {
+      actif: scenario === "mensuel",
+      disponible: true,
+      lanceParRappel: scenario === "mensuel",
+      avis: scenario === "mensuel" ? "deplacee" : null,
+    },
   };
 
   const rappels = new Map();
@@ -256,6 +262,9 @@
           etat.historique = { nombreAnalyses: 0, derniereUnixMs: null };
           return null;
         case "ouvrir_lien": return null;
+        case "definir_rappel":
+          etat.rappel = { ...etat.rappel, actif: args.actif, avis: null };
+          return structuredClone(etat.rappel);
         case "plugin:event|listen": {
           const l = ecouteurs.get(args.event) || [];
           l.push(args.handler);

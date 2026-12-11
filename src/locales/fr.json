@@ -14,7 +14,8 @@
     "options": "Plus d'options",
     "elevation": "Tester l'accès administrateur",
     "analyseAuLancement": "Analyser au lancement",
-    "toutEffacer": "Tout effacer"
+    "toutEffacer": "Tout effacer",
+    "rappel": "Rappel mensuel"
   },
   "vue": {
     "navigation": "Navigation",
@@ -235,7 +236,10 @@
     "navigateurIntrouvable": "Le navigateur n'a pas pu être ouvert automatiquement",
     "nonApprouvable": "Seul un élément à vérifier peut être reconnu",
     "formatPlusRecent": "Ces données ont été enregistrées par une version plus récente de Diwall",
-    "donneesIndisponibles": "Le dossier de données de Diwall est introuvable"
+    "donneesIndisponibles": "Le dossier de données de Diwall est introuvable",
+    "rappelIndisponible": "Le rappel mensuel n'est disponible que sous Windows",
+    "planificateur": "Le Planificateur de tâches de Windows a refusé l'opération",
+    "emplacementTemporaire": "Diwall est lancé depuis un dossier temporaire (archive ouverte). Copiez Diwall.exe dans un dossier durable, par exemple Documents, puis réessayez"
   },
   "elevation": {
     "lien": "Tester l'accès administrateur",
@@ -674,5 +678,27 @@
     "confirmer": "Tout effacer",
     "annuler": "Annuler",
     "enCours": "Effacement en cours"
+  },
+  "rappel": {
+    "titre": "Rappel mensuel",
+    "texte": "Diwall créera une tâche planifiée Windows à votre nom qui le relancera une fois par mois, pour vérifier ce qui a changé sur ce PC",
+    "sansAdmin": "Sans droits administrateur : la tâche s'exécute avec votre compte, comme si vous lanciez Diwall vous-même",
+    "deplacement": "Si vous déplacez Diwall.exe, la tâche est mise à jour au lancement suivant",
+    "desactivation": "Vous pouvez le désactiver ici à tout moment ; « Tout effacer » supprime aussi la tâche",
+    "etatActif": "Rappel activé",
+    "etatInactif": "Rappel désactivé",
+    "indisponible": "Rappel indisponible sur ce système",
+    "activer": "Activer le rappel",
+    "desactiver": "Désactiver le rappel",
+    "fermer": "Fermer",
+    "bandeau": {
+      "mensuel": "Analyse mensuelle : voici ce qui a changé depuis votre dernière analyse"
+    },
+    "avis": {
+      "recreee": "La tâche de rappel mensuel avait été supprimée : elle a été recréée",
+      "deplacee": "Diwall a été déplacé : le rappel mensuel lance désormais cet emplacement",
+      "emplacementTemporaire": "Diwall est lancé depuis un dossier temporaire : le rappel mensuel vise toujours l'ancien emplacement. Copiez Diwall.exe dans un dossier durable et relancez-le",
+      "echec": "Le rappel mensuel n'a pas pu être vérifié. Ouvrez « Rappel mensuel » dans le menu pour le réactiver"
+    }
   }
 }
