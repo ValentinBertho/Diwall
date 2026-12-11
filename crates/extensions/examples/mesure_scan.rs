@@ -95,7 +95,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut elements = 0;
     for _ in 0..5 {
         let debut = Instant::now();
-        let sortie = ModuleExtensions.analyser(&ctx).map_err(|e| e.to_string())?;
+        let sortie = ModuleExtensions::default()
+            .analyser(&ctx)
+            .map_err(|e| e.to_string())?;
         durees.push(debut.elapsed().as_secs_f64() * 1000.0);
         elements = sortie.elements.len();
     }

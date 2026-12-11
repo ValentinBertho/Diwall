@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use extensions::ModuleExtensions;
+use extensions::verdict::Reputation;
 use noyau::{
     Annulation, Contexte, Element, Environnement, Genre, Module, RegistreMemoire, Ruche,
     SortieModule, Statut, Valeur, Verdict,
@@ -125,7 +126,7 @@ impl Poste {
 
 fn analyser(env: Environnement, annulation: Annulation) -> SortieModule {
     let ctx = Contexte { env, annulation };
-    ModuleExtensions
+    ModuleExtensions::default()
         .analyser(&ctx)
         .unwrap_or_else(|e| panic!("le module ne doit pas échouer : {e}"))
 }
@@ -571,6 +572,66 @@ fn vig13_verdict_selon_source_et_permissions() {
     }
 }
 
+/// Réputation en mémoire (VIG-13 critère 1, VIG-60) : identifiants de
+/// fixtures, aucune vraie extension.
+#[derive(Debug)]
+struct ReputationTest;
+
+impl extensions::SourceReputation for ReputationTest {
+    fn extension(&self, famille: extensions::Famille, id: &str) -> Option<Reputation> {
+        match (famille, id) {
+            (extensions::Famille::Chromium, i) if i == A => Some(Reputation::Malveillante {
+                source: "signalement TEST".into(),
+            }),
+            (extensions::Famille::Firefox, "bloqueur@exemple.org") => Some(Reputation::Risquee {
+                source: "liste TEST".into(),
+            }),
+            // Même identifiant, autre famille : pas de confusion.
+            (extensions::Famille::Firefox, i) if i == A => Some(Reputation::Malveillante {
+                source: "mauvaise famille".into(),
+            }),
+            _ => None,
+        }
+    }
+}
+
+#[test]
+fn vig13_reputation_de_la_base() {
+    let poste = Poste::nouveau();
+    let ctx = Contexte {
+        env: poste.env(registre()),
+        annulation: Annulation::new(),
+    };
+    let sortie = ModuleExtensions::avec_reputation(Arc::new(ReputationTest))
+        .analyser(&ctx)
+        .unwrap_or_else(|e| panic!("{e}"));
+    let r = Resultat::depuis(sortie);
+    // Signalée malveillante : « À retirer » avec la source, même installée
+    // depuis la boutique, dans tous les profils où elle figure.
+    let a = r.ext("chrome", "Default", A);
+    assert_eq!(
+        verdict_et_motifs(a),
+        (Verdict::ARetirer, vec!["extSignalee"])
+    );
+    assert_eq!(a.motifs[0].source.as_deref(), Some("signalement TEST"));
+    // Risquée : « À vérifier » avec la source.
+    let ff = r.ff("bloqueur@exemple.org");
+    assert_eq!(
+        verdict_et_motifs(ff),
+        (Verdict::AVerifier, vec!["extRisquee"])
+    );
+    assert_eq!(ff.motifs[0].source.as_deref(), Some("liste TEST"));
+    // Les autres verdicts ne changent pas.
+    assert_eq!(
+        verdict_et_motifs(r.ext("chrome", "Default", C)),
+        (Verdict::AVerifier, vec!["extHorsStorePermissionSensible"])
+    );
+    assert_eq!(
+        verdict_et_motifs(r.ext("chrome", "Default", E)),
+        (Verdict::Ok, vec![])
+    );
+}
+
 impl Resultat {
     fn ff(&self, id: &str) -> &Element {
         self.el(&format!("ext.firefox:firefox/{PROFIL_FF}/{id}"))
@@ -881,7 +942,7 @@ fn annulation_avant_les_profils() {
 #[test]
 fn via_l_orchestrateur_statut_partiel_et_resultat_deterministe() {
     let poste = Poste::nouveau();
-    let modules: Vec<Box<dyn Module>> = vec![Box::new(ModuleExtensions)];
+    let modules: Vec<Box<dyn Module>> = vec![Box::new(ModuleExtensions::default())];
     let ctx = Contexte {
         env: poste.env(registre()),
         annulation: Annulation::new(),

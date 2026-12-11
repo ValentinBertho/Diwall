@@ -3,8 +3,10 @@
 //! Fonction pure sur ce que l'inventaire a lu : source, permissions et hôtes.
 //! Règles (détail et justification dans `docs/questions-ouvertes.md`) :
 //!
-//! - signalée par la base de réputation → `À retirer` (VIG-60 : la base
-//!   n'existe pas encore, l'appelant passe `None`) ;
+//! - signalée comme malveillante par la base de réputation (VIG-60) →
+//!   `À retirer`, avec la source du signalement ;
+//! - signalée comme risquée → au moins `À vérifier`, avec la source, en plus
+//!   des motifs des règles ci-dessous ;
 //! - installée hors de la boutique (mode développeur, logiciel tiers, source
 //!   inconnue, non signée sous Firefox) **et** accès étendu (tous les sites
 //!   ou permission sensible) → `À vérifier` ;
@@ -36,6 +38,7 @@ pub mod code {
     pub const HORS_STORE_PERMISSIONS_INCONNUES: &str = "extHorsStorePermissionsInconnues";
     pub const STRATEGIE_ACCES_TOUS_SITES: &str = "extStrategieTousSites";
     pub const SIGNALEE: &str = "extSignalee";
+    pub const RISQUEE: &str = "extRisquee";
 }
 
 /// Permissions d'API qui donnent, seules, un pouvoir étendu sur le
@@ -52,11 +55,14 @@ pub mod code {
 /// très répandues dans des extensions saines et ne disent rien seules.
 pub const PERMISSIONS_SENSIBLES: &[&str] = &["debugger", "nativeMessaging", "proxy", "management"];
 
-/// Réputation d'une extension, fournie un jour par la base (VIG-60).
+/// Réputation d'une extension, fournie par la base (VIG-60).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Reputation {
     /// Signalée comme malveillante ; `source` = origine du signalement.
     Malveillante { source: String },
+    /// Comportement douteux signalé (publicité injectée, collecte
+    /// excessive…) ; `source` = origine du signalement.
+    Risquee { source: String },
     /// Connue mais sans signalement : n'influence pas le verdict.
     Connue,
 }
@@ -153,7 +159,7 @@ pub fn decider(e: Entree<'_>) -> Decision {
         );
     }
 
-    match e.source {
+    let regles = match e.source {
         Source::ModeDeveloppeur | Source::Externe | Source::Inconnue => {
             let mut motifs = Vec::new();
             if tous_sites == Some(true) {
@@ -176,6 +182,17 @@ pub fn decider(e: Entree<'_>) -> Decision {
             vec![motif(code::STRATEGIE_ACCES_TOUS_SITES)],
         ),
         Source::Strategie | Source::Store => decision(Verdict::Ok, Vec::new()),
+    };
+    match e.reputation {
+        Some(Reputation::Risquee { source }) => {
+            let mut motifs = vec![Motif {
+                code: code::RISQUEE.to_owned(),
+                source: Some(source.clone()),
+            }];
+            motifs.extend(regles.motifs);
+            decision(Verdict::AVerifier, motifs)
+        }
+        _ => regles,
     }
 }
 
@@ -290,5 +307,34 @@ mod tests {
             reputation: Some(&Reputation::Connue),
         });
         assert_eq!(connue.verdict, Verdict::Ok);
+    }
+
+    #[test]
+    fn reputation_risquee_au_moins_a_verifier() {
+        let r = Reputation::Risquee {
+            source: "liste-y".into(),
+        };
+        let store = decider(Entree {
+            source: Source::Store,
+            permissions: None,
+            hotes_declares: None,
+            hotes_accordes: None,
+            reputation: Some(&r),
+        });
+        assert_eq!(store.verdict, Verdict::AVerifier);
+        assert_eq!(store.motifs.len(), 1);
+        assert_eq!(store.motifs[0].code, code::RISQUEE);
+        assert_eq!(store.motifs[0].source.as_deref(), Some("liste-y"));
+        // Les motifs des règles de permissions s'ajoutent.
+        let hotes = ens(&["<all_urls>"]);
+        let dev = decider(Entree {
+            source: Source::ModeDeveloppeur,
+            permissions: None,
+            hotes_declares: Some(&hotes),
+            hotes_accordes: None,
+            reputation: Some(&r),
+        });
+        let codes: Vec<&str> = dev.motifs.iter().map(|m| m.code.as_str()).collect();
+        assert_eq!(codes, [code::RISQUEE, code::HORS_STORE_ACCES_TOUS_SITES]);
     }
 }

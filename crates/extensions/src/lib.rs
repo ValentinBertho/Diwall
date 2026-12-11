@@ -29,4 +29,5 @@ pub mod navigateurs;
 pub mod source;
 pub mod verdict;
 
-pub use module::{ID_MODULE, ModuleExtensions};
+pub use module::{ID_MODULE, ModuleExtensions, SourceReputation};
+pub use navigateurs::Famille;

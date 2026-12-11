@@ -460,6 +460,11 @@
     "extSignalee": {
       "texte": "Cette extension est signalée comme dangereuse",
       "etape1": "Retirez-la depuis la page des extensions du navigateur"
+    },
+    "extRisquee": {
+      "texte": "Cette extension est signalée comme risquée (publicité, collecte de données ou comportement douteux)",
+      "etape1": "Si vous ne l'utilisez pas vraiment, retirez-la depuis la page des extensions du navigateur",
+      "etape2": "Si vous y tenez, vérifiez ses avis récents et ce qu'elle peut faire"
     }
   },
   "ecart": {

@@ -460,6 +460,11 @@
     "extSignalee": {
       "texte": "This extension is reported as dangerous",
       "etape1": "Remove it from the browser's extensions page"
+    },
+    "extRisquee": {
+      "texte": "This extension is reported as risky (advertising, data collection or questionable behaviour)",
+      "etape1": "If you do not really use it, remove it from the browser's extensions page",
+      "etape2": "If you want to keep it, check its recent reviews and what it can do"
     }
   },
   "ecart": {
