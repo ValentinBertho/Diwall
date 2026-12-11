@@ -1,6 +1,7 @@
 // Captures de la maquette : sert `dist/` (npm run build) avec `vite
 // preview`, injecte le faux pont Tauri et photographie chaque écran en
-// clair et en sombre. Usage : node scripts/maquette/capture.mjs <dossier> [echelle]
+// clair et en sombre. Usage : node scripts/maquette/capture.mjs <dossier> [echelle] [filtre]
+// `filtre` : ne prendre que les plans dont le nom commence par ce texte.
 //
 // Segoe UI et Cascadia Mono n'existent pas hors de Windows : pour que les
 // captures prises sous Linux restent proches du rendu réel, la page reçoit
@@ -18,6 +19,7 @@ const ici = dirname(fileURLToPath(import.meta.url));
 const racine = resolve(ici, "../..");
 const sortie = resolve(process.argv[2] ?? join(racine, "docs/captures/refonte"));
 const echelle = Number(process.argv[3] ?? 2);
+const filtre = process.argv[4] ?? "";
 mkdirSync(sortie, { recursive: true });
 
 // Port peu courant + --strictPort : on ne photographie jamais par erreur
@@ -54,6 +56,24 @@ const PLANS = [
   { nom: "demarrage", scenario: "resultat", apres: async (p) => { await nav("Démarrage")(p); await premiereLigne(p); } },
   { nom: "systeme", scenario: "resultat", apres: async (p) => { await nav("Système")(p); await premiereLigne(p); } },
   { nom: "changements", scenario: "resultat", apres: nav("Changements") },
+  { nom: "acces-distance", scenario: "resultat", apres: async (p) => { await nav("Accès à distance")(p); await premiereLigne(p); } },
+  { nom: "acces-distance-guide", scenario: "resultat", apres: async (p) => {
+    await nav("Accès à distance")(p);
+    await p.locator(".donnee", { hasText: "TeamViewer" }).first().click();
+    await p.getByRole("button", { name: "Je ne le reconnais pas" }).click();
+    await p.locator("#guide-arnaque").scrollIntoViewIfNeeded();
+  } },
+  { nom: "acces-distance-approuve", scenario: "resultat", apres: async (p) => {
+    await nav("Accès à distance")(p);
+    await premiereLigne(p);
+    await p.getByRole("button", { name: "Je l'utilise" }).click();
+    await p.waitForSelector(".approuve");
+  } },
+  { nom: "tout-effacer", scenario: "resultat", apres: async (p) => {
+    await p.getByRole("button", { name: "Plus d'options" }).click();
+    await p.getByRole("menuitem", { name: /Tout effacer/ }).click();
+    await p.waitForSelector("dialog[open]");
+  } },
   { nom: "aucun-probleme", scenario: "rien" },
   { nom: "premiere-analyse", scenario: "premiere" },
 ];
@@ -63,7 +83,7 @@ let erreurs = 0;
 try {
   for (const theme of ["light", "dark"]) {
     for (const [taille, vue] of Object.entries(TAILLES)) {
-      for (const plan of PLANS) {
+      for (const plan of PLANS.filter((x) => x.nom.startsWith(filtre))) {
         const page = await navigateur.newPage({ viewport: vue, deviceScaleFactor: echelle, colorScheme: theme, reducedMotion: "reduce" });
         page.on("pageerror", (e) => { erreurs++; console.error(`[${plan.nom}] ${e.message}`); });
         page.on("console", (m) => m.type() === "error" && console.error(`[${plan.nom}] ${m.text()}`));
