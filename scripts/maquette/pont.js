@@ -262,6 +262,21 @@
           etat.historique = { nombreAnalyses: 0, derniereUnixMs: null };
           return null;
         case "ouvrir_lien": return null;
+        case "apercu_contestation": {
+          const el = rapport.modules.flatMap((m) => m.elements).find((e) => e.cle === args.cle);
+          const id = el?.attributs.id?.valeur ?? "";
+          return {
+            champs: [
+              { champ: "genre", valeur: el?.genre ?? "" },
+              { champ: "identifiant", valeur: id },
+              { champ: "motifs", valeur: (el?.motifs ?? []).map((m) => m.code).join(", ") },
+              { champ: "revision", valeur: "1" },
+              { champ: "version", valeur: "0.1.0" },
+            ],
+            url: "https://github.com/ValentinBertho/Diwall/issues/new?template=contestation.yml",
+          };
+        }
+        case "ouvrir_contestation": return null;
         case "definir_rappel":
           etat.rappel = { ...etat.rappel, actif: args.actif, avis: null };
           return structuredClone(etat.rappel);

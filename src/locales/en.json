@@ -239,7 +239,8 @@
     "donneesIndisponibles": "Diwall's data folder cannot be found",
     "rappelIndisponible": "The monthly reminder is only available on Windows",
     "planificateur": "Windows Task Scheduler refused the operation",
-    "emplacementTemporaire": "Diwall is running from a temporary folder (opened archive). Copy Diwall.exe to a permanent folder, such as Documents, then try again"
+    "emplacementTemporaire": "Diwall is running from a temporary folder (opened archive). Copy Diwall.exe to a permanent folder, such as Documents, then try again",
+    "nonContestable": "This finding cannot be disputed from Diwall"
   },
   "elevation": {
     "lien": "Test administrator access",
@@ -700,5 +701,21 @@
       "emplacementTemporaire": "Diwall is running from a temporary folder: the monthly reminder still points to the previous location. Copy Diwall.exe to a permanent folder and start it again",
       "echec": "The monthly reminder could not be checked. Open “Monthly reminder” in the menu to turn it on again"
     }
+  },
+  "contestation": {
+    "lien": "Report a mistake",
+    "titre": "Report a mistake",
+    "texte": "Here is what will be sent to the Diwall maintainers to review this finding:",
+    "champ": {
+      "genre": "Item type",
+      "identifiant": "Public identifier",
+      "motifs": "Reasons",
+      "revision": "Database revision",
+      "version": "Diwall version"
+    },
+    "rienDautre": "Nothing else: no name, no path, no profile name, no list of your other extensions",
+    "github": "Your browser will open a pre-filled GitHub form. Nothing is sent until you submit it yourself; a GitHub account is required",
+    "ouvrir": "Open the form",
+    "annuler": "Cancel"
   }
 }

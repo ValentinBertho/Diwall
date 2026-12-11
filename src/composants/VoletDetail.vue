@@ -2,11 +2,14 @@
 // Volet de détail (maître/détail) : raison du statut et étapes,
 // autorisations en clair, propriétés copiables, changements depuis la
 // dernière analyse, et « Je reconnais cet élément » (VIG-53) avec, pour un
-// outil d'accès à distance, le guide « arnaque au faux support » (VIG-31).
+// outil d'accès à distance, le guide « arnaque au faux support » (VIG-31),
+// et « Signaler une erreur » sur un verdict issu d'une règle ou de la base
+// (VIG-63).
 // Non modal : Échap le ferme, le parent rend le focus.
 import { computed, inject, ref } from "vue";
 import { commands, type Ecart, type Element } from "../bindings";
 import { CLE_APPROUVES } from "../lib/approbations";
+import { contestable } from "../lib/contestation";
 import { changementsDe, texteDiff } from "../lib/ecart";
 import { attributsOrdonnes, libelleAttribut, motifsAffiches, texteValeur } from "../lib/elements";
 import { t } from "../lib/i18n";
@@ -14,6 +17,7 @@ import { phrasesCapacites } from "../lib/permissions";
 import { localisation } from "../lib/rapport";
 import Icone from "./icones/Icone.vue";
 import BlocRetrait from "./BlocRetrait.vue";
+import DialogueContestation from "./DialogueContestation.vue";
 import StatutVerdict from "./StatutVerdict.vue";
 
 const props = defineProps<{ element: Element; elements: Element[]; ecart: Ecart | null; occupe?: boolean }>();
@@ -25,6 +29,8 @@ const accesDistance = computed(() => props.element.genre === "outilAccesDistance
 /** Seul un élément « À vérifier » se reconnaît (un approuvé est affiché `ok`). */
 const reconnaissable = computed(() => props.element.verdict === "aVerifier");
 const guide = ref(false);
+const contestation = ref(false);
+const peutContester = computed(() => contestable(props.element));
 const ETAPES_GUIDE = [1, 2, 3, 4, 5, 6];
 
 async function ouvrirCybermalveillance() {
@@ -80,7 +86,11 @@ async function copier(nom: string, texte: string) {
             <li v-for="(etape, n) in m.etapes" :key="n">{{ etape }}</li>
           </ol>
         </div>
+        <button v-if="peutContester" type="button" class="discret signaler petit" @click="contestation = true">
+          <Icone nom="externe" />{{ t("contestation.lien") }}…
+        </button>
       </section>
+      <DialogueContestation v-if="contestation" :cle="element.cle" @fermer="contestation = false" />
 
       <section v-if="approuve" class="bloc approuve" role="status">
         <p><Icone nom="ok" />{{ t("approbation.approuve") }}</p>
@@ -229,4 +239,5 @@ dd.mono { font-size: 12px; }
 .valeur { flex: 1; min-width: 0; overflow-wrap: anywhere; user-select: text; }
 .copier { min-height: 20px; height: 20px; width: 24px; padding: 0; justify-content: center; color: var(--texte-2); opacity: 0; }
 .propriete:hover .copier, .copier:focus-visible { opacity: 1; }
+.signaler { margin-top: 4px; gap: 6px; }
 </style>

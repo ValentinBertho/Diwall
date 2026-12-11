@@ -239,7 +239,8 @@
     "donneesIndisponibles": "Le dossier de données de Diwall est introuvable",
     "rappelIndisponible": "Le rappel mensuel n'est disponible que sous Windows",
     "planificateur": "Le Planificateur de tâches de Windows a refusé l'opération",
-    "emplacementTemporaire": "Diwall est lancé depuis un dossier temporaire (archive ouverte). Copiez Diwall.exe dans un dossier durable, par exemple Documents, puis réessayez"
+    "emplacementTemporaire": "Diwall est lancé depuis un dossier temporaire (archive ouverte). Copiez Diwall.exe dans un dossier durable, par exemple Documents, puis réessayez",
+    "nonContestable": "Ce signalement ne peut pas être contesté depuis Diwall"
   },
   "elevation": {
     "lien": "Tester l'accès administrateur",
@@ -700,5 +701,21 @@
       "emplacementTemporaire": "Diwall est lancé depuis un dossier temporaire : le rappel mensuel vise toujours l'ancien emplacement. Copiez Diwall.exe dans un dossier durable et relancez-le",
       "echec": "Le rappel mensuel n'a pas pu être vérifié. Ouvrez « Rappel mensuel » dans le menu pour le réactiver"
     }
+  },
+  "contestation": {
+    "lien": "Signaler une erreur",
+    "titre": "Signaler une erreur",
+    "texte": "Voici ce qui sera transmis aux mainteneurs de Diwall pour réexaminer ce signalement :",
+    "champ": {
+      "genre": "Type d'élément",
+      "identifiant": "Identifiant public",
+      "motifs": "Motifs",
+      "revision": "Révision de la base",
+      "version": "Version de Diwall"
+    },
+    "rienDautre": "Rien d'autre : ni nom, ni chemin, ni nom de profil, ni liste de vos autres extensions",
+    "github": "Votre navigateur ouvrira un formulaire GitHub pré-rempli. Rien n'est envoyé tant que vous ne le validez pas vous-même ; un compte GitHub est nécessaire",
+    "ouvrir": "Ouvrir le formulaire",
+    "annuler": "Annuler"
   }
 }

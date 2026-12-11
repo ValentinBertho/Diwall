@@ -80,6 +80,12 @@ const PLANS = [
     await p.waitForSelector("dialog[open]");
   } },
   { nom: "rappel-mensuel", scenario: "mensuel" },
+  { nom: "contestation", scenario: "resultat", apres: async (p) => {
+    await nav("Extensions")(p);
+    await p.locator(".donnee", { hasText: "Coupons Malins" }).first().click();
+    await p.getByRole("button", { name: /Signaler une erreur/ }).click();
+    await p.waitForSelector("dialog[open] dd");
+  } },
   { nom: "aucun-probleme", scenario: "rien" },
   { nom: "premiere-analyse", scenario: "premiere" },
 ];
