@@ -5,9 +5,12 @@
 //! l'historique ne fait jamais échouer l'analyse : le rapport est rendu,
 //! accompagné d'un suivi `Indisponible`.
 
+use extensions::retrait::{self, VerificationRetraits};
 use historique::{Avis, Comparaison, Ecart, Historique};
 use noyau::{Rapport, Statut};
 use serde::Serialize;
+
+use crate::travail::Travail;
 
 #[derive(Debug, Clone, PartialEq, Serialize, specta::Type)]
 #[serde(tag = "type", rename_all = "camelCase")]
@@ -32,6 +35,27 @@ pub struct ResultatAnalyse {
     pub rapport: Rapport,
     pub suivi: Suivi,
     pub avis: Vec<Avis>,
+    /// Retraits d'extension demandés (VIG-14), vérifiés sur ce rapport.
+    pub retraits: VerificationRetraits,
+}
+
+/// Vérifie les retraits demandés sur ce rapport et ne garde que ceux qui
+/// restent à confirmer (extension toujours là, ou lecture incomplète).
+pub fn verifier_retraits(travail: Option<&Travail>, rapport: &Rapport) -> VerificationRetraits {
+    let Some(t) = travail else {
+        return VerificationRetraits::default();
+    };
+    let demandes = t.retraits();
+    if demandes.is_empty() {
+        return VerificationRetraits::default();
+    }
+    let v = retrait::verifier(&demandes, rapport);
+    if !v.retirees.is_empty()
+        && let Err(e) = t.definir_retraits(v.a_garder())
+    {
+        tracing::warn!(erreur = %e, "retraits non enregistrés");
+    }
+    v
 }
 
 pub fn suivre(historique: Option<&Historique>, rapport: Rapport) -> ResultatAnalyse {
@@ -67,6 +91,7 @@ pub fn suivre(historique: Option<&Historique>, rapport: Rapport) -> ResultatAnal
         rapport,
         suivi,
         avis,
+        retraits: VerificationRetraits::default(),
     }
 }
 

@@ -9,7 +9,9 @@ use tauri_specta::Event;
 use crate::erreur::{CodeErreur, ErreurCommande};
 use crate::etat::Etat;
 use crate::evenements::ProgressionAnalyse;
-use crate::suivi::{ResultatAnalyse, suivre};
+use crate::suivi::{ResultatAnalyse, suivre, verifier_retraits};
+use crate::travail::Preferences;
+use extensions::retrait::RetraitDemande;
 
 #[derive(Debug, Clone, Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
@@ -23,6 +25,9 @@ pub struct EtatApp {
     /// Historique sur disque ; `None` s'il est indisponible.
     pub historique: Option<Resume>,
     pub est_eleve: bool,
+    pub preferences: Preferences,
+    /// Retraits d'extension demandés, pas encore confirmés (VIG-14).
+    pub retraits_demandes: Vec<RetraitDemande>,
 }
 
 #[tauri::command]
@@ -46,6 +51,16 @@ pub fn etat(app: AppHandle, etat: State<'_, Etat>) -> EtatApp {
             }
         }),
         est_eleve: systeme::elevation::est_eleve(),
+        preferences: etat
+            .travail
+            .as_ref()
+            .map(|t| t.preferences())
+            .unwrap_or_default(),
+        retraits_demandes: etat
+            .travail
+            .as_ref()
+            .map(|t| t.retraits())
+            .unwrap_or_default(),
     }
 }
 
@@ -75,6 +90,7 @@ pub async fn analyser(
 
     let app_fil = app.clone();
     let historique = etat.historique.clone();
+    let travail = etat.travail.clone();
     let resultat = tauri::async_runtime::spawn_blocking(move || {
         let ctx = Contexte {
             env: systeme::environnement_systeme(),
@@ -96,8 +112,12 @@ pub async fn analyser(
                 tracing::warn!(erreur = %e, "événement d'avancement non émis");
             }
         });
-        // Seule écriture : dans notre propre dossier de données.
-        suivre(historique.as_ref(), rapport)
+        // Seules écritures : dans notre propre dossier de données.
+        let retraits = verifier_retraits(travail.as_ref(), &rapport);
+        ResultatAnalyse {
+            retraits,
+            ..suivre(historique.as_ref(), rapport)
+        }
     })
     .await;
 
