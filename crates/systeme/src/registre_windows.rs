@@ -54,6 +54,21 @@ impl Registre for RegistreWindows {
         })
     }
 
+    fn valeur_binaire(
+        &self,
+        ruche: Ruche,
+        chemin: &str,
+        nom: &str,
+    ) -> Result<Option<Vec<u8>>, ErreurRegistre> {
+        let Some(cle) = ouvrir(ruche, chemin)? else {
+            return Ok(None);
+        };
+        let Ok(brute) = cle.get_raw_value(nom) else {
+            return Ok(None);
+        };
+        Ok(matches!(brute.vtype, RegType::REG_BINARY).then(|| brute.bytes.to_vec()))
+    }
+
     fn valeurs_texte(
         &self,
         ruche: Ruche,
