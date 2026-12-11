@@ -8,6 +8,7 @@ members = [
   "crates/extensions",
   "crates/version_windows",
   "crates/demarrage",
+  "crates/reputation",
   "src-tauri",
 ]
 
@@ -25,6 +26,9 @@ version_windows = { path = "crates/version_windows" }
 store = { path = "crates/store" }
 historique = { path = "crates/historique" }
 demarrage = { path = "crates/demarrage" }
+reputation = { path = "crates/reputation" }
+# Vérification Ed25519 sans aucune dépendance (voir crates/reputation).
+ed25519-compact = { version = "2.6", default-features = false, features = ["opt_size"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
