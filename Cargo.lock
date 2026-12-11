@@ -738,6 +738,7 @@ dependencies = [
  "historique",
  "log",
  "noyau",
+ "reputation",
  "serde",
  "serde_json",
  "specta",

@@ -9,6 +9,8 @@ use historique::{Avis, Comparaison, Ecart, Historique};
 use noyau::{Rapport, Statut};
 use serde::Serialize;
 
+use crate::reputation::InfoBase;
+
 #[derive(Debug, Clone, PartialEq, Serialize, specta::Type)]
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum Suivi {
@@ -32,9 +34,15 @@ pub struct ResultatAnalyse {
     pub rapport: Rapport,
     pub suivi: Suivi,
     pub avis: Vec<Avis>,
+    /// Base de réputation utilisée (révision, date, origine).
+    pub reputation: InfoBase,
 }
 
-pub fn suivre(historique: Option<&Historique>, rapport: Rapport) -> ResultatAnalyse {
+pub fn suivre(
+    historique: Option<&Historique>,
+    rapport: Rapport,
+    reputation: InfoBase,
+) -> ResultatAnalyse {
     let annulee = rapport.modules.iter().any(|m| m.statut == Statut::Annule);
     let (suivi, avis) = match historique {
         _ if annulee => (Suivi::NonEnregistree, Vec::new()),
@@ -67,6 +75,7 @@ pub fn suivre(historique: Option<&Historique>, rapport: Rapport) -> ResultatAnal
         rapport,
         suivi,
         avis,
+        reputation,
     }
 }
 
@@ -76,6 +85,15 @@ mod tests {
     use super::*;
     use historique::Reglages;
     use noyau::{ResultatModule, VERSION_FORMAT};
+
+    fn info() -> InfoBase {
+        InfoBase {
+            revision: 1,
+            publie_le: "2026-12-11".into(),
+            origine: "embarquee".into(),
+            avertissements: Vec::new(),
+        }
+    }
 
     fn rapport(t: f64, statut: Statut) -> Rapport {
         Rapport {
@@ -96,18 +114,18 @@ mod tests {
     fn premiere_puis_ecart_puis_annulee() {
         let tmp = tempfile::tempdir().unwrap();
         let h = Historique::new(tmp.path(), Reglages::default());
-        let r = suivre(Some(&h), rapport(1.0, Statut::Complet));
+        let r = suivre(Some(&h), rapport(1.0, Statut::Complet), info());
         assert_eq!(r.suivi, Suivi::PremiereAnalyse);
-        let r = suivre(Some(&h), rapport(2.0, Statut::Complet));
+        let r = suivre(Some(&h), rapport(2.0, Statut::Complet), info());
         assert!(matches!(r.suivi, Suivi::Ecart { ref ecart } if ecart.est_vide()));
-        let r = suivre(Some(&h), rapport(3.0, Statut::Annule));
+        let r = suivre(Some(&h), rapport(3.0, Statut::Annule), info());
         assert_eq!(r.suivi, Suivi::NonEnregistree);
         assert_eq!(h.resume().unwrap().nombre_analyses, 2);
     }
 
     #[test]
     fn sans_dossier_de_donnees() {
-        let r = suivre(None, rapport(1.0, Statut::Complet));
+        let r = suivre(None, rapport(1.0, Statut::Complet), info());
         assert!(matches!(r.suivi, Suivi::Indisponible { .. }));
         assert_eq!(r.rapport.debut_unix_ms, 1.0);
     }
@@ -119,7 +137,7 @@ mod tests {
         let fichier = tmp.path().join("pas-un-dossier");
         std::fs::write(&fichier, b"x").unwrap();
         let h = Historique::new(&fichier, Reglages::default());
-        let r = suivre(Some(&h), rapport(1.0, Statut::Complet));
+        let r = suivre(Some(&h), rapport(1.0, Statut::Complet), info());
         assert!(matches!(r.suivi, Suivi::Indisponible { .. }));
     }
 }

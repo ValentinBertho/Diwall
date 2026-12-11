@@ -183,7 +183,8 @@
   };
 
   const suivi = scenario === "premiere" ? { type: "premiereAnalyse" } : { type: "ecart", ecart };
-  const dernierResultat = { rapport, suivi, avis: [] };
+  const reputation = { revision: 1, publieLe: "2026-12-11", origine: "embarquee", avertissements: [] };
+  const dernierResultat = { rapport, suivi, avis: [], reputation };
   const etat = {
     version: "0.1.0",
     modules: ["versionWindows", "extensions", "demarrage"],

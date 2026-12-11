@@ -156,6 +156,23 @@ export type Genre = "navigateur" | "profilNavigateur" | "extensionChromium" | "e
  * Tâche planifiée non Microsoft.
  */
 "tachePlanifiee"
+/**
+ * Base utilisée pour une analyse, telle qu'affichée dans « Détails de
+ * l'analyse ».
+ */
+export type InfoBase = { 
+/**
+ * 0 si aucune base n'est utilisable.
+ */
+revision: number; 
+/**
+ * Date de publication (AAAA-MM-JJ), vide si aucune base.
+ */
+publieLe: string; 
+/**
+ * `embarquee`, `locale` ou `aucune`.
+ */
+origine: string; avertissements: Avertissement[] }
 export type ModuleNonCompare = { module: string; raison: RaisonNonCompare }
 /**
  * Raison d'un verdict : un code stable (traduit par l'interface) et sa source.
@@ -197,7 +214,11 @@ export type Rapport = { versionFormat: number;
  * représentable tel quel côté TypeScript).
  */
 debutUnixMs: number; dureeMs: number; modules: ResultatModule[] }
-export type ResultatAnalyse = { rapport: Rapport; suivi: Suivi; avis: Avis[] }
+export type ResultatAnalyse = { rapport: Rapport; suivi: Suivi; avis: Avis[]; 
+/**
+ * Base de réputation utilisée (révision, date, origine).
+ */
+reputation: InfoBase }
 export type ResultatElevation = 
 /**
  * Le processus élevé a confirmé avoir les droits administrateur.

@@ -109,7 +109,7 @@ const ICONES: Record<string, NomIcone> = { extensions: "extension", demarrage: "
     </section>
 
     <section class="bloc">
-      <JournalAnalyse :modules="resultat.rapport.modules" />
+      <JournalAnalyse :modules="resultat.rapport.modules" :reputation="resultat.reputation" />
     </section>
   </div>
 </template>

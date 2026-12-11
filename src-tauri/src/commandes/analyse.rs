@@ -75,12 +75,15 @@ pub async fn analyser(
 
     let app_fil = app.clone();
     let historique = etat.historique.clone();
+    let dossier_donnees = etat.dossier_donnees.clone();
     let resultat = tauri::async_runtime::spawn_blocking(move || {
         let ctx = Contexte {
             env: systeme::environnement_systeme(),
             annulation,
         };
-        let modules = crate::modules();
+        let base =
+            crate::reputation::charger(dossier_donnees.as_deref(), &|p| ctx.env.chemin_affiche(p));
+        let modules = crate::reputation::modules_avec(&base.base);
         let rapport = noyau::analyser(&modules, &ctx, &|p| {
             let evenement = match p {
                 Progression::Debut { module } => ProgressionAnalyse {
@@ -97,7 +100,11 @@ pub async fn analyser(
             }
         });
         // Seule écriture : dans notre propre dossier de données.
-        suivre(historique.as_ref(), rapport)
+        suivre(
+            historique.as_ref(),
+            rapport,
+            crate::reputation::InfoBase::depuis(&base),
+        )
     })
     .await;
 

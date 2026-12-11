@@ -72,7 +72,12 @@
       "zero": "Aucun avertissement",
       "one": "{n} avertissement",
       "other": "{n} avertissements"
-    }
+    },
+    "base": "Base de réputation",
+    "baseRevision": "Révision {n} du {date}",
+    "baseEmbarquee": "livrée avec Diwall",
+    "baseLocale": "mise à jour téléchargée",
+    "baseAucune": "aucune base utilisable"
   },
   "colonne": {
     "statut": "Statut",

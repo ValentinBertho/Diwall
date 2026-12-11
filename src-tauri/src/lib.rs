@@ -10,6 +10,7 @@ mod commandes;
 mod erreur;
 mod etat;
 mod evenements;
+mod reputation;
 mod suivi;
 
 use std::path::PathBuf;
@@ -20,11 +21,13 @@ use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 /// Nom du dossier de données sous `%LOCALAPPDATA%` (questions ouvertes n° 5).
 pub const DOSSIER_DONNEES: &str = "Diwall";
 
-/// Modules d'analyse, dans l'ordre d'affichage.
+/// Modules d'analyse, dans l'ordre d'affichage, sans base de réputation
+/// (identifiants pour `etat()`). L'analyse utilise
+/// [`reputation::modules_avec`].
 pub fn modules() -> Vec<Box<dyn Module>> {
     vec![
         Box::new(version_windows::ModuleVersionWindows::default()),
-        Box::new(extensions::ModuleExtensions),
+        Box::new(extensions::ModuleExtensions::default()),
         Box::new(demarrage::ModuleDemarrage::new(
             systeme::verificateur_systeme(),
         )),
@@ -100,7 +103,7 @@ pub fn run() {
             let historique = dossier
                 .clone()
                 .map(|d| historique::Historique::new(d, historique::Reglages::default()));
-            app.manage(etat::Etat::new(historique));
+            app.manage(etat::Etat::new(historique, dossier.clone()));
             app.handle().plugin(plugin_journal(dossier.clone()))?;
             specta.mount_events(app);
             tracing::info!(

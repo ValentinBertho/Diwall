@@ -4,6 +4,7 @@
 //! retrouve (`etat()`) ; l'historique sur disque (VIG-50) sert à comparer
 //! deux analyses, y compris d'un lancement de l'exe à l'autre.
 
+use std::path::PathBuf;
 use std::sync::Mutex;
 
 use historique::Historique;
@@ -19,11 +20,15 @@ pub struct Etat {
     /// `None` si le dossier de données est introuvable : l'analyse reste
     /// possible, sans historique.
     pub historique: Option<Historique>,
+    /// `%LOCALAPPDATA%\Diwall` : on y cherche la copie locale de la base de
+    /// réputation (`reputation\base.json`).
+    pub dossier_donnees: Option<PathBuf>,
 }
 
 impl Etat {
-    pub fn new(historique: Option<Historique>) -> Self {
+    pub fn new(historique: Option<Historique>, dossier_donnees: Option<PathBuf>) -> Self {
         Self {
+            dossier_donnees,
             analyse_en_cours: Mutex::new(None),
             dernier_resultat: Mutex::new(None),
             historique,

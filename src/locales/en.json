@@ -72,7 +72,12 @@
       "zero": "No warnings",
       "one": "{n} warning",
       "other": "{n} warnings"
-    }
+    },
+    "base": "Reputation database",
+    "baseRevision": "Revision {n} of {date}",
+    "baseEmbarquee": "shipped with Diwall",
+    "baseLocale": "downloaded update",
+    "baseAucune": "no usable database"
   },
   "colonne": {
     "statut": "Status",
