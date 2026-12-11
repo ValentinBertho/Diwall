@@ -223,7 +223,20 @@ impl Store {
     /// Noms des fichiers (pas des dossiers) d'un dossier, triés. Dossier
     /// absent : liste vide.
     pub fn lister(&self, dossier: &CheminRelatif) -> Result<Vec<String>, ErreurStore> {
-        let lecture = match fs::read_dir(self.absolu(dossier)) {
+        self.lister_dans(&self.absolu(dossier), dossier)
+    }
+
+    /// Noms des fichiers directement à la racine du dossier de données.
+    pub fn lister_racine(&self) -> Result<Vec<String>, ErreurStore> {
+        self.lister_dans(&self.racine, &CheminRelatif(PathBuf::from(".")))
+    }
+
+    fn lister_dans(
+        &self,
+        absolu: &Path,
+        dossier: &CheminRelatif,
+    ) -> Result<Vec<String>, ErreurStore> {
+        let lecture = match fs::read_dir(absolu) {
             Ok(l) => l,
             Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
             Err(e) => return Err(err_io(dossier)(e)),

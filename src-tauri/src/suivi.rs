@@ -5,8 +5,9 @@
 //! l'historique ne fait jamais échouer l'analyse : le rapport est rendu,
 //! accompagné d'un suivi `Indisponible`.
 
+use historique::approbations::{self, Approbations};
 use historique::{Avis, Comparaison, Ecart, Historique};
-use noyau::{Rapport, Statut};
+use noyau::{CleElement, Rapport, Statut};
 use serde::Serialize;
 
 #[derive(Debug, Clone, PartialEq, Serialize, specta::Type)]
@@ -32,9 +33,40 @@ pub struct ResultatAnalyse {
     pub rapport: Rapport,
     pub suivi: Suivi,
     pub avis: Vec<Avis>,
+    /// Éléments « À vérifier » que l'utilisateur a reconnus et qui n'ont pas
+    /// changé depuis (VIG-53) : ils ne comptent plus dans « À vérifier ».
+    pub approuves: Vec<CleElement>,
 }
 
-pub fn suivre(historique: Option<&Historique>, rapport: Rapport) -> ResultatAnalyse {
+impl ResultatAnalyse {
+    /// Recalcule `approuves` d'après le fichier ; ses avis s'ajoutent.
+    pub fn appliquer_approbations(&mut self, approbations: Option<&Approbations>) {
+        let Some(a) = approbations else {
+            self.approuves.clear();
+            return;
+        };
+        match a.lister() {
+            Ok((liste, avis)) => {
+                self.approuves = approbations::approuves(&self.rapport, &liste);
+                for x in avis {
+                    if !self.avis.contains(&x) {
+                        self.avis.push(x);
+                    }
+                }
+            }
+            Err(e) => {
+                tracing::warn!(erreur = %e, "approbations illisibles");
+                self.approuves.clear();
+            }
+        }
+    }
+}
+
+pub fn suivre(
+    historique: Option<&Historique>,
+    approbations: Option<&Approbations>,
+    rapport: Rapport,
+) -> ResultatAnalyse {
     let annulee = rapport.modules.iter().any(|m| m.statut == Statut::Annule);
     let (suivi, avis) = match historique {
         _ if annulee => (Suivi::NonEnregistree, Vec::new()),
@@ -63,11 +95,14 @@ pub fn suivre(historique: Option<&Historique>, rapport: Rapport) -> ResultatAnal
             }
         },
     };
-    ResultatAnalyse {
+    let mut resultat = ResultatAnalyse {
         rapport,
         suivi,
         avis,
-    }
+        approuves: Vec::new(),
+    };
+    resultat.appliquer_approbations(approbations);
+    resultat
 }
 
 #[cfg(test)]
@@ -96,18 +131,46 @@ mod tests {
     fn premiere_puis_ecart_puis_annulee() {
         let tmp = tempfile::tempdir().unwrap();
         let h = Historique::new(tmp.path(), Reglages::default());
-        let r = suivre(Some(&h), rapport(1.0, Statut::Complet));
+        let r = suivre(Some(&h), None, rapport(1.0, Statut::Complet));
         assert_eq!(r.suivi, Suivi::PremiereAnalyse);
-        let r = suivre(Some(&h), rapport(2.0, Statut::Complet));
+        let r = suivre(Some(&h), None, rapport(2.0, Statut::Complet));
         assert!(matches!(r.suivi, Suivi::Ecart { ref ecart } if ecart.est_vide()));
-        let r = suivre(Some(&h), rapport(3.0, Statut::Annule));
+        let r = suivre(Some(&h), None, rapport(3.0, Statut::Annule));
         assert_eq!(r.suivi, Suivi::NonEnregistree);
         assert_eq!(h.resume().unwrap().nombre_analyses, 2);
     }
 
     #[test]
+    fn approbation_appliquee_puis_perdue_si_l_element_change() {
+        use noyau::{Element, Genre, Verdict};
+        let tmp = tempfile::tempdir().unwrap();
+        let h = Historique::new(tmp.path(), Reglages::default());
+        let a = Approbations::new(tmp.path());
+        let avec = |t: f64, version: &str| {
+            let mut r = rapport(t, Statut::Complet);
+            let mut e = Element::nouveau(
+                CleElement::nouvelle(Genre::OutilAccesDistance, &["anydesk"]),
+                Genre::OutilAccesDistance,
+                "AnyDesk",
+            )
+            .attribut_suivi("version", version);
+            e.verdict = Verdict::AVerifier;
+            r.modules[0].elements.push(e);
+            r
+        };
+        let r1 = suivre(Some(&h), Some(&a), avec(1.0, "1"));
+        assert!(r1.approuves.is_empty());
+        let cle = r1.rapport.modules[0].elements[0].cle.clone();
+        a.approuver(&r1.rapport, &cle).unwrap();
+        let r2 = suivre(Some(&h), Some(&a), avec(2.0, "1"));
+        assert_eq!(r2.approuves, vec![cle]);
+        let r3 = suivre(Some(&h), Some(&a), avec(3.0, "2"));
+        assert!(r3.approuves.is_empty());
+    }
+
+    #[test]
     fn sans_dossier_de_donnees() {
-        let r = suivre(None, rapport(1.0, Statut::Complet));
+        let r = suivre(None, None, rapport(1.0, Statut::Complet));
         assert!(matches!(r.suivi, Suivi::Indisponible { .. }));
         assert_eq!(r.rapport.debut_unix_ms, 1.0);
     }
@@ -119,7 +182,7 @@ mod tests {
         let fichier = tmp.path().join("pas-un-dossier");
         std::fs::write(&fichier, b"x").unwrap();
         let h = Historique::new(&fichier, Reglages::default());
-        let r = suivre(Some(&h), rapport(1.0, Statut::Complet));
+        let r = suivre(Some(&h), None, rapport(1.0, Statut::Complet));
         assert!(matches!(r.suivi, Suivi::Indisponible { .. }));
     }
 }

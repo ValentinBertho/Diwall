@@ -7,6 +7,15 @@ use serde::Serialize;
 #[serde(rename_all = "camelCase")]
 pub enum CodeErreur {
     AnalyseEnCours,
+    /// Aucune analyse en mémoire, ou élément absent de la dernière.
+    ElementInconnu,
+    /// Seul un élément « À vérifier » peut être approuvé.
+    NonApprouvable,
+    /// Fichier enregistré par une version plus récente de Diwall : il n'est
+    /// pas réécrit.
+    FormatPlusRecent,
+    /// Dossier de données introuvable.
+    DonneesIndisponibles,
     Interne,
 }
 

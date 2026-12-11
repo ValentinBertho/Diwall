@@ -78,7 +78,11 @@ pub trait Registre: Send + Sync {
     /// Méthode par défaut (`Ok(None)`) pour qu'un registre qui ne sait pas
     /// énumérer reste valable ; les deux implémentations de Diwall la
     /// fournissent.
-    fn sous_cles(&self, _ruche: Ruche, _chemin: &str) -> Result<Option<Vec<String>>, ErreurRegistre> {
+    fn sous_cles(
+        &self,
+        _ruche: Ruche,
+        _chemin: &str,
+    ) -> Result<Option<Vec<String>>, ErreurRegistre> {
         Ok(None)
     }
 }
@@ -327,17 +331,35 @@ mod tests {
     #[test]
     fn sous_cles_du_registre_memoire() {
         let r = RegistreMemoire::new()
-            .avec_valeur(Ruche::Machine, r"SOFTWARE\U\AnyDesk", "DisplayName", "AnyDesk")
+            .avec_valeur(
+                Ruche::Machine,
+                r"SOFTWARE\U\AnyDesk",
+                "DisplayName",
+                "AnyDesk",
+            )
             .avec_valeur(Ruche::Machine, r"SOFTWARE\U\B\Profond", "x", "y")
             .avec_entier(Ruche::Machine, r"SOFTWARE\U\C", "Start", 2)
             .avec_cle_illisible(Ruche::Machine, r"SOFTWARE\Ferme");
         assert_eq!(
-            r.sous_cles(Ruche::Machine, r"software\u").unwrap(),
+            r.sous_cles(Ruche::Machine, r"software\u").ok().flatten(),
             Some(vec!["anydesk".into(), "b".into(), "c".into()])
         );
-        assert_eq!(r.sous_cles(Ruche::Machine, r"SOFTWARE\U\AnyDesk").unwrap(), Some(vec![]));
-        assert_eq!(r.sous_cles(Ruche::Utilisateur, r"SOFTWARE\U").unwrap(), None);
-        assert_eq!(r.sous_cles(Ruche::Machine, r"SOFTWARE\Rien").unwrap(), None);
+        assert_eq!(
+            r.sous_cles(Ruche::Machine, r"SOFTWARE\U\AnyDesk")
+                .ok()
+                .flatten(),
+            Some(vec![])
+        );
+        assert_eq!(
+            r.sous_cles(Ruche::Utilisateur, r"SOFTWARE\U")
+                .ok()
+                .flatten(),
+            None
+        );
+        assert_eq!(
+            r.sous_cles(Ruche::Machine, r"SOFTWARE\Rien").ok().flatten(),
+            None
+        );
         assert!(r.sous_cles(Ruche::Machine, r"SOFTWARE\Ferme").is_err());
     }
 

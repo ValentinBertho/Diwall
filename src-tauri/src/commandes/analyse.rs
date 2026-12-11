@@ -75,6 +75,7 @@ pub async fn analyser(
 
     let app_fil = app.clone();
     let historique = etat.historique.clone();
+    let approbations = etat.approbations.clone();
     let resultat = tauri::async_runtime::spawn_blocking(move || {
         let ctx = Contexte {
             env: systeme::environnement_systeme(),
@@ -97,7 +98,7 @@ pub async fn analyser(
             }
         });
         // Seule écriture : dans notre propre dossier de données.
-        suivre(historique.as_ref(), rapport)
+        suivre(historique.as_ref(), approbations.as_ref(), rapport)
     })
     .await;
 

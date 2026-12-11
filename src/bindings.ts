@@ -28,6 +28,44 @@ async annulerAnalyse() : Promise<void> {
 },
 async testerElevation() : Promise<ResultatElevation> {
     return await TAURI_INVOKE("tester_elevation");
+},
+/**
+ * Reconnaît un élément « À vérifier » de la dernière analyse.
+ */
+async approuver(cle: CleElement) : Promise<Result<ResultatAnalyse, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("approuver", { cle }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Retire une approbation : l'élément compte de nouveau dans « À vérifier ».
+ */
+async retirerApprobation(cle: CleElement) : Promise<Result<ResultatAnalyse, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("retirer_approbation", { cle }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async toutEffacer() : Promise<Result<null, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("tout_effacer") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async ouvrirLien(lien: LienExterne) : Promise<Result<null, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ouvrir_lien", { lien }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
 }
 }
 
@@ -93,7 +131,24 @@ incertain: boolean }
  * Identifiant stable d'un élément, de la forme `genre:segment/segment/…`.
  */
 export type CleElement = string
-export type CodeErreur = "analyseEnCours" | "interne"
+export type CodeErreur = "analyseEnCours" | 
+/**
+ * Aucune analyse en mémoire, ou élément absent de la dernière.
+ */
+"elementInconnu" | 
+/**
+ * Seul un élément « À vérifier » peut être approuvé.
+ */
+"nonApprouvable" | 
+/**
+ * Fichier enregistré par une version plus récente de Diwall : il n'est
+ * pas réécrit.
+ */
+"formatPlusRecent" | 
+/**
+ * Dossier de données introuvable.
+ */
+"donneesIndisponibles" | "interne"
 /**
  * Différence sur un attribut suivi. Pour un ensemble, `ajouts` et `retraits`
  * détaillent ce qui a été gagné ou perdu (ex. permissions gagnées, EXT-07).
@@ -161,6 +216,14 @@ export type Genre = "navigateur" | "profilNavigateur" | "extensionChromium" | "e
  * (AnyDesk, TeamViewer…), installé, service ou exécutable portable.
  */
 "outilAccesDistance"
+/**
+ * Liste blanche : le type lui-même.
+ */
+export type LienExterne = 
+/**
+ * Assistance et signalement des victimes de cybermalveillance.
+ */
+"cybermalveillance"
 export type ModuleNonCompare = { module: string; raison: RaisonNonCompare }
 /**
  * Raison d'un verdict : un code stable (traduit par l'interface) et sa source.
@@ -202,7 +265,12 @@ export type Rapport = { versionFormat: number;
  * représentable tel quel côté TypeScript).
  */
 debutUnixMs: number; dureeMs: number; modules: ResultatModule[] }
-export type ResultatAnalyse = { rapport: Rapport; suivi: Suivi; avis: Avis[] }
+export type ResultatAnalyse = { rapport: Rapport; suivi: Suivi; avis: Avis[]; 
+/**
+ * Éléments « À vérifier » que l'utilisateur a reconnus et qui n'ont pas
+ * changé depuis (VIG-53) : ils ne comptent plus dans « À vérifier ».
+ */
+approuves: CleElement[] }
 export type ResultatElevation = 
 /**
  * Le processus élevé a confirmé avoir les droits administrateur.

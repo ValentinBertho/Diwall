@@ -42,6 +42,10 @@ fn constructeur_specta() -> tauri_specta::Builder<tauri::Wry> {
             commandes::analyse::analyser,
             commandes::analyse::annuler_analyse,
             commandes::elevation::tester_elevation,
+            commandes::approbations::approuver,
+            commandes::approbations::retirer_approbation,
+            commandes::donnees::tout_effacer,
+            commandes::liens::ouvrir_lien,
         ])
         .events(tauri_specta::collect_events![
             evenements::ProgressionAnalyse
@@ -96,6 +100,7 @@ fn plugin_journal(dossier: Option<PathBuf>) -> tauri::plugin::TauriPlugin<tauri:
 pub fn run() {
     let specta = constructeur_specta();
     let resultat = tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
         .invoke_handler(specta.invoke_handler())
         .setup(move |app| {
             let dossier = dossier_donnees(app);
@@ -104,7 +109,10 @@ pub fn run() {
             let historique = dossier
                 .clone()
                 .map(|d| historique::Historique::new(d, historique::Reglages::default()));
-            app.manage(etat::Etat::new(historique));
+            let approbations = dossier
+                .clone()
+                .map(historique::approbations::Approbations::new);
+            app.manage(etat::Etat::new(historique, approbations));
             app.handle().plugin(plugin_journal(dossier.clone()))?;
             specta.mount_events(app);
             tracing::info!(
