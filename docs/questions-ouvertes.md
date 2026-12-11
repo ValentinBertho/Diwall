@@ -237,3 +237,43 @@ les permissions (`crates/extensions/src/verdict.rs`). Choix à relire :
   (`Malveillante { source }` → `À retirer`, motif `extSignalee`).
 - **Extensions de la boutique au manifest illisible** : `OK` (la source est
   rassurante) avec `accesTousSites` inconnu. À confirmer.
+
+## Accès à distance, approbations, effacement (VIG-30, 31, 53, 54)
+
+- **Catalogue provisoire** : embarqué dans `crates/acces_distance`
+  (`catalogue.json`), à remplacer par la base de réputation (VIG-60). N'y
+  figurent que des attributs dont on est raisonnablement sûr ; à vérifier
+  sur de vrais postes : noms de services de Splashtop, LogMeIn, Supremo,
+  AeroAdmin, UltraViewer ; signataires exacts (raisons sociales qui ont
+  changé : AnyDesk/philandro, TeamViewer Germany GmbH/TeamViewer GmbH,
+  ConnectWise) ; préfixe `ScreenConnect Client (…)`. Un signataire absent
+  de la liste donne `accesDistanceEditeurInattendu` : faux positif possible
+  après un changement de raison sociale.
+- **Assistance rapide (Quick Assist)** : dans le catalogue, intégrée à
+  Windows donc `OK`. Elle est rarement trouvée (application du Store, hors
+  des dossiers fouillés) ; c'est pourtant l'outil le plus utilisé par les
+  escrocs depuis 2023. Faut-il la signaler autrement (rappel informatif) ?
+- **Bureau à distance** : élément `OK` informatif quand
+  `fDenyTSConnections = 0`. Choix prudent (usage légitime en entreprise) ;
+  à rediscuter pour un PC personnel exposé.
+- **Profondeur de fouille** : 3 niveaux, 20 000 entrées par dossier. Un
+  outil rangé plus profond dans `%LOCALAPPDATA%` n'est pas vu s'il n'est ni
+  installé ni service.
+- **Approbations** : empreinte FNV-1a 64 bits des attributs suivis (pas
+  cryptographique : détecte un changement, ne protège pas contre une
+  modification volontaire du fichier, qui supposerait déjà l'accès au
+  compte). Rangées dans la crate `historique` (module `approbations`) pour
+  partager les avis et le dossier de données plutôt qu'une nouvelle crate.
+  Approuver demande une analyse en mémoire : on approuve exactement ce qui a
+  été vu.
+- **Tout effacer** : les copies mises de côté (`….illisible-…`) et les
+  analyses d'un format plus récent sont aussi supprimées (demande explicite).
+  Le journal technique et les données de la WebView ne sont pas effacés ;
+  le front n'a aujourd'hui aucune préférence dans `localStorage` (préfixe
+  réservé `diwall.`). VIG-70 (tâche de rappel) : à brancher dans
+  `tout_effacer`.
+- **tauri-plugin-opener** : ajouté comme demandé (tire `zbus` sous Linux
+  seulement). Alternative sans dépendance si la taille de l'exe devient
+  critique : lancer `explorer.exe <url>` depuis Rust.
+- Captures existantes (`docs/captures/refonte/`) prises avant l'ajout de la
+  section : la barre latérale n'y montre pas encore « Accès à distance ».
