@@ -49,7 +49,7 @@ function ouvrir(c: Changement) {
           </span>
           <span v-for="d in c.attributs" :key="d.nom" class="diff mono">{{ texteDiff(d) }}</span>
         </span>
-        <StatutVerdict v-if="c.nature !== 'suppression'" :verdict="c.verdict" class="statut" />
+        <StatutVerdict v-if="c.nature !== 'suppression'" :verdict="c.verdict" :cle="c.cle" class="statut" />
       </component>
     </li>
   </ul>

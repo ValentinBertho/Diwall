@@ -2,6 +2,7 @@
 //! convertis en éléments normalisés (VIG-3, VIG-10, VIG-11).
 
 use std::collections::BTreeSet;
+use std::sync::Arc;
 
 use noyau::{
     Avertissement, CleElement, Contexte, Element, ErreurModule, Genre, Module, SortieModule, Valeur,
@@ -61,9 +62,34 @@ fn chemin_affiche(chemin: Option<&std::path::Path>, ctx: &Contexte) -> Valeur {
         .unwrap_or(Valeur::Inconnu)
 }
 
-/// Module « extensions ».
-#[derive(Debug, Default)]
-pub struct ModuleExtensions;
+/// Source de réputation des extensions (VIG-60). Implémentée par
+/// l'application à partir de la base signée (`crates/reputation`) ; ce
+/// module n'en dépend pas, pour rester sans cryptographie et testable avec
+/// une réputation en mémoire.
+pub trait SourceReputation: Send + Sync + std::fmt::Debug {
+    fn extension(&self, famille: Famille, id: &str) -> Option<verdict::Reputation>;
+}
+
+/// Module « extensions ». Sans source de réputation, les verdicts reposent
+/// sur la source et les permissions seules.
+#[derive(Debug, Default, Clone)]
+pub struct ModuleExtensions {
+    pub reputation: Option<Arc<dyn SourceReputation>>,
+}
+
+impl ModuleExtensions {
+    pub fn avec_reputation(reputation: Arc<dyn SourceReputation>) -> Self {
+        Self {
+            reputation: Some(reputation),
+        }
+    }
+
+    fn consulter(&self, famille: Famille, id: &str) -> Option<verdict::Reputation> {
+        self.reputation
+            .as_ref()
+            .and_then(|r| r.extension(famille, id))
+    }
+}
 
 fn ensemble(v: &Option<BTreeSet<String>>) -> Valeur {
     v.clone().map(Valeur::Ensemble).unwrap_or(Valeur::Inconnu)
@@ -73,20 +99,22 @@ fn texte(v: &Option<String>) -> Valeur {
     v.clone().map(Valeur::Texte).unwrap_or(Valeur::Inconnu)
 }
 
-/// Applique le verdict (VIG-13). Pas encore de base de réputation (VIG-60).
+/// Applique le verdict (VIG-13), avec la réputation de la base (VIG-60)
+/// quand elle connaît l'extension.
 fn avec_verdict(
     mut el: Element,
     source: Source,
     permissions: Option<&BTreeSet<String>>,
     hotes_declares: Option<&BTreeSet<String>>,
     hotes_accordes: Option<&BTreeSet<String>>,
+    reputation: Option<&verdict::Reputation>,
 ) -> Element {
     let d = verdict::decider(verdict::Entree {
         source,
         permissions,
         hotes_declares,
         hotes_accordes,
-        reputation: None,
+        reputation,
     });
     el.verdict = d.verdict;
     el.motifs = d.motifs;
@@ -133,6 +161,7 @@ fn element_extension(
     e: &ExtensionInventoriee,
     parent: &CleElement,
     ctx: &Contexte,
+    reputation: Option<&verdict::Reputation>,
 ) -> Element {
     let cle = CleElement::nouvelle(Genre::ExtensionChromium, &[nav, &profil.id_dossier, &e.id]);
     let etat = code_etat(e.etat);
@@ -178,6 +207,7 @@ fn element_extension(
         e.permissions.as_ref(),
         e.hotes_declares.as_ref(),
         e.hotes_accordes.as_ref(),
+        reputation,
     )
 }
 
@@ -188,6 +218,7 @@ fn element_extension_firefox(
     e: &ExtensionFirefox,
     parent: &CleElement,
     ctx: &Contexte,
+    reputation: Option<&verdict::Reputation>,
 ) -> Element {
     let cle = CleElement::nouvelle(
         Genre::ExtensionFirefox,
@@ -230,6 +261,7 @@ fn element_extension_firefox(
         e.permissions.as_ref(),
         e.hotes_declares.as_ref(),
         e.hotes_accordes.as_ref(),
+        reputation,
     )
 }
 
@@ -277,11 +309,10 @@ impl Module for ModuleExtensions {
                             &ctx.env,
                             &mut avertissements,
                         );
-                        elements.extend(
-                            extensions.iter().map(|e| {
-                                element_extension(nav.def.id, profil, e, &cle_profil, ctx)
-                            }),
-                        );
+                        elements.extend(extensions.iter().map(|e| {
+                            let r = self.consulter(Famille::Chromium, &e.id);
+                            element_extension(nav.def.id, profil, e, &cle_profil, ctx, r.as_ref())
+                        }));
                     }
                     Famille::Firefox => {
                         let extensions = inventaire_firefox::inventorier_profil(
@@ -290,11 +321,10 @@ impl Module for ModuleExtensions {
                             &ctx.env,
                             &mut avertissements,
                         );
-                        elements.extend(
-                            extensions
-                                .iter()
-                                .map(|e| element_extension_firefox(profil, e, &cle_profil, ctx)),
-                        );
+                        elements.extend(extensions.iter().map(|e| {
+                            let r = self.consulter(Famille::Firefox, &e.id);
+                            element_extension_firefox(profil, e, &cle_profil, ctx, r.as_ref())
+                        }));
                     }
                 }
                 tracing::info!(

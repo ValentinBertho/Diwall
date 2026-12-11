@@ -6,8 +6,11 @@ sans installation ni droits administrateur**. Il répond à une question :
 
 État : jalon **M0 (socle)** et début du **module Extensions**. L'exe liste les
 navigateurs (Chrome, Edge, Brave, Firefox), tous leurs profils et leurs
-extensions (Chromium et Firefox). Il ne modifie rien et ne fait aucun
-appel réseau.
+extensions (Chromium et Firefox), les programmes lancés au démarrage, la
+version de Windows et les logiciels d'accès à distance (AnyDesk,
+TeamViewer…). Il ne modifie rien et ne fait aucun appel réseau ; seule
+exception, à votre demande : le lien vers cybermalveillance.gouv.fr du
+guide « arnaque au faux support », ouvert dans votre navigateur.
 
 - Spec produit : [`spec-v1-outil-securite-windows.md`](spec-v1-outil-securite-windows.md)
 - Règles techniques : [`CLAUDE.md`](CLAUDE.md), choix de pile : [`docs/adr/0001-stack.md`](docs/adr/0001-stack.md)
@@ -41,9 +44,43 @@ protégé votre ordinateur ». Cliquer sur « Informations complémentaires » p
 Uniquement sous `%LOCALAPPDATA%\Diwall\` : le journal technique
 (`journal\diwall.log`, 1 Mo maximum, sans donnée personnelle), l'historique
 des analyses (`historique\scan-<horodatage>.json`, les 24 dernières, voir
-`docs/adr/0002-historique.md`) et les données de la WebView. Une analyse
+`docs/adr/0002-historique.md`), les préférences (`preferences.json`), les
+retraits d'extension demandés (`retraits.json`) et les données de la WebView. Une analyse
+
+`docs/adr/0002-historique.md`), les éléments que vous avez reconnus
+(`approbations.json`) et les données de la WebView. « Tout effacer… », dans
+le menu de la barre d'outils, supprime l'historique et les approbations. Une analyse
 illisible est mise de côté (`….illisible-<horodatage>`), jamais effacée. Rien à côté de l'exe, rien dans les profils de navigateur ni
 dans le registre.
+
+### Au lancement
+
+S'il existe déjà une analyse, Diwall en lance une nouvelle dès l'ouverture
+(annulable) et montre ce qui a changé. Au premier lancement, l'accueil
+attend un clic sur « Analyser ». Préférence : menu « … » → « Analyser au
+lancement ».
+
+### Retirer une extension
+
+Le volet de détail d'une extension propose « Ouvrir la page des extensions » :
+Diwall lance le navigateur concerné sur sa page de gestion (bon profil pour
+Chrome, Edge et Brave ; `about:addons` pour Firefox) et affiche les étapes.
+C'est le seul effet de Diwall sur le système, et uniquement sur clic. L'analyse
+suivante confirme que l'extension a disparu.
+
+### Confidentialité
+
+Aucune donnée ne quitte le PC : voir
+[`docs/politique-confidentialite.md`](docs/politique-confidentialite.md),
+résumée dans l'application (lien « Confidentialité »).
+
+## Publier une version
+
+1. Mettre `version` à jour dans `package.json` (source unique).
+2. Pousser un tag `vX.Y.Z` identique. `.github/workflows/release.yml`
+   compile l'exe sans cache, calcule `SHA256SUMS` et publie la release (une
+   release déjà publiée n'est jamais modifiée).
+3. Suivre [`docs/faux-positifs-antivirus.md`](docs/faux-positifs-antivirus.md).
 
 ## Développer
 
@@ -136,15 +173,55 @@ test lui-même (`crates/demarrage/tests/poste.rs` : raccourcis et tâches
 générés, registre et signatures simulés). Pour chacun, un test vérifie que le
 scan ne crée ni ne modifie aucun fichier.
 
+## Base de réputation
+
+La base (VIG-60) donne la réputation des extensions (malveillante → « À
+retirer », risquée → « À vérifier »), le catalogue des outils d'accès à
+distance et la table de cycle de vie de Windows. C'est un fichier JSON
+unique, signé en Ed25519 (format et procédure :
+`crates/reputation/donnees/README.md`) :
+
+- une copie est **embarquée** dans l'exe ;
+- une copie **locale** `%LOCALAPPDATA%\Diwall\reputation\base.json` est lue si
+  elle existe ; elle n'est utilisée que si sa signature est valide et sa
+  révision plus récente. Sinon Diwall garde la copie embarquée et l'indique
+  dans « Détails de l'analyse », avec la révision et la date de la base.
+
+Diwall ne télécharge rien : la mise à jour en ligne est seulement conçue
+(`docs/adr/0003-mise-a-jour-base.md`).
+
+**Avant la première version publique**, le mainteneur doit générer la clé de
+production et remplacer la clé de développement embarquée (procédure dans
+`crates/reputation/src/enveloppe.rs`). La clé privée ne va **jamais** dans
+le dépôt.
+
+Outil interne de publication (non livré avec l'exe, VIG-62) :
+
+```bash
+cargo run -p publier-base -- generer-cle <fichier-hors-du-depot>
+```
+
+```bash
+cargo run -p publier-base -- signer --cle <fichier-hors-du-depot> crates/reputation/donnees/charge.json crates/reputation/donnees/base.json
+```
+
+```bash
+cargo run -p publier-base -- verifier crates/reputation/donnees/base.json
+```
+
 ## Architecture
 
 ```
 crates/noyau        éléments normalisés, interface des modules, orchestrateur (VIG-3)
 crates/systeme      registre en lecture, dossiers connus, élévation à la demande (VIG-4)
 crates/store        E/S confinées au dossier de données, écriture atomique
-crates/historique   historique des analyses (JSON) et calcul des écarts (VIG-50, VIG-51)
+crates/historique   historique des analyses (JSON), écarts, approbations (VIG-50, VIG-51, VIG-53)
 crates/extensions   navigateurs, profils, extensions Chromium (VIG-10, VIG-11)
 crates/demarrage    clés Run/RunOnce, dossiers Démarrage, tâches planifiées, règles de suspicion (VIG-20 à 22)
+crates/reputation   base de réputation signée : format, signature, copie embarquée ou locale (VIG-60)
+outils/publier-base outil interne : générer la clé, signer, vérifier la base (VIG-62)
+
+crates/acces_distance  outils de prise de contrôle à distance : installés, services, copies portables (VIG-30)
 src-tauri           application Tauri : commandes, événements, journal (VIG-2)
 src                 interface Vue en français (anglais tenu à jour)
 ```
@@ -158,6 +235,7 @@ Mesurées le 10/12/2026.
 | Taille de l'exe Windows (livrable) | **6,32 Mio** (6 623 232 octets) | cible `x86_64-pc-windows-msvc`, job `windows` de la CI, release (`opt-level = "s"`, LTO, symboles retirés). N'importe que des DLL du système (CRT liée statiquement, loader WebView2 statique). Cible : < 15 Mo |
 | Taille de l'exe Windows (gnu, contrôle) | 4,44 Mio (4 655 104 octets) | cible `x86_64-pc-windows-gnu` depuis Linux ; non portable (dépend de `WebView2Loader.dll`) |
 | Effet du module Démarrage | + 88 Kio (4 744 704 octets en gnu) | aucune nouvelle crate (parseurs `.lnk` et XML écrits à la main) ; l'exe MSVC devrait passer d'environ 6,32 à 6,4 Mio, à confirmer par la CI |
+| Effet de la vérification Ed25519 | + 18,5 Kio (gnu Windows), + 19,5 Kio (Linux) | `ed25519-compact` sans fonctionnalité par défaut (`opt_size`), aucune dépendance transitive ; mesuré le 11/12/2026 sur un programme témoin avec et sans vérification, même profil release. La base embarquée ajoute 8,6 Kio |
 | Taille de l'exe Linux | 4,62 Mio | même profil release |
 | Durée du scan, faux poste de test | 1 à 4 ms | 3 navigateurs, 7 profils, 13 extensions |
 | Durée du scan, poste synthétique | 27 ms (600 extensions), 83 ms (3 000 extensions) | `cargo run --release -p extensions --example mesure_scan -- 5 40` puis `-- 10 100`, conteneur Linux, cache disque chaud |

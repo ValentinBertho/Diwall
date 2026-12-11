@@ -12,7 +12,9 @@
     "derniere": "Dernière analyse : {quand} · {duree}",
     "aucune": "Aucune analyse",
     "options": "Plus d'options",
-    "elevation": "Tester l'accès administrateur"
+    "elevation": "Tester l'accès administrateur",
+    "analyseAuLancement": "Analyser au lancement",
+    "toutEffacer": "Tout effacer"
   },
   "vue": {
     "navigation": "Navigation",
@@ -23,13 +25,15 @@
     "extensions": "Extensions",
     "demarrage": "Démarrage",
     "systeme": "Système",
-    "autres": "Autres"
+    "autres": "Autres",
+    "accesDistance": "Accès à distance"
   },
   "sectionDescription": {
     "extensions": "Extensions des navigateurs Chrome, Edge, Brave et Firefox",
     "demarrage": "Programmes lancés à l'ouverture de session et tâches planifiées",
     "systeme": "Version de Windows et fin du support",
-    "autres": "Autres éléments analysés"
+    "autres": "Autres éléments analysés",
+    "accesDistance": "Logiciels permettant de contrôler ce PC à distance"
   },
   "apercu": {
     "etatAttention": {
@@ -72,7 +76,12 @@
       "zero": "Aucun avertissement",
       "one": "{n} avertissement",
       "other": "{n} avertissements"
-    }
+    },
+    "base": "Base de réputation",
+    "baseRevision": "Révision {n} du {date}",
+    "baseEmbarquee": "livrée avec Diwall",
+    "baseLocale": "mise à jour téléchargée",
+    "baseAucune": "aucune base utilisable"
   },
   "colonne": {
     "statut": "Statut",
@@ -176,7 +185,8 @@
     "ok": "OK",
     "aVerifier": "À vérifier",
     "aRetirer": "À retirer",
-    "nonEvalue": "Non évalué"
+    "nonEvalue": "Non évalué",
+    "approuve": "Approuvé"
   },
   "module": {
     "extensions": "Extensions de navigateur",
@@ -191,7 +201,8 @@
     "versionWindows": "Système",
     "emplacementDemarrage": "Emplacement",
     "entreeDemarrage": "Démarrage",
-    "tachePlanifiee": "Tâche"
+    "tachePlanifiee": "Tâche",
+    "outilAccesDistance": "Accès à distance"
   },
   "valeur": {
     "oui": "Oui",
@@ -210,11 +221,21 @@
     "versionIntrouvable": "La version de Windows n'a pas pu être déterminée",
     "systemeHorsPerimetre": "Windows Server n'est pas pris en charge par Diwall",
     "versionHorsTable": "Cette version de Windows est plus récente que les dates de support connues de Diwall",
-    "tachesIllisibles": "Certaines tâches planifiées ne sont lisibles qu'avec les droits administrateur"
+    "tachesIllisibles": "Certaines tâches planifiées ne sont lisibles qu'avec les droits administrateur",
+    "tableCycleDeVieBaseRefusee": "Les dates de support de la base de réputation sont illisibles : Diwall utilise celles livrées avec l'application",
+    "baseReputationIllisible": "La copie téléchargée de la base de réputation n'a pas pu être lue : Diwall utilise celle livrée avec l'application",
+    "baseReputationInvalide": "La copie téléchargée de la base de réputation a été refusée (signature ou format) : Diwall utilise celle livrée avec l'application",
+    "baseReputationEmbarqueeInvalide": "La base de réputation livrée avec l'application est inutilisable : les verdicts reposent sur les permissions seules"
   },
   "erreur": {
     "analyseEnCours": "Une analyse est déjà en cours",
-    "interne": "Une erreur inattendue s'est produite"
+    "interne": "Une erreur inattendue s'est produite",
+    "aucuneAnalyse": "Relancez une analyse avant cette action",
+    "elementInconnu": "Cet élément n'est plus dans la dernière analyse",
+    "navigateurIntrouvable": "Le navigateur n'a pas pu être ouvert automatiquement",
+    "nonApprouvable": "Seul un élément à vérifier peut être reconnu",
+    "formatPlusRecent": "Ces données ont été enregistrées par une version plus récente de Diwall",
+    "donneesIndisponibles": "Le dossier de données de Diwall est introuvable"
   },
   "elevation": {
     "lien": "Tester l'accès administrateur",
@@ -279,7 +300,12 @@
     "nature": "Type",
     "tachesMicrosoftExclues": "Tâches Microsoft ignorées",
     "tachesIllisibles": "Tâches illisibles",
-    "accesTousSites": "Accès à tous les sites"
+    "accesTousSites": "Accès à tous les sites",
+    "sources": "Trouvé dans",
+    "emplacements": "Emplacements",
+    "demarrageAuto": "Démarre avec Windows",
+    "services": "Services",
+    "integreWindows": "Intégré à Windows"
   },
   "code": {
     "etat": {
@@ -366,6 +392,11 @@
       "enregistrement": "Création de la tâche",
       "changementSession": "Changement de session",
       "etatSysteme": "Changement d'état du système"
+    },
+    "sources": {
+      "programmeInstalle": "Programmes installés",
+      "service": "Services",
+      "portable": "Copie sans installation"
     }
   },
   "resume": {
@@ -403,6 +434,11 @@
       "zero": "aucune tâche",
       "one": "{n} tâche",
       "other": "{n} tâches"
+    },
+    "outilAccesDistance": {
+      "zero": "aucun outil d'accès à distance",
+      "one": "{n} outil d'accès à distance",
+      "other": "{n} outils d'accès à distance"
     }
   },
   "motif": {
@@ -460,6 +496,28 @@
     "extSignalee": {
       "texte": "Cette extension est signalée comme dangereuse",
       "etape1": "Retirez-la depuis la page des extensions du navigateur"
+    },
+    "extRisquee": {
+      "texte": "Cette extension est signalée comme risquée (publicité, collecte de données ou comportement douteux)",
+      "etape1": "Si vous ne l'utilisez pas vraiment, retirez-la depuis la page des extensions du navigateur",
+      "etape2": "Si vous y tenez, vérifiez ses avis récents et ce qu'elle peut faire"
+    },
+    "accesDistanceDetecte": {
+      "texte": "Un logiciel permettant de contrôler ce PC à distance est installé",
+      "etape1": "Si vous l'utilisez, ou si quelqu'un de confiance l'a installé pour vous dépanner, indiquez-le avec « Je l'utilise »",
+      "etape2": "Si vous ne le reconnaissez pas, ou si un inconnu vous a demandé de l'installer au téléphone, choisissez « Je ne le reconnais pas »"
+    },
+    "accesDistancePortable": {
+      "texte": "Lancé sans installation depuis Téléchargements, le Bureau ou les fichiers temporaires, comme le font les escrocs au faux support"
+    },
+    "accesDistanceNonSigne": {
+      "texte": "Le programme n'est pas signé par son éditeur, ou sa signature est invalide"
+    },
+    "accesDistanceEditeurInattendu": {
+      "texte": "Le programme est signé par un autre éditeur que celui de ce logiciel"
+    },
+    "accesDistanceDemarrageAuto": {
+      "texte": "Il démarre avec Windows : il reste joignable même quand vous ne l'avez pas ouvert"
     }
   },
   "ecart": {
@@ -531,5 +589,90 @@
     "favoris": "Peut lire et modifier vos favoris",
     "position": "Peut connaître votre position",
     "reglages": "Peut modifier des réglages de confidentialité du navigateur"
+  },
+  "retrait": {
+    "titre": "Retirer cette extension",
+    "ouvrir": {
+      "chrome": "Ouvrir la page des extensions de Chrome",
+      "edge": "Ouvrir la page des extensions d'Edge",
+      "brave": "Ouvrir la page des extensions de Brave",
+      "firefox": "Ouvrir les modules de Firefox"
+    },
+    "ouvert": "La page des extensions s'est ouverte dans le navigateur. Suivez les étapes ci-dessous",
+    "introuvable": "Ouvrez le navigateur vous-même et suivez les étapes ci-dessous",
+    "erreur": "Impossible d'ouvrir le navigateur. Suivez les étapes ci-dessous",
+    "etapes": {
+      "chromium": {
+        "1": "Dans la page des extensions, repérez « {nom} »",
+        "2": "Cliquez sur Supprimer, puis confirmez",
+        "3": "Si l'extension revient ou ne peut pas être supprimée, elle est imposée par un logiciel ou une stratégie : demandez conseil"
+      },
+      "firefox": {
+        "1": "Dans Modules et thèmes, ouvrez Extensions et repérez « {nom} »",
+        "2": "Cliquez sur les trois points, puis sur Supprimer",
+        "3": "Si vous utilisez plusieurs profils Firefox, ouvrez celui indiqué en haut de ce volet"
+      }
+    },
+    "verification": "Diwall vérifiera à la prochaine analyse que l'extension a bien disparu",
+    "rappel": "Retrait demandé le {quand} : l'extension est toujours présente",
+    "confirme": "Extension retirée : {nom} ({lieu})",
+    "toujoursPresente": "Toujours présente : {nom} ({lieu}). Le retrait n'a pas abouti"
+  },
+  "confidentialite": {
+    "lien": "Confidentialité",
+    "titre": "Confidentialité",
+    "fermer": "Fermer",
+    "envoi": {
+      "titre": "Aucune donnée envoyée",
+      "texte": "Diwall fonctionne entièrement sur ce PC. Il n'envoie rien sur Internet : ni résultat d'analyse, ni statistique, ni identifiant"
+    },
+    "stockage": {
+      "titre": "Ce qui est conservé sur ce PC",
+      "texte": "Dans %LOCALAPPDATA%\\Diwall : l'historique des analyses (noms, versions et emplacements des éléments analysés), vos préférences, les retraits d'extension demandés, un journal technique sans donnée personnelle et les fichiers de l'affichage"
+    },
+    "duree": {
+      "titre": "Durée de conservation",
+      "texte": "Les 24 dernières analyses sont gardées pour comparer ; les plus anciennes sont effacées automatiquement. Le journal technique est limité à 1 Mo"
+    },
+    "effacer": {
+      "titre": "Tout effacer",
+      "texte": "Fermez Diwall puis supprimez le dossier %LOCALAPPDATA%\\Diwall. Rien d'autre n'est écrit sur ce PC, et l'exe ne s'installe pas"
+    },
+    "rgpd": {
+      "titre": "RGPD",
+      "texte": "L'éditeur de Diwall ne reçoit et ne traite aucune donnée vous concernant : il n'y a pas de traitement de données personnelles de sa part"
+    },
+    "avenir": {
+      "titre": "Fonctions futures",
+      "texte": "Une mise à jour de la base de réputation et des statistiques anonymes sont envisagées. Elles ne sont pas actives ; si elles arrivent, elles seront facultatives et désactivées tant que vous ne les aurez pas acceptées"
+    }
+  },
+  "approbation": {
+    "reconnaitre": "Je reconnais cet élément",
+    "utilise": "Je l'utilise",
+    "inconnu": "Je ne le reconnais pas",
+    "approuve": "Vous avez reconnu cet élément. Il ne compte plus dans les éléments à vérifier et réapparaîtra s'il change",
+    "retirer": "Retirer l'approbation",
+    "actions": "Votre avis"
+  },
+  "guide": {
+    "titre": "Vous avez peut-être été victime d'une arnaque au faux support",
+    "intro": "Un escroc se fait passer pour un technicien, une banque ou un service public et vous fait installer un logiciel pour prendre la main sur votre PC. Suivez ces étapes dans l'ordre",
+    "etape1": "Ne rappelez pas le numéro qui vous a été donné et ne répondez plus à cette personne",
+    "etape2": "Débranchez Internet : câble réseau, ou Wi-Fi désactivé",
+    "etape3": "Désinstallez le logiciel : Paramètres, puis Applications, puis Applications installées. Une copie sans installation se supprime depuis l'emplacement indiqué ci-dessous",
+    "etape4": "Depuis un autre appareil, changez vos mots de passe : messagerie d'abord, puis banque et sites marchands",
+    "etape5": "Prévenez votre banque si vous avez saisi des informations bancaires ou si un paiement a été fait",
+    "etape6": "Signalez l'arnaque et faites-vous accompagner sur cybermalveillance.gouv.fr",
+    "lien": "Ouvrir cybermalveillance.gouv.fr",
+    "lienNote": "S'ouvre dans votre navigateur. Diwall ne supprime rien à votre place"
+  },
+  "effacer": {
+    "titre": "Tout effacer",
+    "texte": "L'historique des analyses, les éléments que vous avez reconnus et les préférences de Diwall seront supprimés de cet ordinateur. Rien d'autre n'est touché",
+    "irreversible": "Cette opération est définitive",
+    "confirmer": "Tout effacer",
+    "annuler": "Annuler",
+    "enCours": "Effacement en cours"
   }
 }

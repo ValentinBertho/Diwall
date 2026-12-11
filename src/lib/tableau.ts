@@ -52,6 +52,18 @@ const COLONNES: Record<IdSection | "apercu", Colonne[]> = {
     },
     TYPE,
   ],
+  accesDistance: [
+    STATUT,
+    NOM,
+    { id: "sources", titre: "attribut.sources", valeur: (e) => texteAttribut(e, "sources"), largeur: "minmax(150px, 1.4fr)" },
+    {
+      id: "editeur",
+      titre: "colonne.editeur",
+      valeur: (e) => texteAttribut(e, "editeur") || texteAttribut(e, "signature"),
+      largeur: "minmax(110px, 1fr)",
+    },
+    { id: "version", titre: "colonne.version", valeur: (e) => texteAttribut(e, "version"), mono: true, largeur: "96px" },
+  ],
   systeme: [
     STATUT,
     NOM,

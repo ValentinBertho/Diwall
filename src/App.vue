@@ -2,8 +2,11 @@
 // Cadre de l'application : barre d'outils, barre latérale, contenu, barre
 // d'état. Aiguillage selon `commands.etat()` : accueil (aucune analyse),
 // analyse en cours, résultat. Pas de routeur.
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, provide, ref } from "vue";
 import { commands, type EtatApp, type ResultatAnalyse } from "./bindings";
+import { useRetraits } from "./composables/useRetraits";
+import { aSignaler, demandesRestantes } from "./lib/retrait";
+import { CLE_APPROUVES, appliquerApprobations, effacerPreferences } from "./lib/approbations";
 import { nouveautes } from "./lib/ecart";
 import { depuis, duree } from "./lib/format";
 import { t } from "./lib/i18n";
@@ -11,7 +14,10 @@ import { resumerSections, type IdVue } from "./lib/sections";
 import Accueil from "./ecrans/Accueil.vue";
 import Analyse from "./ecrans/Analyse.vue";
 import Resultat from "./ecrans/Resultat.vue";
+import BandeauRetraits from "./composants/BandeauRetraits.vue";
 import BarreTitre from "./composants/BarreTitre.vue";
+import DialogueConfidentialite from "./composants/DialogueConfidentialite.vue";
+import DialogueEffacer from "./composants/DialogueEffacer.vue";
 import DialogueElevation from "./composants/DialogueElevation.vue";
 import Navigation from "./composants/Navigation.vue";
 import Icone from "./composants/icones/Icone.vue";
@@ -23,13 +29,26 @@ const etat = ref<EtatApp | null>(null);
 const resultat = ref<ResultatAnalyse | null>(null);
 const erreur = ref<string | null>(null);
 const dialogueElevation = ref(false);
+const dialogueEffacer = ref(false);
+/** Commande d'approbation ou d'effacement en cours. */
+const occupe = ref(false);
 const vue = ref<IdVue>("apercu");
+const dialogueConfidentialite = ref(false);
+const bandeauRetraits = ref(false);
+const retraits = useRetraits();
+const analyseAuLancement = computed(() => etat.value?.preferences.analyseAuLancement ?? true);
 
 // Horloge pour « il y a 2 min » : rafraîchie toutes les 30 s.
 const maintenant = ref(Date.now());
 let minuteur: ReturnType<typeof setInterval> | undefined;
 
-const elements = computed(() => resultat.value?.rapport.modules.flatMap((m) => m.elements) ?? []);
+// Les éléments approuvés (VIG-53) sont présentés comme vérifiés partout :
+// compteurs, vue d'ensemble, sections.
+const elements = computed(() =>
+  appliquerApprobations(resultat.value?.rapport.modules.flatMap((m) => m.elements) ?? [], resultat.value?.approuves ?? []),
+);
+const approuves = computed<ReadonlySet<string>>(() => new Set(resultat.value?.approuves ?? []));
+provide(CLE_APPROUVES, approuves);
 const modules = computed(() => resultat.value?.rapport.modules.map((m) => m.module) ?? etat.value?.modules ?? []);
 const sections = computed(() => resumerSections(elements.value, modules.value));
 const changements = computed(() =>
@@ -47,8 +66,28 @@ const etatAnalyse = computed(() => {
 async function recharger() {
   etat.value = await commands.etat();
   resultat.value = etat.value.dernierResultat;
+  retraits.definir(etat.value.retraitsDemandes);
   if (etat.value.analyseEnCours) ecran.value = "analyse";
   else ecran.value = resultat.value ? "resultat" : "accueil";
+}
+
+/** Spec §6.2 : aux lancements suivants, l'analyse part d'elle-même (on
+ * montre directement ce qui a changé). Premier lancement : écran d'accueil. */
+function analyserAuLancement(e: EtatApp): boolean {
+  return e.preferences.analyseAuLancement && !e.analyseEnCours && !e.dernierResultat && (e.historique?.nombreAnalyses ?? 0) > 0;
+}
+
+async function demarrer() {
+  await recharger();
+  if (etat.value && analyserAuLancement(etat.value)) await analyser();
+}
+
+async function basculerAnalyseAuLancement() {
+  if (!etat.value) return;
+  const preferences = { ...etat.value.preferences, analyseAuLancement: !etat.value.preferences.analyseAuLancement };
+  const r = await commands.definirPreferences(preferences);
+  if (r.status === "ok") etat.value = { ...etat.value, preferences };
+  else erreur.value = t(`erreur.${r.error.code}`);
 }
 
 async function analyser() {
@@ -57,6 +96,8 @@ async function analyser() {
   const r = await commands.analyser();
   if (r.status === "ok") {
     resultat.value = r.data;
+    retraits.definir(demandesRestantes(retraits.demandes.value, r.data.retraits));
+    bandeauRetraits.value = aSignaler(r.data.retraits);
     maintenant.value = Date.now();
     vue.value = "apercu";
     ecran.value = "resultat";
@@ -66,8 +107,32 @@ async function analyser() {
   }
 }
 
+async function changerApprobation(cle: string, approuver: boolean) {
+  erreur.value = null;
+  occupe.value = true;
+  const r = approuver ? await commands.approuver(cle) : await commands.retirerApprobation(cle);
+  occupe.value = false;
+  if (r.status === "ok") resultat.value = r.data;
+  else erreur.value = t(`erreur.${r.error.code}`);
+}
+
+async function toutEffacer() {
+  erreur.value = null;
+  occupe.value = true;
+  const r = await commands.toutEffacer();
+  occupe.value = false;
+  dialogueEffacer.value = false;
+  if (r.status === "error") {
+    erreur.value = t(`erreur.${r.error.code}`);
+    return;
+  }
+  effacerPreferences();
+  vue.value = "apercu";
+  await recharger();
+}
+
 onMounted(() => {
-  void recharger();
+  void demarrer();
   minuteur = setInterval(() => (maintenant.value = Date.now()), 30_000);
 });
 onUnmounted(() => clearInterval(minuteur));
@@ -78,8 +143,11 @@ onUnmounted(() => clearInterval(minuteur));
     <BarreTitre
       :etat-analyse="etatAnalyse"
       :en-cours="ecran === 'analyse'"
+      :analyse-au-lancement="analyseAuLancement"
       @analyser="analyser"
       @elevation="dialogueElevation = true"
+      @basculer-analyse-au-lancement="basculerAnalyseAuLancement"
+      @effacer="dialogueEffacer = true"
     />
 
     <div class="corps">
@@ -91,7 +159,14 @@ onUnmounted(() => clearInterval(minuteur));
         @choisir="vue = $event"
       />
       <div class="zone">
-        <p v-if="erreur" class="erreur" role="alert"><Icone nom="erreur" />{{ erreur }}</p>
+        <div v-if="erreur || (bandeauRetraits && ecran === 'resultat')" class="avis">
+          <p v-if="erreur" class="erreur" role="alert"><Icone nom="erreur" />{{ erreur }}</p>
+          <BandeauRetraits
+            v-if="bandeauRetraits && ecran === 'resultat' && resultat"
+            :verification="resultat.retraits"
+            @fermer="bandeauRetraits = false"
+          />
+        </div>
         <Accueil v-if="ecran === 'accueil'" :modules="etat?.modules ?? []" @analyser="analyser" />
         <Analyse v-else-if="ecran === 'analyse' && etat" :modules="etat.modules" />
         <Resultat
@@ -101,17 +176,25 @@ onUnmounted(() => clearInterval(minuteur));
           :sections="sections"
           :vue="vue"
           :historique="etat?.historique ?? null"
+          :occupe="occupe"
           @naviguer="vue = $event"
+          @approuver="changerApprobation($event, true)"
+          @retirer-approbation="changerApprobation($event, false)"
         />
       </div>
     </div>
 
     <footer class="etat-bas petit secondaire">
       <span class="local"><Icone nom="bouclierOk" :taille="14" />{{ t("app.local") }}</span>
-      <span>{{ t("app.lectureSeule") }}<template v-if="etat"> · {{ t("app.version", { v: etat.version }) }}</template></span>
+      <span class="droite">
+        <button type="button" class="lien" @click="dialogueConfidentialite = true">{{ t("confidentialite.lien") }}</button>
+        <span>{{ t("app.lectureSeule") }}<template v-if="etat"> · {{ t("app.version", { v: etat.version }) }}</template></span>
+      </span>
     </footer>
 
+    <DialogueConfidentialite v-if="dialogueConfidentialite" @fermer="dialogueConfidentialite = false" />
     <DialogueElevation v-if="dialogueElevation" :deja-eleve="etat?.estEleve ?? false" @fermer="dialogueElevation = false" />
+    <DialogueEffacer v-if="dialogueEffacer" :en-cours="occupe" @fermer="dialogueEffacer = false" @confirmer="toutEffacer" />
   </div>
 </template>
 
@@ -147,6 +230,19 @@ onUnmounted(() => clearInterval(minuteur));
   border-top: 1px solid var(--bordure);
 }
 .local { display: inline-flex; align-items: center; gap: 6px; }
+.droite { display: inline-flex; align-items: center; gap: 12px; }
+.lien {
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.lien:hover { color: var(--texte); }
 @media (max-width: 1180px) {
   .corps { grid-template-columns: 52px minmax(0, 1fr); }
 }

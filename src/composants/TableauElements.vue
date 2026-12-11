@@ -89,7 +89,7 @@ async function deplacer(ev: KeyboardEvent, index: number) {
         @keydown="deplacer($event, i)"
       >
         <div v-for="c in colonnes" :key="c.id" role="gridcell" :class="{ mono: c.mono, nom: c.id === 'nom' }">
-          <StatutVerdict v-if="c.id === 'statut'" :verdict="e.verdict" />
+          <StatutVerdict v-if="c.id === 'statut'" :verdict="e.verdict" :cle="e.cle" />
           <span v-else :title="c.valeur(e, elements)">{{ c.valeur(e, elements) }}</span>
         </div>
       </div>

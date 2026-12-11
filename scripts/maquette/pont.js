@@ -130,11 +130,38 @@
   tache("tache:GoogleUpdaterTaskUser", "GoogleUpdaterTaskUser", "%LOCALAPPDATA%\\Google\\GoogleUpdater\\updater.exe", "Google LLC", ["ouvertureSession", "horaire"], "Google LLC");
   tache("tache:AdobeGCInvoker", "Adobe GC Invoker Utility", "%ProgramFiles(x86)%\\Common Files\\Adobe\\AdobeGCClient\\AGCInvokerUtility.exe", "Adobe Inc.", ["ouvertureSession"], "Adobe Systems Incorporated");
 
+  // --- Accès à distance (VIG-30) ----------------------------------------
+  const outil = (id, libelle, attributs, verdict, codes) =>
+    ajouter({
+      cle: `acces:${id}`, genre: "outilAccesDistance", libelle,
+      attributs: { id: txt(id), ...attributs },
+      attributsSuivis: ["demarrageAuto", "editeur", "emplacements", "signature", "sources", "version"],
+      verdict,
+      motifs: codes.map((c) => ({ code: c, source: libelle })),
+    });
+  if (!rien) {
+    outil("anydesk", "AnyDesk", {
+      sources: ens("programmeInstalle", "service"), version: txt("ad 9.0.5"), editeur: txt("AnyDesk Software GmbH"),
+      signature: txt("valide"), emplacements: ens("%ProgramFiles(x86)%\\AnyDesk", "%ProgramFiles(x86)%\\AnyDesk\\AnyDesk.exe"),
+      demarrageAuto: bool(true), editeurDeclare: txt("AnyDesk Software GmbH"), services: ens("AnyDesk"),
+    }, "aVerifier", ["accesDistanceDetecte", "accesDistanceDemarrageAuto"]);
+    outil("teamviewer", "TeamViewer", {
+      sources: ens("portable"), version: inconnu, editeur: inconnu, signature: txt("nonSigne"),
+      emplacements: ens("%USERPROFILE%\\Downloads\\TeamViewerQS_fr.exe"), demarrageAuto: bool(false),
+    }, "aVerifier", ["accesDistanceDetecte", "accesDistancePortable", "accesDistanceNonSigne"]);
+  }
+  ajouter({
+    cle: "acces:bureauADistance", genre: "outilAccesDistance", libelle: "Bureau à distance",
+    attributs: { id: txt("bureauADistance"), integreWindows: bool(true), etat: txt("activee") },
+    attributsSuivis: ["etat"], verdict: "ok",
+  });
+
   // --- Rapport -----------------------------------------------------------
   const parModule = {
     versionWindows: (e) => e.genre === "versionWindows",
     extensions: (e) => ["navigateur", "profilNavigateur", "extensionChromium", "extensionFirefox"].includes(e.genre),
     demarrage: (e) => ["emplacementDemarrage", "entreeDemarrage", "tachePlanifiee"].includes(e.genre),
+    accesDistance: (e) => e.genre === "outilAccesDistance",
   };
   const rapport = {
     versionFormat: 1,
@@ -150,6 +177,7 @@
         module: "demarrage", statut: { type: "partiel" }, elements: elements.filter(parModule.demarrage), dureeMs: 195,
         avertissements: [{ code: "tachesIllisibles", chemin: null, detail: "3 tâches" }],
       },
+      { module: "accesDistance", statut: { type: "complet" }, elements: elements.filter(parModule.accesDistance), avertissements: [], dureeMs: 41 },
     ],
   };
 
@@ -183,14 +211,18 @@
   };
 
   const suivi = scenario === "premiere" ? { type: "premiereAnalyse" } : { type: "ecart", ecart };
-  const dernierResultat = { rapport, suivi, avis: [] };
+  const reputation = { revision: 1, publieLe: "2026-12-11", origine: "embarquee", avertissements: [] };
+  const retraits = { retirees: [], toujoursPresentes: [], nonVerifiees: [] };
+  const dernierResultat = { rapport, suivi, avis: [], reputation, retraits, approuves: [] };
   const etat = {
     version: "0.1.0",
-    modules: ["versionWindows", "extensions", "demarrage"],
+    modules: ["versionWindows", "extensions", "demarrage", "accesDistance"],
     analyseEnCours: scenario === "analyse",
     dernierResultat: scenario === "accueil" || scenario === "analyse" ? null : dernierResultat,
     historique: scenario === "accueil" ? null : { nombreAnalyses: 6, derniereUnixMs: maintenant },
     estEleve: false,
+    preferences: { analyseAuLancement: true },
+    retraitsDemandes: [],
   };
 
   const rappels = new Map();
@@ -211,6 +243,19 @@
         case "analyser": return new Promise(() => {});
         case "annuler_analyse": return null;
         case "tester_elevation": return { type: "reussie" };
+        case "ouvrir_page_extensions": return { navigateur: "chrome", lieu: "Google Chrome · Anne" };
+        case "definir_preferences": return null;
+        case "approuver":
+          dernierResultat.approuves = [...new Set([...dernierResultat.approuves, args.cle])];
+          return structuredClone(dernierResultat);
+        case "retirer_approbation":
+          dernierResultat.approuves = dernierResultat.approuves.filter((c) => c !== args.cle);
+          return structuredClone(dernierResultat);
+        case "tout_effacer":
+          etat.dernierResultat = null;
+          etat.historique = { nombreAnalyses: 0, derniereUnixMs: null };
+          return null;
+        case "ouvrir_lien": return null;
         case "plugin:event|listen": {
           const l = ecouteurs.get(args.event) || [];
           l.push(args.handler);

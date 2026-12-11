@@ -109,8 +109,18 @@ impl VerificateurMemoire {
 
 impl Verificateur for VerificateurMemoire {
     fn verifier(&self, chemin: &Path) -> InfoFichier {
+        // Comme le système de fichiers de Windows : casse et séparateur
+        // (`/` ou `\`) indifférents.
+        let normaliser = |p: &Path| p.to_string_lossy().replace('\\', "/").to_lowercase();
+        let cible = normaliser(chemin);
         self.fichiers
             .get(chemin)
+            .or_else(|| {
+                self.fichiers
+                    .iter()
+                    .find(|(p, _)| normaliser(p) == cible)
+                    .map(|(_, i)| i)
+            })
             .cloned()
             .unwrap_or_else(InfoFichier::inconnu)
     }

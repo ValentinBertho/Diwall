@@ -47,9 +47,11 @@ trancher. La spec n'est pas modifiée ; ce fichier fait le lien.
   se met à produire un nouveau **genre** d'élément (ex. extensions Firefox
   dans le module Extensions), elles apparaîtront toutes comme nouvelles une
   fois.
-- **Scan automatique au lancement** (spec §6.2) : non fait ; l'accueil
-  affiche la date de la dernière analyse et l'utilisateur clique sur
-  Analyser. Le choix « automatique ou sur clic » demande une préférence.
+- **Scan automatique au lancement** (spec §6.2) : fait. Une analyse démarre
+  au lancement s'il en existe déjà une (au premier lancement, l'accueil
+  reste affiché) ; préférence « Analyser au lancement » dans le menu « … »,
+  active par défaut, enregistrée côté Rust
+  (`%LOCALAPPDATA%\Diwall\preferences.json`) ; l'analyse reste annulable.
 - **Gravité** : tant que VIG-13 ne donne pas de verdicts, toutes les
   nouveautés ont la même gravité ; l'ordre est alors : signalés, nouveaux,
   modifiés.
@@ -87,8 +89,12 @@ trancher. La spec n'est pas modifiée ; ce fichier fait le lien.
 - **Identifiant Tauri** `fr.diwall.app` : Tauri avertit qu'un identifiant
   finissant par `.app` gêne sous macOS. Sans effet pour Windows seul ; à
   changer si macOS revient un jour.
-- **Actions GitHub** : épinglées par version, pas encore par SHA de commit
-  (exigence de `CLAUDE.md` §13).
+- **Actions GitHub** : épinglées par SHA de commit (version en commentaire),
+  permissions par job, Dependabot mensuel ; workflow de release sur tag
+  `vX.Y.Z` (Windows seul, sans cache, publication sans exécuter de code du
+  projet). Signature Authenticode et `latest.json` (mise à jour automatique)
+  restent commentés faute de secrets. Le tag doit égaler la version de
+  `package.json` : la CI vérifie au lieu de réécrire la version.
 - **Écarts mineurs à `CLAUDE.md`** : pas de `tauri-plugin-window-state` (taille
   et position de fenêtre non mémorisées) ; polices système (Segoe UI) plutôt
   que `@fontsource` embarquées, pour la taille de l'exe.
@@ -232,8 +238,120 @@ les permissions (`crates/extensions/src/verdict.rs`). Choix à relire :
   qu'un verdict autre que `OK`).
 - **Extension désactivée** : même verdict qu'activée (elle peut être
   réactivée, y compris par un logiciel tiers) ; l'état est déjà visible.
-- **« À retirer »** n'est jamais produit tant que la base de réputation
-  (VIG-60) n'existe pas ; la fonction accepte déjà une `Reputation`
-  (`Malveillante { source }` → `À retirer`, motif `extSignalee`).
+- **« À retirer »** est produit pour une extension que la base de réputation
+  signale comme malveillante (VIG-60, voir la section dédiée) ; la base
+  livrée n'en contient encore aucune.
 - **Extensions de la boutique au manifest illisible** : `OK` (la source est
   rassurante) avec `accesTousSites` inconnu. À confirmer.
+
+## Base de réputation (VIG-60 à VIG-62)
+
+- **Clé de production à générer.** La copie embarquée est signée par une
+  clé de **développement** dont la clé privée a été détruite. Avant la
+  première version publique, le mainteneur doit lancer
+  `publier-base generer-cle` hors du dépôt, remplacer `CLE_DEVELOPPEMENT`
+  dans `crates/reputation/src/enveloppe.rs` par la clé publique affichée,
+  re-signer `charge.json` et conserver la clé privée hors ligne. Qui détient
+  la clé, et où (coffre matériel, poste dédié) ?
+- **Aucune extension dans la base.** Pour ne rien inventer, `extensions` est
+  vide : « À retirer » ne se déclenche donc sur aucun vrai poste tant que la
+  base n'est pas alimentée à partir de sources vérifiables (alertes
+  publiques des éditeurs de navigateurs, chercheurs). Quelles sources
+  retient-on, et qui les relit ?
+- **Catalogue `accesDistance` à vérifier.** Seuls AnyDesk, TeamViewer,
+  Chrome Remote Desktop et l'Assistance rapide sont marqués sûrs ; les
+  onze autres (RustDesk, UltraViewer, Supremo, Splashtop, LogMeIn,
+  ScreenConnect, Ammyy Admin, AeroAdmin, RealVNC, TightVNC, UltraVNC) portent
+  `aVerifier: true` : éditeurs, noms d'exécutables et de services à
+  confronter à de vraies installations.
+- **Services : préfixes.** Les noms de service du catalogue sont comparés
+  comme des **préfixes** sans casse (certains outils suffixent leur service
+  par une version ou un identifiant). Le chantier E4 doit suivre cette
+  sémantique ; à confirmer sur de vrais postes.
+- **Table de cycle de vie en double.** `cycleDeVie` de la base est une copie
+  de `crates/version_windows/src/cycle-de-vie.json` (un test vérifie
+  qu'elles sont identiques dans la base embarquée). La table de la base
+  prime ; si elle est illisible, Diwall reprend la table embarquée avec
+  l'avertissement `tableCycleDeVieBaseRefusee`. À terme, ne garder que
+  celle de la base ?
+- **Mise à jour en ligne : option à activer ou non.** L'ADR 0003 recommande
+  un téléchargement à la demande (opt-in) plutôt qu'au lancement ; domaine et
+  hébergement de l'URL fixe à choisir.
+- **Extension « saine » dans la base** : n'influence pas le verdict (les
+  règles de permissions s'appliquent quand même). Faut-il qu'une entrée
+  `saine` neutralise un « À vérifier » dû aux permissions ?
+- **Ajout d'un signalement (VIG-62)** : se fait en éditant `charge.json` ;
+  une commande `ajouter` dédiée n'a pas été écrite (elle réordonnerait le
+  fichier). Suffisant pour un usage interne ?
+
+## Retrait guidé, confidentialité, distribution (VIG-14, VIG-81, VIG-82)
+
+- **URL `chrome://` en argument** : Chrome, Edge et Brave acceptent
+  normalement `chrome://extensions/?id=<id>` (resp. `edge://`, `brave://`)
+  passé en ligne de commande avec `--profile-directory`, mais certaines
+  versions refusent d'ouvrir une page interne depuis la ligne de commande ou
+  ouvrent le profil déjà actif si le navigateur tourne. À vérifier sur un vrai
+  PC ; les instructions pas à pas restent affichées dans tous les cas.
+- **Firefox** : lancé sur `about:addons` sans `-P <profil>` : `-P` exige le
+  nom du profil (pas son dossier) et échoue si Firefox est déjà ouvert sur un
+  autre profil. L'utilisateur choisit le profil ; les instructions le
+  rappellent.
+- **Exe du navigateur** : pris dans `App Paths` (HKCU, HKLM, WOW6432Node) ;
+  chemin absolu se terminant par le nom attendu (`chrome.exe`, `msedge.exe`,
+  `brave.exe`, `firefox.exe`). Si rien n'est trouvé, aucun lancement, et
+  l'interface invite à ouvrir le navigateur soi-même.
+- **Demande de retrait enregistrée avant le lancement**, pour que le retrait
+  fait à la main soit aussi vérifié. Stockage : `retraits.json` (200 demandes
+  au plus) ; une demande disparaît quand l'analyse suivante confirme le
+  retrait. Si le module Extensions est partiel ou en erreur, rien n'est
+  conclu. Une extension réapparue plus tard n'est plus signalée comme telle.
+- **Éditeur affiché dans l'exe** (`CompanyName`, `LegalCopyright`) : « Diwall »
+  et « © 2026 Diwall. Tous droits réservés. », provisoires faute de nom
+  d'éditeur ou de licence (`Cargo.toml` : `UNLICENSED`). À remplacer.
+- **Certificat de signature de code** : non disponible ; sans lui,
+  SmartScreen et des antivirus continueront de signaler l'exe. Budget à
+  décider (OV ou EV).
+- **Politique de confidentialité** : texte rédigé (`docs/`), résumé dans
+  l'application. La mention « Tout effacer » suppose la fonction de l'epic
+  E4 ; sinon, l'effacement manuel est décrit. Contact RGPD à préciser quand
+  l'éditeur sera connu.
+
+## Accès à distance, approbations, effacement (VIG-30, 31, 53, 54)
+
+- **Catalogue provisoire** : embarqué dans `crates/acces_distance`
+  (`catalogue.json`), à remplacer par la base de réputation (VIG-60). N'y
+  figurent que des attributs dont on est raisonnablement sûr ; à vérifier
+  sur de vrais postes : noms de services de Splashtop, LogMeIn, Supremo,
+  AeroAdmin, UltraViewer ; signataires exacts (raisons sociales qui ont
+  changé : AnyDesk/philandro, TeamViewer Germany GmbH/TeamViewer GmbH,
+  ConnectWise) ; préfixe `ScreenConnect Client (…)`. Un signataire absent
+  de la liste donne `accesDistanceEditeurInattendu` : faux positif possible
+  après un changement de raison sociale.
+- **Assistance rapide (Quick Assist)** : dans le catalogue, intégrée à
+  Windows donc `OK`. Elle est rarement trouvée (application du Store, hors
+  des dossiers fouillés) ; c'est pourtant l'outil le plus utilisé par les
+  escrocs depuis 2023. Faut-il la signaler autrement (rappel informatif) ?
+- **Bureau à distance** : élément `OK` informatif quand
+  `fDenyTSConnections = 0`. Choix prudent (usage légitime en entreprise) ;
+  à rediscuter pour un PC personnel exposé.
+- **Profondeur de fouille** : 3 niveaux, 20 000 entrées par dossier. Un
+  outil rangé plus profond dans `%LOCALAPPDATA%` n'est pas vu s'il n'est ni
+  installé ni service.
+- **Approbations** : empreinte FNV-1a 64 bits des attributs suivis (pas
+  cryptographique : détecte un changement, ne protège pas contre une
+  modification volontaire du fichier, qui supposerait déjà l'accès au
+  compte). Rangées dans la crate `historique` (module `approbations`) pour
+  partager les avis et le dossier de données plutôt qu'une nouvelle crate.
+  Approuver demande une analyse en mémoire : on approuve exactement ce qui a
+  été vu.
+- **Tout effacer** : les copies mises de côté (`….illisible-…`) et les
+  analyses d'un format plus récent sont aussi supprimées (demande explicite).
+  Le journal technique et les données de la WebView ne sont pas effacés ;
+  le front n'a aujourd'hui aucune préférence dans `localStorage` (préfixe
+  réservé `diwall.`). VIG-70 (tâche de rappel) : à brancher dans
+  `tout_effacer`.
+- **tauri-plugin-opener** : ajouté comme demandé (tire `zbus` sous Linux
+  seulement). Alternative sans dépendance si la taille de l'exe devient
+  critique : lancer `explorer.exe <url>` depuis Rust.
+- Captures existantes (`docs/captures/refonte/`) prises avant l'ajout de la
+  section : la barre latérale n'y montre pas encore « Accès à distance ».

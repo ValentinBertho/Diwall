@@ -10,7 +10,9 @@ mod commandes;
 mod erreur;
 mod etat;
 mod evenements;
+mod reputation;
 mod suivi;
+mod travail;
 
 use std::path::PathBuf;
 
@@ -20,13 +22,19 @@ use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 /// Nom du dossier de données sous `%LOCALAPPDATA%` (questions ouvertes n° 5).
 pub const DOSSIER_DONNEES: &str = "Diwall";
 
-/// Modules d'analyse, dans l'ordre d'affichage.
+/// Modules d'analyse, dans l'ordre d'affichage, sans base de réputation
+/// (identifiants pour `etat()`). L'analyse utilise
+/// [`reputation::modules_avec`].
 pub fn modules() -> Vec<Box<dyn Module>> {
+    let verificateur = systeme::verificateur_systeme();
     vec![
         Box::new(version_windows::ModuleVersionWindows::default()),
-        Box::new(extensions::ModuleExtensions),
-        Box::new(demarrage::ModuleDemarrage::new(
-            systeme::verificateur_systeme(),
+        Box::new(extensions::ModuleExtensions::default()),
+        Box::new(demarrage::ModuleDemarrage::new(verificateur.clone())),
+        // Catalogue embarqué en attendant la base de réputation (VIG-60).
+        Box::new(acces_distance::ModuleAccesDistance::new(
+            verificateur,
+            std::sync::Arc::new(acces_distance::Catalogue::embarque()),
         )),
     ]
 }
@@ -38,6 +46,12 @@ fn constructeur_specta() -> tauri_specta::Builder<tauri::Wry> {
             commandes::analyse::analyser,
             commandes::analyse::annuler_analyse,
             commandes::elevation::tester_elevation,
+            commandes::retrait::ouvrir_page_extensions,
+            commandes::preferences::definir_preferences,
+            commandes::approbations::approuver,
+            commandes::approbations::retirer_approbation,
+            commandes::donnees::tout_effacer,
+            commandes::liens::ouvrir_lien,
         ])
         .events(tauri_specta::collect_events![
             evenements::ProgressionAnalyse
@@ -92,6 +106,7 @@ fn plugin_journal(dossier: Option<PathBuf>) -> tauri::plugin::TauriPlugin<tauri:
 pub fn run() {
     let specta = constructeur_specta();
     let resultat = tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
         .invoke_handler(specta.invoke_handler())
         .setup(move |app| {
             let dossier = dossier_donnees(app);
@@ -100,7 +115,16 @@ pub fn run() {
             let historique = dossier
                 .clone()
                 .map(|d| historique::Historique::new(d, historique::Reglages::default()));
-            app.manage(etat::Etat::new(historique));
+            let travail = dossier.clone().map(travail::Travail::new);
+            let approbations = dossier
+                .clone()
+                .map(historique::approbations::Approbations::new);
+            app.manage(etat::Etat::new(
+                historique,
+                travail,
+                dossier.clone(),
+                approbations,
+            ));
             app.handle().plugin(plugin_journal(dossier.clone()))?;
             specta.mount_events(app);
             tracing::info!(

@@ -1,14 +1,23 @@
 <script setup lang="ts">
 // Détails de l'analyse, repliés : état de chaque module, durée,
-// avertissements de lecture. Utiles au support, pas à la lecture courante.
-import type { ResultatModule } from "../bindings";
+// avertissements de lecture, base de réputation utilisée (révision, date,
+// origine). Utiles au support, pas à la lecture courante.
+import type { InfoBase, ResultatModule } from "../bindings";
 import { duree } from "../lib/format";
 import { existe, t } from "../lib/i18n";
 import Icone from "./icones/Icone.vue";
 
-const props = defineProps<{ modules: ResultatModule[] }>();
+const props = defineProps<{ modules: ResultatModule[]; reputation?: InfoBase }>();
 
-const total = props.modules.reduce((n, m) => n + m.avertissements.length, 0);
+const ORIGINES: Record<string, string> = {
+  embarquee: "apercu.baseEmbarquee",
+  locale: "apercu.baseLocale",
+  aucune: "apercu.baseAucune",
+};
+
+const avertissementsBase = props.reputation?.avertissements ?? [];
+const total =
+  props.modules.reduce((n, m) => n + m.avertissements.length, 0) + avertissementsBase.length;
 
 function texteAvertissement(code: string): string {
   return existe(`avertissement.${code}`) ? t(`avertissement.${code}`) : t("avertissement.inconnu");
@@ -42,6 +51,13 @@ function texteAvertissement(code: string): string {
         </tr>
       </tbody>
     </table>
+    <p v-if="reputation" class="base petit">
+      <span class="secondaire">{{ t("apercu.base") }}</span>
+      <span v-if="reputation.revision > 0" class="chiffre">
+        {{ t("apercu.baseRevision", { n: reputation.revision, date: reputation.publieLe }) }}
+      </span>
+      <span class="secondaire">{{ t(ORIGINES[reputation.origine] ?? "apercu.baseAucune") }}</span>
+    </p>
     <ul v-if="total > 0" class="avertissements">
       <template v-for="m in modules" :key="m.module">
         <li v-for="(a, i) in m.avertissements" :key="`${m.module}-${i}`">
@@ -52,6 +68,13 @@ function texteAvertissement(code: string): string {
           </div>
         </li>
       </template>
+      <li v-for="(a, i) in avertissementsBase" :key="`base-${i}`">
+        <Icone nom="info" class="info" />
+        <div>
+          <p>{{ texteAvertissement(a.code) }}</p>
+          <p v-if="a.chemin" class="mono petit secondaire">{{ a.chemin }}</p>
+        </div>
+      </li>
     </ul>
   </details>
 </template>
@@ -67,6 +90,7 @@ table { width: 100%; border-collapse: collapse; border-top: 1px solid var(--bord
 th { font-size: 12px; font-weight: 600; color: var(--texte-2); text-align: left; background: var(--surface-2); }
 th, td { height: 32px; padding: 0 16px; border-bottom: 1px solid var(--bordure); }
 .nombre { text-align: right; }
+.base { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 8px 16px; border-bottom: 1px solid var(--bordure); }
 .avertissements { list-style: none; margin: 0; padding: 8px 16px 12px; }
 .avertissements li { display: flex; gap: 8px; padding: 6px 0; }
 .info { color: var(--texte-3); margin-top: 2px; }

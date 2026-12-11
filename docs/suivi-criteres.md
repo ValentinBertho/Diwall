@@ -41,14 +41,19 @@ La spec n'est pas modifiée ; les cases sont cochées ici. Légende :
 - [x] Lecture de `extensions.json` pour chaque profil (fichier absent : profil sans extension, sans avertissement ; fichier corrompu : avertissement, profil conservé)
 - [x] Mêmes attributs que pour Chromium : mêmes attributs suivis (version, permissions, hôtes déclarés et accordés, état, source) et mêmes informatifs, plus `signature` ; nom traduit (`locales`, puis `defaultLocale`) ; source via `installTelemetryInfo`, `sourceURI`, `location`, `signedState` et les stratégies (registre `ExtensionSettings` / `Extensions\Locked`, `distribution\policies.json`)
 
-**VIG-13 — Verdict à partir de la réputation et des permissions** (partiel, sans base de réputation)
-- [ ] Extension signalée : `À retirer`, avec la source — logique prête (`verdict::Reputation`, motif `extSignalee` avec sa source), mais aucune base ne la fournit : dépend de VIG-60
+**VIG-13 — Verdict à partir de la réputation et des permissions**
+- [x] Extension signalée : `À retirer`, avec la source (motif `extSignalee`) ; la base de réputation (VIG-60) est branchée, testée sur fixture (`vig13_reputation_de_la_base`). En plus : extension « risquée » → au moins `À vérifier` (motif `extRisquee`). La base livrée ne contient encore **aucune** extension (aucun ID inventé)
 - [x] Permissions larges + hors store : `À vérifier` (hors store = mode développeur, logiciel tiers, source inconnue, non signée sous Firefox ; aussi : imposée par stratégie + tous les sites)
 - [x] Autres cas : `OK`
 - [x] Explication en une phrase non technique (`motif.<code>.texte`, fr et en, avec étapes)
 
 Tous ces critères sont vérifiés sur fixtures ; aucun n'a encore été confronté
 à de vrais profils Windows.
+
+**VIG-14 — Action « retirer » guidée**
+- [~] Ouvre la page des extensions du bon navigateur et du bon profil : commande `ouvrir_page_extensions(cle)` ; navigateur, dossier de profil et ID repris du dernier rapport (seule la clé vient de l'interface), exe trouvé dans `App Paths` (HKCU puis HKLM), lancé sans shell avec `--profile-directory=<dossier>` et `chrome|edge|brave://extensions/?id=<id>` ; Firefox : `about:addons` (sans choix de profil). Arguments validés et testés ; lancement réel non testé sous Windows
+- [x] Instructions pas à pas affichées à côté (Chromium et Firefox, fr et en), y compris quand le navigateur est introuvable
+- [x] Vérification au scan suivant : demande enregistrée dans `%LOCALAPPDATA%\Diwall\retraits.json` ; l'analyse suivante confirme le retrait (module Extensions complet) ou affiche un rappel
 
 ## Epic VIG-E5 — Version de Windows
 
@@ -99,3 +104,58 @@ Tauri ; pas encore sur un vrai Windows. Scan automatique au lancement
 
 Verdict : `À vérifier` dès qu'une règle se déclenche, `OK` si tout est signé
 sans motif, `Non évalué` sinon ; jamais `À retirer` sans base de réputation.
+
+## Epic VIG-E7 — Base de réputation
+
+**VIG-60 — Format et signature de la base**
+- [x] Format documenté et versionné : `crates/reputation/donnees/README.md` et `//!` de la crate ; enveloppe `enveloppe: 1`, charge `versionFormat: 1` + `revision` + `publieLe` ; sections `extensions` (chromium/firefox), `accesDistance`, `cycleDeVie`
+- [x] Signature vérifiée avant usage ; base invalide rejetée : Ed25519 (`ed25519-compact`), clés de confiance embarquées ; base absente, illisible, corrompue, mal signée, de clé inconnue ou de format plus récent → copie embarquée et avertissement, jamais de plantage (tests + proptest)
+
+**VIG-61 — Mise à jour en ligne et copie embarquée** (conception seule : `docs/adr/0003-mise-a-jour-base.md`)
+- [ ] Téléchargement simple, sans données envoyées : conçu, non écrit (aucun code réseau)
+- [x] Repli sur la copie embarquée hors ligne : copie embarquée par défaut, copie locale retenue seulement si valide et de révision supérieure
+- [x] Date de la base affichée : révision, date et origine dans « Détails de l'analyse »
+
+**VIG-62 — Outil interne de publication** (`outils/publier-base`)
+- [~] Ajout d'un signalement avec sa source : par édition de `charge.json` ; la source est obligatoire et vérifiée par `signer` (même validation que l'application). Pas de commande dédiée
+- [x] Génération et signature du fichier : `generer-cle` (ne réécrit jamais un fichier existant, 0600), `signer` (valide puis revérifie), `verifier`, `extraire`
+- [ ] Publication sur le CDN : hors périmètre tant que VIG-61 n'est pas validé (aucun CDN choisi)
+
+## Epic VIG-E8 — Distribution (partiel)
+
+**VIG-81 — Prévention des faux positifs antivirus**
+- [ ] Soumission de chaque version aux principaux éditeurs antivirus : procédure écrite (`docs/faux-positifs-antivirus.md`), à faire à la main à chaque release ; métadonnées VERSIONINFO de l'exe renseignées (vérifiées dans l'exe gnu) ; release reproductible sans cache avec `SHA256SUMS` (`.github/workflows/release.yml`)
+
+**VIG-82 — Politique de confidentialité**
+- [~] Texte court en français, accessible depuis l'outil et le site : `docs/politique-confidentialite.md` et lien « Confidentialité » en pied de fenêtre (texte embarqué, sans réseau, fr et en) ; le site n'existe pas encore (VIG-83)
+
+## Epic VIG-E4 — Accès à distance
+
+**VIG-30 — Détecter les outils d'accès à distance**
+- [~] Programmes installés : clés `Uninstall` HKLM (64 et 32 bits) et HKCU, `DisplayName` rapproché du catalogue (préfixe suivi d'une fin de mot), version, éditeur déclaré, dossier d'installation. Testé sur poste fictif ; l'énumération des sous-clés (`Registre::sous_cles`) compile pour Windows mais n'a pas été exécutée
+- [~] Services : `HKLM\SYSTEM\CurrentControlSet\Services`, seuls les services du catalogue sont relus (`ImagePath`, `Start`)
+- [x] Exécutables portables : Téléchargements, Bureau, `%TEMP%`, `%APPDATA%`, `%LOCALAPPDATA%` ; profondeur 3 et 20 000 entrées par dossier au plus, liens symboliques et jonctions jamais suivis ; signature vérifiée par le `Verificateur` existant
+- [x] Démarrage automatique : service `Start=2` ou commande dans une clé `Run`/`RunOnce`
+- [x] Verdict : `À vérifier` (motif `accesDistanceDetecte`) aggravé par `accesDistancePortable` (Téléchargements, Bureau, Temp), `accesDistanceNonSigne`, `accesDistanceEditeurInattendu`, `accesDistanceDemarrageAuto` ; outil intégré à Windows (Assistance rapide, Bureau à distance activé) : `OK`, informatif
+- [x] Catalogue embarqué (15 outils) derrière un `Catalogue` injecté, remplaçable par la base de réputation (VIG-60)
+- [x] Lecture seule vérifiée par empreinte de l'arborescence ; aucune entrée ne fait paniquer le module (proptest)
+
+**VIG-31 — Que faire face à un outil d'accès à distance**
+- [x] « Je l'utilise » : approuve l'élément (VIG-53)
+- [x] « Je ne le reconnais pas » : guide pas à pas « arnaque au faux support » (ne pas rappeler, débrancher Internet, désinstaller par Paramètres > Applications, mots de passe depuis un autre appareil, banque, signalement)
+- [x] Lien vers cybermalveillance.gouv.fr ouvert par une commande Rust à liste blanche (énumération `LienExterne`) et `tauri-plugin-opener` appelé côté Rust : aucune permission ajoutée au front. Aucune suppression automatique
+- [ ] Ouverture réelle du navigateur sous Windows non testée
+
+## Epic VIG-E6 (suite)
+
+**VIG-53 — Approuver un élément**
+- [x] « Je reconnais cet élément » sur tout élément `À vérifier`
+- [x] Enregistré dans `%LOCALAPPDATA%\Diwall\approbations.json` (écriture atomique ; fichier illisible mis de côté et signalé ; format plus récent jamais réécrit) : clé + empreinte des attributs suivis
+- [x] Un élément approuvé ne compte plus dans « À vérifier », les compteurs ni la vue d'ensemble ; il reste visible avec le statut « Approuvé » et réapparaît s'il change (testé en Rust et Vitest)
+- [x] Approbation retirable depuis le volet de détail
+- [x] Un élément `À retirer` n'est jamais masqué
+
+**VIG-54 — Effacer l'historique**
+- [x] « Tout effacer… » dans le menu de la barre d'outils, avec dialogue de confirmation (bouton par défaut : Annuler)
+- [x] Supprime l'historique, les approbations et les préférences du front, uniquement dans notre dossier de données ; refusé pendant une analyse ; l'état est rechargé
+- [ ] Tâche de rappel (VIG-70) : n'existe pas encore, point d'accroche noté dans `commandes/donnees.rs`

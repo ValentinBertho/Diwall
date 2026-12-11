@@ -1,0 +1,25 @@
+[package]
+name = "reputation"
+description = "Base de réputation signée (Ed25519) : extensions, outils d'accès à distance, cycle de vie de Windows"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+noyau.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+# Vérification seule dans l'exe : sans fonctionnalité par défaut, la crate
+# n'a aucune dépendance (pas de getrandom, pas de PEM) ; `opt_size` réduit
+# les tables précalculées au prix d'une vérification un peu plus lente
+# (négligeable pour un seul fichier par analyse).
+ed25519-compact = { workspace = true }
+
+[dev-dependencies]
+proptest.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

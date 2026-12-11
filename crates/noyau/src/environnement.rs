@@ -70,6 +70,21 @@ pub trait Registre: Send + Sync {
     ) -> Result<Option<u64>, ErreurRegistre> {
         Ok(None)
     }
+
+    /// Noms des sous-clés directes d'une clé, triés (ex. les programmes de
+    /// `…\Uninstall`, les services de `SYSTEM\CurrentControlSet\Services`).
+    /// `Ok(None)` si la clé n'existe pas.
+    ///
+    /// Méthode par défaut (`Ok(None)`) pour qu'un registre qui ne sait pas
+    /// énumérer reste valable ; les deux implémentations de Diwall la
+    /// fournissent.
+    fn sous_cles(
+        &self,
+        _ruche: Ruche,
+        _chemin: &str,
+    ) -> Result<Option<Vec<String>>, ErreurRegistre> {
+        Ok(None)
+    }
 }
 
 /// Registre en mémoire pour les tests (et registre vide hors Windows).
@@ -143,6 +158,33 @@ impl Registre for RegistreMemoire {
             .entiers
             .get(&(ruche, chemin_min, nom.to_ascii_lowercase()))
             .copied())
+    }
+
+    /// Sous-clés déduites des clés déclarées (en minuscules, comme elles
+    /// sont rangées). Une clé n'existe que si elle-même ou une descendante a
+    /// été déclarée.
+    fn sous_cles(&self, ruche: Ruche, chemin: &str) -> Result<Option<Vec<String>>, ErreurRegistre> {
+        let base = chemin.to_ascii_lowercase();
+        if self.illisibles.contains(&(ruche, base.clone())) {
+            return Err(ErreurRegistre::Illisible(chemin.to_owned()));
+        }
+        let prefixe = format!("{base}\\");
+        let mut existe = false;
+        let mut noms = std::collections::BTreeSet::new();
+        for (r, c) in self.cles.keys() {
+            if *r != ruche {
+                continue;
+            }
+            if *c == base {
+                existe = true;
+            } else if let Some(reste) = c.strip_prefix(&prefixe) {
+                existe = true;
+                if let Some(nom) = reste.split('\\').next().filter(|n| !n.is_empty()) {
+                    noms.insert(nom.to_owned());
+                }
+            }
+        }
+        Ok(existe.then(|| noms.into_iter().collect()))
     }
 }
 
@@ -285,6 +327,41 @@ impl Annulation {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sous_cles_du_registre_memoire() {
+        let r = RegistreMemoire::new()
+            .avec_valeur(
+                Ruche::Machine,
+                r"SOFTWARE\U\AnyDesk",
+                "DisplayName",
+                "AnyDesk",
+            )
+            .avec_valeur(Ruche::Machine, r"SOFTWARE\U\B\Profond", "x", "y")
+            .avec_entier(Ruche::Machine, r"SOFTWARE\U\C", "Start", 2)
+            .avec_cle_illisible(Ruche::Machine, r"SOFTWARE\Ferme");
+        assert_eq!(
+            r.sous_cles(Ruche::Machine, r"software\u").ok().flatten(),
+            Some(vec!["anydesk".into(), "b".into(), "c".into()])
+        );
+        assert_eq!(
+            r.sous_cles(Ruche::Machine, r"SOFTWARE\U\AnyDesk")
+                .ok()
+                .flatten(),
+            Some(vec![])
+        );
+        assert_eq!(
+            r.sous_cles(Ruche::Utilisateur, r"SOFTWARE\U")
+                .ok()
+                .flatten(),
+            None
+        );
+        assert_eq!(
+            r.sous_cles(Ruche::Machine, r"SOFTWARE\Rien").ok().flatten(),
+            None
+        );
+        assert!(r.sous_cles(Ruche::Machine, r"SOFTWARE\Ferme").is_err());
+    }
 
     #[test]
     fn chemin_affiche_masque_le_nom_de_session() {

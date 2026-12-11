@@ -28,6 +28,60 @@ async annulerAnalyse() : Promise<void> {
 },
 async testerElevation() : Promise<ResultatElevation> {
     return await TAURI_INVOKE("tester_elevation");
+},
+async ouvrirPageExtensions(cle: string) : Promise<Result<RetraitLance, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ouvrir_page_extensions", { cle }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async definirPreferences(preferences: Preferences) : Promise<Result<null, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("definir_preferences", { preferences }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Reconnaît un élément « À vérifier » de la dernière analyse.
+ */
+async approuver(cle: CleElement) : Promise<Result<ResultatAnalyse, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("approuver", { cle }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Retire une approbation : l'élément compte de nouveau dans « À vérifier ».
+ */
+async retirerApprobation(cle: CleElement) : Promise<Result<ResultatAnalyse, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("retirer_approbation", { cle }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async toutEffacer() : Promise<Result<null, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("tout_effacer") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async ouvrirLien(lien: LienExterne) : Promise<Result<null, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ouvrir_lien", { lien }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
 }
 }
 
@@ -93,7 +147,33 @@ incertain: boolean }
  * Identifiant stable d'un élément, de la forme `genre:segment/segment/…`.
  */
 export type CleElement = string
-export type CodeErreur = "analyseEnCours" | "interne"
+export type CodeErreur = "analyseEnCours" | 
+/**
+ * Aucune analyse en mémoire : relancer une analyse.
+ */
+"aucuneAnalyse" | 
+/**
+ * L'élément n'est pas (ou plus) dans le dernier rapport, ou n'est pas
+ * une extension là où une extension est attendue.
+ */
+"elementInconnu" | 
+/**
+ * Exe du navigateur introuvable : l'interface affiche la marche à suivre.
+ */
+"navigateurIntrouvable" | 
+/**
+ * Seul un élément « À vérifier » peut être approuvé.
+ */
+"nonApprouvable" | 
+/**
+ * Fichier enregistré par une version plus récente de Diwall : il n'est
+ * pas réécrit.
+ */
+"formatPlusRecent" | 
+/**
+ * Dossier de données introuvable.
+ */
+"donneesIndisponibles" | "interne"
 /**
  * Différence sur un attribut suivi. Pour un ensemble, `ajouts` et `retraits`
  * détaillent ce qui a été gagné ou perdu (ex. permissions gagnées, EXT-07).
@@ -134,7 +214,11 @@ dernierResultat: ResultatAnalyse | null;
 /**
  * Historique sur disque ; `None` s'il est indisponible.
  */
-historique: Resume | null; estEleve: boolean }
+historique: Resume | null; estEleve: boolean; preferences: Preferences; 
+/**
+ * Retraits d'extension demandés, pas encore confirmés (VIG-14).
+ */
+retraitsDemandes: RetraitDemande[] }
 /**
  * Nature d'un élément. Énumération fermée : l'interface traduit chaque valeur.
  */
@@ -155,7 +239,37 @@ export type Genre = "navigateur" | "profilNavigateur" | "extensionChromium" | "e
 /**
  * Tâche planifiée non Microsoft.
  */
-"tachePlanifiee"
+"tachePlanifiee" | 
+/**
+ * Logiciel permettant de prendre le contrôle du PC à distance
+ * (AnyDesk, TeamViewer…), installé, service ou exécutable portable.
+ */
+"outilAccesDistance"
+/**
+ * Base utilisée pour une analyse, telle qu'affichée dans « Détails de
+ * l'analyse ».
+ */
+export type InfoBase = { 
+/**
+ * 0 si aucune base n'est utilisable.
+ */
+revision: number; 
+/**
+ * Date de publication (AAAA-MM-JJ), vide si aucune base.
+ */
+publieLe: string; 
+/**
+ * `embarquee`, `locale` ou `aucune`.
+ */
+origine: string; avertissements: Avertissement[] }
+/**
+ * Liste blanche : le type lui-même.
+ */
+export type LienExterne = 
+/**
+ * Assistance et signalement des victimes de cybermalveillance.
+ */
+"cybermalveillance"
 export type ModuleNonCompare = { module: string; raison: RaisonNonCompare }
 /**
  * Raison d'un verdict : un code stable (traduit par l'interface) et sa source.
@@ -166,6 +280,16 @@ export type Nature = "ajout" | "suppression" | "modification" |
  * Aucun attribut suivi n'a changé, mais le verdict s'est aggravé.
  */
 "nouvellementSignale"
+/**
+ * Préférences de comportement (persistées côté Rust : ce ne sont pas des
+ * préférences purement visuelles, CLAUDE.md §9).
+ */
+export type Preferences = { 
+/**
+ * Lancer l'analyse dès l'ouverture quand une analyse précédente existe
+ * (spec §6.2). Activé par défaut.
+ */
+analyseAuLancement: boolean }
 /**
  * Avancement de l'analyse, module par module.
  */
@@ -197,7 +321,20 @@ export type Rapport = { versionFormat: number;
  * représentable tel quel côté TypeScript).
  */
 debutUnixMs: number; dureeMs: number; modules: ResultatModule[] }
-export type ResultatAnalyse = { rapport: Rapport; suivi: Suivi; avis: Avis[] }
+export type ResultatAnalyse = { rapport: Rapport; suivi: Suivi; avis: Avis[]; 
+/**
+ * Base de réputation utilisée (révision, date, origine).
+ */
+reputation: InfoBase; 
+/**
+ * Retraits d'extension demandés (VIG-14), vérifiés sur ce rapport.
+ */
+retraits: VerificationRetraits; 
+/**
+ * Éléments « À vérifier » que l'utilisateur a reconnus et qui n'ont pas
+ * changé depuis (VIG-53) : ils ne comptent plus dans « À vérifier ».
+ */
+approuves: CleElement[] }
 export type ResultatElevation = 
 /**
  * Le processus élevé a confirmé avoir les droits administrateur.
@@ -216,6 +353,29 @@ export type ResultatModule = { module: string; statut: Statut; elements: Element
  * Ce qu'on sait de l'historique sans relire les analyses.
  */
 export type Resume = { nombreAnalyses: number; derniereUnixMs: number | null }
+/**
+ * Retrait demandé par l'utilisateur, gardé jusqu'à vérification.
+ */
+export type RetraitDemande = { cle: string; 
+/**
+ * Nom de l'extension au moment de la demande (elle peut avoir disparu
+ * du rapport suivant).
+ */
+libelle: string; 
+/**
+ * Navigateur et profil, pour l'affichage.
+ */
+lieu: string; demandeUnixMs: number }
+export type RetraitLance = { 
+/**
+ * Identifiant du navigateur (`chrome`, `edge`, `brave`, `firefox`),
+ * pour choisir les instructions affichées.
+ */
+navigateur: string; 
+/**
+ * « Navigateur · profil ».
+ */
+lieu: string }
 export type Statut = 
 /**
  * Aucun avertissement.
@@ -264,6 +424,22 @@ export type Valeur = { type: "texte"; valeur: string } | { type: "booleen"; vale
  * verdict (VIG-13) n'existe pas : voir `docs/questions-ouvertes.md`.
  */
 export type Verdict = "ok" | "aVerifier" | "aRetirer" | "nonEvalue"
+/**
+ * Résultat de la vérification des retraits demandés après une analyse.
+ */
+export type VerificationRetraits = { 
+/**
+ * Extensions qui ont bien disparu.
+ */
+retirees: RetraitDemande[]; 
+/**
+ * Extensions toujours présentes : rappel.
+ */
+toujoursPresentes: RetraitDemande[]; 
+/**
+ * Module en échec, partiel ou annulé : on ne conclut pas.
+ */
+nonVerifiees: RetraitDemande[] }
 
 /** tauri-specta globals **/
 

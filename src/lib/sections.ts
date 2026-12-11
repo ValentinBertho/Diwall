@@ -5,23 +5,25 @@
 import type { Element, Genre } from "../bindings";
 import { estConteneur } from "./rapport";
 
-export type IdSection = "extensions" | "demarrage" | "systeme" | "autres";
+export type IdSection = "extensions" | "demarrage" | "accesDistance" | "systeme" | "autres";
 /** Vues de la barre latérale : vue d'ensemble, sections, changements. */
 export type IdVue = "apercu" | IdSection | "changements";
 
-export const ORDRE_SECTIONS: IdSection[] = ["extensions", "demarrage", "systeme", "autres"];
+export const ORDRE_SECTIONS: IdSection[] = ["extensions", "demarrage", "accesDistance", "systeme", "autres"];
 
 const PAR_GENRE: Partial<Record<Genre, IdSection>> = {
   extensionChromium: "extensions",
   extensionFirefox: "extensions",
   entreeDemarrage: "demarrage",
   tachePlanifiee: "demarrage",
+  outilAccesDistance: "accesDistance",
   versionWindows: "systeme",
 };
 
 const PAR_MODULE: Record<string, IdSection> = {
   extensions: "extensions",
   demarrage: "demarrage",
+  accesDistance: "accesDistance",
   versionWindows: "systeme",
 };
 

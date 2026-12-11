@@ -1,0 +1,390 @@
+//! Tests de bout en bout du module « accès à distance » sur un poste fictif.
+//!
+//! Dossiers et exécutables factices dans un `TempDir`, registre en mémoire
+//! (clés `Uninstall`, `Services`, `Run`, `Terminal Server`), signatures
+//! simulées : rien ne touche au vrai système.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use acces_distance::{Catalogue, ModuleAccesDistance, Reglages};
+use noyau::{
+    Annulation, Contexte, Element, Environnement, Module, RegistreMemoire, Ruche, SortieModule,
+    Valeur, Verdict, VerificateurMemoire,
+};
+use sha2::{Digest, Sha256};
+
+const UNINSTALL: &str = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall";
+const UNINSTALL_32: &str = r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall";
+const UNINSTALL_HKCU: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall";
+const SERVICES: &str = r"SYSTEM\CurrentControlSet\Services";
+const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
+const TS: &str = r"SYSTEM\CurrentControlSet\Control\Terminal Server";
+
+struct Poste {
+    _temp: tempfile::TempDir,
+    racine: PathBuf,
+}
+
+fn ecrire(chemin: &Path) {
+    if let Some(d) = chemin.parent() {
+        std::fs::create_dir_all(d).unwrap_or_else(|e| panic!("{e}"));
+    }
+    std::fs::write(chemin, b"MZ factice").unwrap_or_else(|e| panic!("{e}"));
+}
+
+impl Poste {
+    fn nouveau() -> Self {
+        let temp = tempfile::tempdir().unwrap_or_else(|e| panic!("{e}"));
+        let racine = temp.path().join("poste");
+        let p = Self {
+            _temp: temp,
+            racine,
+        };
+        for f in [
+            "Program Files (x86)/AnyDesk/AnyDesk.exe",
+            "Downloads/TeamViewerQS.exe",
+            "AppData/RustDesk/rustdesk.exe",
+            "Desktop/outils/notes.txt",
+            // Trop profond (profondeur 3 : Downloads/a/b est le dernier niveau lu).
+            "Downloads/a/b/c/AA_v3.exe",
+            // Un exécutable sans rapport.
+            "LocalAppData/Programs/editeur/editeur.exe",
+        ] {
+            ecrire(&p.racine.join(f));
+        }
+        #[cfg(unix)]
+        {
+            // Un lien vers un dossier contenant un outil : jamais suivi.
+            let cible = p.racine.join("ailleurs");
+            ecrire(&cible.join("UltraViewer_Desktop.exe"));
+            std::os::unix::fs::symlink(&cible, p.racine.join("Desktop/lien"))
+                .unwrap_or_else(|e| panic!("{e}"));
+        }
+        p
+    }
+
+    fn chemin(&self, relatif: &str) -> String {
+        self.racine.join(relatif).to_string_lossy().into_owned()
+    }
+
+    fn registre(&self) -> RegistreMemoire {
+        let anydesk = self.chemin("Program Files (x86)/AnyDesk/AnyDesk.exe");
+        RegistreMemoire::new()
+            .avec_valeur(
+                Ruche::Machine,
+                &format!(r"{UNINSTALL_32}\AnyDesk"),
+                "DisplayName",
+                "AnyDesk",
+            )
+            .avec_valeur(
+                Ruche::Machine,
+                &format!(r"{UNINSTALL_32}\AnyDesk"),
+                "DisplayVersion",
+                "ad 8.0.9",
+            )
+            .avec_valeur(
+                Ruche::Machine,
+                &format!(r"{UNINSTALL_32}\AnyDesk"),
+                "Publisher",
+                "AnyDesk Software GmbH",
+            )
+            .avec_valeur(
+                Ruche::Machine,
+                &format!(r"{UNINSTALL_32}\AnyDesk"),
+                "InstallLocation",
+                &format!("\"{}\"", self.chemin("Program Files (x86)/AnyDesk")),
+            )
+            .avec_valeur(
+                Ruche::Machine,
+                &format!(r"{UNINSTALL}\7-Zip"),
+                "DisplayName",
+                "7-Zip 23.01 (x64)",
+            )
+            .avec_valeur(
+                Ruche::Machine,
+                &format!(r"{UNINSTALL}\{{GUID}}"),
+                "DisplayVersion",
+                "1.0",
+            )
+            .avec_valeur(
+                Ruche::Machine,
+                &format!(r"{SERVICES}\AnyDesk"),
+                "ImagePath",
+                &format!("\"{anydesk}\" --service"),
+            )
+            .avec_entier(Ruche::Machine, &format!(r"{SERVICES}\AnyDesk"), "Start", 2)
+            .avec_valeur(
+                Ruche::Machine,
+                &format!(r"{SERVICES}\Spooler"),
+                "ImagePath",
+                r"%SystemRoot%\System32\spoolsv.exe",
+            )
+            .avec_valeur(
+                Ruche::Utilisateur,
+                RUN,
+                "RustDesk",
+                &format!(
+                    "\"{}\" --tray",
+                    self.chemin("AppData/RustDesk/rustdesk.exe")
+                ),
+            )
+            .avec_valeur(Ruche::Utilisateur, RUN, "Autre", r"C:\x\editeur.exe")
+            .avec_entier(Ruche::Machine, TS, "fDenyTSConnections", 0)
+    }
+
+    fn verificateur(&self) -> VerificateurMemoire {
+        VerificateurMemoire::new()
+            .signe(
+                self.racine.join("Program Files (x86)/AnyDesk/AnyDesk.exe"),
+                "AnyDesk Software GmbH",
+            )
+            .non_signe(self.racine.join("Downloads/TeamViewerQS.exe"), None)
+            .signe(
+                self.racine.join("AppData/RustDesk/rustdesk.exe"),
+                "Société Inattendue",
+            )
+    }
+
+    fn analyser_avec(&self, registre: RegistreMemoire) -> SortieModule {
+        let env = Environnement::sous_racine(&self.racine, Arc::new(registre));
+        let ctx = Contexte {
+            env,
+            annulation: Annulation::new(),
+        };
+        ModuleAccesDistance::new(
+            Arc::new(self.verificateur()),
+            Arc::new(Catalogue::embarque()),
+        )
+        .analyser(&ctx)
+        .unwrap_or_else(|e| panic!("le module ne doit pas échouer : {e}"))
+    }
+
+    fn analyser(&self) -> SortieModule {
+        self.analyser_avec(self.registre())
+    }
+}
+
+fn par_cle(s: &SortieModule) -> BTreeMap<String, Element> {
+    s.elements
+        .iter()
+        .map(|e| (e.cle.as_str().to_owned(), e.clone()))
+        .collect()
+}
+
+fn element<'a>(m: &'a BTreeMap<String, Element>, id: &str) -> &'a Element {
+    m.values()
+        .find(|e| e.texte("id") == Some(id))
+        .unwrap_or_else(|| panic!("{id} absent : {:?}", m.keys()))
+}
+
+fn motifs(e: &Element) -> Vec<&str> {
+    e.motifs.iter().map(|m| m.code.as_str()).collect()
+}
+
+fn ensemble(e: &Element, nom: &str) -> BTreeSet<String> {
+    match e.valeur(nom) {
+        Some(Valeur::Ensemble(s)) => s.clone(),
+        autre => panic!("{nom} : {autre:?}"),
+    }
+}
+
+#[test]
+fn detecte_les_outils_et_regroupe_leurs_traces() {
+    let p = Poste::nouveau();
+    let s = p.analyser();
+    assert!(s.avertissements.is_empty(), "{:?}", s.avertissements);
+    let m = par_cle(&s);
+    let ids: BTreeSet<_> = m.values().filter_map(|e| e.texte("id")).collect();
+    assert_eq!(
+        ids,
+        BTreeSet::from(["anydesk", "bureauADistance", "rustdesk", "teamviewer"]),
+        "ni trop profond, ni via un lien, ni sans rapport"
+    );
+
+    // AnyDesk : installé + service automatique, signé par l'éditeur attendu.
+    let a = element(&m, "anydesk");
+    assert_eq!(a.verdict, Verdict::AVerifier);
+    assert_eq!(
+        motifs(a),
+        ["accesDistanceDetecte", "accesDistanceDemarrageAuto"]
+    );
+    assert_eq!(
+        ensemble(a, "sources"),
+        BTreeSet::from(["programmeInstalle".to_owned(), "service".to_owned()])
+    );
+    assert_eq!(a.texte("version"), Some("ad 8.0.9"));
+    assert_eq!(a.texte("editeur"), Some("AnyDesk Software GmbH"));
+    assert_eq!(a.texte("signature"), Some("valide"));
+    assert_eq!(a.valeur("demarrageAuto"), Some(&Valeur::Booleen(true)));
+    // Le registre en mémoire rend les noms en minuscules.
+    let services: Vec<String> = ensemble(a, "services")
+        .iter()
+        .map(|s| s.to_lowercase())
+        .collect();
+    assert_eq!(services, ["anydesk"]);
+
+    // TeamViewer QuickSupport téléchargé, non signé : aggravé.
+    let t = element(&m, "teamviewer");
+    assert_eq!(
+        motifs(t),
+        [
+            "accesDistanceDetecte",
+            "accesDistancePortable",
+            "accesDistanceNonSigne"
+        ]
+    );
+    assert_eq!(
+        ensemble(t, "sources"),
+        BTreeSet::from(["portable".to_owned()])
+    );
+    assert!(
+        ensemble(t, "emplacements")
+            .iter()
+            .any(|e| e.contains("TeamViewerQS.exe"))
+    );
+
+    // RustDesk dans AppData, lancé par Run, signé par un inconnu.
+    let r = element(&m, "rustdesk");
+    assert_eq!(
+        motifs(r),
+        [
+            "accesDistanceDetecte",
+            "accesDistanceEditeurInattendu",
+            "accesDistanceDemarrageAuto"
+        ]
+    );
+
+    // Bureau à distance activé : informatif.
+    let b = element(&m, "bureauADistance");
+    assert_eq!(b.verdict, Verdict::Ok);
+    assert!(b.motifs.is_empty());
+}
+
+#[test]
+fn profondeur_reglable() {
+    let p = Poste::nouveau();
+    let env = Environnement::sous_racine(&p.racine, Arc::new(RegistreMemoire::new()));
+    let ctx = Contexte {
+        env,
+        annulation: Annulation::new(),
+    };
+    let s = ModuleAccesDistance::new(Arc::new(p.verificateur()), Arc::new(Catalogue::embarque()))
+        .avec_reglages(Reglages {
+            profondeur: 4,
+            ..Reglages::default()
+        })
+        .analyser(&ctx)
+        .unwrap_or_else(|e| panic!("{e}"));
+    assert!(s.elements.iter().any(|e| e.texte("id") == Some("ammyy")));
+}
+
+#[test]
+fn bureau_a_distance_desactive_ou_absent() {
+    let p = Poste::nouveau();
+    let r = RegistreMemoire::new().avec_entier(Ruche::Machine, TS, "fDenyTSConnections", 1);
+    let s = p.analyser_avec(r);
+    assert!(
+        s.elements
+            .iter()
+            .all(|e| e.texte("id") != Some("bureauADistance"))
+    );
+}
+
+#[test]
+fn cle_illisible_donne_un_avertissement() {
+    let p = Poste::nouveau();
+    let r = p
+        .registre()
+        .avec_cle_illisible(Ruche::Utilisateur, UNINSTALL_HKCU)
+        .avec_cle_illisible(Ruche::Machine, SERVICES);
+    let s = p.analyser_avec(r);
+    assert_eq!(s.avertissements.len(), 2, "{:?}", s.avertissements);
+    // Le reste est toujours analysé.
+    assert!(s.elements.iter().any(|e| e.texte("id") == Some("anydesk")));
+}
+
+#[test]
+fn poste_vide_ou_sans_dossiers() {
+    let temp = tempfile::tempdir().unwrap_or_else(|e| panic!("{e}"));
+    let env = Environnement::sous_racine(temp.path(), Arc::new(RegistreMemoire::new()));
+    let ctx = Contexte {
+        env,
+        annulation: Annulation::new(),
+    };
+    let module = ModuleAccesDistance::new(
+        Arc::new(VerificateurMemoire::new()),
+        Arc::new(Catalogue::embarque()),
+    );
+    let s = module.analyser(&ctx).unwrap_or_else(|e| panic!("{e}"));
+    assert!(s.elements.is_empty() && s.avertissements.is_empty());
+
+    let ctx = Contexte {
+        env: Environnement {
+            local_app_data: None,
+            app_data: None,
+            profil_utilisateur: None,
+            systeme: Default::default(),
+            registre: Arc::new(RegistreMemoire::new()),
+        },
+        annulation: Annulation::new(),
+    };
+    let s = module.analyser(&ctx).unwrap_or_else(|e| panic!("{e}"));
+    assert!(s.elements.is_empty() && s.avertissements.is_empty());
+}
+
+#[test]
+fn annulation_respectee() {
+    let p = Poste::nouveau();
+    let env = Environnement::sous_racine(&p.racine, Arc::new(p.registre()));
+    let annulation = Annulation::new();
+    annulation.annuler();
+    let ctx = Contexte { env, annulation };
+    let s = ModuleAccesDistance::new(Arc::new(p.verificateur()), Arc::new(Catalogue::embarque()))
+        .analyser(&ctx)
+        .unwrap_or_else(|e| panic!("{e}"));
+    assert!(s.elements.is_empty());
+}
+
+/// Empreinte de l'arborescence : contenu et date de modification de chaque
+/// fichier, liste des dossiers.
+fn empreinte(dossier: &Path) -> BTreeMap<PathBuf, (Vec<u8>, Option<std::time::SystemTime>)> {
+    let mut res = BTreeMap::new();
+    let mut pile = vec![dossier.to_path_buf()];
+    while let Some(d) = pile.pop() {
+        let Ok(lecture) = std::fs::read_dir(&d) else {
+            continue;
+        };
+        for entree in lecture.flatten() {
+            let p = entree.path();
+            let lien = entree.file_type().map(|t| t.is_symlink()).unwrap_or(false);
+            if p.is_dir() && !lien {
+                pile.push(p.clone());
+                res.insert(p, (Vec::new(), None));
+            } else {
+                let date = std::fs::symlink_metadata(&p)
+                    .and_then(|m| m.modified())
+                    .ok();
+                let h = Sha256::digest(std::fs::read(&p).unwrap_or_default()).to_vec();
+                res.insert(p, (h, date));
+            }
+        }
+    }
+    res
+}
+
+#[test]
+fn lecture_seule_aucun_fichier_modifie_ni_cree() {
+    let p = Poste::nouveau();
+    let avant = empreinte(&p.racine);
+    let _ = p.analyser();
+    let _ = p.analyser();
+    assert_eq!(avant, empreinte(&p.racine));
+}
+
+#[test]
+fn deux_analyses_donnent_le_meme_resultat() {
+    let p = Poste::nouveau();
+    assert_eq!(p.analyser().elements, p.analyser().elements);
+}

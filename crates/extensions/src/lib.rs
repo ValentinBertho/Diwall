@@ -26,7 +26,9 @@ pub mod fichiers;
 pub mod firefox;
 pub mod module;
 pub mod navigateurs;
+pub mod retrait;
 pub mod source;
 pub mod verdict;
 
-pub use module::{ID_MODULE, ModuleExtensions};
+pub use module::{ID_MODULE, ModuleExtensions, SourceReputation};
+pub use navigateurs::Famille;
