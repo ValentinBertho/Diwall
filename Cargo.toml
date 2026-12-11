@@ -9,6 +9,7 @@ members = [
   "crates/version_windows",
   "crates/demarrage",
   "crates/reputation",
+  "outils/publier-base",
   "src-tauri",
 ]
 

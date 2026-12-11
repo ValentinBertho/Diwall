@@ -1,0 +1,19 @@
+[package]
+name = "publier-base"
+description = "Outil interne (VIG-62) : générer la clé, signer et vérifier la base de réputation. Jamais livré avec l'application."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+reputation = { path = "../../crates/reputation" }
+serde_json.workspace = true
+# `random` : génération de clé (getrandom). Absent de l'exe de l'application.
+ed25519-compact = { workspace = true, features = ["random"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true
