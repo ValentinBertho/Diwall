@@ -2,7 +2,8 @@
 # - linux : formatage, lints, tests des crates et du front, bindings à jour ;
 # - windows : build de l'exe portable MSVC (le seul qui embarque le loader
 #   WebView2 en statique, donc sans DLL à côté), tests Windows, taille.
-# À faire (CLAUDE.md §13) : épingler les actions par SHA de commit.
+# Actions épinglées par SHA de commit (version en commentaire), mises à jour
+# par Dependabot (.github/dependabot.yml).
 name: ci
 
 on:
@@ -11,17 +12,22 @@ on:
   pull_request:
     branches: [main]
 
-permissions:
-  contents: read
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   linux:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: Dépendances système Tauri
@@ -42,11 +48,13 @@ jobs:
 
   windows:
     runs-on: windows-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - run: npm ci
@@ -60,7 +68,7 @@ jobs:
           $exe = Get-Item target/release/diwall.exe
           "Taille : $($exe.Length) octets ($([math]::Round($exe.Length / 1MB, 2)) Mio)" | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
           & "$(& "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -find VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe | Select-Object -First 1)" /dependents $exe.FullName
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: diwall-windows-x64
           path: target/release/diwall.exe

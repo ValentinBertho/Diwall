@@ -1,0 +1,120 @@
+# Release de Diwall, sur tag vX.Y.Z strict (CLAUDE.md §13).
+#
+# - build : compile l'exe portable Windows (MSVC), en lecture seule sur le
+#   dépôt et SANS cache (un cache empoisonné ne doit pas finir dans une
+#   release). Vérifie que le tag correspond à la version de package.json.
+# - publier : seul job en écriture. Il n'exécute AUCUN code du projet (pas de
+#   checkout) : il télécharge l'exe, calcule SHA256SUMS, crée la release en
+#   brouillon, y joint les fichiers, puis la publie. Une release déjà publiée
+#   n'est jamais modifiée.
+#
+# Signature Authenticode et mise à jour automatique : étapes prévues mais
+# commentées tant que les secrets n'existent pas (voir
+# docs/faux-positifs-antivirus.md et docs/questions-ouvertes.md).
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Tag strict vX.Y.Z
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [[ ! "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::Tag « $TAG » refusé : format attendu vX.Y.Z"
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Version de package.json identique au tag
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [[ "v$version" != "$TAG" ]]; then
+            echo "::error::package.json est en $version, le tag est $TAG"
+            exit 1
+          fi
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Build de l'exe portable
+        run: npx tauri build --no-bundle
+      # - name: Signature Authenticode
+      #   env:
+      #     CERTIFICAT_PFX: ${{ secrets.CERTIFICAT_PFX }}
+      #     CERTIFICAT_MDP: ${{ secrets.CERTIFICAT_MDP }}
+      #   shell: pwsh
+      #   run: |
+      #     # signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 ...
+      - name: Préparer l'exe
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir sortie
+          cp target/release/diwall.exe "sortie/diwall-${TAG#v}-windows-x64.exe"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: diwall-windows-x64
+          path: sortie/
+          if-no-files-found: error
+          retention-days: 7
+
+  publier:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: diwall-windows-x64
+          path: paquets
+      - name: SHA256SUMS
+        working-directory: paquets
+        run: |
+          sha256sum -- * > SHA256SUMS
+          cat SHA256SUMS | tee -a "$GITHUB_STEP_SUMMARY"
+      # - name: latest.json pour la mise à jour automatique (tauri-plugin-updater)
+      #   env:
+      #     CLE_MINISIGN: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      #   run: |
+      #     # signer l'exe avec minisign et produire latest.json
+      - name: Créer puis publier la release
+        working-directory: paquets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if etat=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null); then
+            if [[ "$etat" != "true" ]]; then
+              echo "::error::La release $TAG est déjà publiée : elle n'est jamais modifiée"
+              exit 1
+            fi
+            # Brouillon laissé par un essai précédent : on le complète.
+            gh release upload "$TAG" -- * --clobber
+          else
+            gh release create "$TAG" --draft --verify-tag --title "Diwall ${TAG#v}" \
+              --notes "Exe portable Windows x64. Vérifier l'empreinte avec SHA256SUMS." -- *
+          fi
+          gh release edit "$TAG" --draft=false
