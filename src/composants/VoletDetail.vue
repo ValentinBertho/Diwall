@@ -1,9 +1,12 @@
 <script setup lang="ts">
 // Volet de détail (maître/détail) : raison du statut et étapes,
 // autorisations en clair, propriétés copiables, changements depuis la
-// dernière analyse. Non modal : Échap le ferme, le parent rend le focus.
-import { computed, ref } from "vue";
-import type { Ecart, Element } from "../bindings";
+// dernière analyse, et « Je reconnais cet élément » (VIG-53) avec, pour un
+// outil d'accès à distance, le guide « arnaque au faux support » (VIG-31).
+// Non modal : Échap le ferme, le parent rend le focus.
+import { computed, inject, ref } from "vue";
+import { commands, type Ecart, type Element } from "../bindings";
+import { CLE_APPROUVES } from "../lib/approbations";
 import { changementsDe, texteDiff } from "../lib/ecart";
 import { attributsOrdonnes, libelleAttribut, motifsAffiches, texteValeur } from "../lib/elements";
 import { t } from "../lib/i18n";
@@ -13,8 +16,21 @@ import Icone from "./icones/Icone.vue";
 import BlocRetrait from "./BlocRetrait.vue";
 import StatutVerdict from "./StatutVerdict.vue";
 
-const props = defineProps<{ element: Element; elements: Element[]; ecart: Ecart | null }>();
-const emit = defineEmits<{ fermer: [] }>();
+const props = defineProps<{ element: Element; elements: Element[]; ecart: Ecart | null; occupe?: boolean }>();
+const emit = defineEmits<{ fermer: []; approuver: [cle: string]; retirerApprobation: [cle: string] }>();
+
+const approuves = inject(CLE_APPROUVES, null);
+const approuve = computed(() => approuves?.value.has(props.element.cle) ?? false);
+const accesDistance = computed(() => props.element.genre === "outilAccesDistance");
+/** Seul un élément « À vérifier » se reconnaît (un approuvé est affiché `ok`). */
+const reconnaissable = computed(() => props.element.verdict === "aVerifier");
+const guide = ref(false);
+const ETAPES_GUIDE = [1, 2, 3, 4, 5, 6];
+
+async function ouvrirCybermalveillance() {
+  // Seule ouverture réseau de Diwall, à la demande ; l'URL est fixée en Rust.
+  await commands.ouvrirLien("cybermalveillance");
+}
 
 const estExtension = computed(() => props.element.genre === "extensionChromium" || props.element.genre === "extensionFirefox");
 const capacites = computed(() => phrasesCapacites(props.element));
@@ -24,7 +40,7 @@ const changements = computed(() => changementsDe(props.element.cle, props.ecart)
 const proprietes = computed(() => attributsOrdonnes(props.element).map(([nom, v]) => ({ nom, texte: texteValeur(v, nom) })));
 
 /** Valeurs techniques (chemins, identifiants, commandes) en police mono. */
-const TECHNIQUES = new Set(["id", "chemin", "commande", "cible", "programme", "arguments", "cheminTache", "hotesDeclares", "hotesAccordes", "hotesOptionnels", "permissions", "permissionsOptionnelles", "version", "build", "urlMiseAJour", "dossier", "dossierProfil"]);
+const TECHNIQUES = new Set(["id", "chemin", "commande", "cible", "programme", "arguments", "cheminTache", "hotesDeclares", "hotesAccordes", "hotesOptionnels", "permissions", "permissionsOptionnelles", "version", "build", "urlMiseAJour", "dossier", "dossierProfil", "emplacements", "services"]);
 
 const copie = ref<string | null>(null);
 async function copier(nom: string, texte: string) {
@@ -53,7 +69,7 @@ async function copier(nom: string, texte: string) {
 
     <div class="defile">
       <div class="statut">
-        <StatutVerdict :verdict="element.verdict" />
+        <StatutVerdict :verdict="element.verdict" :cle="element.cle" />
       </div>
 
       <section v-if="motifs.length > 0" :class="['bloc', 'raison', `raison-${element.verdict}`]">
@@ -64,6 +80,39 @@ async function copier(nom: string, texte: string) {
             <li v-for="(etape, n) in m.etapes" :key="n">{{ etape }}</li>
           </ol>
         </div>
+      </section>
+
+      <section v-if="approuve" class="bloc approuve" role="status">
+        <p><Icone nom="ok" />{{ t("approbation.approuve") }}</p>
+        <button type="button" :disabled="occupe" @click="emit('retirerApprobation', element.cle)">{{ t("approbation.retirer") }}</button>
+      </section>
+      <section v-else-if="reconnaissable" class="bloc">
+        <h3>{{ t("approbation.actions") }}</h3>
+        <div class="actions">
+          <template v-if="accesDistance">
+            <button type="button" :disabled="occupe" @click="emit('approuver', element.cle)">
+              <Icone nom="ok" />{{ t("approbation.utilise") }}
+            </button>
+            <button type="button" :aria-expanded="guide" aria-controls="guide-arnaque" @click="guide = !guide">
+              <Icone nom="attention" />{{ t("approbation.inconnu") }}
+            </button>
+          </template>
+          <button v-else type="button" :disabled="occupe" @click="emit('approuver', element.cle)">
+            <Icone nom="ok" />{{ t("approbation.reconnaitre") }}
+          </button>
+        </div>
+      </section>
+
+      <section v-if="guide && accesDistance && !approuve" id="guide-arnaque" class="bloc guide" aria-labelledby="titre-guide">
+        <h3 id="titre-guide">{{ t("guide.titre") }}</h3>
+        <p>{{ t("guide.intro") }}</p>
+        <ol>
+          <li v-for="n in ETAPES_GUIDE" :key="n">{{ t(`guide.etape${n}`) }}</li>
+        </ol>
+        <button type="button" class="principal" @click="ouvrirCybermalveillance">
+          <Icone nom="lien" />{{ t("guide.lien") }}
+        </button>
+        <p class="petit secondaire">{{ t("guide.lienNote") }}</p>
       </section>
 
       <section v-if="estExtension" class="bloc">
@@ -150,6 +199,22 @@ async function copier(nom: string, texte: string) {
 .motif + .motif { margin-top: 10px; }
 .motif ol { margin: 8px 0 0; padding-left: 18px; color: var(--texte-2); }
 .motif li + li { margin-top: 4px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions button, .guide button, .approuve button { gap: 8px; }
+.approuve p { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; }
+.approuve p .icone { margin-top: 2px; color: var(--succes); flex: none; }
+.guide {
+  margin-top: 16px;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--bordure);
+  border-left: 3px solid var(--critique);
+  border-radius: var(--rayon);
+  background: var(--surface-2);
+}
+.guide h3 { color: var(--texte); font-size: 14px; line-height: 20px; }
+.guide ol { margin: 8px 0 12px; padding-left: 18px; }
+.guide li + li { margin-top: 6px; }
+.guide .petit { margin-top: 6px; }
 .capacites { list-style: none; margin: 0; padding: 0; }
 .capacites li { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; }
 .capacites li .icone { margin-top: 2px; color: var(--texte-3); }

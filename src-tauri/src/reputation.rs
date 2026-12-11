@@ -42,6 +42,7 @@ impl SourceReputation for ReputationExtensions {
 
 /// Modules d'analyse, dans l'ordre d'affichage, branchés sur `base`.
 pub fn modules_avec(base: &Arc<Base>) -> Vec<Box<dyn Module>> {
+    let verificateur = systeme::verificateur_systeme();
     let mut version = version_windows::ModuleVersionWindows::default();
     if let Some(table) = base.cycle_de_vie() {
         version = version.avec_table(table.to_string());
@@ -51,10 +52,38 @@ pub fn modules_avec(base: &Arc<Base>) -> Vec<Box<dyn Module>> {
         Box::new(extensions::ModuleExtensions::avec_reputation(Arc::new(
             ReputationExtensions(Arc::clone(base)),
         ))),
-        Box::new(demarrage::ModuleDemarrage::new(
-            systeme::verificateur_systeme(),
+        Box::new(demarrage::ModuleDemarrage::new(verificateur.clone())),
+        Box::new(acces_distance::ModuleAccesDistance::new(
+            verificateur,
+            Arc::new(catalogue_acces_distance(base)),
         )),
     ]
+}
+
+/// Catalogue d'accès à distance tiré de la base signée ; repli sur le
+/// catalogue embarqué de la crate si la base n'en contient aucun.
+fn catalogue_acces_distance(base: &Base) -> acces_distance::Catalogue {
+    let outils = base.acces_distance();
+    if outils.is_empty() {
+        return acces_distance::Catalogue::embarque();
+    }
+    acces_distance::Catalogue {
+        version_format: acces_distance::catalogue::VERSION_FORMAT,
+        revision: base.publie_le().to_string(),
+        outils: outils
+            .iter()
+            .map(|o| acces_distance::catalogue::Outil {
+                id: o.id.clone(),
+                nom: o.nom.clone(),
+                editeurs: o.editeurs.clone(),
+                executables: o.executables.iter().map(|e| e.to_lowercase()).collect(),
+                programmes: o.desinstallation.clone(),
+                // Dans la base, les noms de services sont des préfixes.
+                services: o.services.iter().map(|s| format!("{s}*")).collect(),
+                integre_windows: o.systeme,
+            })
+            .collect(),
+    }
 }
 
 /// Base utilisée pour une analyse, telle qu'affichée dans « Détails de

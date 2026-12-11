@@ -44,6 +44,44 @@ async definirPreferences(preferences: Preferences) : Promise<Result<null, Erreur
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
+},
+/**
+ * Reconnaît un élément « À vérifier » de la dernière analyse.
+ */
+async approuver(cle: CleElement) : Promise<Result<ResultatAnalyse, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("approuver", { cle }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Retire une approbation : l'élément compte de nouveau dans « À vérifier ».
+ */
+async retirerApprobation(cle: CleElement) : Promise<Result<ResultatAnalyse, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("retirer_approbation", { cle }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async toutEffacer() : Promise<Result<null, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("tout_effacer") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async ouvrirLien(lien: LienExterne) : Promise<Result<null, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ouvrir_lien", { lien }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
 }
 }
 
@@ -115,13 +153,27 @@ export type CodeErreur = "analyseEnCours" |
  */
 "aucuneAnalyse" | 
 /**
- * L'élément n'est pas (ou plus) une extension du dernier rapport.
+ * L'élément n'est pas (ou plus) dans le dernier rapport, ou n'est pas
+ * une extension là où une extension est attendue.
  */
 "elementInconnu" | 
 /**
  * Exe du navigateur introuvable : l'interface affiche la marche à suivre.
  */
-"navigateurIntrouvable" | "interne"
+"navigateurIntrouvable" | 
+/**
+ * Seul un élément « À vérifier » peut être approuvé.
+ */
+"nonApprouvable" | 
+/**
+ * Fichier enregistré par une version plus récente de Diwall : il n'est
+ * pas réécrit.
+ */
+"formatPlusRecent" | 
+/**
+ * Dossier de données introuvable.
+ */
+"donneesIndisponibles" | "interne"
 /**
  * Différence sur un attribut suivi. Pour un ensemble, `ajouts` et `retraits`
  * détaillent ce qui a été gagné ou perdu (ex. permissions gagnées, EXT-07).
@@ -187,7 +239,12 @@ export type Genre = "navigateur" | "profilNavigateur" | "extensionChromium" | "e
 /**
  * Tâche planifiée non Microsoft.
  */
-"tachePlanifiee"
+"tachePlanifiee" | 
+/**
+ * Logiciel permettant de prendre le contrôle du PC à distance
+ * (AnyDesk, TeamViewer…), installé, service ou exécutable portable.
+ */
+"outilAccesDistance"
 /**
  * Base utilisée pour une analyse, telle qu'affichée dans « Détails de
  * l'analyse ».
@@ -205,6 +262,14 @@ publieLe: string;
  * `embarquee`, `locale` ou `aucune`.
  */
 origine: string; avertissements: Avertissement[] }
+/**
+ * Liste blanche : le type lui-même.
+ */
+export type LienExterne = 
+/**
+ * Assistance et signalement des victimes de cybermalveillance.
+ */
+"cybermalveillance"
 export type ModuleNonCompare = { module: string; raison: RaisonNonCompare }
 /**
  * Raison d'un verdict : un code stable (traduit par l'interface) et sa source.
@@ -264,7 +329,12 @@ reputation: InfoBase;
 /**
  * Retraits d'extension demandés (VIG-14), vérifiés sur ce rapport.
  */
-retraits: VerificationRetraits }
+retraits: VerificationRetraits; 
+/**
+ * Éléments « À vérifier » que l'utilisateur a reconnus et qui n'ont pas
+ * changé depuis (VIG-53) : ils ne comptent plus dans « À vérifier ».
+ */
+approuves: CleElement[] }
 export type ResultatElevation = 
 /**
  * Le processus élevé a confirmé avoir les droits administrateur.

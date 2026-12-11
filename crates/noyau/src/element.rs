@@ -76,6 +76,9 @@ pub enum Genre {
     EntreeDemarrage,
     /// Tâche planifiée non Microsoft.
     TachePlanifiee,
+    /// Logiciel permettant de prendre le contrôle du PC à distance
+    /// (AnyDesk, TeamViewer…), installé, service ou exécutable portable.
+    OutilAccesDistance,
 }
 
 impl Genre {
@@ -89,6 +92,7 @@ impl Genre {
             Genre::EmplacementDemarrage => "emplacement",
             Genre::EntreeDemarrage => "demarrage",
             Genre::TachePlanifiee => "tache",
+            Genre::OutilAccesDistance => "acces",
         }
     }
 }

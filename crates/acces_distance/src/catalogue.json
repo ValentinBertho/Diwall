@@ -1,0 +1,127 @@
+{
+  "versionFormat": 1,
+  "revision": "2026-12-11",
+  "outils": [
+    {
+      "id": "anydesk",
+      "nom": "AnyDesk",
+      "editeurs": ["AnyDesk Software GmbH", "philandro Software GmbH"],
+      "executables": ["anydesk.exe"],
+      "programmes": ["AnyDesk"],
+      "services": ["AnyDesk"]
+    },
+    {
+      "id": "teamviewer",
+      "nom": "TeamViewer",
+      "editeurs": ["TeamViewer Germany GmbH", "TeamViewer GmbH"],
+      "executables": ["teamviewer.exe", "teamviewerqs.exe", "teamviewer_service.exe"],
+      "programmes": ["TeamViewer"],
+      "services": ["TeamViewer"]
+    },
+    {
+      "id": "rustdesk",
+      "nom": "RustDesk",
+      "editeurs": ["Purslane Ltd"],
+      "executables": ["rustdesk.exe"],
+      "programmes": ["RustDesk"],
+      "services": ["RustDesk"]
+    },
+    {
+      "id": "chromeRemoteDesktop",
+      "nom": "Chrome Remote Desktop",
+      "editeurs": ["Google LLC"],
+      "executables": ["remoting_host.exe"],
+      "programmes": ["Chrome Remote Desktop Host"],
+      "services": ["chromoting"]
+    },
+    {
+      "id": "ultraviewer",
+      "nom": "UltraViewer",
+      "editeurs": [],
+      "executables": ["ultraviewer_desktop.exe"],
+      "programmes": ["UltraViewer"],
+      "services": []
+    },
+    {
+      "id": "supremo",
+      "nom": "Supremo",
+      "editeurs": ["Nanosystems S.r.l."],
+      "executables": ["supremo.exe"],
+      "programmes": ["Supremo"],
+      "services": []
+    },
+    {
+      "id": "splashtop",
+      "nom": "Splashtop",
+      "editeurs": ["Splashtop Inc."],
+      "executables": [],
+      "programmes": ["Splashtop Streamer", "Splashtop Business", "Splashtop Personal"],
+      "services": ["SplashtopRemoteService"]
+    },
+    {
+      "id": "logmein",
+      "nom": "LogMeIn",
+      "editeurs": ["LogMeIn, Inc."],
+      "executables": ["logmein.exe"],
+      "programmes": ["LogMeIn"],
+      "services": ["LogMeIn"]
+    },
+    {
+      "id": "screenconnect",
+      "nom": "ScreenConnect",
+      "editeurs": ["ConnectWise, LLC", "ConnectWise, Inc."],
+      "executables": ["screenconnect.clientservice.exe", "screenconnect.windowsclient.exe"],
+      "programmes": ["ScreenConnect Client", "ConnectWise Control Client"],
+      "services": ["ScreenConnect Client*"]
+    },
+    {
+      "id": "ammyy",
+      "nom": "Ammyy Admin",
+      "editeurs": [],
+      "executables": ["aa_v3.exe"],
+      "programmes": ["Ammyy Admin"],
+      "services": []
+    },
+    {
+      "id": "aeroadmin",
+      "nom": "AeroAdmin",
+      "editeurs": [],
+      "executables": ["aeroadmin.exe"],
+      "programmes": ["AeroAdmin"],
+      "services": []
+    },
+    {
+      "id": "realvnc",
+      "nom": "RealVNC",
+      "editeurs": ["RealVNC Ltd"],
+      "executables": ["vncserver.exe", "vncviewer.exe"],
+      "programmes": ["VNC Server", "VNC Viewer", "RealVNC"],
+      "services": ["vncserver"]
+    },
+    {
+      "id": "tightvnc",
+      "nom": "TightVNC",
+      "editeurs": ["GlavSoft LLC."],
+      "executables": ["tvnserver.exe", "tvnviewer.exe"],
+      "programmes": ["TightVNC"],
+      "services": ["tvnserver"]
+    },
+    {
+      "id": "ultravnc",
+      "nom": "UltraVNC",
+      "editeurs": [],
+      "executables": ["winvnc.exe"],
+      "programmes": ["UltraVNC"],
+      "services": ["uvnc_service"]
+    },
+    {
+      "id": "assistanceRapide",
+      "nom": "Assistance rapide (Quick Assist)",
+      "editeurs": ["Microsoft Corporation"],
+      "executables": ["quickassist.exe"],
+      "programmes": [],
+      "services": [],
+      "integreWindows": true
+    }
+  ]
+}

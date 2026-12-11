@@ -128,3 +128,34 @@ sans motif, `Non évalué` sinon ; jamais `À retirer` sans base de réputation.
 
 **VIG-82 — Politique de confidentialité**
 - [~] Texte court en français, accessible depuis l'outil et le site : `docs/politique-confidentialite.md` et lien « Confidentialité » en pied de fenêtre (texte embarqué, sans réseau, fr et en) ; le site n'existe pas encore (VIG-83)
+
+## Epic VIG-E4 — Accès à distance
+
+**VIG-30 — Détecter les outils d'accès à distance**
+- [~] Programmes installés : clés `Uninstall` HKLM (64 et 32 bits) et HKCU, `DisplayName` rapproché du catalogue (préfixe suivi d'une fin de mot), version, éditeur déclaré, dossier d'installation. Testé sur poste fictif ; l'énumération des sous-clés (`Registre::sous_cles`) compile pour Windows mais n'a pas été exécutée
+- [~] Services : `HKLM\SYSTEM\CurrentControlSet\Services`, seuls les services du catalogue sont relus (`ImagePath`, `Start`)
+- [x] Exécutables portables : Téléchargements, Bureau, `%TEMP%`, `%APPDATA%`, `%LOCALAPPDATA%` ; profondeur 3 et 20 000 entrées par dossier au plus, liens symboliques et jonctions jamais suivis ; signature vérifiée par le `Verificateur` existant
+- [x] Démarrage automatique : service `Start=2` ou commande dans une clé `Run`/`RunOnce`
+- [x] Verdict : `À vérifier` (motif `accesDistanceDetecte`) aggravé par `accesDistancePortable` (Téléchargements, Bureau, Temp), `accesDistanceNonSigne`, `accesDistanceEditeurInattendu`, `accesDistanceDemarrageAuto` ; outil intégré à Windows (Assistance rapide, Bureau à distance activé) : `OK`, informatif
+- [x] Catalogue embarqué (15 outils) derrière un `Catalogue` injecté, remplaçable par la base de réputation (VIG-60)
+- [x] Lecture seule vérifiée par empreinte de l'arborescence ; aucune entrée ne fait paniquer le module (proptest)
+
+**VIG-31 — Que faire face à un outil d'accès à distance**
+- [x] « Je l'utilise » : approuve l'élément (VIG-53)
+- [x] « Je ne le reconnais pas » : guide pas à pas « arnaque au faux support » (ne pas rappeler, débrancher Internet, désinstaller par Paramètres > Applications, mots de passe depuis un autre appareil, banque, signalement)
+- [x] Lien vers cybermalveillance.gouv.fr ouvert par une commande Rust à liste blanche (énumération `LienExterne`) et `tauri-plugin-opener` appelé côté Rust : aucune permission ajoutée au front. Aucune suppression automatique
+- [ ] Ouverture réelle du navigateur sous Windows non testée
+
+## Epic VIG-E6 (suite)
+
+**VIG-53 — Approuver un élément**
+- [x] « Je reconnais cet élément » sur tout élément `À vérifier`
+- [x] Enregistré dans `%LOCALAPPDATA%\Diwall\approbations.json` (écriture atomique ; fichier illisible mis de côté et signalé ; format plus récent jamais réécrit) : clé + empreinte des attributs suivis
+- [x] Un élément approuvé ne compte plus dans « À vérifier », les compteurs ni la vue d'ensemble ; il reste visible avec le statut « Approuvé » et réapparaît s'il change (testé en Rust et Vitest)
+- [x] Approbation retirable depuis le volet de détail
+- [x] Un élément `À retirer` n'est jamais masqué
+
+**VIG-54 — Effacer l'historique**
+- [x] « Tout effacer… » dans le menu de la barre d'outils, avec dialogue de confirmation (bouton par défaut : Annuler)
+- [x] Supprime l'historique, les approbations et les préférences du front, uniquement dans notre dossier de données ; refusé pendant une analyse ; l'état est rechargé
+- [ ] Tâche de rappel (VIG-70) : n'existe pas encore, point d'accroche noté dans `commandes/donnees.rs`

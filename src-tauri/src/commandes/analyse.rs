@@ -92,6 +92,7 @@ pub async fn analyser(
     let historique = etat.historique.clone();
     let dossier_donnees = etat.dossier_donnees.clone();
     let travail = etat.travail.clone();
+    let approbations = etat.approbations.clone();
     let resultat = tauri::async_runtime::spawn_blocking(move || {
         let ctx = Contexte {
             env: systeme::environnement_systeme(),
@@ -121,6 +122,7 @@ pub async fn analyser(
             retraits,
             ..suivre(
                 historique.as_ref(),
+                approbations.as_ref(),
                 rapport,
                 crate::reputation::InfoBase::depuis(&base),
             )

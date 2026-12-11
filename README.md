@@ -6,8 +6,11 @@ sans installation ni droits administrateur**. Il répond à une question :
 
 État : jalon **M0 (socle)** et début du **module Extensions**. L'exe liste les
 navigateurs (Chrome, Edge, Brave, Firefox), tous leurs profils et leurs
-extensions (Chromium et Firefox). Il ne modifie rien et ne fait aucun
-appel réseau.
+extensions (Chromium et Firefox), les programmes lancés au démarrage, la
+version de Windows et les logiciels d'accès à distance (AnyDesk,
+TeamViewer…). Il ne modifie rien et ne fait aucun appel réseau ; seule
+exception, à votre demande : le lien vers cybermalveillance.gouv.fr du
+guide « arnaque au faux support », ouvert dans votre navigateur.
 
 - Spec produit : [`spec-v1-outil-securite-windows.md`](spec-v1-outil-securite-windows.md)
 - Règles techniques : [`CLAUDE.md`](CLAUDE.md), choix de pile : [`docs/adr/0001-stack.md`](docs/adr/0001-stack.md)
@@ -43,6 +46,10 @@ Uniquement sous `%LOCALAPPDATA%\Diwall\` : le journal technique
 des analyses (`historique\scan-<horodatage>.json`, les 24 dernières, voir
 `docs/adr/0002-historique.md`), les préférences (`preferences.json`), les
 retraits d'extension demandés (`retraits.json`) et les données de la WebView. Une analyse
+
+`docs/adr/0002-historique.md`), les éléments que vous avez reconnus
+(`approbations.json`) et les données de la WebView. « Tout effacer… », dans
+le menu de la barre d'outils, supprime l'historique et les approbations. Une analyse
 illisible est mise de côté (`….illisible-<horodatage>`), jamais effacée. Rien à côté de l'exe, rien dans les profils de navigateur ni
 dans le registre.
 
@@ -208,11 +215,13 @@ cargo run -p publier-base -- verifier crates/reputation/donnees/base.json
 crates/noyau        éléments normalisés, interface des modules, orchestrateur (VIG-3)
 crates/systeme      registre en lecture, dossiers connus, élévation à la demande (VIG-4)
 crates/store        E/S confinées au dossier de données, écriture atomique
-crates/historique   historique des analyses (JSON) et calcul des écarts (VIG-50, VIG-51)
+crates/historique   historique des analyses (JSON), écarts, approbations (VIG-50, VIG-51, VIG-53)
 crates/extensions   navigateurs, profils, extensions Chromium (VIG-10, VIG-11)
 crates/demarrage    clés Run/RunOnce, dossiers Démarrage, tâches planifiées, règles de suspicion (VIG-20 à 22)
 crates/reputation   base de réputation signée : format, signature, copie embarquée ou locale (VIG-60)
 outils/publier-base outil interne : générer la clé, signer, vérifier la base (VIG-62)
+
+crates/acces_distance  outils de prise de contrôle à distance : installés, services, copies portables (VIG-30)
 src-tauri           application Tauri : commandes, événements, journal (VIG-2)
 src                 interface Vue en français (anglais tenu à jour)
 ```

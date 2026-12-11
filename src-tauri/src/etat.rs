@@ -1,4 +1,5 @@
-//! État géré par Tauri : analyse en cours, dernier résultat et historique.
+//! État géré par Tauri : analyse en cours, dernier résultat, historique et
+//! approbations.
 //!
 //! Le dernier résultat est gardé en mémoire pour qu'un écran recréé le
 //! retrouve (`etat()`) ; l'historique sur disque (VIG-50) sert à comparer
@@ -8,6 +9,7 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 
 use historique::Historique;
+use historique::approbations::Approbations;
 use noyau::Annulation;
 
 use crate::suivi::ResultatAnalyse;
@@ -26,6 +28,9 @@ pub struct Etat {
     pub dossier_donnees: Option<PathBuf>,
     /// Préférences et retraits demandés ; `None` sans dossier de données.
     pub travail: Option<Travail>,
+    /// Éléments reconnus par l'utilisateur (VIG-53) ; `None` comme
+    /// l'historique si le dossier de données est introuvable.
+    pub approbations: Option<Approbations>,
 }
 
 impl Etat {
@@ -33,6 +38,7 @@ impl Etat {
         historique: Option<Historique>,
         travail: Option<Travail>,
         dossier_donnees: Option<PathBuf>,
+        approbations: Option<Approbations>,
     ) -> Self {
         Self {
             dossier_donnees,
@@ -40,6 +46,7 @@ impl Etat {
             dernier_resultat: Mutex::new(None),
             historique,
             travail,
+            approbations,
         }
     }
 }

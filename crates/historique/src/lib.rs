@@ -20,6 +20,7 @@
 //! Ce qu'elle ne fait PAS : aucune analyse, aucun accès hors du dossier de
 //! données (crate `store`), aucune dépendance à Tauri.
 
+pub mod approbations;
 pub mod ecart;
 
 use std::path::PathBuf;
@@ -232,6 +233,19 @@ impl Historique {
         }
     }
 
+    /// Supprime toutes les analyses enregistrées (« Tout effacer », VIG-54),
+    /// copies mises de côté et formats plus récents compris : l'utilisateur
+    /// l'a demandé explicitement. Ne touche à rien hors de `historique/`.
+    pub fn effacer(&self) -> Result<(), ErreurHistorique> {
+        let d = dossier()?;
+        for nom in self.store.lister(&d)? {
+            if nom.starts_with(PREFIXE) {
+                self.store.supprimer(&d.joindre(&nom)?)?;
+            }
+        }
+        Ok(())
+    }
+
     /// Dernière analyse lisible, avec les avis rencontrés en chemin.
     pub fn derniere(&self) -> Result<(Option<Rapport>, Vec<Avis>), ErreurHistorique> {
         let mut avis = Vec::new();
@@ -341,6 +355,29 @@ mod tests {
             .collect();
         v.sort();
         v
+    }
+
+    #[test]
+    fn effacer_supprime_toutes_les_analyses_et_rien_d_autre() {
+        let tmp = tempfile::tempdir().unwrap();
+        let h = Historique::new(tmp.path(), Reglages::default());
+        h.enregistrer_et_comparer(&rapport(1000.0, "1")).unwrap();
+        h.enregistrer_et_comparer(&rapport(2000.0, "1")).unwrap();
+        fs::write(
+            tmp.path().join(DOSSIER).join("scan-3.json.illisible-4"),
+            b"x",
+        )
+        .unwrap();
+        fs::write(tmp.path().join(DOSSIER).join("note.txt"), b"x").unwrap();
+        fs::write(tmp.path().join("ailleurs.json"), b"x").unwrap();
+        h.effacer().unwrap();
+        assert_eq!(fichiers(tmp.path()), ["note.txt"]);
+        assert!(tmp.path().join("ailleurs.json").exists());
+        assert_eq!(h.resume().unwrap().nombre_analyses, 0);
+        // Sans dossier : rien à faire, pas d'erreur.
+        Historique::new(tmp.path().join("absent"), Reglages::default())
+            .effacer()
+            .unwrap();
     }
 
     #[test]

@@ -1,0 +1,40 @@
+//! « Tout effacer » (VIG-54) : supprime l'historique et les approbations,
+//! uniquement dans notre dossier de données. Les préférences purement
+//! visuelles (localStorage) sont effacées par le front.
+
+use tauri::State;
+
+use crate::erreur::{CodeErreur, ErreurCommande};
+use crate::etat::Etat;
+
+#[tauri::command]
+#[specta::specta]
+pub fn tout_effacer(etat: State<'_, Etat>) -> Result<(), ErreurCommande> {
+    let interne =
+        |e: &dyn std::fmt::Display| ErreurCommande::new(CodeErreur::Interne, e.to_string());
+    // Verrou d'analyse tenu jusqu'au bout : aucune analyse ne peut démarrer
+    // (et réécrire l'historique) pendant l'effacement.
+    let en_cours = etat
+        .analyse_en_cours
+        .lock()
+        .map_err(|_| ErreurCommande::new(CodeErreur::Interne, "verrou empoisonné"))?;
+    if en_cours.is_some() {
+        return Err(ErreurCommande::new(
+            CodeErreur::AnalyseEnCours,
+            "une analyse est en cours",
+        ));
+    }
+    if let Some(h) = &etat.historique {
+        h.effacer().map_err(|e| interne(&e))?;
+    }
+    if let Some(a) = &etat.approbations {
+        a.effacer().map_err(|e| interne(&e))?;
+    }
+    // VIG-70 : supprimer ici la tâche de rappel quand elle existera.
+    if let Ok(mut dernier) = etat.dernier_resultat.lock() {
+        *dernier = None;
+    }
+    drop(en_cours);
+    tracing::info!("données effacées à la demande de l'utilisateur");
+    Ok(())
+}

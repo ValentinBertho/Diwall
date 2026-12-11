@@ -15,8 +15,9 @@ const props = defineProps<{
   sections: ResumeSection[];
   vue: IdVue;
   historique: Resume | null;
+  occupe?: boolean;
 }>();
-defineEmits<{ naviguer: [vue: IdVue] }>();
+defineEmits<{ naviguer: [vue: IdVue]; approuver: [cle: string]; retirerApprobation: [cle: string] }>();
 
 const contenu = ref<HTMLElement | null>(null);
 const selection = ref<string | null>(null);
@@ -76,7 +77,17 @@ async function fermer() {
         @selectionner="selectionner"
       />
     </main>
-    <VoletDetail v-if="element" :key="element.cle" :element="element" :elements="elements" :ecart="ecart" @fermer="fermer" />
+    <VoletDetail
+      v-if="element"
+      :key="element.cle"
+      :element="element"
+      :elements="elements"
+      :ecart="ecart"
+      :occupe="occupe"
+      @fermer="fermer"
+      @approuver="$emit('approuver', $event)"
+      @retirer-approbation="$emit('retirerApprobation', $event)"
+    />
   </div>
 </template>
 

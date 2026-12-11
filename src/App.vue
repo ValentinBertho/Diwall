@@ -2,10 +2,11 @@
 // Cadre de l'application : barre d'outils, barre latérale, contenu, barre
 // d'état. Aiguillage selon `commands.etat()` : accueil (aucune analyse),
 // analyse en cours, résultat. Pas de routeur.
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, provide, ref } from "vue";
 import { commands, type EtatApp, type ResultatAnalyse } from "./bindings";
 import { useRetraits } from "./composables/useRetraits";
 import { aSignaler, demandesRestantes } from "./lib/retrait";
+import { CLE_APPROUVES, appliquerApprobations, effacerPreferences } from "./lib/approbations";
 import { nouveautes } from "./lib/ecart";
 import { depuis, duree } from "./lib/format";
 import { t } from "./lib/i18n";
@@ -16,6 +17,7 @@ import Resultat from "./ecrans/Resultat.vue";
 import BandeauRetraits from "./composants/BandeauRetraits.vue";
 import BarreTitre from "./composants/BarreTitre.vue";
 import DialogueConfidentialite from "./composants/DialogueConfidentialite.vue";
+import DialogueEffacer from "./composants/DialogueEffacer.vue";
 import DialogueElevation from "./composants/DialogueElevation.vue";
 import Navigation from "./composants/Navigation.vue";
 import Icone from "./composants/icones/Icone.vue";
@@ -27,6 +29,9 @@ const etat = ref<EtatApp | null>(null);
 const resultat = ref<ResultatAnalyse | null>(null);
 const erreur = ref<string | null>(null);
 const dialogueElevation = ref(false);
+const dialogueEffacer = ref(false);
+/** Commande d'approbation ou d'effacement en cours. */
+const occupe = ref(false);
 const vue = ref<IdVue>("apercu");
 const dialogueConfidentialite = ref(false);
 const bandeauRetraits = ref(false);
@@ -37,7 +42,13 @@ const analyseAuLancement = computed(() => etat.value?.preferences.analyseAuLance
 const maintenant = ref(Date.now());
 let minuteur: ReturnType<typeof setInterval> | undefined;
 
-const elements = computed(() => resultat.value?.rapport.modules.flatMap((m) => m.elements) ?? []);
+// Les éléments approuvés (VIG-53) sont présentés comme vérifiés partout :
+// compteurs, vue d'ensemble, sections.
+const elements = computed(() =>
+  appliquerApprobations(resultat.value?.rapport.modules.flatMap((m) => m.elements) ?? [], resultat.value?.approuves ?? []),
+);
+const approuves = computed<ReadonlySet<string>>(() => new Set(resultat.value?.approuves ?? []));
+provide(CLE_APPROUVES, approuves);
 const modules = computed(() => resultat.value?.rapport.modules.map((m) => m.module) ?? etat.value?.modules ?? []);
 const sections = computed(() => resumerSections(elements.value, modules.value));
 const changements = computed(() =>
@@ -96,6 +107,30 @@ async function analyser() {
   }
 }
 
+async function changerApprobation(cle: string, approuver: boolean) {
+  erreur.value = null;
+  occupe.value = true;
+  const r = approuver ? await commands.approuver(cle) : await commands.retirerApprobation(cle);
+  occupe.value = false;
+  if (r.status === "ok") resultat.value = r.data;
+  else erreur.value = t(`erreur.${r.error.code}`);
+}
+
+async function toutEffacer() {
+  erreur.value = null;
+  occupe.value = true;
+  const r = await commands.toutEffacer();
+  occupe.value = false;
+  dialogueEffacer.value = false;
+  if (r.status === "error") {
+    erreur.value = t(`erreur.${r.error.code}`);
+    return;
+  }
+  effacerPreferences();
+  vue.value = "apercu";
+  await recharger();
+}
+
 onMounted(() => {
   void demarrer();
   minuteur = setInterval(() => (maintenant.value = Date.now()), 30_000);
@@ -112,6 +147,7 @@ onUnmounted(() => clearInterval(minuteur));
       @analyser="analyser"
       @elevation="dialogueElevation = true"
       @basculer-analyse-au-lancement="basculerAnalyseAuLancement"
+      @effacer="dialogueEffacer = true"
     />
 
     <div class="corps">
@@ -140,7 +176,10 @@ onUnmounted(() => clearInterval(minuteur));
           :sections="sections"
           :vue="vue"
           :historique="etat?.historique ?? null"
+          :occupe="occupe"
           @naviguer="vue = $event"
+          @approuver="changerApprobation($event, true)"
+          @retirer-approbation="changerApprobation($event, false)"
         />
       </div>
     </div>
@@ -155,6 +194,7 @@ onUnmounted(() => clearInterval(minuteur));
 
     <DialogueConfidentialite v-if="dialogueConfidentialite" @fermer="dialogueConfidentialite = false" />
     <DialogueElevation v-if="dialogueElevation" :deja-eleve="etat?.estEleve ?? false" @fermer="dialogueElevation = false" />
+    <DialogueEffacer v-if="dialogueEffacer" :en-cours="occupe" @fermer="dialogueEffacer = false" @confirmer="toutEffacer" />
   </div>
 </template>
 

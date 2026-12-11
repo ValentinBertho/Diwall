@@ -13,7 +13,8 @@
     "aucune": "Aucune analyse",
     "options": "Plus d'options",
     "elevation": "Tester l'accès administrateur",
-    "analyseAuLancement": "Analyser au lancement"
+    "analyseAuLancement": "Analyser au lancement",
+    "toutEffacer": "Tout effacer"
   },
   "vue": {
     "navigation": "Navigation",
@@ -24,13 +25,15 @@
     "extensions": "Extensions",
     "demarrage": "Démarrage",
     "systeme": "Système",
-    "autres": "Autres"
+    "autres": "Autres",
+    "accesDistance": "Accès à distance"
   },
   "sectionDescription": {
     "extensions": "Extensions des navigateurs Chrome, Edge, Brave et Firefox",
     "demarrage": "Programmes lancés à l'ouverture de session et tâches planifiées",
     "systeme": "Version de Windows et fin du support",
-    "autres": "Autres éléments analysés"
+    "autres": "Autres éléments analysés",
+    "accesDistance": "Logiciels permettant de contrôler ce PC à distance"
   },
   "apercu": {
     "etatAttention": {
@@ -182,7 +185,8 @@
     "ok": "OK",
     "aVerifier": "À vérifier",
     "aRetirer": "À retirer",
-    "nonEvalue": "Non évalué"
+    "nonEvalue": "Non évalué",
+    "approuve": "Approuvé"
   },
   "module": {
     "extensions": "Extensions de navigateur",
@@ -197,7 +201,8 @@
     "versionWindows": "Système",
     "emplacementDemarrage": "Emplacement",
     "entreeDemarrage": "Démarrage",
-    "tachePlanifiee": "Tâche"
+    "tachePlanifiee": "Tâche",
+    "outilAccesDistance": "Accès à distance"
   },
   "valeur": {
     "oui": "Oui",
@@ -227,7 +232,10 @@
     "interne": "Une erreur inattendue s'est produite",
     "aucuneAnalyse": "Relancez une analyse avant cette action",
     "elementInconnu": "Cet élément n'est plus dans la dernière analyse",
-    "navigateurIntrouvable": "Le navigateur n'a pas pu être ouvert automatiquement"
+    "navigateurIntrouvable": "Le navigateur n'a pas pu être ouvert automatiquement",
+    "nonApprouvable": "Seul un élément à vérifier peut être reconnu",
+    "formatPlusRecent": "Ces données ont été enregistrées par une version plus récente de Diwall",
+    "donneesIndisponibles": "Le dossier de données de Diwall est introuvable"
   },
   "elevation": {
     "lien": "Tester l'accès administrateur",
@@ -292,7 +300,12 @@
     "nature": "Type",
     "tachesMicrosoftExclues": "Tâches Microsoft ignorées",
     "tachesIllisibles": "Tâches illisibles",
-    "accesTousSites": "Accès à tous les sites"
+    "accesTousSites": "Accès à tous les sites",
+    "sources": "Trouvé dans",
+    "emplacements": "Emplacements",
+    "demarrageAuto": "Démarre avec Windows",
+    "services": "Services",
+    "integreWindows": "Intégré à Windows"
   },
   "code": {
     "etat": {
@@ -379,6 +392,11 @@
       "enregistrement": "Création de la tâche",
       "changementSession": "Changement de session",
       "etatSysteme": "Changement d'état du système"
+    },
+    "sources": {
+      "programmeInstalle": "Programmes installés",
+      "service": "Services",
+      "portable": "Copie sans installation"
     }
   },
   "resume": {
@@ -416,6 +434,11 @@
       "zero": "aucune tâche",
       "one": "{n} tâche",
       "other": "{n} tâches"
+    },
+    "outilAccesDistance": {
+      "zero": "aucun outil d'accès à distance",
+      "one": "{n} outil d'accès à distance",
+      "other": "{n} outils d'accès à distance"
     }
   },
   "motif": {
@@ -478,6 +501,23 @@
       "texte": "Cette extension est signalée comme risquée (publicité, collecte de données ou comportement douteux)",
       "etape1": "Si vous ne l'utilisez pas vraiment, retirez-la depuis la page des extensions du navigateur",
       "etape2": "Si vous y tenez, vérifiez ses avis récents et ce qu'elle peut faire"
+    },
+    "accesDistanceDetecte": {
+      "texte": "Un logiciel permettant de contrôler ce PC à distance est installé",
+      "etape1": "Si vous l'utilisez, ou si quelqu'un de confiance l'a installé pour vous dépanner, indiquez-le avec « Je l'utilise »",
+      "etape2": "Si vous ne le reconnaissez pas, ou si un inconnu vous a demandé de l'installer au téléphone, choisissez « Je ne le reconnais pas »"
+    },
+    "accesDistancePortable": {
+      "texte": "Lancé sans installation depuis Téléchargements, le Bureau ou les fichiers temporaires, comme le font les escrocs au faux support"
+    },
+    "accesDistanceNonSigne": {
+      "texte": "Le programme n'est pas signé par son éditeur, ou sa signature est invalide"
+    },
+    "accesDistanceEditeurInattendu": {
+      "texte": "Le programme est signé par un autre éditeur que celui de ce logiciel"
+    },
+    "accesDistanceDemarrageAuto": {
+      "texte": "Il démarre avec Windows : il reste joignable même quand vous ne l'avez pas ouvert"
     }
   },
   "ecart": {
@@ -606,5 +646,33 @@
       "titre": "Fonctions futures",
       "texte": "Une mise à jour de la base de réputation et des statistiques anonymes sont envisagées. Elles ne sont pas actives ; si elles arrivent, elles seront facultatives et désactivées tant que vous ne les aurez pas acceptées"
     }
+  },
+  "approbation": {
+    "reconnaitre": "Je reconnais cet élément",
+    "utilise": "Je l'utilise",
+    "inconnu": "Je ne le reconnais pas",
+    "approuve": "Vous avez reconnu cet élément. Il ne compte plus dans les éléments à vérifier et réapparaîtra s'il change",
+    "retirer": "Retirer l'approbation",
+    "actions": "Votre avis"
+  },
+  "guide": {
+    "titre": "Vous avez peut-être été victime d'une arnaque au faux support",
+    "intro": "Un escroc se fait passer pour un technicien, une banque ou un service public et vous fait installer un logiciel pour prendre la main sur votre PC. Suivez ces étapes dans l'ordre",
+    "etape1": "Ne rappelez pas le numéro qui vous a été donné et ne répondez plus à cette personne",
+    "etape2": "Débranchez Internet : câble réseau, ou Wi-Fi désactivé",
+    "etape3": "Désinstallez le logiciel : Paramètres, puis Applications, puis Applications installées. Une copie sans installation se supprime depuis l'emplacement indiqué ci-dessous",
+    "etape4": "Depuis un autre appareil, changez vos mots de passe : messagerie d'abord, puis banque et sites marchands",
+    "etape5": "Prévenez votre banque si vous avez saisi des informations bancaires ou si un paiement a été fait",
+    "etape6": "Signalez l'arnaque et faites-vous accompagner sur cybermalveillance.gouv.fr",
+    "lien": "Ouvrir cybermalveillance.gouv.fr",
+    "lienNote": "S'ouvre dans votre navigateur. Diwall ne supprime rien à votre place"
+  },
+  "effacer": {
+    "titre": "Tout effacer",
+    "texte": "L'historique des analyses, les éléments que vous avez reconnus et les préférences de Diwall seront supprimés de cet ordinateur. Rien d'autre n'est touché",
+    "irreversible": "Cette opération est définitive",
+    "confirmer": "Tout effacer",
+    "annuler": "Annuler",
+    "enCours": "Effacement en cours"
   }
 }

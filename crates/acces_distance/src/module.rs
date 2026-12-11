@@ -1,0 +1,733 @@
+//! Module « accès à distance » (VIG-30).
+//!
+//! Sources lues, toutes en **lecture seule** :
+//! - programmes installés : clés `Uninstall` de HKLM (vues 64 et 32 bits)
+//!   et de HKCU ;
+//! - services : `HKLM\SYSTEM\CurrentControlSet\Services` ;
+//! - exécutables portables : Téléchargements, Bureau, `%APPDATA%`,
+//!   `%LOCALAPPDATA%` et `%TEMP%`, profondeur et nombre de fichiers bornés,
+//!   sans suivre les liens ;
+//! - démarrage automatique : service en démarrage automatique ou commande
+//!   dans une clé `Run`/`RunOnce` ;
+//! - Bureau à distance de Windows : activé ou non
+//!   (`fDenyTSConnections`).
+//!
+//! Un élément par outil détecté, qui regroupe toutes ses traces.
+
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use demarrage::ligne_commande::{decouper, developper, est_absolu, nom_fichier, vers_chemin};
+use noyau::{
+    Avertissement, CleElement, Contexte, Element, Environnement, ErreurModule, EtatSignature,
+    Genre, InfoFichier, Module, Motif, Ruche, SortieModule, Valeur, Verdict, Verificateur, codes,
+};
+
+use crate::catalogue::{Catalogue, Outil};
+
+pub const ID_MODULE: &str = "accesDistance";
+
+/// Noms des attributs (clés de traduction `attribut.<nom>`).
+pub mod attr {
+    // Suivis : un changement compte entre deux scans.
+    pub const SOURCES: &str = "sources";
+    pub const VERSION: &str = "version";
+    pub const EDITEUR: &str = "editeur";
+    pub const SIGNATURE: &str = "signature";
+    pub const EMPLACEMENTS: &str = "emplacements";
+    pub const DEMARRAGE_AUTO: &str = "demarrageAuto";
+    pub const ETAT: &str = "etat";
+    // Informatifs.
+    pub const ID: &str = "id";
+    pub const EDITEUR_DECLARE: &str = "editeurDeclare";
+    pub const SERVICES: &str = "services";
+    pub const INTEGRE_WINDOWS: &str = "integreWindows";
+}
+
+/// Codes de motif (traduits par l'interface : `motif.<code>`).
+pub mod motifs {
+    pub const DETECTE: &str = "accesDistanceDetecte";
+    pub const PORTABLE: &str = "accesDistancePortable";
+    pub const NON_SIGNE: &str = "accesDistanceNonSigne";
+    pub const EDITEUR_INATTENDU: &str = "accesDistanceEditeurInattendu";
+    pub const DEMARRAGE_AUTO: &str = "accesDistanceDemarrageAuto";
+}
+
+/// Valeurs de l'attribut `sources` (`code.sources.<valeur>`).
+pub mod sources {
+    pub const INSTALLE: &str = "programmeInstalle";
+    pub const SERVICE: &str = "service";
+    pub const PORTABLE: &str = "portable";
+}
+
+/// Réglages ajustables par les tests.
+#[derive(Debug, Clone)]
+pub struct Reglages {
+    /// Profondeur maximale sous chaque dossier fouillé.
+    pub profondeur: usize,
+    /// Nombre maximal d'entrées examinées par dossier racine.
+    pub max_entrees: usize,
+}
+
+impl Default for Reglages {
+    fn default() -> Self {
+        Self {
+            profondeur: 3,
+            max_entrees: 20_000,
+        }
+    }
+}
+
+const CLES_UNINSTALL: &[(Ruche, &str)] = &[
+    (
+        Ruche::Machine,
+        r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
+    ),
+    (
+        Ruche::Machine,
+        r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall",
+    ),
+    (
+        Ruche::Utilisateur,
+        r"Software\Microsoft\Windows\CurrentVersion\Uninstall",
+    ),
+];
+
+const CLE_SERVICES: &str = r"SYSTEM\CurrentControlSet\Services";
+
+const CLES_RUN: &[(Ruche, &str)] = &[
+    (
+        Ruche::Utilisateur,
+        r"Software\Microsoft\Windows\CurrentVersion\Run",
+    ),
+    (
+        Ruche::Utilisateur,
+        r"Software\Microsoft\Windows\CurrentVersion\RunOnce",
+    ),
+    (
+        Ruche::Machine,
+        r"SOFTWARE\Microsoft\Windows\CurrentVersion\Run",
+    ),
+    (
+        Ruche::Machine,
+        r"SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce",
+    ),
+    (
+        Ruche::Machine,
+        r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run",
+    ),
+];
+
+const CLE_TERMINAL_SERVER: &str = r"SYSTEM\CurrentControlSet\Control\Terminal Server";
+
+/// `Start` d'un service : 2 = démarrage automatique.
+const SERVICE_AUTOMATIQUE: u64 = 2;
+
+/// Programme installé repéré dans une clé `Uninstall`.
+#[derive(Debug, Clone, Default)]
+struct Installation {
+    version: Option<String>,
+    editeur_declare: Option<String>,
+    emplacement: Option<PathBuf>,
+}
+
+#[derive(Debug, Clone)]
+struct Service {
+    nom: String,
+    image: Option<PathBuf>,
+    automatique: bool,
+}
+
+/// Toutes les traces d'un même outil.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct Detection {
+    installations: Vec<Installation>,
+    services: Vec<Service>,
+    /// Copies portables, avec « dans un dossier personnel exposé »
+    /// (Téléchargements, Bureau, `%TEMP%`).
+    portables: Vec<(PathBuf, bool)>,
+    dans_run: bool,
+}
+
+impl Detection {
+    fn demarrage_auto(&self) -> bool {
+        self.dans_run || self.services.iter().any(|s| s.automatique)
+    }
+}
+
+/// Module « accès à distance ». Vérificateur de signature et catalogue
+/// injectés (le catalogue viendra de la base de réputation, VIG-60).
+pub struct ModuleAccesDistance {
+    verificateur: Arc<dyn Verificateur>,
+    catalogue: Arc<Catalogue>,
+    reglages: Reglages,
+}
+
+impl ModuleAccesDistance {
+    pub fn new(verificateur: Arc<dyn Verificateur>, catalogue: Arc<Catalogue>) -> Self {
+        Self {
+            verificateur,
+            catalogue,
+            reglages: Reglages::default(),
+        }
+    }
+
+    pub fn avec_reglages(mut self, reglages: Reglages) -> Self {
+        self.reglages = reglages;
+        self
+    }
+}
+
+impl Module for ModuleAccesDistance {
+    fn id(&self) -> &'static str {
+        ID_MODULE
+    }
+
+    fn analyser(&self, ctx: &Contexte) -> Result<SortieModule, ErreurModule> {
+        let mut a = Analyse {
+            env: &ctx.env,
+            catalogue: &self.catalogue,
+            reglages: &self.reglages,
+            detections: BTreeMap::new(),
+            sortie: SortieModule::default(),
+        };
+        a.programmes_installes();
+        a.services();
+        a.cles_run();
+        for (dossier, expose, profondeur) in a.dossiers_fouilles() {
+            if ctx.annulation.est_annulee() {
+                return Ok(a.sortie);
+            }
+            a.fouiller(&dossier, expose, profondeur);
+        }
+        a.bureau_a_distance();
+        let detections = std::mem::take(&mut a.detections);
+        let mut cache = HashMap::new();
+        for (id, d) in detections {
+            let Some(outil) = self.catalogue.outils.iter().find(|o| o.id == id) else {
+                continue;
+            };
+            let element = decrire(outil, &d, &ctx.env, &mut |p: &Path| {
+                cache
+                    .entry(p.to_path_buf())
+                    .or_insert_with(|| self.verificateur.verifier(p))
+                    .clone()
+            });
+            a.sortie.elements.push(element);
+        }
+        Ok(a.sortie)
+    }
+}
+
+struct Analyse<'a> {
+    env: &'a Environnement,
+    catalogue: &'a Catalogue,
+    reglages: &'a Reglages,
+    detections: BTreeMap<String, Detection>,
+    sortie: SortieModule,
+}
+
+fn nom_ruche(r: Ruche) -> &'static str {
+    match r {
+        Ruche::Utilisateur => "HKCU",
+        Ruche::Machine => "HKLM",
+    }
+}
+
+/// Chemin d'exécutable tiré d'une ligne de commande de service
+/// (`"C:\…\AnyDesk.exe" --service`, `\SystemRoot\…`, `\??\C:\…`).
+pub(crate) fn chemin_de_commande(ligne: &str, env: &Environnement) -> Option<PathBuf> {
+    let ligne = ligne.trim();
+    let ligne = ligne.strip_prefix(r"\??\").unwrap_or(ligne);
+    let ligne = match ligne.get(..12) {
+        Some(debut) if debut.eq_ignore_ascii_case(r"\SystemRoot\") => {
+            format!("%SystemRoot%\\{}", &ligne[12..])
+        }
+        _ => ligne.to_owned(),
+    };
+    let developpee = developper(&ligne, env);
+    let commande = decouper(&developpee, &|p: &Path| p.is_file());
+    let programme = commande.programme.trim();
+    // Un chemin relatif (`System32\drivers\…`) dépend du lanceur : ignoré.
+    est_absolu(programme).then(|| vers_chemin(programme))
+}
+
+impl Analyse<'_> {
+    fn avertir(&mut self, code: &str, chemin: Option<String>, detail: impl Into<String>) {
+        self.sortie
+            .avertissements
+            .push(Avertissement::new(code, chemin, detail));
+    }
+
+    fn detection(&mut self, id: &str) -> &mut Detection {
+        self.detections.entry(id.to_owned()).or_default()
+    }
+
+    // --------------------------------------------- Programmes installés --
+
+    fn programmes_installes(&mut self) {
+        for &(ruche, base) in CLES_UNINSTALL {
+            let libelle = format!("{}\\{base}", nom_ruche(ruche));
+            let sous = match self.env.registre.sous_cles(ruche, base) {
+                Ok(Some(s)) => s,
+                Ok(None) => continue,
+                Err(e) => {
+                    self.avertir(codes::REGISTRE_ILLISIBLE, Some(libelle), e.to_string());
+                    continue;
+                }
+            };
+            let mut illisibles = 0usize;
+            for nom in sous {
+                let chemin = format!("{base}\\{nom}");
+                let valeurs = match self.env.registre.valeurs_texte(ruche, &chemin) {
+                    Ok(Some(v)) => v,
+                    Ok(None) => continue,
+                    Err(_) => {
+                        illisibles += 1;
+                        continue;
+                    }
+                };
+                let lire = |cle: &str| {
+                    valeurs
+                        .iter()
+                        .find(|(n, _)| n.eq_ignore_ascii_case(cle))
+                        .map(|(_, v)| v.trim().to_owned())
+                        .filter(|v| !v.is_empty())
+                };
+                let Some(affiche) = lire("DisplayName") else {
+                    continue;
+                };
+                let Some(outil) = self.catalogue.par_programme(&affiche) else {
+                    continue;
+                };
+                let installation = Installation {
+                    version: lire("DisplayVersion"),
+                    editeur_declare: lire("Publisher"),
+                    emplacement: lire("InstallLocation")
+                        .map(|l| vers_chemin(l.trim_matches('"')))
+                        .filter(|p| p.is_absolute() || p.has_root()),
+                };
+                let id = outil.id.clone();
+                self.detection(&id).installations.push(installation);
+            }
+            if illisibles > 0 {
+                self.avertir(
+                    codes::REGISTRE_ILLISIBLE,
+                    Some(libelle),
+                    format!("{illisibles} sous-clé(s) illisible(s)"),
+                );
+            }
+        }
+    }
+
+    // --------------------------------------------------------- Services --
+
+    fn services(&mut self) {
+        let sous = match self.env.registre.sous_cles(Ruche::Machine, CLE_SERVICES) {
+            Ok(Some(s)) => s,
+            Ok(None) => return,
+            Err(e) => {
+                self.avertir(
+                    codes::REGISTRE_ILLISIBLE,
+                    Some(format!("HKLM\\{CLE_SERVICES}")),
+                    e.to_string(),
+                );
+                return;
+            }
+        };
+        for nom in sous {
+            // Seuls les services du catalogue sont relus : des centaines
+            // d'autres ne nous concernent pas.
+            let Some(outil) = self.catalogue.par_service(&nom) else {
+                continue;
+            };
+            let id = outil.id.clone();
+            let chemin = format!("{CLE_SERVICES}\\{nom}");
+            let registre = &self.env.registre;
+            let image = registre
+                .valeur_texte(Ruche::Machine, &chemin, "ImagePath")
+                .ok()
+                .flatten()
+                .and_then(|l| chemin_de_commande(&l, self.env));
+            let automatique = registre
+                .valeur_entier(Ruche::Machine, &chemin, "Start")
+                .ok()
+                .flatten()
+                == Some(SERVICE_AUTOMATIQUE);
+            self.detection(&id).services.push(Service {
+                nom,
+                image,
+                automatique,
+            });
+        }
+    }
+
+    // ------------------------------------------------------- Clés Run --
+
+    fn cles_run(&mut self) {
+        let mut trouves = BTreeSet::new();
+        for &(ruche, chemin) in CLES_RUN {
+            // Une clé illisible est déjà signalée par le module Démarrage.
+            let Ok(Some(valeurs)) = self.env.registre.valeurs_texte(ruche, chemin) else {
+                continue;
+            };
+            for (_, commande) in valeurs {
+                if let Some(outil) = outil_de_commande(self.catalogue, &commande) {
+                    trouves.insert(outil.id.clone());
+                }
+            }
+        }
+        for id in trouves {
+            self.detection(&id).dans_run = true;
+        }
+    }
+
+    // ---------------------------------------------- Exécutables portables --
+
+    /// (dossier, exposé, profondeur). Exposé : dossier où atterrit ce qu'on
+    /// télécharge ou ce qu'un escroc fait lancer au téléphone.
+    fn dossiers_fouilles(&self) -> Vec<(PathBuf, bool, usize)> {
+        let p = self.reglages.profondeur;
+        let mut d = Vec::new();
+        if let Some(profil) = &self.env.profil_utilisateur {
+            d.push((profil.join("Downloads"), true, p));
+            d.push((profil.join("Desktop"), true, p));
+        }
+        if let Some(t) = &self.env.systeme.temp {
+            d.push((t.clone(), true, p));
+        }
+        if let Some(a) = &self.env.app_data {
+            d.push((a.clone(), false, p));
+        }
+        if let Some(l) = &self.env.local_app_data {
+            d.push((l.clone(), false, p));
+        }
+        d
+    }
+
+    fn fouiller(&mut self, racine: &Path, expose: bool, profondeur: usize) {
+        let mut pile = vec![(racine.to_path_buf(), 0usize)];
+        let mut vues = 0usize;
+        while let Some((dossier, niveau)) = pile.pop() {
+            let lecture = match std::fs::read_dir(&dossier) {
+                Ok(l) => l,
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+                // Sous-dossiers protégés (fréquents dans AppData) : ignorés
+                // en silence ; seul un dossier racine illisible est signalé.
+                Err(e) => {
+                    if niveau == 0 {
+                        self.avertir(
+                            codes::DOSSIER_ILLISIBLE,
+                            Some(self.env.chemin_affiche(&dossier)),
+                            e.kind().to_string(),
+                        );
+                    }
+                    continue;
+                }
+            };
+            for entree in lecture.filter_map(Result::ok) {
+                vues += 1;
+                if vues > self.reglages.max_entrees {
+                    return;
+                }
+                // `file_type` ne suit pas les liens : liens symboliques et
+                // jonctions sont ignorés (boucles, sortie du profil).
+                let Ok(type_) = entree.file_type() else {
+                    continue;
+                };
+                let chemin = entree.path();
+                if type_.is_dir() {
+                    if niveau + 1 < profondeur {
+                        pile.push((chemin, niveau + 1));
+                    }
+                } else if type_.is_file() {
+                    let Some(nom) = nom_fichier(&chemin) else {
+                        continue;
+                    };
+                    if let Some(outil) = self.catalogue.par_executable(&nom) {
+                        let id = outil.id.clone();
+                        let d = self.detection(&id);
+                        // %TEMP% est sous %LOCALAPPDATA% : pas de doublon.
+                        match d.portables.iter_mut().find(|(p, _)| *p == chemin) {
+                            Some(existant) => existant.1 |= expose,
+                            None => d.portables.push((chemin, expose)),
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------ Bureau à distance --
+
+    fn bureau_a_distance(&mut self) {
+        let refus = self.env.registre.valeur_entier(
+            Ruche::Machine,
+            CLE_TERMINAL_SERVER,
+            "fDenyTSConnections",
+        );
+        if let Ok(Some(0)) = refus {
+            let cle = CleElement::nouvelle(Genre::OutilAccesDistance, &["bureauADistance"]);
+            let mut e = Element::nouveau(cle, Genre::OutilAccesDistance, "Bureau à distance")
+                .attribut(attr::ID, "bureauADistance")
+                .attribut(attr::INTEGRE_WINDOWS, true)
+                .attribut_suivi(attr::ETAT, "activee");
+            e.verdict = Verdict::Ok;
+            self.sortie.elements.push(e);
+        }
+    }
+}
+
+/// Outil dont un exécutable apparaît comme fichier lancé dans la commande
+/// (précédé d'un séparateur ou d'un guillemet, ou en début de ligne).
+fn outil_de_commande<'c>(catalogue: &'c Catalogue, commande: &str) -> Option<&'c Outil> {
+    let bas = commande.to_lowercase();
+    catalogue.executables().find_map(|(outil, exe)| {
+        bas.match_indices(exe)
+            .any(|(i, _)| {
+                let avant = bas[..i].chars().last();
+                let apres = bas[i + exe.len()..].chars().next();
+                avant.is_none_or(|c| matches!(c, '\\' | '/' | '"' | ' '))
+                    && apres.is_none_or(|c| matches!(c, '"' | ' '))
+            })
+            .then_some(outil)
+    })
+}
+
+/// Gravité d'un état de signature pour retenir le pire.
+fn rang(s: EtatSignature) -> u8 {
+    match s {
+        EtatSignature::Valide => 0,
+        EtatSignature::Inconnue => 1,
+        EtatSignature::NonSigne => 2,
+        EtatSignature::Invalide => 3,
+    }
+}
+
+/// Fichiers exécutables connus de la détection : copies portables, image
+/// des services, exécutables attendus dans le dossier d'installation.
+fn fichiers(outil: &Outil, d: &Detection) -> Vec<PathBuf> {
+    let mut f: Vec<PathBuf> = d.portables.iter().map(|(p, _)| p.clone()).collect();
+    f.extend(d.services.iter().filter_map(|s| s.image.clone()));
+    for i in &d.installations {
+        if let Some(dossier) = &i.emplacement {
+            f.extend(
+                outil
+                    .executables
+                    .iter()
+                    .map(|e| dossier.join(e))
+                    .filter(|p| p.is_file()),
+            );
+        }
+    }
+    let mut vus = BTreeSet::new();
+    f.retain(|p| vus.insert(p.clone()));
+    f
+}
+
+/// Verdict et motifs d'un outil (fonction pure, testée).
+pub(crate) fn juger(outil: &Outil, d: &Detection, infos: &[InfoFichier]) -> (Verdict, Vec<Motif>) {
+    if outil.integre_windows {
+        return (Verdict::Ok, Vec::new());
+    }
+    let motif = |code: &str| Motif {
+        code: code.to_owned(),
+        source: Some(outil.nom.clone()),
+    };
+    let mut m = vec![motif(motifs::DETECTE)];
+    if d.portables.iter().any(|(_, expose)| *expose) {
+        m.push(motif(motifs::PORTABLE));
+    }
+    if infos.iter().any(|i| {
+        matches!(
+            i.signature,
+            EtatSignature::NonSigne | EtatSignature::Invalide
+        )
+    }) {
+        m.push(motif(motifs::NON_SIGNE));
+    }
+    let inattendu = !outil.editeurs.is_empty()
+        && infos.iter().any(|i| {
+            i.signature == EtatSignature::Valide
+                && i.signataire.as_deref().is_some_and(|s| {
+                    !outil
+                        .editeurs
+                        .iter()
+                        .any(|e| e.eq_ignore_ascii_case(s.trim()))
+                })
+        });
+    if inattendu {
+        m.push(motif(motifs::EDITEUR_INATTENDU));
+    }
+    if d.demarrage_auto() {
+        m.push(motif(motifs::DEMARRAGE_AUTO));
+    }
+    (Verdict::AVerifier, m)
+}
+
+fn decrire(
+    outil: &Outil,
+    d: &Detection,
+    env: &Environnement,
+    verifier: &mut dyn FnMut(&Path) -> InfoFichier,
+) -> Element {
+    let fichiers = fichiers(outil, d);
+    let infos: Vec<InfoFichier> = fichiers.iter().map(|p| verifier(p)).collect();
+
+    let mut srcs = BTreeSet::new();
+    if !d.installations.is_empty() {
+        srcs.insert(sources::INSTALLE.to_owned());
+    }
+    if !d.services.is_empty() {
+        srcs.insert(sources::SERVICE.to_owned());
+    }
+    if !d.portables.is_empty() {
+        srcs.insert(sources::PORTABLE.to_owned());
+    }
+    let mut emplacements: BTreeSet<String> =
+        fichiers.iter().map(|p| env.chemin_affiche(p)).collect();
+    for i in &d.installations {
+        if let Some(e) = &i.emplacement {
+            emplacements.insert(env.chemin_affiche(e));
+        }
+    }
+    let version = d
+        .installations
+        .iter()
+        .find_map(|i| i.version.clone())
+        .map(Valeur::Texte)
+        .unwrap_or(Valeur::Inconnu);
+    let editeur = infos
+        .iter()
+        .find(|i| i.signature == EtatSignature::Valide)
+        .and_then(|i| i.signataire.clone())
+        .map(Valeur::Texte)
+        .unwrap_or(Valeur::Inconnu);
+    let signature = infos
+        .iter()
+        .map(|i| i.signature)
+        .max_by_key(|s| rang(*s))
+        .map(|s| Valeur::Texte(s.code().to_owned()))
+        .unwrap_or(Valeur::Inconnu);
+
+    let cle = CleElement::nouvelle(Genre::OutilAccesDistance, &[&outil.id]);
+    let mut e = Element::nouveau(cle, Genre::OutilAccesDistance, outil.nom.clone())
+        .attribut(attr::ID, outil.id.as_str())
+        .attribut_suivi(attr::SOURCES, Valeur::Ensemble(srcs))
+        .attribut_suivi(attr::VERSION, version)
+        .attribut_suivi(attr::EDITEUR, editeur)
+        .attribut_suivi(attr::SIGNATURE, signature)
+        .attribut_suivi(attr::EMPLACEMENTS, Valeur::Ensemble(emplacements))
+        .attribut_suivi(attr::DEMARRAGE_AUTO, d.demarrage_auto());
+    if let Some(p) = d
+        .installations
+        .iter()
+        .find_map(|i| i.editeur_declare.clone())
+    {
+        e = e.attribut(attr::EDITEUR_DECLARE, p);
+    }
+    if !d.services.is_empty() {
+        e = e.attribut(
+            attr::SERVICES,
+            Valeur::Ensemble(d.services.iter().map(|s| s.nom.clone()).collect()),
+        );
+    }
+    if outil.integre_windows {
+        e = e.attribut(attr::INTEGRE_WINDOWS, true);
+    }
+    let (verdict, motifs) = juger(outil, d, &infos);
+    e.verdict = verdict;
+    e.motifs = motifs;
+    e
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod tests {
+    use super::*;
+
+    fn outil() -> Outil {
+        Catalogue::embarque()
+            .outils
+            .into_iter()
+            .find(|o| o.id == "anydesk")
+            .unwrap()
+    }
+
+    fn codes_de(m: &[Motif]) -> Vec<&str> {
+        m.iter().map(|m| m.code.as_str()).collect()
+    }
+
+    fn info(s: EtatSignature, signataire: Option<&str>) -> InfoFichier {
+        InfoFichier {
+            signature: s,
+            signataire: signataire.map(str::to_owned),
+            editeur_declare: None,
+        }
+    }
+
+    #[test]
+    fn verdicts() {
+        let o = outil();
+        let installe = Detection {
+            installations: vec![Installation::default()],
+            ..Default::default()
+        };
+        let (v, m) = juger(
+            &o,
+            &installe,
+            &[info(EtatSignature::Valide, Some("AnyDesk Software GmbH"))],
+        );
+        assert_eq!(v, Verdict::AVerifier);
+        assert_eq!(codes_de(&m), [motifs::DETECTE]);
+
+        let portable = Detection {
+            portables: vec![(PathBuf::from("/d/AnyDesk.exe"), true)],
+            ..Default::default()
+        };
+        let (_, m) = juger(&o, &portable, &[info(EtatSignature::NonSigne, None)]);
+        assert_eq!(
+            codes_de(&m),
+            [motifs::DETECTE, motifs::PORTABLE, motifs::NON_SIGNE]
+        );
+
+        let (_, m) = juger(
+            &o,
+            &installe,
+            &[info(EtatSignature::Valide, Some("Autre Société"))],
+        );
+        assert!(codes_de(&m).contains(&motifs::EDITEUR_INATTENDU));
+
+        let service = Detection {
+            services: vec![Service {
+                nom: "AnyDesk".into(),
+                image: None,
+                automatique: true,
+            }],
+            ..Default::default()
+        };
+        let (_, m) = juger(&o, &service, &[]);
+        assert!(codes_de(&m).contains(&motifs::DEMARRAGE_AUTO));
+
+        let mut integre = o.clone();
+        integre.integre_windows = true;
+        assert_eq!(juger(&integre, &portable, &[]), (Verdict::Ok, vec![]));
+    }
+
+    #[test]
+    fn commandes_reconnues() {
+        let c = Catalogue::embarque();
+        let id = |s: &str| outil_de_commande(&c, s).map(|o| o.id.clone());
+        assert_eq!(
+            id(r#""C:\Program Files (x86)\AnyDesk\AnyDesk.exe" --tray"#).as_deref(),
+            Some("anydesk")
+        );
+        assert_eq!(
+            id(r"C:\x\tvnserver.exe -service").as_deref(),
+            Some("tightvnc")
+        );
+        assert_eq!(id(r"C:\x\notanydesk.exe"), None);
+        assert_eq!(id(r"C:\x\anydesk.exe.bak"), None);
+    }
+}

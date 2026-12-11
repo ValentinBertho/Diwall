@@ -10,6 +10,7 @@ members = [
   "crates/demarrage",
   "crates/reputation",
   "outils/publier-base",
+  "crates/acces_distance",
   "src-tauri",
 ]
 
@@ -30,6 +31,7 @@ demarrage = { path = "crates/demarrage" }
 reputation = { path = "crates/reputation" }
 # Vérification Ed25519 sans aucune dépendance (voir crates/reputation).
 ed25519-compact = { version = "2.6", default-features = false, features = ["opt_size"] }
+acces_distance = { path = "crates/acces_distance" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
