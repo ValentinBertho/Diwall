@@ -74,6 +74,20 @@ const PLANS = [
     await p.getByRole("menuitem", { name: /Tout effacer/ }).click();
     await p.waitForSelector("dialog[open]");
   } },
+  { nom: "revue-desactivation", scenario: "resultat", apres: async (p) => {
+    await nav("Démarrage")(p);
+    await p.locator(".donnee", { hasText: "SysHelper" }).first().click();
+    await p.getByRole("button", { name: "Désactiver au démarrage" }).click();
+    await p.waitForSelector("dialog[open]");
+  } },
+  { nom: "revue-blocage", scenario: "resultat", apres: async (p) => {
+    await nav("Extensions")(p);
+    await p.locator(".donnee", { hasText: "Coupons Malins" }).first().click();
+    await p.getByText("Options avancées").click();
+    await p.getByRole("button", { name: "Bloquer cette extension" }).click();
+    await p.waitForSelector("dialog[open]");
+  } },
+  { nom: "actions", scenario: "resultat", apres: async (p) => { await nav("Actions")(p); await p.waitForSelector(".tableau"); } },
   { nom: "aucun-probleme", scenario: "rien" },
   { nom: "premiere-analyse", scenario: "premiere" },
 ];
