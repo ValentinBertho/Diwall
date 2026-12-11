@@ -158,4 +158,16 @@ sans motif, `Non évalué` sinon ; jamais `À retirer` sans base de réputation.
 **VIG-54 — Effacer l'historique**
 - [x] « Tout effacer… » dans le menu de la barre d'outils, avec dialogue de confirmation (bouton par défaut : Annuler)
 - [x] Supprime l'historique, les approbations et les préférences du front, uniquement dans notre dossier de données ; refusé pendant une analyse ; l'état est rechargé
-- [ ] Tâche de rappel (VIG-70) : n'existe pas encore, point d'accroche noté dans `commandes/donnees.rs`
+- [x] Supprime aussi la tâche de rappel (VIG-70), en premier : si le Planificateur refuse, rien n'est effacé (testé avec le faux planificateur)
+
+**VIG-70 — Rappel mensuel optionnel**
+- [x] Désactivé par défaut (`travail\rappel.json` absent = désactivé) ; activé uniquement depuis « Plus d'options › Rappel mensuel… », dialogue qui dit exactement ce qui sera créé
+- [~] Tâche planifiée : `\Diwall\Rappel mensuel`, utilisateur courant, sans élévation (`LeastPrivilege`, `InteractiveToken`, aucun compte nommé), déclencheur mensuel (jour ≤ 28, `StartWhenAvailable`), créée par `schtasks /Create /XML` ; définition et logique testées avec un faux planificateur, **création réelle à vérifier sur un vrai poste**
+- [~] Notification : la tâche relance Diwall avec `--rappel`, qui ouvre la fenêtre, lance l'analyse et affiche le bandeau « Analyse mensuelle ». Pas de notification Windows (toast) séparée : voir questions ouvertes
+- [~] Exe déplacé : au lancement suivant de l'exe, la tâche est recréée pour le nouvel emplacement et l'utilisateur est averti ; lancé depuis un dossier temporaire (archive ouverte), l'activation est refusée et la tâche n'est pas redirigée. Tant que l'exe déplacé n'est pas relancé, la tâche échoue sans bruit (pas de lien de repli possible sans exe)
+- [x] Désactivation : supprime la tâche (nom exact) ; « Tout effacer » aussi
+
+**VIG-63 — Contestation d'un signalement**
+- [~] Formulaire : « Signaler une erreur… » dans le volet de détail (verdict « À vérifier » ou « À retirer », extension ou outil d'accès à distance), dialogue « Voici ce qui sera transmis », puis modèle d'issue GitHub pré-rempli (`.github/ISSUE_TEMPLATE/contestation.yml`). Le dépôt est privé : formulaire pas encore public (questions ouvertes)
+- [x] Aucune donnée personnelle : genre, identifiant public, codes de motif, révision de la base, version ; URL construite et revérifiée côté Rust (préfixe exact, paramètres en liste blanche), testée
+- [x] Procédure de traitement documentée : `docs/contestation.md`

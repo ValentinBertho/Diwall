@@ -36,6 +36,7 @@ dans les profils de navigateur) :
 | Historique des analyses | `historique\scan-<date>.json` | la liste des éléments relevés (noms, versions, emplacements, verdicts) | les 24 dernières analyses ; les plus anciennes sont supprimées automatiquement |
 | Préférences | `preferences.json` | par exemple « analyser au lancement » | jusqu'à effacement |
 | Retraits demandés | `retraits.json` | les extensions dont vous avez demandé le retrait, pour vérifier à l'analyse suivante qu'elles ont disparu | jusqu'à confirmation du retrait |
+| Rappel mensuel | `travail\rappel.json` | si vous l'avez activé, et l'emplacement de Diwall.exe visé par la tâche | jusqu'à désactivation ou effacement |
 | Éléments approuvés | sous `%LOCALAPPDATA%\Diwall\` | les éléments que vous avez marqués comme normaux | jusqu'à effacement |
 | Journal technique | `journal\diwall.log` | étapes et durées, pour le support ; aucune donnée personnelle | 1 Mo au plus, remplacé en continu |
 | Données de l'interface | `webview\` | cache du moteur d'affichage de Windows (WebView2) | jusqu'à effacement |
@@ -45,8 +46,8 @@ Les emplacements relevés peuvent contenir votre nom d'utilisateur Windows
 
 ## Effacer vos données
 
-- Dans l'application : menu « … » puis « Tout effacer » (quand cette
-  fonction est disponible dans votre version).
+- Dans l'application : menu « … » puis « Tout effacer » (supprime aussi la
+  tâche de rappel mensuel, si vous l'aviez activée).
 - À la main : fermer Diwall, puis supprimer le dossier
   `%LOCALAPPDATA%\Diwall` (le coller dans la barre d'adresse de
   l'Explorateur). Supprimer ensuite l'exe suffit à retirer Diwall : il ne
@@ -58,6 +59,24 @@ Diwall ne modifie rien de lui-même. Le seul effet visible est celui que vous
 déclenchez : par exemple « Ouvrir la page des extensions » lance votre
 navigateur sur sa page de gestion des extensions ; c'est vous qui retirez
 l'extension.
+
+**Rappel mensuel** (désactivé par défaut) : si vous l'activez, Diwall crée
+une tâche planifiée Windows à votre nom, `\Diwall\Rappel mensuel`, qui
+relance Diwall une fois par mois. Elle reste sur votre PC, s'exécute sans
+droits administrateur et ne contacte aucun serveur. Elle est supprimée quand
+vous désactivez le rappel ou utilisez « Tout effacer » ; vous pouvez aussi la
+supprimer dans le Planificateur de tâches de Windows.
+
+## Signaler une erreur
+
+Si un signalement vous semble erroné, « Signaler une erreur… » ouvre dans
+votre navigateur un formulaire GitHub pré-rempli. Diwall vous montre avant
+l'ouverture exactement ce qui y figure : type d'élément, identifiant public
+(celui de la boutique de l'extension ou de l'outil), codes des motifs,
+révision de la base et version de Diwall. Ni nom, ni chemin, ni nom de
+profil. Diwall n'envoie rien lui-même : c'est vous qui soumettez le
+formulaire, avec votre compte GitHub, et le contenu est alors visible des
+personnes qui ont accès au dépôt.
 
 ## RGPD
 

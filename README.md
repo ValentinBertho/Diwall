@@ -10,7 +10,16 @@ extensions (Chromium et Firefox), les programmes lancés au démarrage, la
 version de Windows et les logiciels d'accès à distance (AnyDesk,
 TeamViewer…). Il ne modifie rien et ne fait aucun appel réseau ; seule
 exception, à votre demande : le lien vers cybermalveillance.gouv.fr du
-guide « arnaque au faux support », ouvert dans votre navigateur.
+guide « arnaque au faux support » et « Signaler une erreur » (formulaire
+GitHub pré-rempli, relu avant ouverture, sans donnée personnelle : voir
+[`docs/contestation.md`](docs/contestation.md)), ouverts dans votre
+navigateur.
+
+**Rappel mensuel** (désactivé par défaut, menu « … › Rappel mensuel… ») :
+Diwall crée alors une tâche planifiée Windows à votre nom,
+`\Diwall\Rappel mensuel`, sans droits administrateur, qui le relance une
+fois par mois. Si vous déplacez l'exe, la tâche est corrigée au lancement
+suivant ; « Tout effacer » la supprime.
 
 - Spec produit : [`spec-v1-outil-securite-windows.md`](spec-v1-outil-securite-windows.md)
 - Règles techniques : [`CLAUDE.md`](CLAUDE.md), choix de pile : [`docs/adr/0001-stack.md`](docs/adr/0001-stack.md)
@@ -219,6 +228,7 @@ crates/historique   historique des analyses (JSON), écarts, approbations (VIG-5
 crates/extensions   navigateurs, profils, extensions Chromium (VIG-10, VIG-11)
 crates/demarrage    clés Run/RunOnce, dossiers Démarrage, tâches planifiées, règles de suspicion (VIG-20 à 22)
 crates/reputation   base de réputation signée : format, signature, copie embarquée ou locale (VIG-60)
+crates/rappel       rappel mensuel : tâche planifiée de l'utilisateur, réparation si l'exe a bougé (VIG-70)
 outils/publier-base outil interne : générer la clé, signer, vérifier la base (VIG-62)
 
 crates/acces_distance  outils de prise de contrôle à distance : installés, services, copies portables (VIG-30)

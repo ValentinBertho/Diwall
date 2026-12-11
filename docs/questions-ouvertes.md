@@ -348,10 +348,50 @@ les permissions (`crates/extensions/src/verdict.rs`). Choix à relire :
   analyses d'un format plus récent sont aussi supprimées (demande explicite).
   Le journal technique et les données de la WebView ne sont pas effacés ;
   le front n'a aujourd'hui aucune préférence dans `localStorage` (préfixe
-  réservé `diwall.`). VIG-70 (tâche de rappel) : à brancher dans
-  `tout_effacer`.
+  réservé `diwall.`). La tâche de rappel (VIG-70) est supprimée
+  en premier.
 - **tauri-plugin-opener** : ajouté comme demandé (tire `zbus` sous Linux
   seulement). Alternative sans dépendance si la taille de l'exe devient
   critique : lancer `explorer.exe <url>` depuis Rust.
 - Captures existantes (`docs/captures/refonte/`) prises avant l'ajout de la
   section : la barre latérale n'y montre pas encore « Accès à distance ».
+
+## Rappel mensuel et contestation (VIG-70, VIG-63)
+
+- **`schtasks /XML` plutôt que l'API COM** : aucune dépendance ni `unsafe`,
+  et seul le XML fixe `StartWhenAvailable` (rattrapage si le PC était
+  éteint), l'absence de limite de durée et le lancement sur batterie.
+  Création sans élévation par un compte standard, avec `InteractiveToken`
+  et sans `<UserId>` : **à vérifier sur un vrai poste** (Windows 10 et 11).
+- **Cible mémorisée plutôt que relue** : `schtasks /Query /XML` écrit dans
+  la page de code de la console ; un chemin accentué y serait illisible. On
+  compare donc l'exe courant à la cible enregistrée dans
+  `travail\rappel.json`, et on vérifie seulement l'existence de la tâche
+  (code de sortie). Une tâche modifiée à la main dans le Planificateur n'est
+  pas détectée.
+- **Pas de notification Windows (toast)** : la spec parle de « notification
+  Windows ». La tâche relance Diwall, qui analyse et affiche le bandeau
+  « Analyse mensuelle » : c'est la notification. Un toast demanderait un
+  AppUserModelID enregistré (raccourci dans le menu Démarrer), contraire à
+  l'exe portable sans installation. À confirmer.
+- **Exe déplacé** : réparé au lancement suivant de l'exe. Tant qu'il n'est
+  pas relancé, la tâche échoue sans bruit ; aucun « lien de repli » n'est
+  possible sans exe à lancer. Depuis un dossier temporaire (exe ouvert dans
+  une archive zip), l'activation est refusée et la tâche n'est pas
+  redirigée.
+- **Jour du rappel** : jour d'activation, borné à 28 ; 11 h locale.
+- **Dépôt privé** : le lien « Signaler une erreur » ouvre un modèle d'issue
+  du dépôt `ValentinBertho/Diwall`, aujourd'hui **privé** : seules les
+  personnes qui y ont accès peuvent l'utiliser, et le critère « formulaire
+  public pour les éditeurs d'extensions » n'est pas tenu. Pistes : rendre le
+  dépôt public (ou un dépôt public dédié aux signalements), ou un formulaire
+  sur le site (`https://site-production-33e8e394.up.railway.app`, chantier
+  distinct) qui ne transmettrait que les mêmes champs. Le mécanisme
+  (préfixe exact, paramètres en liste blanche) se transpose en changeant
+  `PREFIXE` dans `src-tauri/src/contestation.rs`.
+- **Éléments contestables** : extensions et outils d'accès à distance
+  seulement. Une entrée de démarrage n'a pas d'identifiant public (son
+  identité est un chemin local) : on ne propose pas de la contester.
+- **Libellé du pied de fenêtre « Lecture seule »** : reste vrai pour
+  l'analyse, mais le rappel crée une tâche planifiée (à la demande). À
+  reformuler quand les actions d'écriture (VIG-23/15) arriveront.
