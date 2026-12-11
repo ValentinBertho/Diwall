@@ -82,6 +82,17 @@ async ouvrirLien(lien: LienExterne) : Promise<Result<null, ErreurCommande>> {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
+},
+/**
+ * Active ou désactive le rappel, puis renvoie son nouvel état.
+ */
+async definirRappel(actif: boolean) : Promise<Result<RappelVue, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("definir_rappel", { actif }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
 }
 }
 
@@ -126,6 +137,28 @@ export type Avis =
  * conservée telle quelle.
  */
 { type: "formatPlusRecent"; fichier: string; version: number }
+/**
+ * Avis affiché une fois à l'utilisateur, gardé dans l'état (getter) car il
+ * peut survenir avant que le front n'écoute.
+ */
+export type AvisRappel = 
+/**
+ * La tâche avait disparu : recréée.
+ */
+"recreee" | 
+/**
+ * L'exe a été déplacé : la tâche vise maintenant le nouvel emplacement.
+ */
+"deplacee" | 
+/**
+ * L'exe tourne depuis un dossier temporaire : la tâche n'a pas été
+ * modifiée, l'utilisateur doit placer Diwall dans un dossier durable.
+ */
+"emplacementTemporaire" | 
+/**
+ * Vérification impossible (Planificateur en échec).
+ */
+"echec"
 export type Changement = { module: string; cle: CleElement; genre: Genre; parent: CleElement | null; 
 /**
  * Libellé le plus récent connu.
@@ -173,7 +206,20 @@ export type CodeErreur = "analyseEnCours" |
 /**
  * Dossier de données introuvable.
  */
-"donneesIndisponibles" | "interne"
+"donneesIndisponibles" | 
+/**
+ * Rappel mensuel indisponible (hors Windows).
+ */
+"rappelIndisponible" | 
+/**
+ * Le Planificateur de tâches a refusé l'opération.
+ */
+"planificateur" | 
+/**
+ * L'exe tourne depuis un dossier temporaire (archive ouverte) : une
+ * tâche planifiée ne peut pas le viser durablement.
+ */
+"emplacementTemporaire" | "interne"
 /**
  * Différence sur un attribut suivi. Pour un ensemble, `ajouts` et `retraits`
  * détaillent ce qui a été gagné ou perdu (ex. permissions gagnées, EXT-07).
@@ -218,7 +264,11 @@ historique: Resume | null; estEleve: boolean; preferences: Preferences;
 /**
  * Retraits d'extension demandés, pas encore confirmés (VIG-14).
  */
-retraitsDemandes: RetraitDemande[] }
+retraitsDemandes: RetraitDemande[]; 
+/**
+ * Rappel mensuel (VIG-70).
+ */
+rappel: RappelVue }
 /**
  * Nature d'un élément. Énumération fermée : l'interface traduit chaque valeur.
  */
@@ -315,6 +365,18 @@ export type RaisonNonCompare =
  * Module absent de l'analyse actuelle.
  */
 "moduleRetire"
+/**
+ * Ce que le front affiche du rappel.
+ */
+export type RappelVue = { actif: boolean; 
+/**
+ * Faux hors Windows ou sans dossier de données.
+ */
+disponible: boolean; 
+/**
+ * Diwall a été lancé par la tâche (`--rappel`).
+ */
+lanceParRappel: boolean; avis: AvisRappel | null }
 export type Rapport = { versionFormat: number; 
 /**
  * Début du scan, en millisecondes depuis l'époque Unix (f64 pour être

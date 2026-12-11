@@ -1,5 +1,6 @@
-//! « Tout effacer » (VIG-54) : supprime l'historique et les approbations,
-//! uniquement dans notre dossier de données. Les préférences purement
+//! « Tout effacer » (VIG-54) : supprime la tâche de rappel mensuel (VIG-70),
+//! l'historique et les approbations, uniquement dans notre dossier de
+//! données. Les préférences purement
 //! visuelles (localStorage) sont effacées par le front.
 
 use tauri::State;
@@ -24,13 +25,18 @@ pub fn tout_effacer(etat: State<'_, Etat>) -> Result<(), ErreurCommande> {
             "une analyse est en cours",
         ));
     }
+    // La tâche d'abord : si le Planificateur refuse, rien n'est effacé et
+    // l'utilisateur peut réessayer sans état à moitié nettoyé.
+    crate::rappel::effacer(etat.planificateur.as_ref(), etat.travail.as_ref())?;
+    if let Ok(mut avis) = etat.avis_rappel.lock() {
+        *avis = None;
+    }
     if let Some(h) = &etat.historique {
         h.effacer().map_err(|e| interne(&e))?;
     }
     if let Some(a) = &etat.approbations {
         a.effacer().map_err(|e| interne(&e))?;
     }
-    // VIG-70 : supprimer ici la tâche de rappel quand elle existera.
     if let Ok(mut dernier) = etat.dernier_resultat.lock() {
         *dernier = None;
     }

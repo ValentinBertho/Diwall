@@ -21,6 +21,13 @@ pub enum CodeErreur {
     FormatPlusRecent,
     /// Dossier de données introuvable.
     DonneesIndisponibles,
+    /// Rappel mensuel indisponible (hors Windows).
+    RappelIndisponible,
+    /// Le Planificateur de tâches a refusé l'opération.
+    Planificateur,
+    /// L'exe tourne depuis un dossier temporaire (archive ouverte) : une
+    /// tâche planifiée ne peut pas le viser durablement.
+    EmplacementTemporaire,
     Interne,
 }
 

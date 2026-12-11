@@ -1,5 +1,6 @@
 //! Petites données de l'utilisateur dans notre dossier (`%LOCALAPPDATA%\Diwall`) :
-//! préférences et retraits d'extension demandés (VIG-14).
+//! préférences, retraits d'extension demandés (VIG-14) et état du rappel
+//! mensuel (VIG-70).
 //!
 //! Écriture atomique via la crate `store`. Un fichier illisible n'est jamais
 //! réécrit par-dessus : il est mis de côté (`<nom>.illisible-<horodatage>`)
@@ -12,6 +13,7 @@ use store::{CheminRelatif, Store};
 
 const FICHIER_PREFERENCES: &str = "preferences.json";
 const FICHIER_RETRAITS: &str = "retraits.json";
+const FICHIER_RAPPEL: &str = "rappel.json";
 const TAILLE_MAX: u64 = 1024 * 1024;
 
 /// Préférences de comportement (persistées côté Rust : ce ne sont pas des
@@ -37,6 +39,19 @@ impl Default for Preferences {
 struct FichierRetraits {
     version: u32,
     demandes: Vec<RetraitDemande>,
+}
+
+/// Rappel mensuel (VIG-70). Fichier distinct des préférences : il n'est
+/// modifié que par les commandes du rappel, jamais par `definir_preferences`
+/// (qui réécrit les préférences telles que le front les connaît).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct EtatRappel {
+    /// L'utilisateur a activé le rappel (désactivé par défaut).
+    pub actif: bool,
+    /// Exe visé par la tâche lors de sa dernière création : sert à
+    /// détecter un exe portable déplacé.
+    pub cible: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -100,6 +115,24 @@ impl Travail {
         self.ecrire(FICHIER_PREFERENCES, p)
     }
 
+    pub fn rappel(&self) -> EtatRappel {
+        self.lire(FICHIER_RAPPEL)
+    }
+
+    pub fn definir_rappel(&self, r: &EtatRappel) -> Result<(), String> {
+        self.ecrire(FICHIER_RAPPEL, r)
+    }
+
+    /// « Tout effacer » : oublie l'état du rappel (la tâche elle-même est
+    /// supprimée par l'appelant).
+    pub fn effacer_rappel(&self) -> Result<(), String> {
+        let chemin = CheminRelatif::new(FICHIER_RAPPEL).map_err(|e| e.to_string())?;
+        if self.store.existe(&chemin) {
+            self.store.supprimer(&chemin).map_err(|e| e.to_string())?;
+        }
+        Ok(())
+    }
+
     pub fn retraits(&self) -> Vec<RetraitDemande> {
         self.lire::<FichierRetraits>(FICHIER_RETRAITS).demandes
     }
@@ -139,6 +172,22 @@ mod tests {
         })
         .unwrap();
         assert!(!Travail::new(tmp.path()).preferences().analyse_au_lancement);
+    }
+
+    #[test]
+    fn rappel_desactive_par_defaut_puis_efface() {
+        let tmp = tempfile::tempdir().unwrap();
+        let t = Travail::new(tmp.path());
+        assert_eq!(t.rappel(), EtatRappel::default());
+        let r = EtatRappel {
+            actif: true,
+            cible: Some(r"C:\Outils\Diwall.exe".into()),
+        };
+        t.definir_rappel(&r).unwrap();
+        assert_eq!(Travail::new(tmp.path()).rappel(), r);
+        t.effacer_rappel().unwrap();
+        assert_eq!(t.rappel(), EtatRappel::default());
+        t.effacer_rappel().unwrap();
     }
 
     #[test]

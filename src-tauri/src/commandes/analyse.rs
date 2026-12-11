@@ -28,6 +28,8 @@ pub struct EtatApp {
     pub preferences: Preferences,
     /// Retraits d'extension demandés, pas encore confirmés (VIG-14).
     pub retraits_demandes: Vec<RetraitDemande>,
+    /// Rappel mensuel (VIG-70).
+    pub rappel: crate::rappel::RappelVue,
 }
 
 #[tauri::command]
@@ -61,6 +63,7 @@ pub fn etat(app: AppHandle, etat: State<'_, Etat>) -> EtatApp {
             .as_ref()
             .map(|t| t.retraits())
             .unwrap_or_default(),
+        rappel: etat.rappel_vue(),
     }
 }
 
