@@ -82,6 +82,67 @@ async ouvrirLien(lien: LienExterne) : Promise<Result<null, ErreurCommande>> {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
+},
+/**
+ * VIG-23 : revue de la désactivation d'une entrée de démarrage.
+ */
+async preparerDesactivation(cle: string) : Promise<Result<Revue, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("preparer_desactivation", { cle }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * VIG-15 : revue du blocage d'une extension par stratégie.
+ */
+async preparerBlocage(cle: string) : Promise<Result<Revue, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("preparer_blocage", { cle }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Revue de l'annulation d'une action enregistrée.
+ */
+async preparerAnnulation(id: string) : Promise<Result<Revue, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("preparer_annulation", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Oublie la revue en cours (l'utilisateur a fermé le dialogue).
+ */
+async abandonnerRevue() : Promise<Result<null, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("abandonner_revue") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Écrit le plan de la revue `jeton`, confirmée par l'utilisateur.
+ */
+async appliquerRevue(jeton: number) : Promise<Result<Action, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("appliquer_revue", { jeton }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Actions enregistrées, de la plus récente à la plus ancienne.
+ */
+async actions() : Promise<Action[]> {
+    return await TAURI_INVOKE("actions");
 }
 }
 
@@ -100,6 +161,11 @@ progressionAnalyse: "progression-analyse"
 
 /** user-defined types **/
 
+export type Action = { versionFormat: number; id: string; dateUnixMs: number; etat: EtatAction; 
+/**
+ * Date de l'annulation, le cas échéant.
+ */
+annuleeUnixMs: number | null; plan: Plan }
 /**
  * Problème non bloquant rencontré pendant l'analyse.
  */
@@ -144,6 +210,35 @@ verdictPrecedent: Verdict | null; attributs: DiffAttribut[];
  */
 incertain: boolean }
 /**
+ * Les seules clés où Diwall écrit. Liste fermée : ajouter une clé est un
+ * changement de code relu, jamais une donnée.
+ */
+export type CleAutorisee = 
+/**
+ * `…\Explorer\StartupApproved\Run` (VIG-23).
+ */
+"demarrageRun" | 
+/**
+ * `…\Explorer\StartupApproved\Run32` (VIG-23).
+ */
+"demarrageRun32" | 
+/**
+ * `…\Explorer\StartupApproved\StartupFolder` (VIG-23).
+ */
+"demarrageDossier" | 
+/**
+ * `SOFTWARE\Policies\Google\Chrome\ExtensionInstallBlocklist` (VIG-15).
+ */
+"blocageChrome" | 
+/**
+ * `SOFTWARE\Policies\Microsoft\Edge\ExtensionInstallBlocklist`.
+ */
+"blocageEdge" | 
+/**
+ * `SOFTWARE\Policies\BraveSoftware\Brave\ExtensionInstallBlocklist`.
+ */
+"blocageBrave"
+/**
  * Identifiant stable d'un élément, de la forme `genre:segment/segment/…`.
  */
 export type CleElement = string
@@ -173,7 +268,39 @@ export type CodeErreur = "analyseEnCours" |
 /**
  * Dossier de données introuvable.
  */
-"donneesIndisponibles" | "interne"
+"donneesIndisponibles" | 
+/**
+ * L'état du système n'est plus celui montré dans la revue : rien n'a
+ * été écrit (VIG-23, VIG-15).
+ */
+"ecart" | 
+/**
+ * L'effet demandé est déjà en place (entrée déjà désactivée, extension
+ * déjà bloquée).
+ */
+"dejaFait" | 
+/**
+ * Action non proposée pour cet élément (RunOnce, stratégie, tâche
+ * planifiée, extension Firefox…).
+ */
+"nonPrisEnCharge" | 
+/**
+ * L'utilisateur a refusé l'invite Windows (UAC) : rien n'a été écrit.
+ */
+"elevationRefusee" | 
+/**
+ * Échec d'écriture du registre ; rien n'a été modifié.
+ */
+"ecritureEchouee" | 
+/**
+ * Échec au milieu d'une écriture dont le retour arrière n'a pas abouti :
+ * la sauvegarde est gardée pour permettre l'annulation.
+ */
+"etatIncertain" | 
+/**
+ * Action introuvable dans les sauvegardes.
+ */
+"actionInconnue" | "interne"
 /**
  * Différence sur un attribut suivi. Pour un ensemble, `ajouts` et `retraits`
  * détaillent ce qui a été gagné ou perdu (ex. permissions gagnées, EXT-07).
@@ -202,6 +329,12 @@ libelle: string; attributs: Partial<{ [key in string]: Valeur }>;
  */
 attributsSuivis: string[]; verdict: Verdict; motifs: Motif[] }
 export type ErreurCommande = { code: CodeErreur; detail: string }
+export type EtatAction = 
+/**
+ * Sauvegarde écrite, écriture du registre pas (encore) confirmée :
+ * interruption ou échec dont le retour arrière n'a pas abouti.
+ */
+"preparee" | "appliquee" | "annulee"
 export type EtatApp = { version: string; 
 /**
  * Identifiants des modules disponibles, dans l'ordre d'affichage.
@@ -246,6 +379,18 @@ export type Genre = "navigateur" | "profilNavigateur" | "extensionChromium" | "e
  */
 "outilAccesDistance"
 /**
+ * Nature de l'action, pour le libellé et le choix des avertissements.
+ */
+export type GenreAction = 
+/**
+ * VIG-23 : désactiver une entrée de démarrage (`StartupApproved`).
+ */
+"desactiverDemarrage" | 
+/**
+ * VIG-15 : bloquer une extension par la stratégie du navigateur.
+ */
+"bloquerExtension"
+/**
  * Base utilisée pour une analyse, telle qu'affichée dans « Détails de
  * l'analyse ».
  */
@@ -270,6 +415,14 @@ export type LienExterne =
  * Assistance et signalement des victimes de cybermalveillance.
  */
 "cybermalveillance"
+/**
+ * Une ligne de la revue : « clé, valeur, ancienne → nouvelle ».
+ */
+export type LigneRevue = { emplacement: string; nom: string; 
+/**
+ * `None` : valeur absente.
+ */
+avant: string | null; apres: string | null }
 export type ModuleNonCompare = { module: string; raison: RaisonNonCompare }
 /**
  * Raison d'un verdict : un code stable (traduit par l'interface) et sa source.
@@ -280,6 +433,37 @@ export type Nature = "ajout" | "suppression" | "modification" |
  * Aucun attribut suivi n'a changé, mais le verdict s'est aggravé.
  */
 "nouvellementSignale"
+/**
+ * Une valeur à faire passer de `avant` à `apres` (`None` = absente).
+ */
+export type Operation = { portee: Portee; cle: CleAutorisee; nom: string; avant: ValeurRegistre | null; apres: ValeurRegistre | null }
+/**
+ * Plan prêt à être revu puis appliqué.
+ */
+export type Plan = { genre: GenreAction; 
+/**
+ * Clé de l'élément du rapport concerné (`demarrage:run/hkcu/outil`).
+ */
+cleElement: string; 
+/**
+ * Libellé affiché de l'élément.
+ */
+libelle: string; operations: Operation[] }
+/**
+ * Ruche visée. Distincte de [`noyau::Ruche`] pour porter `serde` sans
+ * toucher au noyau.
+ */
+export type Portee = 
+/**
+ * `HKEY_CURRENT_USER` : écrit par le processus normal, jamais par le
+ * processus élevé (dont le HKCU peut être celui d'un autre compte,
+ * celui de l'administrateur qui a saisi son mot de passe).
+ */
+"utilisateur" | 
+/**
+ * `HKEY_LOCAL_MACHINE` : écrit uniquement par le processus élevé.
+ */
+"machine"
 /**
  * Préférences de comportement (persistées côté Rust : ce ne sont pas des
  * préférences purement visuelles, CLAUDE.md §9).
@@ -376,6 +560,27 @@ navigateur: string;
  * « Navigateur · profil ».
  */
 lieu: string }
+/**
+ * Ce que l'utilisateur doit voir et confirmer avant toute écriture.
+ */
+export type Revue = { 
+/**
+ * À renvoyer à `appliquer_revue` : désigne le plan gardé côté Rust (le
+ * front ne transmet jamais d'opération).
+ */
+jeton: number; genre: GenreAction; 
+/**
+ * `true` : annulation d'une action précédente.
+ */
+annulation: boolean; libelle: string; lignes: LigneRevue[]; 
+/**
+ * L'invite Windows (UAC) va s'afficher.
+ */
+eleve: boolean; 
+/**
+ * Codes d'avertissement traduits par le front (`revue.avertissement.*`).
+ */
+avertissements: string[] }
 export type Statut = 
 /**
  * Aucun avertissement.
@@ -417,6 +622,20 @@ export type Valeur = { type: "texte"; valeur: string } | { type: "booleen"; vale
  * de la map, qui n'a pas de sens pour ce genre).
  */
 { type: "inconnu" }
+/**
+ * Valeur de registre telle qu'elle est lue ou écrite. Seuls les deux types
+ * utilisés par Diwall existent ; tout autre type rencontré est une erreur
+ * ([`ErreurEcriture::TypeInattendu`]).
+ */
+export type ValeurRegistre = 
+/**
+ * `REG_BINARY`
+ */
+{ type: "binaire"; donnees: number[] } | 
+/**
+ * `REG_SZ`
+ */
+{ type: "texte"; donnees: string }
 /**
  * Verdict affiché sur chaque ligne (spec §5.2).
  * 

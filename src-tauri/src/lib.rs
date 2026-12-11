@@ -4,8 +4,10 @@
 //! front, publier l'avancement par événements, tenir le journal technique.
 //!
 //! Ce qu'elle ne fait PAS : aucune analyse elle-même (crates `noyau`, `demarrage`,
-//! `extensions`) ni aucun appel Win32 (crate `systeme`). Aucun appel réseau.
+//! `extensions`), aucun appel Win32 (crate `systeme`) ni aucune écriture
+//! directe du registre (crate `ecriture`). Aucun appel réseau.
 
+mod actions;
 mod commandes;
 mod erreur;
 mod etat;
@@ -52,6 +54,12 @@ fn constructeur_specta() -> tauri_specta::Builder<tauri::Wry> {
             commandes::approbations::retirer_approbation,
             commandes::donnees::tout_effacer,
             commandes::liens::ouvrir_lien,
+            commandes::actions::preparer_desactivation,
+            commandes::actions::preparer_blocage,
+            commandes::actions::preparer_annulation,
+            commandes::actions::abandonner_revue,
+            commandes::actions::appliquer_revue,
+            commandes::actions::actions,
         ])
         .events(tauri_specta::collect_events![
             evenements::ProgressionAnalyse

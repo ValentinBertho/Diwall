@@ -21,6 +21,15 @@ pub trait RegistreEcriture: Send + Sync {
         nom: &str,
     ) -> Result<Option<ValeurRegistre>, ErreurEcriture>;
 
+    /// Valeurs texte (`REG_SZ`) d'une clé, nom → texte ; vide si la clé
+    /// n'existe pas. Sert à trouver le premier numéro libre d'une liste de
+    /// blocage.
+    fn valeurs_texte(
+        &self,
+        portee: Portee,
+        chemin: &str,
+    ) -> Result<Vec<(String, String)>, ErreurEcriture>;
+
     /// Crée ou remplace une valeur (crée la clé au besoin).
     fn ecrire(
         &self,
@@ -167,6 +176,21 @@ impl RegistreEcriture for RegistreEcritureMemoire {
         nom: &str,
     ) -> Result<Option<ValeurRegistre>, ErreurEcriture> {
         Ok(self.valeur(portee, chemin, nom))
+    }
+
+    fn valeurs_texte(
+        &self,
+        portee: Portee,
+        chemin: &str,
+    ) -> Result<Vec<(String, String)>, ErreurEcriture> {
+        Ok(self
+            .valeurs_de(portee, chemin)
+            .into_iter()
+            .filter_map(|(n, v)| match v {
+                ValeurRegistre::Texte(t) => Some((n, t)),
+                ValeurRegistre::Binaire(_) => None,
+            })
+            .collect())
     }
 
     fn ecrire(

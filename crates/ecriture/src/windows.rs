@@ -69,6 +69,36 @@ impl RegistreEcriture for RegistreEcritureWindows {
         }
     }
 
+    fn valeurs_texte(
+        &self,
+        portee: Portee,
+        chemin: &str,
+    ) -> Result<Vec<(String, String)>, ErreurEcriture> {
+        let cle = match racine(portee).open_subkey_with_flags(chemin, KEY_QUERY_VALUE) {
+            Ok(c) => c,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+            Err(e) => return Err(err(e)),
+        };
+        Ok(cle
+            .enum_values()
+            .filter_map(Result::ok)
+            .filter(|(_, v)| v.vtype == RegType::REG_SZ)
+            .map(|(n, v)| {
+                let unites: Vec<u16> = v
+                    .bytes
+                    .chunks_exact(2)
+                    .map(|p| u16::from_le_bytes([p[0], p[1]]))
+                    .collect();
+                (
+                    n,
+                    String::from_utf16_lossy(&unites)
+                        .trim_end_matches('\0')
+                        .to_owned(),
+                )
+            })
+            .collect())
+    }
+
     fn ecrire(
         &self,
         portee: Portee,

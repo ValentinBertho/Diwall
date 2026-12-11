@@ -6,12 +6,17 @@
 //! deux analyses, y compris d'un lancement de l'exe à l'autre.
 
 use std::path::PathBuf;
-use std::sync::Mutex;
+use std::sync::atomic::AtomicU32;
+use std::sync::{Arc, Mutex};
+
+use ecriture::RegistreEcriture;
+use ecriture::journal::Journal;
 
 use historique::Historique;
 use historique::approbations::Approbations;
 use noyau::Annulation;
 
+use crate::actions::PlanEnAttente;
 use crate::suivi::ResultatAnalyse;
 use crate::travail::Travail;
 
@@ -31,6 +36,16 @@ pub struct Etat {
     /// Éléments reconnus par l'utilisateur (VIG-53) ; `None` comme
     /// l'historique si le dossier de données est introuvable.
     pub approbations: Option<Approbations>,
+    /// Actions faites sur le système et leurs sauvegardes (VIG-23, VIG-15),
+    /// sous `sauvegardes\` ; `None` sans dossier de données : aucune
+    /// écriture n'est alors proposée (pas d'écriture sans sauvegarde).
+    pub journal: Option<Journal>,
+    /// Registre réel (Windows) ou vide (ailleurs) ; injecté pour les tests.
+    pub registre_ecriture: Arc<dyn RegistreEcriture>,
+    /// Plan montré à l'utilisateur, en attente de sa confirmation. Un seul
+    /// à la fois : une nouvelle revue remplace la précédente.
+    pub plan_en_attente: Mutex<Option<PlanEnAttente>>,
+    pub prochain_jeton: AtomicU32,
 }
 
 impl Etat {
@@ -41,6 +56,10 @@ impl Etat {
         approbations: Option<Approbations>,
     ) -> Self {
         Self {
+            journal: dossier_donnees.clone().map(Journal::new),
+            registre_ecriture: ecriture::registre_ecriture_systeme(),
+            plan_en_attente: Mutex::new(None),
+            prochain_jeton: AtomicU32::new(1),
             dossier_donnees,
             analyse_en_cours: Mutex::new(None),
             dernier_resultat: Mutex::new(None),

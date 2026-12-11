@@ -880,6 +880,7 @@ version = "0.1.0"
 dependencies = [
  "acces_distance",
  "demarrage",
+ "ecriture",
  "extensions",
  "historique",
  "log",
