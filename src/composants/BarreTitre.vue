@@ -1,16 +1,17 @@
 <script setup lang="ts">
 // Barre d'outils de l'application : nom, état de la dernière analyse,
 // bouton « Analyser », menu « Plus d'options » (accès administrateur,
-// « Tout effacer »).
+// analyse et mise à jour de la base au lancement, « Tout effacer »).
 import { onMounted, onUnmounted, ref } from "vue";
 import { t } from "../lib/i18n";
 import Icone from "./icones/Icone.vue";
 
-defineProps<{ etatAnalyse: string; enCours: boolean; analyseAuLancement: boolean }>();
+defineProps<{ etatAnalyse: string; enCours: boolean; analyseAuLancement: boolean; baseAuLancement: boolean }>();
 const emit = defineEmits<{
   analyser: [];
   elevation: [];
   basculerAnalyseAuLancement: [];
+  basculerBaseAuLancement: [];
   effacer: [];
 }>();
 
@@ -36,6 +37,11 @@ function choisirElevation() {
 function basculerAnalyseAuLancement() {
   fermer();
   emit("basculerAnalyseAuLancement");
+}
+
+function basculerBaseAuLancement() {
+  fermer();
+  emit("basculerBaseAuLancement");
 }
 
 function choisirEffacer() {
@@ -91,6 +97,17 @@ onUnmounted(() => document.removeEventListener("mousedown", clicDehors));
         >
           <Icone :nom="analyseAuLancement ? 'ok' : 'neutre'" />
           {{ t("barre.analyseAuLancement") }}
+        </button>
+        <button
+          type="button"
+          role="menuitemcheckbox"
+          class="discret"
+          :aria-checked="baseAuLancement"
+          :title="t('barre.baseAuLancementAide')"
+          @click="basculerBaseAuLancement"
+        >
+          <Icone :nom="baseAuLancement ? 'ok' : 'neutre'" />
+          {{ t("barre.baseAuLancement") }}
         </button>
         <button type="button" role="menuitem" class="discret" :disabled="enCours" @click="choisirEffacer">
           <Icone nom="corbeille" />

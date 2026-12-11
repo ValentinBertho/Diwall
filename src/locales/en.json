@@ -14,7 +14,9 @@
     "options": "More options",
     "elevation": "Test administrator access",
     "analyseAuLancement": "Scan at startup",
-    "toutEffacer": "Erase everything"
+    "toutEffacer": "Erase everything",
+    "baseAuLancement": "Update the database at startup",
+    "baseAuLancementAide": "Downloads the signed reputation database each time Diwall opens. No data from this PC is sent"
   },
   "vue": {
     "navigation": "Navigation",
@@ -235,7 +237,13 @@
     "navigateurIntrouvable": "The browser could not be opened automatically",
     "nonApprouvable": "Only an item to check can be recognized",
     "formatPlusRecent": "This data was saved by a newer version of Diwall",
-    "donneesIndisponibles": "Diwall's data folder cannot be found"
+    "donneesIndisponibles": "Diwall's data folder cannot be found",
+    "miseAJourEnCours": "A database update is already running",
+    "reseau": "The server could not be reached",
+    "delai": "The server did not respond in time",
+    "certificat": "The server certificate was rejected",
+    "baseRefusee": "The file received was rejected",
+    "annulee": "Operation cancelled"
   },
   "elevation": {
     "lien": "Test administrator access",
@@ -624,7 +632,7 @@
     "fermer": "Close",
     "envoi": {
       "titre": "No data sent",
-      "texte": "Diwall runs entirely on this PC. It sends nothing over the Internet: no scan results, no statistics, no identifiers"
+      "texte": "Diwall scans this PC locally. It sends nothing over the Internet: no scan results, no statistics, no identifiers"
     },
     "stockage": {
       "titre": "What is kept on this PC",
@@ -643,8 +651,8 @@
       "texte": "The publisher of Diwall receives and processes no data about you: there is no processing of personal data on its side"
     },
     "avenir": {
-      "titre": "Future features",
-      "texte": "An update of the reputation database and anonymous statistics are being considered. They are not active; if they arrive, they will be optional and off until you accept them"
+      "titre": "Reputation database update",
+      "texte": "Only if you ask for it (button in the scan details, or the « Update the database at startup » option, off by default): Diwall downloads the signed database from its website. The request contains no data from this PC; the website host only sees your IP address, as for any web page. There are no usage statistics"
     }
   },
   "approbation": {
@@ -674,5 +682,21 @@
     "confirmer": "Erase everything",
     "annuler": "Cancel",
     "enCours": "Erasing"
+  },
+  "miseAJourBase": {
+    "bouton": "Update the reputation database",
+    "enCours": "Updating",
+    "annuler": "Cancel",
+    "explication": "Downloads the latest signed database from the Diwall website. No data from this PC is sent",
+    "dejaAJour": "The database is up to date (revision {n})",
+    "miseAJour": "Database updated: revision {n} of {date}. It will be used from the next scan",
+    "erreur": {
+      "reseau": "The Diwall website could not be reached. Check the Internet connection",
+      "delai": "The Diwall website did not respond in time. Try again later",
+      "certificat": "Windows rejected the website's certificate: nothing was downloaded",
+      "baseRefusee": "The file received is not a valid signed database: it was ignored",
+      "annulee": "Update cancelled",
+      "miseAJourEnCours": "An update is already running"
+    }
   }
 }

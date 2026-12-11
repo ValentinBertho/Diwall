@@ -24,6 +24,8 @@ pub enum ResultatMiseAJour {
     MiseAJour {
         ancienne: u32,
         nouvelle: u32,
+        // specta ignore `rename_all_fields` : renommage explicite.
+        #[serde(rename = "publieLe")]
         publie_le: String,
     },
 }

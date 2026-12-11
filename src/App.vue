@@ -4,6 +4,7 @@
 // analyse en cours, résultat. Pas de routeur.
 import { computed, onMounted, onUnmounted, provide, ref } from "vue";
 import { commands, type EtatApp, type ResultatAnalyse } from "./bindings";
+import { useMiseAJourBase } from "./composables/useMiseAJourBase";
 import { useRetraits } from "./composables/useRetraits";
 import { aSignaler, demandesRestantes } from "./lib/retrait";
 import { CLE_APPROUVES, appliquerApprobations, effacerPreferences } from "./lib/approbations";
@@ -37,6 +38,8 @@ const dialogueConfidentialite = ref(false);
 const bandeauRetraits = ref(false);
 const retraits = useRetraits();
 const analyseAuLancement = computed(() => etat.value?.preferences.analyseAuLancement ?? true);
+const baseAuLancement = computed(() => etat.value?.preferences.verifierBaseAuLancement ?? false);
+const miseAJourBase = useMiseAJourBase();
 
 // Horloge pour « il y a 2 min » : rafraîchie toutes les 30 s.
 const maintenant = ref(Date.now());
@@ -79,15 +82,31 @@ function analyserAuLancement(e: EtatApp): boolean {
 
 async function demarrer() {
   await recharger();
+  // VIG-61 : seulement si l'utilisateur l'a choisi (désactivé par défaut).
+  // Avant l'analyse automatique, pour qu'elle profite d'une base plus
+  // récente ; le délai est borné côté Rust (15 s).
+  if (etat.value?.preferences.verifierBaseAuLancement) await miseAJourBase.lancer();
   if (etat.value && analyserAuLancement(etat.value)) await analyser();
+}
+
+async function enregistrerPreferences(preferences: EtatApp["preferences"]) {
+  if (!etat.value) return;
+  const r = await commands.definirPreferences(preferences);
+  if (r.status === "ok") etat.value = { ...etat.value, preferences };
+  else erreur.value = t(`erreur.${r.error.code}`);
 }
 
 async function basculerAnalyseAuLancement() {
   if (!etat.value) return;
-  const preferences = { ...etat.value.preferences, analyseAuLancement: !etat.value.preferences.analyseAuLancement };
-  const r = await commands.definirPreferences(preferences);
-  if (r.status === "ok") etat.value = { ...etat.value, preferences };
-  else erreur.value = t(`erreur.${r.error.code}`);
+  await enregistrerPreferences({ ...etat.value.preferences, analyseAuLancement: !etat.value.preferences.analyseAuLancement });
+}
+
+async function basculerBaseAuLancement() {
+  if (!etat.value) return;
+  await enregistrerPreferences({
+    ...etat.value.preferences,
+    verifierBaseAuLancement: !etat.value.preferences.verifierBaseAuLancement,
+  });
 }
 
 async function analyser() {
@@ -144,9 +163,11 @@ onUnmounted(() => clearInterval(minuteur));
       :etat-analyse="etatAnalyse"
       :en-cours="ecran === 'analyse'"
       :analyse-au-lancement="analyseAuLancement"
+      :base-au-lancement="baseAuLancement"
       @analyser="analyser"
       @elevation="dialogueElevation = true"
       @basculer-analyse-au-lancement="basculerAnalyseAuLancement"
+      @basculer-base-au-lancement="basculerBaseAuLancement"
       @effacer="dialogueEffacer = true"
     />
 

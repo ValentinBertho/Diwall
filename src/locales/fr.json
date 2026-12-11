@@ -14,7 +14,9 @@
     "options": "Plus d'options",
     "elevation": "Tester l'accès administrateur",
     "analyseAuLancement": "Analyser au lancement",
-    "toutEffacer": "Tout effacer"
+    "toutEffacer": "Tout effacer",
+    "baseAuLancement": "Mettre à jour la base au lancement",
+    "baseAuLancementAide": "Télécharge la base de réputation signée à chaque ouverture de Diwall. Aucune donnée de ce PC n'est envoyée"
   },
   "vue": {
     "navigation": "Navigation",
@@ -235,7 +237,13 @@
     "navigateurIntrouvable": "Le navigateur n'a pas pu être ouvert automatiquement",
     "nonApprouvable": "Seul un élément à vérifier peut être reconnu",
     "formatPlusRecent": "Ces données ont été enregistrées par une version plus récente de Diwall",
-    "donneesIndisponibles": "Le dossier de données de Diwall est introuvable"
+    "donneesIndisponibles": "Le dossier de données de Diwall est introuvable",
+    "miseAJourEnCours": "Une mise à jour de la base est déjà en cours",
+    "reseau": "Le serveur n'a pas pu être joint",
+    "delai": "Le serveur n'a pas répondu à temps",
+    "certificat": "Le certificat du serveur a été refusé",
+    "baseRefusee": "Le fichier reçu a été refusé",
+    "annulee": "Opération annulée"
   },
   "elevation": {
     "lien": "Tester l'accès administrateur",
@@ -624,7 +632,7 @@
     "fermer": "Fermer",
     "envoi": {
       "titre": "Aucune donnée envoyée",
-      "texte": "Diwall fonctionne entièrement sur ce PC. Il n'envoie rien sur Internet : ni résultat d'analyse, ni statistique, ni identifiant"
+      "texte": "Diwall analyse ce PC localement. Il n'envoie rien sur Internet : ni résultat d'analyse, ni statistique, ni identifiant"
     },
     "stockage": {
       "titre": "Ce qui est conservé sur ce PC",
@@ -643,8 +651,8 @@
       "texte": "L'éditeur de Diwall ne reçoit et ne traite aucune donnée vous concernant : il n'y a pas de traitement de données personnelles de sa part"
     },
     "avenir": {
-      "titre": "Fonctions futures",
-      "texte": "Une mise à jour de la base de réputation et des statistiques anonymes sont envisagées. Elles ne sont pas actives ; si elles arrivent, elles seront facultatives et désactivées tant que vous ne les aurez pas acceptées"
+      "titre": "Mise à jour de la base de réputation",
+      "texte": "Seulement si vous la demandez (bouton dans les détails de l'analyse, ou option « Mettre à jour la base au lancement », désactivée par défaut) : Diwall télécharge la base signée depuis son site. La requête ne contient aucune donnée de ce PC ; l'hébergeur du site voit seulement votre adresse IP, comme pour toute page web. Il n'y a pas de statistiques d'usage"
     }
   },
   "approbation": {
@@ -674,5 +682,21 @@
     "confirmer": "Tout effacer",
     "annuler": "Annuler",
     "enCours": "Effacement en cours"
+  },
+  "miseAJourBase": {
+    "bouton": "Mettre à jour la base de réputation",
+    "enCours": "Mise à jour en cours",
+    "annuler": "Annuler",
+    "explication": "Télécharge la dernière base signée depuis le site de Diwall. Aucune donnée de ce PC n'est envoyée",
+    "dejaAJour": "La base est à jour (révision {n})",
+    "miseAJour": "Base mise à jour : révision {n} du {date}. Elle servira dès la prochaine analyse",
+    "erreur": {
+      "reseau": "Le site de Diwall n'a pas pu être joint. Vérifiez la connexion à Internet",
+      "delai": "Le site de Diwall n'a pas répondu à temps. Réessayez plus tard",
+      "certificat": "Le certificat du site a été refusé par Windows : rien n'a été téléchargé",
+      "baseRefusee": "Le fichier reçu n'est pas une base valide et signée : il a été ignoré",
+      "annulee": "Mise à jour annulée",
+      "miseAJourEnCours": "Une mise à jour est déjà en cours"
+    }
   }
 }

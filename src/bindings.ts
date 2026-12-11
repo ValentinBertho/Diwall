@@ -401,7 +401,7 @@ export type ResultatMiseAJour =
 /**
  * Base plus récente enregistrée : elle sert dès l'analyse suivante.
  */
-{ type: "miseAJour"; ancienne: number; nouvelle: number; publie_le: string }
+{ type: "miseAJour"; ancienne: number; nouvelle: number; publieLe: string }
 export type ResultatModule = { module: string; statut: Statut; elements: Element[]; avertissements: Avertissement[]; dureeMs: number }
 /**
  * Ce qu'on sait de l'historique sans relire les analyses.
