@@ -12,7 +12,8 @@
     "derniere": "Dernière analyse : {quand} · {duree}",
     "aucune": "Aucune analyse",
     "options": "Plus d'options",
-    "elevation": "Tester l'accès administrateur"
+    "elevation": "Tester l'accès administrateur",
+    "analyseAuLancement": "Analyser au lancement"
   },
   "vue": {
     "navigation": "Navigation",
@@ -214,7 +215,10 @@
   },
   "erreur": {
     "analyseEnCours": "Une analyse est déjà en cours",
-    "interne": "Une erreur inattendue s'est produite"
+    "interne": "Une erreur inattendue s'est produite",
+    "aucuneAnalyse": "Relancez une analyse avant cette action",
+    "elementInconnu": "Cet élément n'est plus dans la dernière analyse",
+    "navigateurIntrouvable": "Le navigateur n'a pas pu être ouvert automatiquement"
   },
   "elevation": {
     "lien": "Tester l'accès administrateur",
@@ -531,5 +535,62 @@
     "favoris": "Peut lire et modifier vos favoris",
     "position": "Peut connaître votre position",
     "reglages": "Peut modifier des réglages de confidentialité du navigateur"
+  },
+  "retrait": {
+    "titre": "Retirer cette extension",
+    "ouvrir": {
+      "chrome": "Ouvrir la page des extensions de Chrome",
+      "edge": "Ouvrir la page des extensions d'Edge",
+      "brave": "Ouvrir la page des extensions de Brave",
+      "firefox": "Ouvrir les modules de Firefox"
+    },
+    "ouvert": "La page des extensions s'est ouverte dans le navigateur. Suivez les étapes ci-dessous",
+    "introuvable": "Ouvrez le navigateur vous-même et suivez les étapes ci-dessous",
+    "erreur": "Impossible d'ouvrir le navigateur. Suivez les étapes ci-dessous",
+    "etapes": {
+      "chromium": {
+        "1": "Dans la page des extensions, repérez « {nom} »",
+        "2": "Cliquez sur Supprimer, puis confirmez",
+        "3": "Si l'extension revient ou ne peut pas être supprimée, elle est imposée par un logiciel ou une stratégie : demandez conseil"
+      },
+      "firefox": {
+        "1": "Dans Modules et thèmes, ouvrez Extensions et repérez « {nom} »",
+        "2": "Cliquez sur les trois points, puis sur Supprimer",
+        "3": "Si vous utilisez plusieurs profils Firefox, ouvrez celui indiqué en haut de ce volet"
+      }
+    },
+    "verification": "Diwall vérifiera à la prochaine analyse que l'extension a bien disparu",
+    "rappel": "Retrait demandé le {quand} : l'extension est toujours présente",
+    "confirme": "Extension retirée : {nom} ({lieu})",
+    "toujoursPresente": "Toujours présente : {nom} ({lieu}). Le retrait n'a pas abouti"
+  },
+  "confidentialite": {
+    "lien": "Confidentialité",
+    "titre": "Confidentialité",
+    "fermer": "Fermer",
+    "envoi": {
+      "titre": "Aucune donnée envoyée",
+      "texte": "Diwall fonctionne entièrement sur ce PC. Il n'envoie rien sur Internet : ni résultat d'analyse, ni statistique, ni identifiant"
+    },
+    "stockage": {
+      "titre": "Ce qui est conservé sur ce PC",
+      "texte": "Dans %LOCALAPPDATA%\\Diwall : l'historique des analyses (noms, versions et emplacements des éléments analysés), vos préférences, les retraits d'extension demandés, un journal technique sans donnée personnelle et les fichiers de l'affichage"
+    },
+    "duree": {
+      "titre": "Durée de conservation",
+      "texte": "Les 24 dernières analyses sont gardées pour comparer ; les plus anciennes sont effacées automatiquement. Le journal technique est limité à 1 Mo"
+    },
+    "effacer": {
+      "titre": "Tout effacer",
+      "texte": "Fermez Diwall puis supprimez le dossier %LOCALAPPDATA%\\Diwall. Rien d'autre n'est écrit sur ce PC, et l'exe ne s'installe pas"
+    },
+    "rgpd": {
+      "titre": "RGPD",
+      "texte": "L'éditeur de Diwall ne reçoit et ne traite aucune donnée vous concernant : il n'y a pas de traitement de données personnelles de sa part"
+    },
+    "avenir": {
+      "titre": "Fonctions futures",
+      "texte": "Une mise à jour de la base de réputation et des statistiques anonymes sont envisagées. Elles ne sont pas actives ; si elles arrivent, elles seront facultatives et désactivées tant que vous ne les aurez pas acceptées"
+    }
   }
 }

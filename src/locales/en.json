@@ -12,7 +12,8 @@
     "derniere": "Last scan: {quand} · {duree}",
     "aucune": "No scan yet",
     "options": "More options",
-    "elevation": "Test administrator access"
+    "elevation": "Test administrator access",
+    "analyseAuLancement": "Scan at startup"
   },
   "vue": {
     "navigation": "Navigation",
@@ -214,7 +215,10 @@
   },
   "erreur": {
     "analyseEnCours": "A scan is already running",
-    "interne": "An unexpected error occurred"
+    "interne": "An unexpected error occurred",
+    "aucuneAnalyse": "Run a new scan before this action",
+    "elementInconnu": "This item is no longer in the latest scan",
+    "navigateurIntrouvable": "The browser could not be opened automatically"
   },
   "elevation": {
     "lien": "Test administrator access",
@@ -531,5 +535,62 @@
     "favoris": "Can read and change your bookmarks",
     "position": "Can know your location",
     "reglages": "Can change browser privacy settings"
+  },
+  "retrait": {
+    "titre": "Remove this extension",
+    "ouvrir": {
+      "chrome": "Open Chrome's extensions page",
+      "edge": "Open Edge's extensions page",
+      "brave": "Open Brave's extensions page",
+      "firefox": "Open Firefox add-ons"
+    },
+    "ouvert": "The extensions page opened in the browser. Follow the steps below",
+    "introuvable": "Open the browser yourself and follow the steps below",
+    "erreur": "The browser could not be opened. Follow the steps below",
+    "etapes": {
+      "chromium": {
+        "1": "On the extensions page, find “{nom}”",
+        "2": "Click Remove, then confirm",
+        "3": "If the extension comes back or cannot be removed, it is enforced by software or a policy: ask for advice"
+      },
+      "firefox": {
+        "1": "In Add-ons and themes, open Extensions and find “{nom}”",
+        "2": "Click the three dots, then Remove",
+        "3": "If you use several Firefox profiles, open the one shown at the top of this pane"
+      }
+    },
+    "verification": "Diwall will check on the next scan that the extension is gone",
+    "rappel": "Removal requested on {quand}: the extension is still installed",
+    "confirme": "Extension removed: {nom} ({lieu})",
+    "toujoursPresente": "Still installed: {nom} ({lieu}). The removal did not go through"
+  },
+  "confidentialite": {
+    "lien": "Privacy",
+    "titre": "Privacy",
+    "fermer": "Close",
+    "envoi": {
+      "titre": "No data sent",
+      "texte": "Diwall runs entirely on this PC. It sends nothing over the Internet: no scan results, no statistics, no identifiers"
+    },
+    "stockage": {
+      "titre": "What is kept on this PC",
+      "texte": "In %LOCALAPPDATA%\\Diwall: the scan history (names, versions and locations of scanned items), your preferences, requested extension removals, a technical log without personal data and the display files"
+    },
+    "duree": {
+      "titre": "Retention",
+      "texte": "The last 24 scans are kept for comparison; older ones are deleted automatically. The technical log is limited to 1 MB"
+    },
+    "effacer": {
+      "titre": "Erase everything",
+      "texte": "Close Diwall, then delete the %LOCALAPPDATA%\\Diwall folder. Nothing else is written on this PC, and the exe does not install anything"
+    },
+    "rgpd": {
+      "titre": "GDPR",
+      "texte": "The publisher of Diwall receives and processes no data about you: there is no processing of personal data on its side"
+    },
+    "avenir": {
+      "titre": "Future features",
+      "texte": "An update of the reputation database and anonymous statistics are being considered. They are not active; if they arrive, they will be optional and off until you accept them"
+    }
   }
 }
