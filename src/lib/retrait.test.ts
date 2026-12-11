@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import type { Element, RetraitDemande, VerificationRetraits } from "../bindings";
 import { aSignaler, clesEtapes, demandeDe, demandesRestantes, navigateurDe } from "./retrait";
 
-const el = (cle: string, genre: Element["genre"]): Element => ({
+const el = (cle: string, genre: Element["genre"], parent: string | null = null): Element => ({
   cle,
   genre,
-  parent: null,
+  parent,
   libelle: "x",
   attributs: {},
   attributsSuivis: [],
@@ -15,12 +15,18 @@ const el = (cle: string, genre: Element["genre"]): Element => ({
 const d = (cle: string): RetraitDemande => ({ cle, libelle: "x", lieu: "Edge · Travail", demandeUnixMs: 1 });
 
 describe("retrait", () => {
-  it("navigateur déduit de la clé", () => {
-    expect(navigateurDe(el("ext.chromium:edge/Default/abc", "extensionChromium"))).toBe("edge");
-    expect(navigateurDe(el("ext.chromium:brave/Default/abc", "extensionChromium"))).toBe("brave");
-    expect(navigateurDe(el("ext.firefox:firefox/p/u@b", "extensionFirefox"))).toBe("firefox");
-    expect(navigateurDe(el("ext.chromium:inconnu/x/y", "extensionChromium"))).toBeNull();
-    expect(navigateurDe(el("navigateur:chrome", "navigateur"))).toBeNull();
+  it("navigateur retrouvé par les ancêtres", () => {
+    const elements = [
+      el("navigateur:edge", "navigateur"),
+      el("profil:edge/Default", "profilNavigateur", "navigateur:edge"),
+      el("navigateur:opera", "navigateur"),
+      el("profil:opera/Default", "profilNavigateur", "navigateur:opera"),
+    ];
+    const ext = el("ext.chromium:edge/Default/abc", "extensionChromium", "profil:edge/Default");
+    expect(navigateurDe(ext, elements)).toBe("edge");
+    expect(navigateurDe(el("x", "extensionChromium", "profil:opera/Default"), elements)).toBeNull();
+    expect(navigateurDe(el("x", "extensionChromium", "absent"), elements)).toBeNull();
+    expect(navigateurDe(elements[0], elements)).toBeNull();
   });
 
   it("étapes par famille", () => {

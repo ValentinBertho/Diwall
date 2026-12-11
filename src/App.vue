@@ -123,7 +123,7 @@ onUnmounted(() => clearInterval(minuteur));
         @choisir="vue = $event"
       />
       <div class="zone">
-        <div class="avis">
+        <div v-if="erreur || (bandeauRetraits && ecran === 'resultat')" class="avis">
           <p v-if="erreur" class="erreur" role="alert"><Icone nom="erreur" />{{ erreur }}</p>
           <BandeauRetraits
             v-if="bandeauRetraits && ecran === 'resultat' && resultat"

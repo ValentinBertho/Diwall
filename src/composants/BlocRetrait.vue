@@ -15,7 +15,7 @@ import Icone from "./icones/Icone.vue";
 const props = defineProps<{ element: Element; elements: Element[] }>();
 const { demandes, ajouter } = useRetraits();
 
-const navigateur = computed(() => navigateurDe(props.element));
+const navigateur = computed(() => navigateurDe(props.element, props.elements));
 const demande = computed(() => demandeDe(props.element.cle, demandes.value));
 const etat = ref<"repos" | "ouvert" | "introuvable" | "erreur">("repos");
 const enCours = ref(false);

@@ -2,15 +2,17 @@
 // Diwall ouvre la page des extensions ; l'utilisateur retire lui-même, et
 // l'analyse suivante vérifie que l'extension a disparu.
 import type { Element, RetraitDemande, VerificationRetraits } from "../bindings";
+import { ancetres } from "./rapport";
 
 export type Navigateur = "chrome" | "edge" | "brave" | "firefox";
 
-/** Navigateur d'une extension, déduit de sa clé (`ext.chromium:edge/...`). */
-export function navigateurDe(e: Element): Navigateur | null {
-  if (e.genre === "extensionFirefox") return "firefox";
-  if (e.genre !== "extensionChromium") return null;
-  const nav = e.cle.split(":")[1]?.split("/")[0];
-  return nav === "chrome" || nav === "edge" || nav === "brave" ? nav : null;
+/** Navigateur d'une extension : l'ancêtre de genre « navigateur », dont la
+ * clé est `navigateur:<id>`. */
+export function navigateurDe(e: Element, elements: Element[]): Navigateur | null {
+  if (e.genre !== "extensionChromium" && e.genre !== "extensionFirefox") return null;
+  const nav = ancetres(e, elements).find((a) => a.genre === "navigateur");
+  const id = nav?.cle.startsWith("navigateur:") ? nav.cle.slice("navigateur:".length) : null;
+  return id === "chrome" || id === "edge" || id === "brave" || id === "firefox" ? id : null;
 }
 
 /** Clés de traduction des étapes de retrait, dans l'ordre. */
