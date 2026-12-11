@@ -50,6 +50,11 @@ La spec n'est pas modifiée ; les cases sont cochées ici. Légende :
 Tous ces critères sont vérifiés sur fixtures ; aucun n'a encore été confronté
 à de vrais profils Windows.
 
+**VIG-14 — Action « retirer » guidée**
+- [~] Ouvre la page des extensions du bon navigateur et du bon profil : commande `ouvrir_page_extensions(cle)` ; navigateur, dossier de profil et ID repris du dernier rapport (seule la clé vient de l'interface), exe trouvé dans `App Paths` (HKCU puis HKLM), lancé sans shell avec `--profile-directory=<dossier>` et `chrome|edge|brave://extensions/?id=<id>` ; Firefox : `about:addons` (sans choix de profil). Arguments validés et testés ; lancement réel non testé sous Windows
+- [x] Instructions pas à pas affichées à côté (Chromium et Firefox, fr et en), y compris quand le navigateur est introuvable
+- [x] Vérification au scan suivant : demande enregistrée dans `%LOCALAPPDATA%\Diwall\retraits.json` ; l'analyse suivante confirme le retrait (module Extensions complet) ou affiche un rappel
+
 ## Epic VIG-E5 — Version de Windows
 
 **VIG-40 — Détecter version et support**
@@ -99,3 +104,11 @@ Tauri ; pas encore sur un vrai Windows. Scan automatique au lancement
 
 Verdict : `À vérifier` dès qu'une règle se déclenche, `OK` si tout est signé
 sans motif, `Non évalué` sinon ; jamais `À retirer` sans base de réputation.
+
+## Epic VIG-E8 — Distribution (partiel)
+
+**VIG-81 — Prévention des faux positifs antivirus**
+- [ ] Soumission de chaque version aux principaux éditeurs antivirus : procédure écrite (`docs/faux-positifs-antivirus.md`), à faire à la main à chaque release ; métadonnées VERSIONINFO de l'exe renseignées (vérifiées dans l'exe gnu) ; release reproductible sans cache avec `SHA256SUMS` (`.github/workflows/release.yml`)
+
+**VIG-82 — Politique de confidentialité**
+- [~] Texte court en français, accessible depuis l'outil et le site : `docs/politique-confidentialite.md` et lien « Confidentialité » en pied de fenêtre (texte embarqué, sans réseau, fr et en) ; le site n'existe pas encore (VIG-83)
