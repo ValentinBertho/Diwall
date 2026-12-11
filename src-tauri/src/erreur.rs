@@ -28,6 +28,8 @@ pub enum CodeErreur {
     /// L'exe tourne depuis un dossier temporaire (archive ouverte) : une
     /// tâche planifiée ne peut pas le viser durablement.
     EmplacementTemporaire,
+    /// L'élément n'a pas de verdict à contester ou pas d'identifiant public.
+    NonContestable,
     Interne,
 }
 

@@ -1,5 +1,6 @@
 pub mod analyse;
 pub mod approbations;
+pub mod contestation;
 pub mod donnees;
 pub mod elevation;
 pub mod liens;

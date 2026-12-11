@@ -93,6 +93,28 @@ async definirRappel(actif: boolean) : Promise<Result<RappelVue, ErreurCommande>>
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
+},
+/**
+ * Ce qui sera transmis, à montrer avant l'ouverture.
+ */
+async apercuContestation(cle: CleElement) : Promise<Result<Contestation, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("apercu_contestation", { cle }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Ouvre le formulaire pré-rempli dans le navigateur par défaut.
+ */
+async ouvrirContestation(cle: CleElement) : Promise<Result<null, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ouvrir_contestation", { cle }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
 }
 }
 
@@ -159,6 +181,12 @@ export type AvisRappel =
  * Vérification impossible (Planificateur en échec).
  */
 "echec"
+/**
+ * Champs du formulaire, dans l'ordre d'affichage ; les noms sont les `id`
+ * du modèle d'issue (pré-remplissage par paramètre d'URL).
+ */
+export type Champ = "genre" | "identifiant" | "motifs" | "revision" | "version"
+export type ChampContestation = { champ: Champ; valeur: string }
 export type Changement = { module: string; cle: CleElement; genre: Genre; parent: CleElement | null; 
 /**
  * Libellé le plus récent connu.
@@ -219,7 +247,16 @@ export type CodeErreur = "analyseEnCours" |
  * L'exe tourne depuis un dossier temporaire (archive ouverte) : une
  * tâche planifiée ne peut pas le viser durablement.
  */
-"emplacementTemporaire" | "interne"
+"emplacementTemporaire" | 
+/**
+ * L'élément n'a pas de verdict à contester ou pas d'identifiant public.
+ */
+"nonContestable" | "interne"
+/**
+ * Ce que l'utilisateur voit avant l'ouverture (« Voici ce qui sera
+ * transmis ») et l'URL correspondante.
+ */
+export type Contestation = { champs: ChampContestation[]; url: string }
 /**
  * Différence sur un attribut suivi. Pour un ensemble, `ajouts` et `retraits`
  * détaillent ce qui a été gagné ou perdu (ex. permissions gagnées, EXT-07).

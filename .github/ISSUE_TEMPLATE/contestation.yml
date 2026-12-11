@@ -1,0 +1,52 @@
+# Contestation d'un signalement de Diwall (VIG-63). Les champs genre,
+# identifiant, motifs, revision et version sont pré-remplis par Diwall à
+# partir de paramètres d'URL ; ils ne contiennent aucune donnée personnelle.
+# Processus de traitement : docs/contestation.md
+name: Contester un signalement
+description: Diwall signale à tort une extension ou un outil d'accès à distance
+title: "Contestation : "
+labels: ["contestation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de prendre le temps de signaler une erreur. Les champs ci-dessous
+        ont été remplis par Diwall : relisez-les avant d'envoyer. N'ajoutez ni
+        chemin de fichier, ni nom d'utilisateur, ni capture d'écran montrant
+        des informations personnelles : ce ticket est visible par les
+        personnes qui ont accès au dépôt.
+  - type: input
+    id: genre
+    attributes:
+      label: Type d'élément
+      description: extensionChromium, extensionFirefox ou outilAccesDistance
+    validations:
+      required: true
+  - type: input
+    id: identifiant
+    attributes:
+      label: Identifiant public
+      description: ID de l'extension (boutique du navigateur) ou identifiant de l'outil dans la base
+    validations:
+      required: true
+  - type: input
+    id: motifs
+    attributes:
+      label: Codes des motifs affichés
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Révision de la base de réputation
+  - type: input
+    id: version
+    attributes:
+      label: Version de Diwall
+  - type: textarea
+    id: explication
+    attributes:
+      label: Pourquoi ce signalement vous semble erroné
+      description: Par exemple, l'éditeur de l'extension, son usage, un lien vers sa page officielle
+    validations:
+      required: true

@@ -7,6 +7,7 @@
 //! `extensions`) ni aucun appel Win32 (crate `systeme`). Aucun appel réseau.
 
 mod commandes;
+mod contestation;
 mod erreur;
 mod etat;
 mod evenements;
@@ -54,6 +55,8 @@ fn constructeur_specta() -> tauri_specta::Builder<tauri::Wry> {
             commandes::donnees::tout_effacer,
             commandes::liens::ouvrir_lien,
             commandes::rappel::definir_rappel,
+            commandes::contestation::apercu_contestation,
+            commandes::contestation::ouvrir_contestation,
         ])
         .events(tauri_specta::collect_events![
             evenements::ProgressionAnalyse
