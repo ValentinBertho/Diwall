@@ -155,7 +155,12 @@ export type Genre = "navigateur" | "profilNavigateur" | "extensionChromium" | "e
 /**
  * Tâche planifiée non Microsoft.
  */
-"tachePlanifiee"
+"tachePlanifiee" | 
+/**
+ * Logiciel permettant de prendre le contrôle du PC à distance
+ * (AnyDesk, TeamViewer…), installé, service ou exécutable portable.
+ */
+"outilAccesDistance"
 export type ModuleNonCompare = { module: string; raison: RaisonNonCompare }
 /**
  * Raison d'un verdict : un code stable (traduit par l'interface) et sa source.

@@ -22,11 +22,15 @@ pub const DOSSIER_DONNEES: &str = "Diwall";
 
 /// Modules d'analyse, dans l'ordre d'affichage.
 pub fn modules() -> Vec<Box<dyn Module>> {
+    let verificateur = systeme::verificateur_systeme();
     vec![
         Box::new(version_windows::ModuleVersionWindows::default()),
         Box::new(extensions::ModuleExtensions),
-        Box::new(demarrage::ModuleDemarrage::new(
-            systeme::verificateur_systeme(),
+        Box::new(demarrage::ModuleDemarrage::new(verificateur.clone())),
+        // Catalogue embarqué en attendant la base de réputation (VIG-60).
+        Box::new(acces_distance::ModuleAccesDistance::new(
+            verificateur,
+            std::sync::Arc::new(acces_distance::Catalogue::embarque()),
         )),
     ]
 }

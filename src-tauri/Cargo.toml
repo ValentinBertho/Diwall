@@ -21,6 +21,7 @@ extensions.workspace = true
 version_windows.workspace = true
 historique = { workspace = true, features = ["specta"] }
 demarrage.workspace = true
+acces_distance.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tracing = { workspace = true, features = ["log"] }

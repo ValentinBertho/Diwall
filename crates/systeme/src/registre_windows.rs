@@ -20,6 +20,17 @@ fn ouvrir(ruche: Ruche, chemin: &str) -> Result<Option<RegKey>, ErreurRegistre> 
 }
 
 impl Registre for RegistreWindows {
+    fn sous_cles(&self, ruche: Ruche, chemin: &str) -> Result<Option<Vec<String>>, ErreurRegistre> {
+        let Some(cle) = ouvrir(ruche, chemin)? else {
+            return Ok(None);
+        };
+        // Une sous-clé dont le nom ne se lit pas est ignorée (rare, et rien
+        // ne s'y rattache) plutôt que de faire échouer toute l'énumération.
+        let mut noms: Vec<String> = cle.enum_keys().filter_map(Result::ok).collect();
+        noms.sort();
+        Ok(Some(noms))
+    }
+
     fn valeur_entier(
         &self,
         ruche: Ruche,

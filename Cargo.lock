@@ -9,6 +9,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fe438c63458706e03479442743baae6c88256498e6431708f6dfc520a26515d3"
 
 [[package]]
+name = "acces_distance"
+version = "0.1.0"
+dependencies = [
+ "demarrage",
+ "noyau",
+ "proptest",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+]
+
+[[package]]
 name = "adler2"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -733,6 +746,7 @@ dependencies = [
 name = "diwall"
 version = "0.1.0"
 dependencies = [
+ "acces_distance",
  "demarrage",
  "extensions",
  "historique",
