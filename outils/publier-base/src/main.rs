@@ -5,7 +5,7 @@
 //!
 //! ```text
 //! publier-base generer-cle <fichier-cle-privee>
-//! publier-base signer --cle <fichier-cle-privee> <charge.json> <base.json>
+//! publier-base signer --cle <fichier-cle-privee> <charge.json> <base.json> [--copie <fichier>]…
 //! publier-base verifier <base.json> [--cle-publique <hex>]
 //! publier-base extraire <base.json>
 //! ```
@@ -16,7 +16,10 @@
 //!   existant n'est jamais écrasé ; droits 0600 sous Unix ;
 //! - `signer` valide la charge avec le même code que l'application avant de
 //!   la signer, puis revérifie l'enveloppe produite ;
-//! - aucune clé, aucun secret n'est affiché, hormis la clé publique.
+//! - aucune clé, aucun secret n'est affiché, hormis la clé publique ;
+//! - `--copie` écrit les mêmes octets à un autre endroit : la copie publiée
+//!   par le site (`site/www/reputation/v1/base.json`, VIG-61) reste ainsi
+//!   identique à la copie embarquée dans l'exe.
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -28,7 +31,7 @@ use reputation::{
 
 const AIDE: &str = "Utilisation :
   publier-base generer-cle <fichier-cle-privee>
-  publier-base signer --cle <fichier-cle-privee> <charge.json> <base.json>
+  publier-base signer --cle <fichier-cle-privee> <charge.json> <base.json> [--copie <fichier>]…
   publier-base verifier <base.json> [--cle-publique <hex>]
   publier-base extraire <base.json>";
 
@@ -51,8 +54,15 @@ pub fn executer(args: &[String]) -> Result<String, String> {
     let a: Vec<&str> = args.iter().map(String::as_str).collect();
     match a.as_slice() {
         ["generer-cle", fichier] => generer_cle(Path::new(fichier)),
-        ["signer", "--cle", cle, charge, sortie] => {
-            signer(Path::new(cle), Path::new(charge), Path::new(sortie))
+        ["signer", "--cle", cle, charge, sortie, copies @ ..] => {
+            let mut chemins = vec![Path::new(*sortie)];
+            for paire in copies.chunks(2) {
+                match paire {
+                    ["--copie", c] => chemins.push(Path::new(*c)),
+                    _ => return Err(AIDE.to_owned()),
+                }
+            }
+            signer(Path::new(cle), Path::new(charge), &chemins)
         }
         ["verifier", base] => verifier(Path::new(base), None),
         ["verifier", base, "--cle-publique", cle] => verifier(Path::new(base), Some(cle)),
@@ -137,7 +147,7 @@ pub fn envelopper(paire: &KeyPair, charge: &str) -> Result<String, String> {
         .map_err(|e| e.to_string())
 }
 
-fn signer(cle: &Path, charge: &Path, sortie: &Path) -> Result<String, String> {
+fn signer(cle: &Path, charge: &Path, sorties: &[&Path]) -> Result<String, String> {
     let paire = lire_cle(cle)?;
     let texte =
         std::fs::read_to_string(charge).map_err(|e| format!("{} : {e}", charge.display()))?;
@@ -145,11 +155,14 @@ fn signer(cle: &Path, charge: &Path, sortie: &Path) -> Result<String, String> {
     // Revérification avec la seule clé utilisée : l'enveloppe écrite est
     // forcément lisible par l'application qui fait confiance à cette clé.
     let base = ouvrir(enveloppe.as_bytes(), &[*paire.pk]).map_err(|e| e.to_string())?;
-    std::fs::write(sortie, enveloppe).map_err(|e| format!("{} : {e}", sortie.display()))?;
+    for sortie in sorties {
+        std::fs::write(sortie, &enveloppe).map_err(|e| format!("{} : {e}", sortie.display()))?;
+    }
     let confiance = CLES_DE_CONFIANCE.contains(&*paire.pk);
+    let noms: Vec<String> = sorties.iter().map(|s| s.display().to_string()).collect();
     Ok(format!(
         "{} signée : révision {}, publiée le {}, clé {}{}",
-        sortie.display(),
+        noms.join(", "),
         base.revision(),
         base.publie_le(),
         identifiant_cle(&paire.pk),
@@ -244,6 +257,42 @@ mod tests {
             executer(&args(&["extraire", base.to_str().unwrap()])).unwrap(),
             CHARGE
         );
+    }
+
+    #[test]
+    fn copies_identiques() {
+        let d = tempfile::tempdir().unwrap();
+        let cle = d.path().join("cle.txt");
+        std::fs::write(&cle, format!("{}\n", "11".repeat(32))).unwrap();
+        let charge = d.path().join("charge.json");
+        std::fs::write(&charge, CHARGE).unwrap();
+        let (a, b) = (d.path().join("a.json"), d.path().join("b.json"));
+        let p = |c: &std::path::PathBuf| c.to_str().unwrap().to_owned();
+        executer(&args(&[
+            "signer",
+            "--cle",
+            &p(&cle),
+            &p(&charge),
+            &p(&a),
+            "--copie",
+            &p(&b),
+        ]))
+        .unwrap();
+        assert_eq!(std::fs::read(&a).unwrap(), std::fs::read(&b).unwrap());
+        // Option mal formée : rien n'est signé.
+        let c = d.path().join("c.json");
+        assert!(
+            executer(&args(&[
+                "signer",
+                "--cle",
+                &p(&cle),
+                &p(&charge),
+                &p(&c),
+                "--autre"
+            ]))
+            .is_err()
+        );
+        assert!(!c.exists());
     }
 
     #[test]

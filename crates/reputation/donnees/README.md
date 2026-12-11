@@ -9,12 +9,21 @@ Après toute modification de `charge.json` (incrémenter `revision`, mettre à
 jour `publieLe`) :
 
 ```bash
-cargo run -p publier-base -- signer --cle <chemin-hors-dépôt>/cle-privee.txt crates/reputation/donnees/charge.json crates/reputation/donnees/base.json
+cargo run -p publier-base -- signer --cle <chemin-hors-dépôt>/cle-privee.txt crates/reputation/donnees/charge.json crates/reputation/donnees/base.json --copie site/www/reputation/v1/base.json
 cargo run -p publier-base -- verifier crates/reputation/donnees/base.json
 ```
 
 Un test (`copie_embarquee_conforme_a_sa_source`) échoue si `base.json`
 n'est plus la signature exacte de `charge.json`.
+
+`--copie` écrit les mêmes octets dans la copie publiée par le site
+(`site/www/reputation/v1/base.json`), que télécharge la mise à jour en
+ligne (VIG-61). Un test (`copie_publiee_par_le_site_valide`) vérifie
+qu'elle est valide et jamais plus ancienne que la copie embarquée. Une
+base publiée entre deux versions de l'exe peut avoir une révision
+supérieure : seule la copie du site est alors re-signée (`--copie` seul
+n'est pas prévu : signer vers `site/www/reputation/v1/base.json`
+directement).
 
 `cycleDeVie` doit rester identique à
 `crates/version_windows/src/cycle-de-vie.json` (repli embarqué du module
