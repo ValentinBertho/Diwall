@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diwall · Qu'est-ce qui a changé sur mon PC ?</title>
+<meta name="description" content="Diwall est un outil gratuit et portable pour Windows : il fait l'inventaire des extensions de navigateur, des programmes au démarrage et des outils d'accès à distance, et montre ce qui a changé depuis la dernière analyse. Analyse 100 % locale.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="alternate" hreflang="en" href="/en/">
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="entete">
+  <div class="conteneur">
+    <a class="marque" href="/">
+      <svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.6 4 4.9v4.6c0 3.8 2.5 6.6 6 7.9 3.5-1.3 6-4.1 6-7.9V4.9L10 2.6Z"/><path d="M7.4 10.1l1.9 1.9 3.4-3.6"/></svg>
+      Diwall
+    </a>
+    <nav aria-label="Navigation principale">
+      <a href="#telecharger">Télécharger</a>
+      <a href="/versions.html">Notes de version</a>
+      <a href="/confidentialite.html">Confidentialité</a>
+      <a href="/en/" lang="en" hreflang="en">English</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+  <section class="ouverture">
+    <div class="conteneur">
+      <h1>Qu'est-ce qui a changé sur mon PC, et est-ce que c'est normal ?</h1>
+      <p class="chapeau">Diwall fait l'inventaire de ce qui s'est installé discrètement sur votre PC : extensions de navigateur, programmes lancés au démarrage, outils d'accès à distance, version de Windows. À chaque analyse, il vous montre ce qui a changé depuis la dernière fois, avec un verdict et la marche à suivre.</p>
+      <div class="actions">
+        <a class="bouton" href="#telecharger">Télécharger pour Windows</a>
+        <span class="discret">Un seul fichier .exe, sans installation · Windows 10 et 11, 64 bits</span>
+      </div>
+      <figure>
+        <picture>
+          <source srcset="/captures/premiere-analyse-sombre.webp" media="(prefers-color-scheme: dark)">
+          <img src="/captures/premiere-analyse-clair.webp" width="1280" height="800" alt="Vue d'ensemble de Diwall après une analyse : une tuile par section (extensions, démarrage, système) et les éléments à vérifier">
+        </picture>
+        <figcaption>Vue d'ensemble après une analyse. Les données affichées sont fictives.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="conteneur">
+      <h2>Ce que Diwall regarde</h2>
+      <div class="colonnes">
+        <div>
+          <h3>Extensions de navigateur</h3>
+          <p>Chrome, Edge, Brave et Firefox, tous les profils. Une extension légitime peut changer de propriétaire et devenir malveillante après une simple mise à jour : Diwall signale les nouvelles permissions.</p>
+        </div>
+        <div>
+          <h3>Démarrage</h3>
+          <p>Les programmes lancés à l'ouverture de session et les tâches planifiées, avec l'éditeur de chaque fichier et sa signature.</p>
+        </div>
+        <div>
+          <h3>Accès à distance</h3>
+          <p>AnyDesk, TeamViewer et une douzaine d'autres outils, souvent laissés par un faux support technique. Diwall ne retire rien de lui-même : il vous dit comment faire.</p>
+        </div>
+        <div>
+          <h3>Version de Windows</h3>
+          <p>Si votre version reçoit encore des mises à jour de sécurité, et jusqu'à quand.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="conteneur">
+      <h2>Uniquement ce qui a changé</h2>
+      <p class="texte">La première analyse sert de référence. Les suivantes répondent à une seule question : qu'est-ce qui est nouveau, modifié ou disparu depuis la dernière fois ? Un verdict par ligne, OK, À vérifier ou À retirer, et jamais un problème sans la marche à suivre.</p>
+      <figure>
+        <picture>
+          <source srcset="/captures/changements-sombre.webp" media="(prefers-color-scheme: dark)">
+          <img src="/captures/changements-clair.webp" width="1280" height="800" loading="lazy" alt="Écran Changements : une extension et un programme au démarrage nouveaux, une extension mise à jour avec une permission en plus, un programme disparu">
+        </picture>
+        <figcaption>L'écran Changements, douze jours après l'analyse précédente. Données fictives.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="conteneur">
+      <h2>Ce que Diwall ne fait pas</h2>
+      <ul class="texte">
+        <li><strong>Il n'envoie rien.</strong> L'analyse a lieu sur votre PC. Ni compte, ni télémétrie, ni statistiques. La seule connexion possible est la mise à jour de la base de réputation, et seulement si vous la demandez.</li>
+        <li><strong>Il ne modifie rien sans vous.</strong> Il lit, il explique, et chaque action est déclenchée par vous.</li>
+        <li><strong>Il ne s'installe pas</strong> et ne laisse aucun service en arrière-plan. Supprimer l'exe suffit.</li>
+        <li><strong>Ce n'est pas un antivirus</strong>, ni un « nettoyeur » ou un « accélérateur ». Il ne vend rien.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="telecharger">
+    <div class="conteneur">
+      <h2>Télécharger</h2>
+      <div class="surface">
+        <dl class="fiche">
+          <dt>Version</dt><dd><span data-champ="version">0.1.0</span> · bêta privée</dd>
+          <dt>Fichier</dt><dd><code>diwall.exe</code>, environ 8 Mo, sans installation</dd>
+          <dt>Système</dt><dd>Windows 10 22H2 ou Windows 11, 64 bits (x64). Le composant WebView2, inclus dans Windows, doit être présent</dd>
+          <dt>SHA-256</dt><dd><code data-champ="sha256">publiée avec la première version publique</code></dd>
+        </dl>
+        <p class="actions"><a class="bouton" href="https://github.com/ValentinBertho/Diwall/releases/latest">Télécharger diwall.exe</a> <a href="/versions.html">Notes de version</a></p>
+        <p class="note">Pendant la bêta privée, les versions sont publiées sur la page du projet, accessible aux testeurs invités.</p>
+      </div>
+
+      <h3>Vérifier le fichier</h3>
+      <p class="texte">Dans PowerShell, dans le dossier du fichier téléchargé, la commande suivante doit afficher exactement l'empreinte ci-dessus :</p>
+      <p><code>Get-FileHash .\diwall.exe -Algorithm SHA256</code></p>
+
+      <h3>Si Windows affiche « Windows a protégé votre ordinateur »</h3>
+      <p class="texte">Diwall n'est pas encore signé par un certificat de signature de code : SmartScreen avertit alors pour tout programme peu téléchargé. Après avoir vérifié l'empreinte, cliquez sur « Informations complémentaires », puis sur « Exécuter quand même ». Si votre antivirus bloque le fichier, signalez-le nous : c'est très probablement un faux positif, et nous le soumettons à l'éditeur concerné.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="conteneur texte">
+      <h2>Signaler une erreur</h2>
+      <p>Chaque signalement de Diwall cite sa source. Si vous éditez une extension ou un logiciel signalé à tort, ou si un verdict vous paraît faux, signalez-le depuis le volet de détail de l'élément dans Diwall (« Signaler une erreur ») : le formulaire préparé ne contient aucune donnée personnelle, seulement l'identifiant public de l'élément, le motif et la révision de la base. Chaque demande est examinée, et un signalement qui ne peut pas être confirmé est retiré de la base.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="conteneur texte">
+      <h2>Confidentialité</h2>
+      <p>Diwall analyse votre PC localement et n'envoie rien. Ce qu'il enregistre reste dans <code>%LOCALAPPDATA%\Diwall</code> et peut être effacé en un clic. <a href="/confidentialite.html">Politique de confidentialité complète</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="pied">
+  <div class="conteneur">
+    <span>Diwall · outil indépendant, sans publicité ni offre payante</span>
+    <a href="/confidentialite.html">Confidentialité</a>
+    <a href="/versions.html">Notes de version</a>
+    <a href="/en/" lang="en" hreflang="en">English</a>
+  </div>
+</footer>
+</body>
+</html>

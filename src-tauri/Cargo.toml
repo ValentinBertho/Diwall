@@ -26,6 +26,7 @@ demarrage.workspace = true
 acces_distance.workspace = true
 rappel.workspace = true
 ecriture = { workspace = true, features = ["specta"] }
+telechargement.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tracing = { workspace = true, features = ["log"] }

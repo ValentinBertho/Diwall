@@ -1,0 +1,53 @@
+# Site de Diwall (VIG-83) et base de réputation publiée (VIG-61).
+# Fichiers statiques uniquement. Aucun journal d'accès : la directive `log`
+# est absente, et Caddy n'écrit alors que ses propres messages de service,
+# sans requête ni adresse IP. Le TLS est assuré par la plateforme devant le
+# conteneur (Railway) : ici, HTTP simple sur le port fourni.
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:{$PORT:8080} {
+	root * /srv
+	encode zstd gzip
+
+	header {
+		Content-Security-Policy "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Strict-Transport-Security "max-age=31536000"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+		Cross-Origin-Opener-Policy same-origin
+		Cross-Origin-Resource-Policy same-origin
+		-Server
+		-Last-Modified
+		Cache-Control "public, max-age=3600"
+	}
+
+	# Base de réputation : courte durée de cache pour qu'une révision
+	# d'urgence arrive vite. Pas d'ETag : Diwall n'envoie jamais
+	# d'en-tête conditionnel (ADR 0003), et il ne servirait de pisteur.
+	@base path /reputation/*
+	header @base {
+		Cache-Control "public, max-age=300"
+		Content-Type "application/json"
+		-ETag
+	}
+	# Diwall télécharge le fichier entier, non compressé (il ne demande pas
+	# de compression) ; le serveur ne compresse que si le client le demande.
+
+	@captures path /captures/*
+	header @captures Cache-Control "public, max-age=604800"
+
+	file_server {
+		hide .* Caddyfile Dockerfile
+	}
+
+	handle_errors {
+		@introuvable expression {err.status_code} == 404
+		rewrite @introuvable /404.html
+		file_server
+	}
+}

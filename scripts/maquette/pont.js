@@ -221,7 +221,7 @@
     dernierResultat: scenario === "accueil" || scenario === "analyse" ? null : dernierResultat,
     historique: scenario === "accueil" ? null : { nombreAnalyses: 6, derniereUnixMs: maintenant },
     estEleve: false,
-    preferences: { analyseAuLancement: true },
+    preferences: { analyseAuLancement: true, verifierBaseAuLancement: false },
     retraitsDemandes: [],
     rappel: {
       actif: scenario === "mensuel",
@@ -282,24 +282,30 @@
           return structuredClone(etat.rappel);
         // Actions sur le système (VIG-23, VIG-15) : revue et liste fictives.
         case "preparer_desactivation":
+          return {
             jeton: 1, genre: "desactiverDemarrage", annulation: false, libelle: "SysHelper", eleve: false, avertissements: [],
             lignes: [{
               emplacement: "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run",
               nom: "SysHelper", avant: null, apres: "03 00 00 00 80 3E 1A 2B C4 6A DB 01",
             }],
+          };
         case "preparer_blocage":
+          return {
             jeton: 2, genre: "bloquerExtension", annulation: false, libelle: "Coupons Malins", eleve: true,
             avertissements: ["geree", "bloquee", "elevation"],
             lignes: [{
               emplacement: "HKLM\\SOFTWARE\\Policies\\Google\\Chrome\\ExtensionInstallBlocklist",
               nom: "1", avant: null, apres: "obmcjlpgdkkmjfgjmdbmhfmlnalnffhe",
             }],
+          };
         case "preparer_annulation":
+          return {
             jeton: 3, genre: "desactiverDemarrage", annulation: true, libelle: "Spotify", eleve: false, avertissements: [],
             lignes: [{
               emplacement: "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run",
               nom: "Spotify", avant: "03 00 00 00 10 9A 44 E1 B2 69 DB 01", apres: "02 00 00 00 00 00 00 00 00 00 00 00",
             }],
+          };
         case "abandonner_revue": return null;
         case "appliquer_revue": return new Promise(() => {});
         case "actions": {
@@ -309,6 +315,9 @@
             { versionFormat: 1, id: "b", dateUnixMs: maintenant - 26 * 3_600_000, etat: "appliquee", annuleeUnixMs: null, plan: plan("bloquerExtension", "Coupons Malins") },
             { versionFormat: 1, id: "c", dateUnixMs: maintenant - 5 * 86_400_000, etat: "annulee", annuleeUnixMs: maintenant - 4 * 86_400_000, plan: plan("desactiverDemarrage", "Microsoft Teams") },
           ];
+        }
+        case "mettre_a_jour_base": return { type: "miseAJour", ancienne: 1, nouvelle: 2, publieLe: "2026-12-14" };
+        case "annuler_mise_a_jour_base": return null;
         case "plugin:event|listen": {
           const l = ecouteurs.get(args.event) || [];
           l.push(args.handler);

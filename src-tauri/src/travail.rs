@@ -24,12 +24,17 @@ pub struct Preferences {
     /// Lancer l'analyse dès l'ouverture quand une analyse précédente existe
     /// (spec §6.2). Activé par défaut.
     pub analyse_au_lancement: bool,
+    /// Télécharger la base de réputation à chaque lancement (VIG-61).
+    /// **Désactivé par défaut** : Diwall ne contacte aucun serveur tant que
+    /// l'utilisateur ne l'a pas choisi (ADR 0003).
+    pub verifier_base_au_lancement: bool,
 }
 
 impl Default for Preferences {
     fn default() -> Self {
         Self {
             analyse_au_lancement: true,
+            verifier_base_au_lancement: false,
         }
     }
 }
@@ -167,11 +172,30 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let t = Travail::new(tmp.path());
         assert!(t.preferences().analyse_au_lancement);
+        assert!(!t.preferences().verifier_base_au_lancement);
         t.definir_preferences(&Preferences {
             analyse_au_lancement: false,
+            verifier_base_au_lancement: true,
         })
         .unwrap();
-        assert!(!Travail::new(tmp.path()).preferences().analyse_au_lancement);
+        let relues = Travail::new(tmp.path()).preferences();
+        assert!(!relues.analyse_au_lancement);
+        assert!(relues.verifier_base_au_lancement);
+    }
+
+    #[test]
+    fn preferences_anciennes_completees() {
+        // Fichier écrit avant VIG-61 : le champ manquant prend sa valeur par
+        // défaut (désactivé), sans mise de côté.
+        let tmp = tempfile::tempdir().unwrap();
+        std::fs::write(
+            tmp.path().join(FICHIER_PREFERENCES),
+            br#"{"analyseAuLancement":false}"#,
+        )
+        .unwrap();
+        let p = Travail::new(tmp.path()).preferences();
+        assert!(!p.analyse_au_lancement);
+        assert!(!p.verifier_base_au_lancement);
     }
 
     #[test]

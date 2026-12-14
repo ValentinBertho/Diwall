@@ -23,3 +23,8 @@ updates:
     groups:
       actions-mineures:
         update-types: [minor, patch]
+  # Image Caddy du site (site/Dockerfile), épinglée par empreinte.
+  - package-ecosystem: docker
+    directory: /site
+    schedule:
+      interval: monthly

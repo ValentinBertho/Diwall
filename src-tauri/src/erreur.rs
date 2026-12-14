@@ -48,6 +48,19 @@ pub enum CodeErreur {
     EtatIncertain,
     /// Action introuvable dans les sauvegardes.
     ActionInconnue,
+    /// Une mise à jour de la base est déjà en cours.
+    MiseAJourEnCours,
+    /// Serveur de la base injoignable (hors ligne, pare-feu, DNS).
+    Reseau,
+    /// Délai dépassé.
+    Delai,
+    /// Certificat du serveur refusé par Windows.
+    Certificat,
+    /// Fichier reçu refusé (réponse illisible, signature, format) : rien n'a
+    /// été écrit.
+    BaseRefusee,
+    /// Opération annulée par l'utilisateur.
+    Annulee,
     Interne,
 }
 

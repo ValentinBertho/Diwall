@@ -9,8 +9,8 @@ use std::path::Path;
 use ed25519_compact::{KeyPair, Seed};
 use proptest::prelude::*;
 use reputation::{
-    ErreurBase, FamilleNavigateur, Niveau, Origine, VERSION_ENVELOPPE, charger_avec, codes, hex,
-    identifiant_cle, message_signe, ouvrir,
+    CLES_DE_CONFIANCE, ErreurBase, FamilleNavigateur, Niveau, Origine, VERSION_ENVELOPPE,
+    charger_avec, codes, hex, identifiant_cle, message_signe, ouvrir,
 };
 
 /// Clé de TEST (graine fixe, publique, sans valeur).
@@ -208,6 +208,24 @@ fn copie_embarquee_conforme_a_sa_source() {
         serde_json::from_slice(&std::fs::read(racine.join("base.json")).unwrap()).unwrap();
     let source = std::fs::read_to_string(racine.join("charge.json")).unwrap();
     assert_eq!(base["charge"].as_str().unwrap(), source);
+}
+
+#[test]
+fn copie_publiee_par_le_site_valide() {
+    // `site/www/reputation/v1/base.json` est ce que télécharge la mise à
+    // jour en ligne (VIG-61). Elle doit être valide pour les clés de
+    // confiance de l'exe et jamais plus ancienne que la copie embarquée ;
+    // tant qu'aucune révision n'a été publiée entre deux versions, elle lui
+    // est identique (publier-base signer … --copie).
+    let racine = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let publiee = std::fs::read(racine.join("../../site/www/reputation/v1/base.json")).unwrap();
+    let embarquee = std::fs::read(racine.join("donnees/base.json")).unwrap();
+    let p = ouvrir(&publiee, CLES_DE_CONFIANCE).unwrap();
+    let e = ouvrir(&embarquee, CLES_DE_CONFIANCE).unwrap();
+    assert!(p.revision() >= e.revision());
+    if p.revision() == e.revision() {
+        assert_eq!(publiee, embarquee);
+    }
 }
 
 proptest! {

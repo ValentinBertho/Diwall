@@ -1,5 +1,5 @@
-//! État géré par Tauri : analyse en cours, dernier résultat, historique et
-//! approbations.
+//! État géré par Tauri : analyse en cours, dernier résultat, historique,
+//! approbations et mise à jour de la base en cours.
 //!
 //! Le dernier résultat est gardé en mémoire pour qu'un écran recréé le
 //! retrouve (`etat()`) ; l'historique sur disque (VIG-50) sert à comparer
@@ -37,6 +37,9 @@ pub struct Etat {
     /// Éléments reconnus par l'utilisateur (VIG-53) ; `None` comme
     /// l'historique si le dossier de données est introuvable.
     pub approbations: Option<Approbations>,
+    /// `Some` pendant une mise à jour de la base (VIG-61) : permet de
+    /// l'annuler et d'en refuser une seconde.
+    pub mise_a_jour_base: Mutex<Option<Annulation>>,
     /// Actions faites sur le système et leurs sauvegardes (VIG-23, VIG-15),
     /// sous `sauvegardes\` ; `None` sans dossier de données : aucune
     /// écriture n'est alors proposée (pas d'écriture sans sauvegarde).
@@ -88,6 +91,7 @@ impl Etat {
             historique,
             travail,
             approbations,
+            mise_a_jour_base: Mutex::new(None),
         }
     }
 }

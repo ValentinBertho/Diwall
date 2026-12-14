@@ -273,9 +273,9 @@ les permissions (`crates/extensions/src/verdict.rs`). Choix à relire :
   prime ; si elle est illisible, Diwall reprend la table embarquée avec
   l'avertissement `tableCycleDeVieBaseRefusee`. À terme, ne garder que
   celle de la base ?
-- **Mise à jour en ligne : option à activer ou non.** L'ADR 0003 recommande
-  un téléchargement à la demande (opt-in) plutôt qu'au lancement ; domaine et
-  hébergement de l'URL fixe à choisir.
+- **Mise à jour en ligne : tranché le 14/12/2026** (ADR 0003 accepté) :
+  option à activer, désactivée par défaut, fichier servi par le site sur
+  Railway. Voir la section « Site et mise à jour en ligne ».
 - **Extension « saine » dans la base** : n'influence pas le verdict (les
   règles de permissions s'appliquent quand même). Faut-il qu'une entrée
   `saine` neutralise un « À vérifier » dû aux permissions ?
@@ -393,6 +393,7 @@ les permissions (`crates/extensions/src/verdict.rs`). Choix à relire :
   identité est un chemin local) : on ne propose pas de la contester.
 - **Libellé du pied de fenêtre** : devenu « Aucune modification sans votre
   accord » avec les actions d'écriture (VIG-23/15) ; couvre aussi le rappel.
+
 ## Écritures réversibles (VIG-23, VIG-15)
 
 Décisions prises :
@@ -443,3 +444,52 @@ Questions :
 - **Sauvegardes orphelines** : une action « Interrompue » (échec dont le
   retour arrière n'a pas abouti) reste listée et annulable ; faut-il aussi
   proposer de l'oublier sans rien écrire ?
+
+## Site et mise à jour en ligne (VIG-83, VIG-61, VIG-71, VIG-72), 14/12/2026
+
+- **Domaine.** Le site et la base sont servis par Railway sous
+  `site-production-33e8e394.up.railway.app`. Cette adresse est **compilée
+  dans l'exe** (`telechargement::URL_BASE`) : en changer impose de publier
+  une nouvelle version, et les exe déjà distribués continueraient de
+  l'interroger. Choisir et brancher un domaine propre au projet (question 4
+  de la spec) **avant la v1 publique** ; garder ensuite l'ancienne adresse
+  en service le temps que les anciennes versions disparaissent.
+- **Où héberger l'exe publiquement ?** Le dépôt GitHub est privé : le lien
+  « Télécharger » du site pointe vers `releases/latest`, accessible aux
+  seuls testeurs invités. Pour la v1 publique : releases d'un dépôt public
+  (le code ou un dépôt dédié aux binaires), ou fichier servi par le site
+  lui-même (image Docker plus lourde à chaque version) ? La première option
+  garde `SHA256SUMS` et `latest.json` au même endroit que `release.yml`.
+- **Empreinte SHA-256 sur le site.** Les pages portent des marqueurs
+  `data-champ="version"` et `data-champ="sha256"` ; à mettre à jour à la
+  main à chaque version (ou par une étape de `release.yml`, à écrire quand
+  l'hébergement de l'exe sera choisi).
+- **Journaux de la plateforme.** Caddy n'écrit aucun journal d'accès, mais
+  le proxy de Railway garde ses journaux HTTP (adresse IP, chemin) pendant
+  une durée fixée par Railway. Écrit dans la politique de confidentialité ;
+  un CDN de fichiers statiques sans journal serait plus fidèle à l'ADR 0003.
+- **Proxy d'entreprise.** Le client ne lit aucun réglage de proxy (ni
+  variables d'environnement, ni WinHTTP/WinINet) : derrière un proxy
+  obligatoire, la mise à jour échoue proprement (« site injoignable »).
+  Faut-il lire la configuration de proxy du système ?
+- **Contestation depuis le site.** Le site renvoie au bouton « Signaler une
+  erreur » de l'application (VIG-63, chantier parallèle). Un éditeur
+  d'extension qui n'utilise pas Diwall n'a pas de canal public tant que le
+  dépôt est privé : adresse de contact ou formulaire public à prévoir.
+- **Statistiques (VIG-71, VIG-72) : décision, ne pas les implémenter.**
+  `CLAUDE.md` §1 (« Aucune donnée ne quitte l'ordinateur… Pas de
+  télémétrie, pas de backend ») prime sur la spec §8 et §10. Même
+  facultatives et anonymes, elles demanderaient un service de collecte, un
+  identifiant (même aléatoire) et contrediraient le discours « Diwall ne
+  parle à personne » au moment où l'utilisateur jauge sa confiance.
+  **Alternative sans télémétrie** pour suivre l'usage : compter côté
+  hébergeur, sans identifiant, les téléchargements de l'exe (compteur des
+  releases) et de la base (nombre de requêtes sur
+  `/reputation/v1/base.json` par jour, agrégé, si la plateforme le permet
+  sans journal individuel). Cela donne un ordre de grandeur des
+  utilisateurs actifs qui ont activé la mise à jour, pas de rétention à
+  30/90 jours : les cibles de la spec §10 sont à reformuler en conséquence.
+- **`module.accesDistance`** : la ligne du module d'accès à distance dans
+  « Détails de l'analyse » affiche la clé brute (traduction
+  `module.accesDistance` absente, constat antérieur à ce chantier, visible
+  sur la capture `mise-a-jour-base-*`).

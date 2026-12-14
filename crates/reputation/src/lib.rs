@@ -8,8 +8,8 @@
 //! - vérifier une base avec les clés publiques de confiance embarquées ;
 //! - choisir la base à utiliser ([`charger`]) : la copie embarquée dans
 //!   l'exe, ou une copie locale plus récente déposée sous
-//!   `%LOCALAPPDATA%\Diwall\reputation\` (par la future mise à jour en ligne,
-//!   VIG-61, ADR 0003) ;
+//!   `%LOCALAPPDATA%\Diwall\reputation\` (par la mise à jour en ligne,
+//!   VIG-61, ADR 0003, crate `telechargement`) ;
 //! - offrir une API de consultation ([`Base`]).
 //!
 //! Invariants :
@@ -23,7 +23,8 @@
 //!   révisions ne reculent jamais).
 //!
 //! Ce que la crate ne fait PAS :
-//! - aucun accès réseau (la mise à jour en ligne est VIG-61, non codée) ;
+//! - aucun accès réseau : le téléchargement est le rôle de la crate
+//!   `telechargement`, qui réutilise [`ouvrir`] pour vérifier ce qu'elle reçoit ;
 //! - aucune écriture : elle ne lit que la copie locale, si elle existe ;
 //! - aucune signature : seule la vérification est compilée dans l'exe ; la
 //!   signature est le rôle de l'outil interne `publier-base` (VIG-62), qui
@@ -36,7 +37,7 @@ pub mod enveloppe;
 pub mod hex;
 pub mod modele;
 
-pub use chargement::{BaseChargee, Origine, charger, charger_avec, codes};
+pub use chargement::{BaseChargee, Origine, charger, charger_avec, codes, copie_embarquee};
 pub use enveloppe::{
     CLES_DE_CONFIANCE, ErreurBase, MESSAGE_PREFIXE, VERSION_ENVELOPPE, identifiant_cle,
     message_signe, ouvrir,
