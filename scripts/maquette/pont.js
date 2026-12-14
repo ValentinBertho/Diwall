@@ -221,7 +221,7 @@
     dernierResultat: scenario === "accueil" || scenario === "analyse" ? null : dernierResultat,
     historique: scenario === "accueil" ? null : { nombreAnalyses: 6, derniereUnixMs: maintenant },
     estEleve: false,
-    preferences: { analyseAuLancement: true },
+    preferences: { analyseAuLancement: true, verifierBaseAuLancement: false },
     retraitsDemandes: [],
   };
 
@@ -256,6 +256,8 @@
           etat.historique = { nombreAnalyses: 0, derniereUnixMs: null };
           return null;
         case "ouvrir_lien": return null;
+        case "mettre_a_jour_base": return { type: "miseAJour", ancienne: 1, nouvelle: 2, publieLe: "2026-12-14" };
+        case "annuler_mise_a_jour_base": return null;
         case "plugin:event|listen": {
           const l = ecouteurs.get(args.event) || [];
           l.push(args.handler);

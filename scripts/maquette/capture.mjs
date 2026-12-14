@@ -74,6 +74,16 @@ const PLANS = [
     await p.getByRole("menuitem", { name: /Tout effacer/ }).click();
     await p.waitForSelector("dialog[open]");
   } },
+  { nom: "mise-a-jour-base", scenario: "resultat", apres: async (p) => {
+    await p.locator(".journal summary").click();
+    await p.getByRole("button", { name: "Mettre à jour la base de réputation" }).click();
+    await p.waitForSelector(".mise-a-jour .message");
+    await p.locator(".journal").scrollIntoViewIfNeeded();
+  } },
+  { nom: "menu-options", scenario: "resultat", apres: async (p) => {
+    await p.getByRole("button", { name: "Plus d'options" }).click();
+    await p.waitForSelector(".menu");
+  } },
   { nom: "aucun-probleme", scenario: "rien" },
   { nom: "premiere-analyse", scenario: "premiere" },
 ];
