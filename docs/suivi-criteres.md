@@ -111,15 +111,16 @@ sans motif, `Non évalué` sinon ; jamais `À retirer` sans base de réputation.
 - [x] Format documenté et versionné : `crates/reputation/donnees/README.md` et `//!` de la crate ; enveloppe `enveloppe: 1`, charge `versionFormat: 1` + `revision` + `publieLe` ; sections `extensions` (chromium/firefox), `accesDistance`, `cycleDeVie`
 - [x] Signature vérifiée avant usage ; base invalide rejetée : Ed25519 (`ed25519-compact`), clés de confiance embarquées ; base absente, illisible, corrompue, mal signée, de clé inconnue ou de format plus récent → copie embarquée et avertissement, jamais de plantage (tests + proptest)
 
-**VIG-61 — Mise à jour en ligne et copie embarquée** (conception seule : `docs/adr/0003-mise-a-jour-base.md`)
-- [ ] Téléchargement simple, sans données envoyées : conçu, non écrit (aucun code réseau)
+**VIG-61 — Mise à jour en ligne et copie embarquée** (`docs/adr/0003-mise-a-jour-base.md`, accepté ; crate `telechargement`)
+- [x] Téléchargement simple, sans données envoyées : un `GET` HTTPS (`Host`, `User-Agent: Diwall`, `Accept`, `Connection: close`), à la demande (bouton, ou option au lancement décochée par défaut) ; signature, révision strictement supérieure, écriture atomique ; plafond 8 Mio, délai 15 s, annulable. Testé contre un serveur local (requête exacte, révision ancienne, signature invalide, trop gros, délai, annulation) et proptest sur le parseur
+- [~] Téléchargement réel depuis le site Railway : test `#[ignore]` (`DIWALL_TEST_RESEAU=1`), à lancer une fois le site déployé ; TLS avec le magasin de Windows non exécuté sur un vrai poste
 - [x] Repli sur la copie embarquée hors ligne : copie embarquée par défaut, copie locale retenue seulement si valide et de révision supérieure
 - [x] Date de la base affichée : révision, date et origine dans « Détails de l'analyse »
 
 **VIG-62 — Outil interne de publication** (`outils/publier-base`)
 - [~] Ajout d'un signalement avec sa source : par édition de `charge.json` ; la source est obligatoire et vérifiée par `signer` (même validation que l'application). Pas de commande dédiée
 - [x] Génération et signature du fichier : `generer-cle` (ne réécrit jamais un fichier existant, 0600), `signer` (valide puis revérifie), `verifier`, `extraire`
-- [ ] Publication sur le CDN : hors périmètre tant que VIG-61 n'est pas validé (aucun CDN choisi)
+- [~] Publication sur le CDN : `signer … --copie site/www/reputation/v1/base.json` écrit la copie publiée par le site (test de validité et de révision) ; mise en ligne par le déploiement du site, pas encore fait
 
 ## Epic VIG-E8 — Distribution (partiel)
 
@@ -127,7 +128,18 @@ sans motif, `Non évalué` sinon ; jamais `À retirer` sans base de réputation.
 - [ ] Soumission de chaque version aux principaux éditeurs antivirus : procédure écrite (`docs/faux-positifs-antivirus.md`), à faire à la main à chaque release ; métadonnées VERSIONINFO de l'exe renseignées (vérifiées dans l'exe gnu) ; release reproductible sans cache avec `SHA256SUMS` (`.github/workflows/release.yml`)
 
 **VIG-82 — Politique de confidentialité**
-- [~] Texte court en français, accessible depuis l'outil et le site : `docs/politique-confidentialite.md` et lien « Confidentialité » en pied de fenêtre (texte embarqué, sans réseau, fr et en) ; le site n'existe pas encore (VIG-83)
+- [x] Texte court en français, accessible depuis l'outil et le site : `docs/politique-confidentialite.md`, lien « Confidentialité » en pied de fenêtre (texte embarqué, sans réseau, fr et en) et `site/www/confidentialite.html` (+ `en/privacy.html`) ; section sur la mise à jour de la base
+
+**VIG-83 — Site de téléchargement** (`site/`)
+- [~] Page de téléchargement avec empreinte SHA-256 : section « Télécharger » (version, taille, configuration, empreinte, vérification par `Get-FileHash`, levée de SmartScreen) ; l'empreinte sera renseignée à la première version publique, le lien pointe vers les releases d'un dépôt privé (questions ouvertes) ; déploiement sur Railway à faire
+- [x] Notes de version : `versions.html` et `en/releases.html`
+- [ ] (Option) page publique des extensions signalées : non faite, la base ne contient encore aucune extension
+- Site statique fr/en, sans ressource externe ni script, CSP stricte ; Caddy épinglé par empreinte, sans journal d'accès, utilisateur sans privilège (`site/Dockerfile`, `site/Caddyfile`, configuration validée par `caddy validate` et servie localement)
+
+## Epic VIG-E8 — Statistiques
+
+**VIG-71 — Statistiques anonymes opt-in** et **VIG-72 — Tableau de bord de rétention**
+- [ ] Non implémentées, par décision : `CLAUDE.md` §1 (« pas de télémétrie, pas de backend ») prime sur la spec. Alternative sans télémétrie (compteurs de téléchargement côté hébergeur, sans identifiant) décrite dans `docs/questions-ouvertes.md`
 
 ## Epic VIG-E4 — Accès à distance
 
