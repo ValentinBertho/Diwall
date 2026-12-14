@@ -50,17 +50,52 @@ protégé votre ordinateur ». Cliquer sur « Informations complémentaires » p
 
 ### Ce que l'exe écrit
 
-Uniquement sous `%LOCALAPPDATA%\Diwall\` : le journal technique
-(`journal\diwall.log`, 1 Mo maximum, sans donnée personnelle), l'historique
-des analyses (`historique\scan-<horodatage>.json`, les 24 dernières, voir
+Sous `%LOCALAPPDATA%\Diwall\` : le journal technique (`journal\diwall.log`,
+1 Mo maximum, sans donnée personnelle), l'historique des analyses
+(`historique\scan-<horodatage>.json`, les 24 dernières, voir
 `docs/adr/0002-historique.md`), les préférences (`preferences.json`), les
-retraits d'extension demandés (`retraits.json`) et les données de la WebView. Une analyse
+retraits d'extension demandés (`retraits.json`), les éléments que vous avez
+reconnus (`approbations.json`), les sauvegardes des actions sur le système
+(`sauvegardes\action-<id>.json`) et les données de la WebView. Un fichier
+illisible est mis de côté (`….illisible-<horodatage>`), jamais effacé.
+« Tout effacer… », dans le menu de la barre d'outils, supprime l'historique
+et les approbations, mais garde les sauvegardes (sans elles, les actions ne
+pourraient plus être annulées).
 
 `docs/adr/0002-historique.md`), les éléments que vous avez reconnus
 (`approbations.json`) et les données de la WebView. « Tout effacer… », dans
 le menu de la barre d'outils, supprime l'historique, les approbations, `rappel.json` et la tâche de rappel mensuel. Une analyse
-illisible est mise de côté (`….illisible-<horodatage>`), jamais effacée. Rien à côté de l'exe, rien dans les profils de navigateur ni
-dans le registre.
+illisible est mise de côté (`….illisible-<horodatage>`), jamais effacée.
+Les sauvegardes des actions (`sauvegardes\`) sont conservées pour pouvoir
+les annuler. Rien à côté de l'exe, rien dans les profils de navigateur. Le
+registre n'est modifié que par les actions que vous confirmez (ci-dessous).
+La seule autre trace hors de ce dossier est la tâche planifiée du rappel
+mensuel, si vous l'activez.
+
+### Désactiver au démarrage, bloquer une extension
+
+Deux actions modifient le système, toujours en trois temps : Diwall montre
+**exactement** ce qu'il va écrire (clé, valeur, état actuel → nouvel état),
+écrit seulement après confirmation, et peut tout annuler depuis la vue
+**Actions**.
+
+- **Désactiver au démarrage** (volet d'une entrée de démarrage) : comme le
+  Gestionnaire des tâches, Diwall marque l'entrée désactivée
+  (`…\Explorer\StartupApproved`) sans la supprimer. Entrées de votre compte :
+  sans droits administrateur ; entrées communes (HKLM, dossier Démarrage
+  commun) : l'invite Windows s'affiche. Non proposé pour `RunOnce`, les
+  stratégies et les tâches planifiées.
+- **Bloquer cette extension** (Options avancées, Chrome, Edge, Brave) :
+  ajoute l'identifiant à la liste de blocage du navigateur
+  (`HKLM\SOFTWARE\Policies\…\ExtensionInstallBlocklist`), au premier
+  numéro libre, sans toucher aux autres valeurs. Demande les droits
+  administrateur. Le navigateur affichera « Géré par votre organisation »
+  tant que le blocage existe.
+
+Garde-fous : l'état actuel est sauvegardé avant toute écriture ; juste avant
+d'écrire, Diwall le relit et n'écrit rien s'il a changé depuis la revue ;
+seule une liste fermée de clés peut être écrite (crate `ecriture`) ;
+l'annulation remet la valeur d'origine à l'identique.
 
 ### Au lancement
 
@@ -74,8 +109,7 @@ lancement ».
 Le volet de détail d'une extension propose « Ouvrir la page des extensions » :
 Diwall lance le navigateur concerné sur sa page de gestion (bon profil pour
 Chrome, Edge et Brave ; `about:addons` pour Firefox) et affiche les étapes.
-C'est le seul effet de Diwall sur le système, et uniquement sur clic. L'analyse
-suivante confirme que l'extension a disparu.
+L'analyse suivante confirme que l'extension a disparu.
 
 ### Confidentialité
 
@@ -223,6 +257,7 @@ cargo run -p publier-base -- verifier crates/reputation/donnees/base.json
 ```
 crates/noyau        éléments normalisés, interface des modules, orchestrateur (VIG-3)
 crates/systeme      registre en lecture, dossiers connus, élévation à la demande (VIG-4)
+crates/ecriture     seules écritures hors du dossier de données : liste fermée de clés, plans, revue, écart, sauvegarde, annulation (VIG-23, VIG-15)
 crates/store        E/S confinées au dossier de données, écriture atomique
 crates/historique   historique des analyses (JSON), écarts, approbations (VIG-50, VIG-51, VIG-53)
 crates/extensions   navigateurs, profils, extensions Chromium (VIG-10, VIG-11)

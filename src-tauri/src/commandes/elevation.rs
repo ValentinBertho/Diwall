@@ -26,7 +26,7 @@ pub enum ResultatElevation {
 #[specta::specta]
 pub async fn tester_elevation() -> ResultatElevation {
     let issue =
-        tauri::async_runtime::spawn_blocking(|| executer_eleve(ActionPrivilegiee::Diagnostic))
+        tauri::async_runtime::spawn_blocking(|| executer_eleve(&ActionPrivilegiee::Diagnostic))
             .await;
     match issue {
         Ok(Ok(IssueElevation::Terminee {

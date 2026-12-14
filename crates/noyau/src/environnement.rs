@@ -71,6 +71,20 @@ pub trait Registre: Send + Sync {
         Ok(None)
     }
 
+    /// Une valeur binaire (`REG_BINARY`). `Ok(None)` si la clé ou la valeur
+    /// n'existe pas, ou si la valeur n'est pas binaire. Sert à lire l'état
+    /// « désactivé » des entrées de démarrage (`StartupApproved`, VIG-23).
+    ///
+    /// Méthode par défaut (`Ok(None)`), comme [`Registre::valeur_entier`].
+    fn valeur_binaire(
+        &self,
+        _ruche: Ruche,
+        _chemin: &str,
+        _nom: &str,
+    ) -> Result<Option<Vec<u8>>, ErreurRegistre> {
+        Ok(None)
+    }
+
     /// Noms des sous-clés directes d'une clé, triés (ex. les programmes de
     /// `…\Uninstall`, les services de `SYSTEM\CurrentControlSet\Services`).
     /// `Ok(None)` si la clé n'existe pas.
@@ -94,6 +108,8 @@ pub struct RegistreMemoire {
     cles: BTreeMap<(Ruche, String), Vec<(String, String)>>,
     /// Valeurs entières : (ruche, chemin en minuscules, nom en minuscules).
     entiers: BTreeMap<(Ruche, String, String), u64>,
+    /// Valeurs binaires, même indexation que `entiers`.
+    binaires: BTreeMap<(Ruche, String, String), Vec<u8>>,
     illisibles: Vec<(Ruche, String)>,
 }
 
@@ -121,6 +137,15 @@ impl RegistreMemoire {
         self.cles.entry((ruche, chemin.clone())).or_default();
         self.entiers
             .insert((ruche, chemin, nom.to_ascii_lowercase()), valeur);
+        self
+    }
+
+    /// Ajoute une valeur binaire (`REG_BINARY`).
+    pub fn avec_binaire(mut self, ruche: Ruche, chemin: &str, nom: &str, octets: &[u8]) -> Self {
+        let chemin = chemin.to_ascii_lowercase();
+        self.cles.entry((ruche, chemin.clone())).or_default();
+        self.binaires
+            .insert((ruche, chemin, nom.to_ascii_lowercase()), octets.to_vec());
         self
     }
 
@@ -158,6 +183,22 @@ impl Registre for RegistreMemoire {
             .entiers
             .get(&(ruche, chemin_min, nom.to_ascii_lowercase()))
             .copied())
+    }
+
+    fn valeur_binaire(
+        &self,
+        ruche: Ruche,
+        chemin: &str,
+        nom: &str,
+    ) -> Result<Option<Vec<u8>>, ErreurRegistre> {
+        let chemin_min = chemin.to_ascii_lowercase();
+        if self.illisibles.contains(&(ruche, chemin_min.clone())) {
+            return Err(ErreurRegistre::Illisible(chemin.to_owned()));
+        }
+        Ok(self
+            .binaires
+            .get(&(ruche, chemin_min, nom.to_ascii_lowercase()))
+            .cloned())
     }
 
     /// Sous-clés déduites des clés déclarées (en minuscules, comme elles

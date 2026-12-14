@@ -21,7 +21,7 @@ La spec n'est pas modifiée ; les cases sont cochées ici. Légende :
 - [x] Journal technique local pour le support (`%LOCALAPPDATA%\Diwall\journal`)
 
 **VIG-4 — Élévation à la demande**
-- [~] Demande d'élévation uniquement sur les actions qui l'exigent : mécanisme `runas` + liste fermée d'actions ; aucune action réelle branchée ; non testé sous Windows
+- [~] Demande d'élévation uniquement sur les actions qui l'exigent : mécanisme `runas` + liste fermée d'actions ; branché sur les écritures HKLM (VIG-23, VIG-15) ; non testé sous Windows
 - [x] Texte expliquant pourquoi avant l'invite Windows (dialogue « Tester l'accès administrateur »)
 
 ## Epic VIG-E2 — Module Extensions
@@ -54,6 +54,11 @@ Tous ces critères sont vérifiés sur fixtures ; aucun n'a encore été confron
 - [~] Ouvre la page des extensions du bon navigateur et du bon profil : commande `ouvrir_page_extensions(cle)` ; navigateur, dossier de profil et ID repris du dernier rapport (seule la clé vient de l'interface), exe trouvé dans `App Paths` (HKCU puis HKLM), lancé sans shell avec `--profile-directory=<dossier>` et `chrome|edge|brave://extensions/?id=<id>` ; Firefox : `about:addons` (sans choix de profil). Arguments validés et testés ; lancement réel non testé sous Windows
 - [x] Instructions pas à pas affichées à côté (Chromium et Firefox, fr et en), y compris quand le navigateur est introuvable
 - [x] Vérification au scan suivant : demande enregistrée dans `%LOCALAPPDATA%\Diwall\retraits.json` ; l'analyse suivante confirme le retrait (module Extensions complet) ou affiche un rappel
+
+**VIG-15 — Action « bloquer » par stratégie (avancée)**
+- [~] Écrit la stratégie de liste de blocage pour l'ID concerné (admin) : `HKLM\SOFTWARE\Policies\{Google\Chrome, Microsoft\Edge, BraveSoftware\Brave}\ExtensionInstallBlocklist`, une valeur `REG_SZ` ajoutée au premier numéro libre, aucune autre valeur touchée ; écrite par le processus élevé (action privilégiée `ecrire-registre`, jetons revalidés) ; ID validé (32 lettres a–p), joker `*` refusé. Testé sur registre en mémoire ; écriture réelle sous Windows non testée. Firefox exclu de cette version (voir questions ouvertes)
+- [x] Avertit de l'affichage « géré par votre organisation » (et de l'impossibilité de réinstaller) dans la revue, avant toute écriture
+- [x] Réversible depuis l'historique : vue « Actions », « Annuler » supprime exactement la valeur ajoutée, après contrôle d'écart
 
 ## Epic VIG-E5 — Version de Windows
 
@@ -104,6 +109,13 @@ Tauri ; pas encore sur un vrai Windows. Scan automatique au lancement
 
 Verdict : `À vérifier` dès qu'une règle se déclenche, `OK` si tout est signé
 sans motif, `Non évalué` sinon ; jamais `À retirer` sans base de réputation.
+
+**VIG-23 — Désactiver de façon réversible**
+- [x] Export de l'entrée avant modification : avant toute écriture, le plan complet (état exact « avant » de chaque valeur) est sauvegardé atomiquement dans `%LOCALAPPDATA%\Diwall\sauvegardes\action-<id>.json` ; sans dossier de données, aucune écriture n'est proposée
+- [x] Restauration depuis l'historique : vue « Actions », « Annuler » applique le plan inverse (valeur remise à l'identique ou supprimée si elle n'existait pas), avec la même revue et le même contrôle d'écart
+- [~] Mécanisme : comme le Gestionnaire des tâches, valeur binaire `StartupApproved\{Run, Run32, StartupFolder}` (`03` + FILETIME), l'entrée `Run` ou le raccourci ne sont jamais supprimés ; HKCU sans élévation, HKLM et dossier commun par le processus élevé. Format à confirmer sur un vrai poste (voir questions ouvertes). RunOnce, stratégies et tâches planifiées : non proposés
+- [x] Garde-fous : revue de ce qui sera écrit (clé, valeur, avant → après) avec confirmation ; relecture juste avant l'écriture (écart → rien n'est écrit) ; liste fermée de clés (crate `ecriture`) ; tests uniquement sur registre en mémoire
+- [x] L'état « désactivée » est lu (attribut suivi `etat`) : une entrée désactivée dans le Gestionnaire des tâches n'apparaît plus comme active
 
 ## Epic VIG-E7 — Base de réputation
 

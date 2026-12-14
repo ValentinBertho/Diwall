@@ -1,0 +1,33 @@
+[package]
+name = "ecriture"
+description = "Écritures réversibles sur le système (VIG-23, VIG-15) : plans, revue, contrôle d'écart, sauvegarde, annulation"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Dérive `specta::Type` pour exposer les types au front (activée par src-tauri).
+specta = ["dep:specta"]
+
+[dependencies]
+noyau.workspace = true
+demarrage.workspace = true
+store.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+specta = { workspace = true, optional = true }
+
+# Écriture du vrai registre : API sûre de winreg, aucun `unsafe` dans cette
+# crate (le lint du workspace l'interdit).
+[target.'cfg(windows)'.dependencies]
+winreg = "0.56"
+
+[dev-dependencies]
+tempfile.workspace = true
+proptest.workspace = true
+
+[lints]
+workspace = true

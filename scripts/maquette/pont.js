@@ -107,15 +107,15 @@
   empl("emplacement:hkcu-run", RUN, "registre");
   empl("emplacement:demarrage-utilisateur", "Dossier Démarrage (utilisateur)", "dossier", "%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup");
   empl("emplacement:taches", "Tâches planifiées", "taches");
-  entree("emplacement:hkcu-run", "demarrage:hkcu-run/OneDrive", "OneDrive", "\"%LOCALAPPDATA%\\Microsoft\\OneDrive\\OneDrive.exe\" /background", "%LOCALAPPDATA%\\Microsoft\\OneDrive\\OneDrive.exe", "valide", "Microsoft Corporation");
-  entree("emplacement:hkcu-run", "demarrage:hkcu-run/Spotify", "Spotify", "\"%APPDATA%\\Spotify\\Spotify.exe\" --autostart --minimized", "%APPDATA%\\Spotify\\Spotify.exe", "valide", "Spotify AB");
+  entree("emplacement:hkcu-run", "demarrage:run/hkcu/onedrive", "OneDrive", "\"%LOCALAPPDATA%\\Microsoft\\OneDrive\\OneDrive.exe\" /background", "%LOCALAPPDATA%\\Microsoft\\OneDrive\\OneDrive.exe", "valide", "Microsoft Corporation");
+  entree("emplacement:hkcu-run", "demarrage:run/hkcu/spotify", "Spotify", "\"%APPDATA%\\Spotify\\Spotify.exe\" --autostart --minimized", "%APPDATA%\\Spotify\\Spotify.exe", "valide", "Spotify AB");
   if (!rien) {
-    entree("emplacement:hkcu-run", "demarrage:hkcu-run/SysHelper", "SysHelper", "\"%APPDATA%\\SysHelper\\syshelper.exe\" -silent", "%APPDATA%\\SysHelper\\syshelper.exe", "nonSigne", null, {
+    entree("emplacement:hkcu-run", "demarrage:run/hkcu/syshelper", "SysHelper", "\"%APPDATA%\\SysHelper\\syshelper.exe\" -silent", "%APPDATA%\\SysHelper\\syshelper.exe", "nonSigne", null, {
       verdict: "aVerifier", motifs: ["nonSigneDossierUtilisateur"],
       attributs: { editeurDeclare: txt("SysHelper Software") },
     });
   }
-  entree("emplacement:demarrage-utilisateur", "demarrage:dossier/Notion.lnk", "Notion.lnk", "%LOCALAPPDATA%\\Programs\\Notion\\Notion.exe", "%LOCALAPPDATA%\\Programs\\Notion\\Notion.exe", "valide", "Notion Labs, Inc.");
+  entree("emplacement:demarrage-utilisateur", "demarrage:dossier/utilisateur/notion.lnk", "Notion.lnk", "%LOCALAPPDATA%\\Programs\\Notion\\Notion.exe", "%LOCALAPPDATA%\\Programs\\Notion\\Notion.exe", "valide", "Notion Labs, Inc.");
   const tache = (cle, libelle, programme, editeur, declencheurs, auteur) =>
     ajouter({
       cle, genre: "tachePlanifiee", parent: "emplacement:taches", libelle,
@@ -192,7 +192,7 @@
         libelle: "Coupons Malins", nature: "ajout", verdict: "aVerifier", verdictPrecedent: null, attributs: [], incertain: false,
       },
       {
-        module: "demarrage", cle: "demarrage:hkcu-run/SysHelper", genre: "entreeDemarrage", parent: "emplacement:hkcu-run",
+        module: "demarrage", cle: "demarrage:run/hkcu/syshelper", genre: "entreeDemarrage", parent: "emplacement:hkcu-run",
         libelle: "SysHelper", nature: "ajout", verdict: "aVerifier", verdictPrecedent: null, attributs: [], incertain: false,
       },
       {
@@ -204,7 +204,7 @@
         ],
       },
       {
-        module: "demarrage", cle: "demarrage:hkcu-run/Discord", genre: "entreeDemarrage", parent: "emplacement:hkcu-run",
+        module: "demarrage", cle: "demarrage:run/hkcu/discord", genre: "entreeDemarrage", parent: "emplacement:hkcu-run",
         libelle: "Discord", nature: "suppression", verdict: "ok", verdictPrecedent: "ok", attributs: [], incertain: false,
       },
     ],
@@ -280,6 +280,35 @@
         case "definir_rappel":
           etat.rappel = { ...etat.rappel, actif: args.actif, avis: null };
           return structuredClone(etat.rappel);
+        // Actions sur le système (VIG-23, VIG-15) : revue et liste fictives.
+        case "preparer_desactivation":
+            jeton: 1, genre: "desactiverDemarrage", annulation: false, libelle: "SysHelper", eleve: false, avertissements: [],
+            lignes: [{
+              emplacement: "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run",
+              nom: "SysHelper", avant: null, apres: "03 00 00 00 80 3E 1A 2B C4 6A DB 01",
+            }],
+        case "preparer_blocage":
+            jeton: 2, genre: "bloquerExtension", annulation: false, libelle: "Coupons Malins", eleve: true,
+            avertissements: ["geree", "bloquee", "elevation"],
+            lignes: [{
+              emplacement: "HKLM\\SOFTWARE\\Policies\\Google\\Chrome\\ExtensionInstallBlocklist",
+              nom: "1", avant: null, apres: "obmcjlpgdkkmjfgjmdbmhfmlnalnffhe",
+            }],
+        case "preparer_annulation":
+            jeton: 3, genre: "desactiverDemarrage", annulation: true, libelle: "Spotify", eleve: false, avertissements: [],
+            lignes: [{
+              emplacement: "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run",
+              nom: "Spotify", avant: "03 00 00 00 10 9A 44 E1 B2 69 DB 01", apres: "02 00 00 00 00 00 00 00 00 00 00 00",
+            }],
+        case "abandonner_revue": return null;
+        case "appliquer_revue": return new Promise(() => {});
+        case "actions": {
+          const plan = (genre, libelle) => ({ genre, cleElement: "", libelle, operations: [] });
+          return [
+            { versionFormat: 1, id: "a", dateUnixMs: maintenant - 3_600_000, etat: "appliquee", annuleeUnixMs: null, plan: plan("desactiverDemarrage", "Spotify") },
+            { versionFormat: 1, id: "b", dateUnixMs: maintenant - 26 * 3_600_000, etat: "appliquee", annuleeUnixMs: null, plan: plan("bloquerExtension", "Coupons Malins") },
+            { versionFormat: 1, id: "c", dateUnixMs: maintenant - 5 * 86_400_000, etat: "annulee", annuleeUnixMs: maintenant - 4 * 86_400_000, plan: plan("desactiverDemarrage", "Microsoft Teams") },
+          ];
         case "plugin:event|listen": {
           const l = ecouteurs.get(args.event) || [];
           l.push(args.handler);

@@ -6,8 +6,9 @@ import type { Element, Genre } from "../bindings";
 import { estConteneur } from "./rapport";
 
 export type IdSection = "extensions" | "demarrage" | "accesDistance" | "systeme" | "autres";
-/** Vues de la barre latérale : vue d'ensemble, sections, changements. */
-export type IdVue = "apercu" | IdSection | "changements";
+/** Vues de la barre latérale : vue d'ensemble, sections, changements,
+ * actions faites sur le système (VIG-23, VIG-15). */
+export type IdVue = "apercu" | IdSection | "changements" | "actions";
 
 export const ORDRE_SECTIONS: IdSection[] = ["extensions", "demarrage", "accesDistance", "systeme", "autres"];
 

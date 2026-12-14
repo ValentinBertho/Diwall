@@ -28,8 +28,9 @@ Il ne lit **ni** votre historique de navigation, **ni** vos mots de passe,
 ## Ce que Diwall enregistre, et où
 
 Tout est enregistré sur votre PC, dans votre profil Windows, sous
-`%LOCALAPPDATA%\Diwall\` (rien à côté de l'exe, rien dans le registre, rien
-dans les profils de navigateur) :
+`%LOCALAPPDATA%\Diwall\` (rien à côté de l'exe, rien dans les profils de
+navigateur ; le registre n'est modifié que par les actions que vous
+confirmez, voir plus bas) :
 
 | Élément | Emplacement | Contenu | Durée |
 |---|---|---|---|
@@ -38,6 +39,7 @@ dans les profils de navigateur) :
 | Retraits demandés | `retraits.json` | les extensions dont vous avez demandé le retrait, pour vérifier à l'analyse suivante qu'elles ont disparu | jusqu'à confirmation du retrait |
 | Rappel mensuel | `rappel.json` | si vous l'avez activé, et l'emplacement de Diwall.exe visé par la tâche | jusqu'à désactivation ou effacement |
 | Éléments approuvés | sous `%LOCALAPPDATA%\Diwall\` | les éléments que vous avez marqués comme normaux | jusqu'à effacement |
+| Sauvegardes des actions | `sauvegardes\action-<id>.json` | pour chaque action confirmée (désactivation au démarrage, blocage d'extension) : la valeur de registre avant et après, et le nom de l'élément | conservées, y compris par « Tout effacer », pour pouvoir annuler l'action |
 | Journal technique | `journal\diwall.log` | étapes et durées, pour le support ; aucune donnée personnelle | 1 Mo au plus, remplacé en continu |
 | Données de l'interface | `webview\` | cache du moteur d'affichage de Windows (WebView2) | jusqu'à effacement |
 
@@ -55,10 +57,13 @@ Les emplacements relevés peuvent contenir votre nom d'utilisateur Windows
 
 ## Actions sur votre PC
 
-Diwall ne modifie rien de lui-même. Le seul effet visible est celui que vous
-déclenchez : par exemple « Ouvrir la page des extensions » lance votre
-navigateur sur sa page de gestion des extensions ; c'est vous qui retirez
-l'extension.
+Diwall ne modifie rien de lui-même. Les seuls effets sont ceux que vous
+déclenchez : « Ouvrir la page des extensions » lance votre navigateur sur sa
+page de gestion des extensions (c'est vous qui retirez l'extension) ;
+« Désactiver au démarrage » et « Bloquer cette extension » écrivent une
+valeur dans le registre, après vous avoir montré exactement laquelle et
+avoir obtenu votre confirmation. Ces deux actions sont annulables depuis la
+vue « Actions » et n'envoient rien sur Internet.
 
 **Rappel mensuel** (désactivé par défaut) : si vous l'activez, Diwall crée
 une tâche planifiée Windows à votre nom, `\Diwall\Rappel mensuel`, qui

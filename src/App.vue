@@ -3,7 +3,7 @@
 // d'état. Aiguillage selon `commands.etat()` : accueil (aucune analyse),
 // analyse en cours, résultat. Pas de routeur.
 import { computed, onMounted, onUnmounted, provide, ref } from "vue";
-import { commands, type EtatApp, type ResultatAnalyse } from "./bindings";
+import { commands, type EtatApp, type ResultatAnalyse, type Revue } from "./bindings";
 import { useRetraits } from "./composables/useRetraits";
 import { aSignaler, demandesRestantes } from "./lib/retrait";
 import { analyseDemandeeParRappel, messagesRappel } from "./lib/rappel";
@@ -22,6 +22,7 @@ import DialogueConfidentialite from "./composants/DialogueConfidentialite.vue";
 import DialogueEffacer from "./composants/DialogueEffacer.vue";
 import DialogueElevation from "./composants/DialogueElevation.vue";
 import DialogueRappel from "./composants/DialogueRappel.vue";
+import DialogueRevue from "./composants/DialogueRevue.vue";
 import Navigation from "./composants/Navigation.vue";
 import Icone from "./composants/icones/Icone.vue";
 
@@ -37,6 +38,9 @@ const dialogueEffacer = ref(false);
 const occupe = ref(false);
 const vue = ref<IdVue>("apercu");
 const dialogueConfidentialite = ref(false);
+/** Revue d'une écriture sur le système en attente de confirmation. */
+const revue = ref<Revue | null>(null);
+const versionActions = ref(0);
 const bandeauRetraits = ref(false);
 const dialogueRappel = ref(false);
 const erreurRappel = ref<string | null>(null);
@@ -110,7 +114,8 @@ async function definirRappel(actif: boolean) {
   else erreurRappel.value = t(`erreur.${r.error.code}`);
 }
 
-async function analyser() {
+/** `garderVue` : après une action, on reste sur la vue courante. */
+async function analyser(garderVue = false) {
   erreur.value = null;
   ecran.value = "analyse";
   const r = await commands.analyser();
@@ -119,7 +124,7 @@ async function analyser() {
     retraits.definir(demandesRestantes(retraits.demandes.value, r.data.retraits));
     bandeauRetraits.value = aSignaler(r.data.retraits);
     maintenant.value = Date.now();
-    vue.value = "apercu";
+    if (!garderVue) vue.value = "apercu";
     ecran.value = "resultat";
   } else {
     erreur.value = t(`erreur.${r.error.code}`);
@@ -134,6 +139,14 @@ async function changerApprobation(cle: string, approuver: boolean) {
   occupe.value = false;
   if (r.status === "ok") resultat.value = r.data;
   else erreur.value = t(`erreur.${r.error.code}`);
+}
+
+/** Action appliquée ou annulée : la liste des actions et l'analyse sont
+ * rafraîchies pour montrer le nouvel état. */
+async function actionFaite() {
+  revue.value = null;
+  versionActions.value++;
+  await analyser(true);
 }
 
 async function toutEffacer() {
@@ -164,7 +177,7 @@ onUnmounted(() => clearInterval(minuteur));
       :etat-analyse="etatAnalyse"
       :en-cours="ecran === 'analyse'"
       :analyse-au-lancement="analyseAuLancement"
-      @analyser="analyser"
+      @analyser="analyser()"
       @elevation="dialogueElevation = true"
       @basculer-analyse-au-lancement="basculerAnalyseAuLancement"
       @rappel="
@@ -192,7 +205,7 @@ onUnmounted(() => clearInterval(minuteur));
             @fermer="bandeauRetraits = false"
           />
         </div>
-        <Accueil v-if="ecran === 'accueil'" :modules="etat?.modules ?? []" @analyser="analyser" />
+        <Accueil v-if="ecran === 'accueil'" :modules="etat?.modules ?? []" @analyser="analyser()" />
         <Analyse v-else-if="ecran === 'analyse' && etat" :modules="etat.modules" />
         <Resultat
           v-else-if="ecran === 'resultat' && resultat"
@@ -202,9 +215,11 @@ onUnmounted(() => clearInterval(minuteur));
           :vue="vue"
           :historique="etat?.historique ?? null"
           :occupe="occupe"
+          :version-actions="versionActions"
           @naviguer="vue = $event"
           @approuver="changerApprobation($event, true)"
           @retirer-approbation="changerApprobation($event, false)"
+          @revue="revue = $event"
         />
       </div>
     </div>
@@ -227,6 +242,7 @@ onUnmounted(() => clearInterval(minuteur));
       @fermer="dialogueRappel = false"
       @definir="definirRappel"
     />
+    <DialogueRevue v-if="revue" :key="revue.jeton" :revue="revue" @fermer="revue = null" @fait="actionFaite" />
     <DialogueEffacer v-if="dialogueEffacer" :en-cours="occupe" @fermer="dialogueEffacer = false" @confirmer="toutEffacer" />
   </div>
 </template>

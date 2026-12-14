@@ -30,6 +30,24 @@ pub enum CodeErreur {
     EmplacementTemporaire,
     /// L'élément n'a pas de verdict à contester ou pas d'identifiant public.
     NonContestable,
+    /// L'état du système n'est plus celui montré dans la revue : rien n'a
+    /// été écrit (VIG-23, VIG-15).
+    Ecart,
+    /// L'effet demandé est déjà en place (entrée déjà désactivée, extension
+    /// déjà bloquée).
+    DejaFait,
+    /// Action non proposée pour cet élément (RunOnce, stratégie, tâche
+    /// planifiée, extension Firefox…).
+    NonPrisEnCharge,
+    /// L'utilisateur a refusé l'invite Windows (UAC) : rien n'a été écrit.
+    ElevationRefusee,
+    /// Échec d'écriture du registre ; rien n'a été modifié.
+    EcritureEchouee,
+    /// Échec au milieu d'une écriture dont le retour arrière n'a pas abouti :
+    /// la sauvegarde est gardée pour permettre l'annulation.
+    EtatIncertain,
+    /// Action introuvable dans les sauvegardes.
+    ActionInconnue,
     Interne,
 }
 

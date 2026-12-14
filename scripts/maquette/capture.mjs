@@ -86,6 +86,14 @@ const PLANS = [
     await p.getByRole("button", { name: /Signaler une erreur/ }).click();
     await p.waitForSelector("dialog[open] dd");
   } },
+  { nom: "revue-desactivation", scenario: "resultat", apres: async (p) => {
+    await nav("Démarrage")(p);
+    await p.locator(".donnee", { hasText: "SysHelper" }).first().click();
+    await p.getByRole("button", { name: "Désactiver au démarrage" }).click();
+  { nom: "revue-blocage", scenario: "resultat", apres: async (p) => {
+    await p.getByText("Options avancées").click();
+    await p.getByRole("button", { name: "Bloquer cette extension" }).click();
+  { nom: "actions", scenario: "resultat", apres: async (p) => { await nav("Actions")(p); await p.waitForSelector(".tableau"); } },
   { nom: "aucun-probleme", scenario: "rien" },
   { nom: "premiere-analyse", scenario: "premiere" },
 ];

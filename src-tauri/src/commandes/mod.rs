@@ -1,3 +1,4 @@
+pub mod actions;
 pub mod analyse;
 pub mod approbations;
 pub mod contestation;

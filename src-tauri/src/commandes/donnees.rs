@@ -2,6 +2,10 @@
 //! l'historique et les approbations, uniquement dans notre dossier de
 //! données. Les préférences purement
 //! visuelles (localStorage) sont effacées par le front.
+//!
+//! Décision (VIG-23, VIG-15) : les sauvegardes des actions faites sur le
+//! système (`sauvegardes\`) sont **conservées** : les effacer rendrait ces
+//! modifications impossibles à annuler depuis Diwall. Le dialogue le dit.
 
 use tauri::State;
 

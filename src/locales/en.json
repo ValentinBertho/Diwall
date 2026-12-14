@@ -4,7 +4,7 @@
     "promesse": "What changed on my PC, and is it normal?",
     "version": "Version {v}",
     "local": "Local analysis, no data leaves this PC",
-    "lectureSeule": "Read-only"
+    "lectureSeule": "No change without your consent"
   },
   "barre": {
     "analyser": "Scan",
@@ -20,7 +20,8 @@
   "vue": {
     "navigation": "Navigation",
     "apercu": "Overview",
-    "changements": "Changes"
+    "changements": "Changes",
+    "actions": "Actions"
   },
   "section": {
     "extensions": "Extensions",
@@ -240,7 +241,14 @@
     "rappelIndisponible": "The monthly reminder is only available on Windows",
     "planificateur": "Windows Task Scheduler refused the operation",
     "emplacementTemporaire": "Diwall is running from a temporary folder (opened archive). Copy Diwall.exe to a permanent folder, such as Documents, then try again",
-    "nonContestable": "This finding cannot be disputed from Diwall"
+    "nonContestable": "This finding cannot be disputed from Diwall",
+    "ecart": "Things have changed since the review: nothing was modified. Run a new scan and try again",
+    "dejaFait": "Already done: nothing was modified",
+    "nonPrisEnCharge": "This action is not offered for this item",
+    "elevationRefusee": "You declined the administrator prompt: nothing was modified",
+    "ecritureEchouee": "Writing failed: nothing was modified",
+    "etatIncertain": "Writing was interrupted. The backup is kept: you can undo the action from the Actions view",
+    "actionInconnue": "This action cannot be found in the backups"
   },
   "elevation": {
     "lien": "Test administrator access",
@@ -633,7 +641,7 @@
     },
     "stockage": {
       "titre": "What is kept on this PC",
-      "texte": "In %LOCALAPPDATA%\\Diwall: the scan history (names, versions and locations of scanned items), your preferences, requested extension removals, a technical log without personal data and the display files"
+      "texte": "In %LOCALAPPDATA%\\Diwall: the scan history (names, versions and locations of scanned items), your preferences, requested extension removals, backups of the actions you confirmed, a technical log without personal data and the display files"
     },
     "duree": {
       "titre": "Retention",
@@ -641,7 +649,7 @@
     },
     "effacer": {
       "titre": "Erase everything",
-      "texte": "Close Diwall, then delete the %LOCALAPPDATA%\\Diwall folder. Nothing else is written on this PC, and the exe does not install anything"
+      "texte": "First undo any actions made on the system (Actions view), then close Diwall and delete the %LOCALAPPDATA%\\Diwall folder. Apart from the actions you confirm yourself, nothing else is written on this PC, and the exe does not install anything"
     },
     "rgpd": {
       "titre": "GDPR",
@@ -678,7 +686,8 @@
     "irreversible": "This cannot be undone",
     "confirmer": "Erase everything",
     "annuler": "Cancel",
-    "enCours": "Erasing"
+    "enCours": "Erasing",
+    "sauvegardes": "Backups of actions made on the system are kept, so they can always be undone"
   },
   "rappel": {
     "titre": "Monthly reminder",
@@ -717,5 +726,68 @@
     "github": "Your browser will open a pre-filled GitHub form. Nothing is sent until you submit it yourself; a GitHub account is required",
     "ouvrir": "Open the form",
     "annuler": "Cancel"
+  },
+  "action": {
+    "titre": "Action",
+    "desactiver": "Disable at startup",
+    "desactiverNote": "Like Task Manager: the entry stays in place, Windows no longer starts it. Can be undone from the Actions view",
+    "desactiverNoteEleve": "Entry shared by all accounts: administrator permission will be requested. Can be undone from the Actions view",
+    "dejaDesactivee": "This entry is disabled: Windows does not start it",
+    "avancees": "Advanced options",
+    "bloquer": "Block this extension",
+    "bloquerNote": "Adds the extension to the browser's block list, for every account on this PC. Requires administrator permission. Can be undone from the Actions view"
+  },
+  "revue": {
+    "titre": {
+      "desactivation": "Disable at startup",
+      "blocage": "Block the extension",
+      "annulation": "Undo the action"
+    },
+    "intro": "This is exactly what Diwall will write for “{nom}”. Nothing changes until you confirm",
+    "introAnnulation": "This is exactly what Diwall will write to put “{nom}” back as it was before the action",
+    "legende": "Registry change",
+    "cle": "Key",
+    "valeur": "Value",
+    "avant": "Currently",
+    "apres": "After",
+    "absente": "absent",
+    "supprimee": "deleted",
+    "avertissement": {
+      "geree": "The browser will show “Managed by your organization” while the block exists",
+      "bloquee": "The extension will be disabled in every profile and cannot be reinstalled while the block exists",
+      "elevation": "Windows will ask for administrator permission"
+    },
+    "noteSauvegarde": "The current state is backed up before anything is written; the action can be undone from the Actions view",
+    "noteAnnulation": "If another program changed the value since the action, nothing will be written",
+    "enCours": "Writing",
+    "enCoursEleve": "Waiting for administrator permission",
+    "confirmer": {
+      "desactivation": "Disable",
+      "blocage": "Block",
+      "annulation": "Restore"
+    },
+    "annuler": "Cancel"
+  },
+  "actions": {
+    "titre": "Actions",
+    "description": "What Diwall changed on this PC at your request. Every action can be undone: the previous state is restored exactly",
+    "aucune": "No actions yet. Diwall changes nothing unless you ask and confirm",
+    "colonne": {
+      "date": "Date",
+      "action": "Action",
+      "element": "Item",
+      "etat": "Status",
+      "commandes": "Commands"
+    },
+    "genre": {
+      "desactiverDemarrage": "Disabled at startup",
+      "bloquerExtension": "Extension blocked"
+    },
+    "etat": {
+      "preparee": "Interrupted",
+      "appliquee": "Applied",
+      "annulee": "Undone"
+    },
+    "annuler": "Undo"
   }
 }
