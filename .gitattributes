@@ -1,3 +1,6 @@
 # La copie embarquée de la base est signée octet pour octet : Git ne doit
 # jamais convertir ses fins de ligne (checkout Windows en CRLF).
 crates/reputation/donnees/** -text
+# Copie publiée par le site (VIG-61) : identique octet pour octet à la copie
+# embarquée, pour la même raison.
+site/www/reputation/** -text

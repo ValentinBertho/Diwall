@@ -74,6 +74,42 @@ const PLANS = [
     await p.getByRole("menuitem", { name: /Tout effacer/ }).click();
     await p.waitForSelector("dialog[open]");
   } },
+  { nom: "rappel", scenario: "resultat", apres: async (p) => {
+    await p.getByRole("button", { name: "Plus d'options" }).click();
+    await p.getByRole("menuitem", { name: /Rappel mensuel/ }).click();
+    await p.waitForSelector("dialog[open]");
+  } },
+  { nom: "rappel-mensuel", scenario: "mensuel" },
+  { nom: "contestation", scenario: "resultat", apres: async (p) => {
+    await nav("Extensions")(p);
+    await p.locator(".donnee", { hasText: "Coupons Malins" }).first().click();
+    await p.getByRole("button", { name: /Signaler une erreur/ }).click();
+    await p.waitForSelector("dialog[open] dd");
+  } },
+  { nom: "revue-desactivation", scenario: "resultat", apres: async (p) => {
+    await nav("Démarrage")(p);
+    await p.locator(".donnee", { hasText: "SysHelper" }).first().click();
+    await p.getByRole("button", { name: "Désactiver au démarrage" }).click();
+    await p.waitForSelector("dialog[open]");
+  } },
+  { nom: "revue-blocage", scenario: "resultat", apres: async (p) => {
+    await nav("Extensions")(p);
+    await p.locator(".donnee", { hasText: "Coupons Malins" }).first().click();
+    await p.getByText("Options avancées").click();
+    await p.getByRole("button", { name: "Bloquer cette extension" }).click();
+    await p.waitForSelector("dialog[open]");
+  } },
+  { nom: "actions", scenario: "resultat", apres: async (p) => { await nav("Actions")(p); await p.waitForSelector(".tableau"); } },
+  { nom: "mise-a-jour-base", scenario: "resultat", apres: async (p) => {
+    await p.locator(".journal summary").click();
+    await p.getByRole("button", { name: "Mettre à jour la base de réputation" }).click();
+    await p.waitForSelector(".mise-a-jour .message");
+    await p.locator(".journal").scrollIntoViewIfNeeded();
+  } },
+  { nom: "menu-options", scenario: "resultat", apres: async (p) => {
+    await p.getByRole("button", { name: "Plus d'options" }).click();
+    await p.waitForSelector(".menu");
+  } },
   { nom: "aucun-probleme", scenario: "rien" },
   { nom: "premiere-analyse", scenario: "premiere" },
 ];

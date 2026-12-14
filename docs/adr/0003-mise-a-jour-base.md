@@ -1,6 +1,6 @@
 # ADR 0003 — Mise à jour en ligne de la base de réputation
 
-- **Statut :** proposé (conception seule, aucun code réseau n'est écrit)
+- **Statut :** accepté le 14/12/2026 et mis en œuvre (crate `telechargement`, option à activer)
 - **Date :** 11/12/2026
 - **Tickets :** VIG-61 (mise à jour en ligne et copie embarquée), en lien
   avec VIG-60 (format et signature) et VIG-62 (outil de publication)
@@ -107,6 +107,45 @@ coupe aussi la vérification au lancement.
 - Pas de téléchargement différentiel : la base fait quelques dizaines de Ko.
 - Pas de miroir ni de liste d'URL : une URL, une clé de confiance (plus la
   suivante en cas de rotation, déjà prévue par `CLES_DE_CONFIANCE`).
+
+## Mise en œuvre (14/12/2026)
+
+- **URL** : `https://site-production-33e8e394.up.railway.app/reputation/v1/base.json`
+  (constante `telechargement::URL_BASE`). Le fichier est servi par le site
+  de Diwall (`site/`, VIG-83), hébergé sur Railway : Caddy, fichiers
+  statiques, **journal d'accès désactivé**, sans ETag sur la base,
+  `Cache-Control: max-age=300`. La plateforme garde ses propres journaux
+  HTTP (adresse IP), que nous ne pouvons pas désactiver entièrement :
+  c'est écrit dans la politique de confidentialité. **Un domaine propre au
+  projet est préférable avant la v1 publique** : l'URL est compilée dans
+  l'exe, en changer impose une nouvelle version (questions ouvertes).
+- **Client HTTP écrit à la main** (`crates/telechargement/src/http.rs`,
+  ~250 lignes) sur `std::net` + `rustls` : `ureq` reste interdit par
+  `cargo deny` (client généraliste : redirections, proxy, cookies,
+  compression dont on ne veut pas). Requête exacte :
+  `GET … HTTP/1.1`, `Host`, `User-Agent: Diwall`, `Accept: */*`,
+  `Connection: close`. Réponse : `200` seulement, `Content-Length`,
+  `chunked` ou jusqu'à la fermeture ; compression refusée ; redirection
+  refusée. Parseur couvert par proptest.
+- **TLS** : `rustls` 0.23 sans fonctionnalités par défaut (`ring`, `std`,
+  `tls12`) et `rustls-platform-verifier` (magasin de certificats de
+  Windows : mêmes racines et mêmes révocations que le navigateur, proxys
+  d'inspection d'entreprise compris). `ring` est marqué obsolète par
+  rustls 0.23.48 faute d'échange de clés post-quantique : choix assumé,
+  le fichier est public et son intégrité tient à sa signature Ed25519 ;
+  `aws-lc-rs` ajouterait CMake/NASM à la compilation (interdit par
+  `cargo deny`, comme toute utilisation de `rustls` hors de cette crate).
+- **Taille** : exe `x86_64-pc-windows-gnu` de 5 446 656 à 6 384 128 octets
+  (+0,9 Mio). La cible de 15 Mo reste loin.
+- **Déclenchement** : bouton « Mettre à jour la base de réputation » dans
+  les détails de l'analyse (annulable) ; case « Mettre à jour la base au
+  lancement » du menu « … », décochée par défaut, qui fait passer la mise à
+  jour avant l'analyse automatique. Commandes `mettre_a_jour_base` et
+  `annuler_mise_a_jour_base` ; aucune permission `http` côté JS.
+- **Non fait** : pas de proxy explicite (un proxy d'entreprise qui impose
+  `CONNECT` bloque la mise à jour : erreur « site injoignable », la copie
+  embarquée reste utilisée) ; résolution DNS non interruptible (API du
+  système), le délai global est revérifié juste après.
 
 ## Conséquences
 

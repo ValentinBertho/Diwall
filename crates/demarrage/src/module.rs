@@ -21,6 +21,7 @@ use noyau::{
     Genre, InfoFichier, Module, Motif, Ruche, SortieModule, Valeur, Verdict, Verificateur, codes,
 };
 
+use crate::activation::{self, Activation};
 use crate::ligne_commande::{
     arguments, decouper, developper, est_absolu, nom_fichier, resoudre_programme, vers_chemin,
 };
@@ -374,6 +375,9 @@ impl Analyse<'_> {
                 Genre::EntreeDemarrage,
                 &[e.segments[0], e.segments[1], &nom_cle],
             );
+            let activation = (!nom.is_empty())
+                .then(|| self.activation(e.segments[0], e.segments[1], &nom))
+                .flatten();
             let libelle = if nom.is_empty() {
                 "(par défaut)".to_owned()
             } else {
@@ -382,7 +386,8 @@ impl Analyse<'_> {
             let r = self.resoudre(&commande);
             let element =
                 Element::nouveau(cle, Genre::EntreeDemarrage, libelle).avec_parent(&parent);
-            let mut element = self.decrire(element, &commande, &r);
+            let mut element =
+                Self::avec_activation(self.decrire(element, &commande, &r), activation);
             let motifs = regles::evaluer(&r.lancement, self.env);
             Self::conclure(&mut element, motifs, &[r.info.signature]);
             self.sortie.elements.push(element);
@@ -455,10 +460,38 @@ impl Analyse<'_> {
             } else {
                 self.env.chemin_affiche(&fichier)
             };
-            let mut element = self.decrire(element, &commande, &r);
+            let activation = self.activation("dossier", portee, &nom);
+            let mut element =
+                Self::avec_activation(self.decrire(element, &commande, &r), activation);
             let motifs = regles::evaluer(&r.lancement, self.env);
             Self::conclure(&mut element, motifs, &[r.info.signature]);
             self.sortie.elements.push(element);
+        }
+    }
+
+    /// État `StartupApproved` d'une entrée (VIG-23). `None` si la valeur est
+    /// absente (l'entrée est alors activée) ou illisible : on ne signale pas
+    /// d'avertissement pour une information secondaire.
+    fn activation(&self, source: &str, portee: &str, nom: &str) -> Option<Activation> {
+        let (ruche, chemin) = activation::emplacement(source, portee)?;
+        let octets = self
+            .env
+            .registre
+            .valeur_binaire(ruche, chemin, nom)
+            .ok()??;
+        activation::decoder(&octets)
+    }
+
+    /// Décision : l'attribut `etat` n'est posé que si Windows a enregistré
+    /// un état (valeur présente), pour ne pas faire apparaître un changement
+    /// sur toutes les entrées à la mise à jour de Diwall. Le verdict ne
+    /// change pas : une entrée désactivée peut être réactivée par n'importe
+    /// quel programme (même règle que les extensions désactivées).
+    fn avec_activation(e: Element, activation: Option<Activation>) -> Element {
+        match activation {
+            Some(Activation::Activee) => e.attribut_suivi(attr::ETAT, "activee"),
+            Some(Activation::Desactivee { .. }) => e.attribut_suivi(attr::ETAT, "desactivee"),
+            None => e,
         }
     }
 

@@ -171,10 +171,9 @@ trancher. La spec n'est pas modifiée ; ce fichier fait le lien.
   « Analyser aussi les tâches protégées » via l'élévation (VIG-4), ou passer
   par `ITaskService`, qui voit les tâches de l'utilisateur sans droits ? À
   mesurer sur de vrais postes.
-- **État « désactivé » dans le Gestionnaire des tâches.** Windows le stocke
-  dans `Explorer\StartupApproved\Run` (valeurs binaires). Le trait `Registre`
-  ne lit que du texte : une entrée désactivée par l'utilisateur apparaît donc
-  comme active. À ajouter (lecture binaire en lecture seule).
+- **État « désactivé » dans le Gestionnaire des tâches.** Réglé (VIG-23) :
+  lecture binaire ajoutée au trait `Registre`, attribut suivi `etat`. Voir
+  la section « Écritures réversibles ».
 - **Date d'apparition (DEM-03).** Le registre ne date pas les valeurs : la
   date d'apparition viendra de l'historique (VIG-50/51, « vu pour la première
   fois le … »). Non fait ici.
@@ -274,9 +273,9 @@ les permissions (`crates/extensions/src/verdict.rs`). Choix à relire :
   prime ; si elle est illisible, Diwall reprend la table embarquée avec
   l'avertissement `tableCycleDeVieBaseRefusee`. À terme, ne garder que
   celle de la base ?
-- **Mise à jour en ligne : option à activer ou non.** L'ADR 0003 recommande
-  un téléchargement à la demande (opt-in) plutôt qu'au lancement ; domaine et
-  hébergement de l'URL fixe à choisir.
+- **Mise à jour en ligne : tranché le 14/12/2026** (ADR 0003 accepté) :
+  option à activer, désactivée par défaut, fichier servi par le site sur
+  Railway. Voir la section « Site et mise à jour en ligne ».
 - **Extension « saine » dans la base** : n'influence pas le verdict (les
   règles de permissions s'appliquent quand même). Faut-il qu'une entrée
   `saine` neutralise un « À vérifier » dû aux permissions ?
@@ -348,10 +347,149 @@ les permissions (`crates/extensions/src/verdict.rs`). Choix à relire :
   analyses d'un format plus récent sont aussi supprimées (demande explicite).
   Le journal technique et les données de la WebView ne sont pas effacés ;
   le front n'a aujourd'hui aucune préférence dans `localStorage` (préfixe
-  réservé `diwall.`). VIG-70 (tâche de rappel) : à brancher dans
-  `tout_effacer`.
+  réservé `diwall.`). La tâche de rappel (VIG-70) est supprimée
+  en premier.
 - **tauri-plugin-opener** : ajouté comme demandé (tire `zbus` sous Linux
   seulement). Alternative sans dépendance si la taille de l'exe devient
   critique : lancer `explorer.exe <url>` depuis Rust.
 - Captures existantes (`docs/captures/refonte/`) prises avant l'ajout de la
   section : la barre latérale n'y montre pas encore « Accès à distance ».
+
+## Rappel mensuel et contestation (VIG-70, VIG-63)
+
+- **`schtasks /XML` plutôt que l'API COM** : aucune dépendance ni `unsafe`,
+  et seul le XML fixe `StartWhenAvailable` (rattrapage si le PC était
+  éteint), l'absence de limite de durée et le lancement sur batterie.
+  Création sans élévation par un compte standard, avec `InteractiveToken`
+  et sans `<UserId>` : **à vérifier sur un vrai poste** (Windows 10 et 11).
+- **Cible mémorisée plutôt que relue** : `schtasks /Query /XML` écrit dans
+  la page de code de la console ; un chemin accentué y serait illisible. On
+  compare donc l'exe courant à la cible enregistrée dans
+  `rappel.json`, et on vérifie seulement l'existence de la tâche
+  (code de sortie). Une tâche modifiée à la main dans le Planificateur n'est
+  pas détectée.
+- **Pas de notification Windows (toast)** : la spec parle de « notification
+  Windows ». La tâche relance Diwall, qui analyse et affiche le bandeau
+  « Analyse mensuelle » : c'est la notification. Un toast demanderait un
+  AppUserModelID enregistré (raccourci dans le menu Démarrer), contraire à
+  l'exe portable sans installation. À confirmer.
+- **Exe déplacé** : réparé au lancement suivant de l'exe. Tant qu'il n'est
+  pas relancé, la tâche échoue sans bruit ; aucun « lien de repli » n'est
+  possible sans exe à lancer. Depuis un dossier temporaire (exe ouvert dans
+  une archive zip), l'activation est refusée et la tâche n'est pas
+  redirigée.
+- **Jour du rappel** : jour d'activation, borné à 28 ; 11 h locale.
+- **Dépôt privé** : le lien « Signaler une erreur » ouvre un modèle d'issue
+  du dépôt `ValentinBertho/Diwall`, aujourd'hui **privé** : seules les
+  personnes qui y ont accès peuvent l'utiliser, et le critère « formulaire
+  public pour les éditeurs d'extensions » n'est pas tenu. Pistes : rendre le
+  dépôt public (ou un dépôt public dédié aux signalements), ou un formulaire
+  sur le site (`https://site-production-33e8e394.up.railway.app`, chantier
+  distinct) qui ne transmettrait que les mêmes champs. Le mécanisme
+  (préfixe exact, paramètres en liste blanche) se transpose en changeant
+  `PREFIXE` dans `src-tauri/src/contestation.rs`.
+- **Éléments contestables** : extensions et outils d'accès à distance
+  seulement. Une entrée de démarrage n'a pas d'identifiant public (son
+  identité est un chemin local) : on ne propose pas de la contester.
+- **Libellé du pied de fenêtre** : devenu « Aucune modification sans votre
+  accord » avec les actions d'écriture (VIG-23/15) ; couvre aussi le rappel.
+
+## Écritures réversibles (VIG-23, VIG-15)
+
+Décisions prises :
+
+- **Désactiver, jamais supprimer.** Diwall écrit la valeur `StartupApproved`
+  que le Gestionnaire des tâches utilise ; l'entrée `Run` ou le raccourci
+  restent en place. L'utilisateur peut aussi réactiver depuis le
+  Gestionnaire des tâches.
+- **Verdict inchangé** pour une entrée désactivée (elle peut être réactivée
+  par n'importe quel programme), comme pour les extensions désactivées. Le
+  motif reste affiché ; l'état est visible dans les propriétés.
+- **Attribut `etat` posé seulement si Windows a enregistré un état**, pour ne
+  pas faire apparaître un « changement » sur toutes les entrées à la mise à
+  jour de Diwall.
+- **HKCU par le processus normal, HKLM par le processus élevé.** Le HKCU du
+  processus élevé peut être celui d'un autre compte (administrateur qui
+  saisit son mot de passe) : il ne reçoit jamais d'opération HKCU.
+- **Un plan élevé = une opération = une invite UAC.**
+- **« Tout effacer » conserve `sauvegardes\`** : sans elles, les actions ne
+  pourraient plus être annulées depuis Diwall. Le dialogue le dit.
+- **Pas d'écriture sans dossier de données** (pas de sauvegarde possible).
+
+À vérifier sur un vrai poste :
+
+- **Format `StartupApproved`** : 12 octets, premier octet pair = activée
+  (`02`, parfois `06`), impair = désactivée (`03`, parfois `07`), octets 4 à
+  11 = FILETIME de la désactivation. Documenté par l'observation, pas par
+  Microsoft. Vérifier aussi que `StartupApproved\Run32` sous **HKCU** est
+  bien pris en compte pour les entrées `HKCU\Software\WOW6432Node\…\Run`
+  (cas rare) et que le Gestionnaire des tâches reflète l'état écrit.
+- **Prise en compte de la liste de blocage** par Chrome, Edge et Brave sans
+  redémarrage du navigateur (en principe au prochain rechargement des
+  stratégies, `chrome://policy`).
+- **Invite UAC** et code de sortie du processus élevé en conditions réelles.
+
+Questions :
+
+- **Firefox exclu du blocage.** Sa stratégie `ExtensionSettings` est un JSON
+  unique (`REG_MULTI_SZ` ou `REG_SZ`) : il faudrait le fusionner sans perdre
+  les réglages existants, et restaurer exactement l'ancienne valeur. Faisable
+  avec la même mécanique (valeur avant/après exacte), à décider.
+- **Tâches planifiées** : les désactiver demanderait le planificateur de
+  tâches (COM ou `schtasks /Change /Disable`). Hors périmètre de cette
+  version.
+- **Blocage en HKCU** (sans élévation) : Chrome lit aussi les stratégies
+  utilisateur, mais elles sont plus faciles à défaire par un logiciel
+  malveillant. Choix actuel : HKLM uniquement.
+- **Sauvegardes orphelines** : une action « Interrompue » (échec dont le
+  retour arrière n'a pas abouti) reste listée et annulable ; faut-il aussi
+  proposer de l'oublier sans rien écrire ?
+
+## Site et mise à jour en ligne (VIG-83, VIG-61, VIG-71, VIG-72), 14/12/2026
+
+- **Domaine.** Le site et la base sont servis par Railway sous
+  `site-production-33e8e394.up.railway.app`. Cette adresse est **compilée
+  dans l'exe** (`telechargement::URL_BASE`) : en changer impose de publier
+  une nouvelle version, et les exe déjà distribués continueraient de
+  l'interroger. Choisir et brancher un domaine propre au projet (question 4
+  de la spec) **avant la v1 publique** ; garder ensuite l'ancienne adresse
+  en service le temps que les anciennes versions disparaissent.
+- **Où héberger l'exe publiquement ?** Le dépôt GitHub est privé : le lien
+  « Télécharger » du site pointe vers `releases/latest`, accessible aux
+  seuls testeurs invités. Pour la v1 publique : releases d'un dépôt public
+  (le code ou un dépôt dédié aux binaires), ou fichier servi par le site
+  lui-même (image Docker plus lourde à chaque version) ? La première option
+  garde `SHA256SUMS` et `latest.json` au même endroit que `release.yml`.
+- **Empreinte SHA-256 sur le site.** Les pages portent des marqueurs
+  `data-champ="version"` et `data-champ="sha256"` ; à mettre à jour à la
+  main à chaque version (ou par une étape de `release.yml`, à écrire quand
+  l'hébergement de l'exe sera choisi).
+- **Journaux de la plateforme.** Caddy n'écrit aucun journal d'accès, mais
+  le proxy de Railway garde ses journaux HTTP (adresse IP, chemin) pendant
+  une durée fixée par Railway. Écrit dans la politique de confidentialité ;
+  un CDN de fichiers statiques sans journal serait plus fidèle à l'ADR 0003.
+- **Proxy d'entreprise.** Le client ne lit aucun réglage de proxy (ni
+  variables d'environnement, ni WinHTTP/WinINet) : derrière un proxy
+  obligatoire, la mise à jour échoue proprement (« site injoignable »).
+  Faut-il lire la configuration de proxy du système ?
+- **Contestation depuis le site.** Le site renvoie au bouton « Signaler une
+  erreur » de l'application (VIG-63, chantier parallèle). Un éditeur
+  d'extension qui n'utilise pas Diwall n'a pas de canal public tant que le
+  dépôt est privé : adresse de contact ou formulaire public à prévoir.
+- **Statistiques (VIG-71, VIG-72) : décision, ne pas les implémenter.**
+  `CLAUDE.md` §1 (« Aucune donnée ne quitte l'ordinateur… Pas de
+  télémétrie, pas de backend ») prime sur la spec §8 et §10. Même
+  facultatives et anonymes, elles demanderaient un service de collecte, un
+  identifiant (même aléatoire) et contrediraient le discours « Diwall ne
+  parle à personne » au moment où l'utilisateur jauge sa confiance.
+  **Alternative sans télémétrie** pour suivre l'usage : compter côté
+  hébergeur, sans identifiant, les téléchargements de l'exe (compteur des
+  releases) et de la base (nombre de requêtes sur
+  `/reputation/v1/base.json` par jour, agrégé, si la plateforme le permet
+  sans journal individuel). Cela donne un ordre de grandeur des
+  utilisateurs actifs qui ont activé la mise à jour, pas de rétention à
+  30/90 jours : les cibles de la spec §10 sont à reformuler en conséquence.
+- **`module.accesDistance`** : la ligne du module d'accès à distance dans
+  « Détails de l'analyse » affiche la clé brute (traduction
+  `module.accesDistance` absente, constat antérieur à ce chantier, visible
+  sur la capture `mise-a-jour-base-*`).

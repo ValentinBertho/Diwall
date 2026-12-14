@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diwall · What changed on my PC?</title>
+<meta name="description" content="Diwall is a free, portable tool for Windows: it takes stock of browser extensions, startup programs and remote access tools, and shows what changed since the last scan. 100% local scan.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="alternate" hreflang="fr" href="/">
+</head>
+<body>
+<a class="evitement" href="#contenu">Skip to content</a>
+<header class="entete">
+  <div class="conteneur">
+    <a class="marque" href="/en/">
+      <svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.6 4 4.9v4.6c0 3.8 2.5 6.6 6 7.9 3.5-1.3 6-4.1 6-7.9V4.9L10 2.6Z"/><path d="M7.4 10.1l1.9 1.9 3.4-3.6"/></svg>
+      Diwall
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="/en/#download">Download</a>
+      <a href="/en/releases.html">Release notes</a>
+      <a href="/en/privacy.html">Privacy</a>
+      <a href="/" lang="fr" hreflang="fr">Français</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+  <section class="ouverture">
+    <div class="conteneur">
+      <h1>What changed on my PC, and is it normal?</h1>
+      <p class="chapeau">Diwall takes stock of what quietly got installed on your PC: browser extensions, programs launched at startup, remote access tools, Windows version. With every scan, it shows you what changed since last time, with a verdict and what to do.</p>
+      <div class="actions">
+        <a class="bouton" href="#download">Download for Windows</a>
+        <span class="discret">A single .exe file, no installation · Windows 10 and 11, 64-bit</span>
+      </div>
+      <figure>
+        <picture>
+          <source srcset="/captures/premiere-analyse-sombre.webp" media="(prefers-color-scheme: dark)">
+          <img src="/captures/premiere-analyse-clair.webp" width="1280" height="800" alt="Diwall overview after a scan: one tile per section (extensions, startup, system) and the items to check">
+        </picture>
+        <figcaption>Overview after a scan (interface in French for now). The data shown is fictitious.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="conteneur">
+      <h2>What Diwall looks at</h2>
+      <div class="colonnes">
+        <div>
+          <h3>Browser extensions</h3>
+          <p>Chrome, Edge, Brave and Firefox, all profiles. A legitimate extension can change hands and turn malicious with a simple update: Diwall flags new permissions.</p>
+        </div>
+        <div>
+          <h3>Startup</h3>
+          <p>Programs launched at sign-in and scheduled tasks, with each file's publisher and signature.</p>
+        </div>
+        <div>
+          <h3>Remote access</h3>
+          <p>AnyDesk, TeamViewer and a dozen other tools, often left behind by a fake tech support call. Diwall never removes anything on its own: it tells you how.</p>
+        </div>
+        <div>
+          <h3>Windows version</h3>
+          <p>Whether your version still receives security updates, and until when.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="conteneur">
+      <h2>Only what changed</h2>
+      <p class="texte">The first scan is the baseline. The following ones answer a single question: what is new, modified or gone since last time? One verdict per line, OK, To check or To remove, and never a problem without the steps to fix it.</p>
+      <figure>
+        <picture>
+          <source srcset="/captures/changements-sombre.webp" media="(prefers-color-scheme: dark)">
+          <img src="/captures/changements-clair.webp" width="1280" height="800" loading="lazy" alt="Changes screen: a new extension and a new startup program, an updated extension with one more permission, a program that disappeared">
+        </picture>
+        <figcaption>The Changes screen, twelve days after the previous scan. Fictitious data.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="conteneur">
+      <h2>What Diwall does not do</h2>
+      <ul class="texte">
+        <li><strong>It sends nothing.</strong> The scan happens on your PC. No account, no telemetry, no statistics. The only possible connection is the reputation database update, and only when you ask for it.</li>
+        <li><strong>It changes nothing without you.</strong> It reads, it explains, and you trigger every action.</li>
+        <li><strong>It does not install</strong> and leaves no background service. Deleting the exe is enough.</li>
+        <li><strong>It is not an antivirus</strong>, nor a « cleaner » or « booster ». It sells nothing.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="conteneur">
+      <h2>Download</h2>
+      <div class="surface">
+        <dl class="fiche">
+          <dt>Version</dt><dd><span data-champ="version">0.1.0</span> · private beta</dd>
+          <dt>File</dt><dd><code>diwall.exe</code>, about 8 MB, no installation</dd>
+          <dt>System</dt><dd>Windows 10 22H2 or Windows 11, 64-bit (x64). The WebView2 component, included in Windows, must be present</dd>
+          <dt>SHA-256</dt><dd><code data-champ="sha256">published with the first public version</code></dd>
+        </dl>
+        <p class="actions"><a class="bouton" href="https://github.com/ValentinBertho/Diwall/releases/latest">Download diwall.exe</a> <a href="/en/releases.html">Release notes</a></p>
+        <p class="note">During the private beta, versions are published on the project page, available to invited testers.</p>
+      </div>
+
+      <h3>Check the file</h3>
+      <p class="texte">In PowerShell, in the folder of the downloaded file, this command must print exactly the checksum above:</p>
+      <p><code>Get-FileHash .\diwall.exe -Algorithm SHA256</code></p>
+
+      <h3>If Windows shows « Windows protected your PC »</h3>
+      <p class="texte">Diwall is not yet signed with a code signing certificate, so SmartScreen warns about it as it does for any rarely downloaded program. After checking the checksum, click « More info », then « Run anyway ». If your antivirus blocks the file, let us know: it is most likely a false positive, and we report it to the vendor.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="conteneur texte">
+      <h2>Report a mistake</h2>
+      <p>Every Diwall warning cites its source. If you publish an extension or software flagged by mistake, or if a verdict looks wrong to you, report it from the item's detail pane in Diwall (« Report a mistake »): the prepared form contains no personal data, only the item's public identifier, the reason and the database revision. Every request is reviewed, and a warning that cannot be confirmed is removed from the database.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="conteneur texte">
+      <h2>Privacy</h2>
+      <p>Diwall scans your PC locally and sends nothing. What it records stays in <code>%LOCALAPPDATA%\Diwall</code> and can be erased in one click. <a href="/en/privacy.html">Full privacy policy</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="pied">
+  <div class="conteneur">
+    <span>Diwall · independent tool, no ads, no paid upsell</span>
+    <a href="/en/privacy.html">Privacy</a>
+    <a href="/en/releases.html">Release notes</a>
+  </div>
+</footer>
+</body>
+</html>

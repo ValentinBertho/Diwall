@@ -8,9 +8,19 @@ sans installation ni droits administrateur**. Il répond à une question :
 navigateurs (Chrome, Edge, Brave, Firefox), tous leurs profils et leurs
 extensions (Chromium et Firefox), les programmes lancés au démarrage, la
 version de Windows et les logiciels d'accès à distance (AnyDesk,
-TeamViewer…). Il ne modifie rien et ne fait aucun appel réseau ; seule
-exception, à votre demande : le lien vers cybermalveillance.gouv.fr du
-guide « arnaque au faux support », ouvert dans votre navigateur.
+TeamViewer…). Il ne modifie rien sans votre accord et ne fait aucun appel
+réseau, sauf à votre demande : la mise à jour de la base de réputation (un
+`GET` HTTPS, désactivé par défaut), le lien vers cybermalveillance.gouv.fr du
+guide « arnaque au faux support » et « Signaler une erreur » (formulaire
+GitHub pré-rempli, relu avant ouverture, sans donnée personnelle : voir
+[`docs/contestation.md`](docs/contestation.md)), ouverts dans votre
+navigateur.
+
+**Rappel mensuel** (désactivé par défaut, menu « … › Rappel mensuel… ») :
+Diwall crée alors une tâche planifiée Windows à votre nom,
+`\Diwall\Rappel mensuel`, sans droits administrateur, qui le relance une
+fois par mois. Si vous déplacez l'exe, la tâche est corrigée au lancement
+suivant ; « Tout effacer » la supprime.
 
 - Spec produit : [`spec-v1-outil-securite-windows.md`](spec-v1-outil-securite-windows.md)
 - Règles techniques : [`CLAUDE.md`](CLAUDE.md), choix de pile : [`docs/adr/0001-stack.md`](docs/adr/0001-stack.md)
@@ -41,17 +51,52 @@ protégé votre ordinateur ». Cliquer sur « Informations complémentaires » p
 
 ### Ce que l'exe écrit
 
-Uniquement sous `%LOCALAPPDATA%\Diwall\` : le journal technique
-(`journal\diwall.log`, 1 Mo maximum, sans donnée personnelle), l'historique
-des analyses (`historique\scan-<horodatage>.json`, les 24 dernières, voir
+Sous `%LOCALAPPDATA%\Diwall\` : le journal technique (`journal\diwall.log`,
+1 Mo maximum, sans donnée personnelle), l'historique des analyses
+(`historique\scan-<horodatage>.json`, les 24 dernières, voir
 `docs/adr/0002-historique.md`), les préférences (`preferences.json`), les
-retraits d'extension demandés (`retraits.json`) et les données de la WebView. Une analyse
+retraits d'extension demandés (`retraits.json`), les éléments que vous avez
+reconnus (`approbations.json`), les sauvegardes des actions sur le système
+(`sauvegardes\action-<id>.json`) et les données de la WebView. Un fichier
+illisible est mis de côté (`….illisible-<horodatage>`), jamais effacé.
+« Tout effacer… », dans le menu de la barre d'outils, supprime l'historique
+et les approbations, mais garde les sauvegardes (sans elles, les actions ne
+pourraient plus être annulées).
 
 `docs/adr/0002-historique.md`), les éléments que vous avez reconnus
 (`approbations.json`) et les données de la WebView. « Tout effacer… », dans
-le menu de la barre d'outils, supprime l'historique et les approbations. Une analyse
-illisible est mise de côté (`….illisible-<horodatage>`), jamais effacée. Rien à côté de l'exe, rien dans les profils de navigateur ni
-dans le registre.
+le menu de la barre d'outils, supprime l'historique, les approbations, `rappel.json` et la tâche de rappel mensuel. Une analyse
+illisible est mise de côté (`….illisible-<horodatage>`), jamais effacée.
+Les sauvegardes des actions (`sauvegardes\`) sont conservées pour pouvoir
+les annuler. Rien à côté de l'exe, rien dans les profils de navigateur. Le
+registre n'est modifié que par les actions que vous confirmez (ci-dessous).
+La seule autre trace hors de ce dossier est la tâche planifiée du rappel
+mensuel, si vous l'activez.
+
+### Désactiver au démarrage, bloquer une extension
+
+Deux actions modifient le système, toujours en trois temps : Diwall montre
+**exactement** ce qu'il va écrire (clé, valeur, état actuel → nouvel état),
+écrit seulement après confirmation, et peut tout annuler depuis la vue
+**Actions**.
+
+- **Désactiver au démarrage** (volet d'une entrée de démarrage) : comme le
+  Gestionnaire des tâches, Diwall marque l'entrée désactivée
+  (`…\Explorer\StartupApproved`) sans la supprimer. Entrées de votre compte :
+  sans droits administrateur ; entrées communes (HKLM, dossier Démarrage
+  commun) : l'invite Windows s'affiche. Non proposé pour `RunOnce`, les
+  stratégies et les tâches planifiées.
+- **Bloquer cette extension** (Options avancées, Chrome, Edge, Brave) :
+  ajoute l'identifiant à la liste de blocage du navigateur
+  (`HKLM\SOFTWARE\Policies\…\ExtensionInstallBlocklist`), au premier
+  numéro libre, sans toucher aux autres valeurs. Demande les droits
+  administrateur. Le navigateur affichera « Géré par votre organisation »
+  tant que le blocage existe.
+
+Garde-fous : l'état actuel est sauvegardé avant toute écriture ; juste avant
+d'écrire, Diwall le relit et n'écrit rien s'il a changé depuis la revue ;
+seule une liste fermée de clés peut être écrite (crate `ecriture`) ;
+l'annulation remet la valeur d'origine à l'identique.
 
 ### Au lancement
 
@@ -65,14 +110,16 @@ lancement ».
 Le volet de détail d'une extension propose « Ouvrir la page des extensions » :
 Diwall lance le navigateur concerné sur sa page de gestion (bon profil pour
 Chrome, Edge et Brave ; `about:addons` pour Firefox) et affiche les étapes.
-C'est le seul effet de Diwall sur le système, et uniquement sur clic. L'analyse
-suivante confirme que l'extension a disparu.
+L'analyse suivante confirme que l'extension a disparu.
 
 ### Confidentialité
 
 Aucune donnée ne quitte le PC : voir
 [`docs/politique-confidentialite.md`](docs/politique-confidentialite.md),
-résumée dans l'application (lien « Confidentialité »).
+résumée dans l'application (lien « Confidentialité ») et publiée sur le
+site. Seule connexion possible, à votre demande : la mise à jour de la
+base de réputation (bouton dans « Détails de l'analyse », ou « Mettre à
+jour la base au lancement » dans le menu « … », désactivé par défaut).
 
 ## Publier une version
 
@@ -187,8 +234,17 @@ unique, signé en Ed25519 (format et procédure :
   révision plus récente. Sinon Diwall garde la copie embarquée et l'indique
   dans « Détails de l'analyse », avec la révision et la date de la base.
 
-Diwall ne télécharge rien : la mise à jour en ligne est seulement conçue
-(`docs/adr/0003-mise-a-jour-base.md`).
+Mise à jour en ligne (VIG-61, `docs/adr/0003-mise-a-jour-base.md`) : à la
+demande de l'utilisateur seulement, la crate `telechargement` fait un `GET`
+HTTPS vers `site-production-33e8e394.up.railway.app/reputation/v1/base.json`
+(rustls, certificat vérifié par Windows), vérifie la signature et la
+révision, puis écrit la copie locale. C'est le seul code réseau de Diwall ;
+`cargo deny` interdit tout client HTTP généraliste et réserve `rustls` à
+cette crate. Test contre le vrai site (jamais en CI) :
+
+```bash
+DIWALL_TEST_RESEAU=1 cargo test -p telechargement -- --ignored
+```
 
 **Avant la première version publique**, le mainteneur doit générer la clé de
 production et remplacer la clé de développement embarquée (procédure dans
@@ -202,26 +258,62 @@ cargo run -p publier-base -- generer-cle <fichier-hors-du-depot>
 ```
 
 ```bash
-cargo run -p publier-base -- signer --cle <fichier-hors-du-depot> crates/reputation/donnees/charge.json crates/reputation/donnees/base.json
+cargo run -p publier-base -- signer --cle <fichier-hors-du-depot> crates/reputation/donnees/charge.json crates/reputation/donnees/base.json --copie site/www/reputation/v1/base.json
 ```
+
+`--copie` met à jour la base publiée par le site, identique octet pour
+octet à la copie embarquée.
 
 ```bash
 cargo run -p publier-base -- verifier crates/reputation/donnees/base.json
 ```
+
+## Site
+
+Le site public (VIG-83) est dans `site/` : pages statiques fr/en
+(`site/www/`), sans script ni ressource externe, et la base publiée
+(`site/www/reputation/v1/base.json`). Il est servi par Caddy
+(`site/Dockerfile`, `site/Caddyfile` : image épinglée par empreinte, aucun
+journal d'accès, en-têtes de sécurité) et déployé sur Railway (projet
+« Diwall », service `site`, dossier racine `/site`, port 8080).
+
+Le servir en local, avec Docker :
+
+```bash
+docker build -t diwall-site site
+```
+
+```bash
+docker run --rm -p 8080:8080 diwall-site
+```
+
+Ou, sans Docker, avec un binaire `caddy` (2.10) :
+
+```bash
+cd site && sed 's#root \* /srv#root * www#' Caddyfile > /tmp/Caddyfile.local && caddy run --config /tmp/Caddyfile.local --adapter caddyfile
+```
+
+Puis ouvrir `http://localhost:8080`. À chaque version : mettre à jour les
+champs `data-champ="version"` et `data-champ="sha256"` des pages et une
+entrée dans `versions.html` / `en/releases.html`.
 
 ## Architecture
 
 ```
 crates/noyau        éléments normalisés, interface des modules, orchestrateur (VIG-3)
 crates/systeme      registre en lecture, dossiers connus, élévation à la demande (VIG-4)
+crates/ecriture     seules écritures hors du dossier de données : liste fermée de clés, plans, revue, écart, sauvegarde, annulation (VIG-23, VIG-15)
 crates/store        E/S confinées au dossier de données, écriture atomique
 crates/historique   historique des analyses (JSON), écarts, approbations (VIG-50, VIG-51, VIG-53)
 crates/extensions   navigateurs, profils, extensions Chromium (VIG-10, VIG-11)
 crates/demarrage    clés Run/RunOnce, dossiers Démarrage, tâches planifiées, règles de suspicion (VIG-20 à 22)
 crates/reputation   base de réputation signée : format, signature, copie embarquée ou locale (VIG-60)
+crates/rappel       rappel mensuel : tâche planifiée de l'utilisateur, réparation si l'exe a bougé (VIG-70)
 outils/publier-base outil interne : générer la clé, signer, vérifier la base (VIG-62)
 
 crates/acces_distance  outils de prise de contrôle à distance : installés, services, copies portables (VIG-30)
+crates/telechargement  mise à jour en ligne de la base : un GET HTTPS, rustls, seul code réseau (VIG-61)
+site                site statique et base publiée, servis par Caddy (VIG-83)
 src-tauri           application Tauri : commandes, événements, journal (VIG-2)
 src                 interface Vue en français (anglais tenu à jour)
 ```
@@ -236,6 +328,7 @@ Mesurées le 10/12/2026.
 | Taille de l'exe Windows (gnu, contrôle) | 4,44 Mio (4 655 104 octets) | cible `x86_64-pc-windows-gnu` depuis Linux ; non portable (dépend de `WebView2Loader.dll`) |
 | Effet du module Démarrage | + 88 Kio (4 744 704 octets en gnu) | aucune nouvelle crate (parseurs `.lnk` et XML écrits à la main) ; l'exe MSVC devrait passer d'environ 6,32 à 6,4 Mio, à confirmer par la CI |
 | Effet de la vérification Ed25519 | + 18,5 Kio (gnu Windows), + 19,5 Kio (Linux) | `ed25519-compact` sans fonctionnalité par défaut (`opt_size`), aucune dépendance transitive ; mesuré le 11/12/2026 sur un programme témoin avec et sans vérification, même profil release. La base embarquée ajoute 8,6 Kio |
+| Effet de la mise à jour en ligne (rustls, ring) | + 0,89 Mio (5 446 656 → 6 384 128 octets en gnu) | mesuré le 14/12/2026, même profil release ; client HTTP maison, aucune autre dépendance réseau |
 | Taille de l'exe Linux | 4,62 Mio | même profil release |
 | Durée du scan, faux poste de test | 1 à 4 ms | 3 navigateurs, 7 profils, 13 extensions |
 | Durée du scan, poste synthétique | 27 ms (600 extensions), 83 ms (3 000 extensions) | `cargo run --release -p extensions --example mesure_scan -- 5 40` puis `-- 10 100`, conteneur Linux, cache disque chaud |

@@ -4,7 +4,7 @@
     "promesse": "Qu'est-ce qui a changé sur mon PC, et est-ce que c'est normal ?",
     "version": "Version {v}",
     "local": "Analyse locale, aucune donnée ne quitte ce PC",
-    "lectureSeule": "Lecture seule"
+    "lectureSeule": "Aucune modification sans votre accord"
   },
   "barre": {
     "analyser": "Analyser",
@@ -14,12 +14,16 @@
     "options": "Plus d'options",
     "elevation": "Tester l'accès administrateur",
     "analyseAuLancement": "Analyser au lancement",
-    "toutEffacer": "Tout effacer"
+    "toutEffacer": "Tout effacer",
+    "rappel": "Rappel mensuel",
+    "baseAuLancement": "Mettre à jour la base au lancement",
+    "baseAuLancementAide": "Télécharge la base de réputation signée à chaque ouverture de Diwall. Aucune donnée de ce PC n'est envoyée"
   },
   "vue": {
     "navigation": "Navigation",
     "apercu": "Vue d'ensemble",
-    "changements": "Changements"
+    "changements": "Changements",
+    "actions": "Actions"
   },
   "section": {
     "extensions": "Extensions",
@@ -150,8 +154,8 @@
     "analyser": "Lancer l'analyse",
     "examine": "Éléments analysés",
     "garanties": "Engagements",
-    "garantie1": "Aucune modification du système",
-    "garantie2": "Aucune donnée envoyée sur Internet",
+    "garantie1": "Aucune modification du système sans votre accord",
+    "garantie2": "Aucune donnée personnelle envoyée, aucune télémétrie",
     "garantie3": "Aucune installation, aucun service en arrière-plan",
     "derniere": "Dernière analyse : {quand}"
   },
@@ -235,7 +239,24 @@
     "navigateurIntrouvable": "Le navigateur n'a pas pu être ouvert automatiquement",
     "nonApprouvable": "Seul un élément à vérifier peut être reconnu",
     "formatPlusRecent": "Ces données ont été enregistrées par une version plus récente de Diwall",
-    "donneesIndisponibles": "Le dossier de données de Diwall est introuvable"
+    "donneesIndisponibles": "Le dossier de données de Diwall est introuvable",
+    "rappelIndisponible": "Le rappel mensuel n'est disponible que sous Windows",
+    "planificateur": "Le Planificateur de tâches de Windows a refusé l'opération",
+    "emplacementTemporaire": "Diwall est lancé depuis un dossier temporaire (archive ouverte). Copiez Diwall.exe dans un dossier durable, par exemple Documents, puis réessayez",
+    "nonContestable": "Ce signalement ne peut pas être contesté depuis Diwall",
+    "ecart": "La situation a changé depuis la revue : rien n'a été modifié. Relancez une analyse puis recommencez",
+    "dejaFait": "C'est déjà fait : rien n'a été modifié",
+    "nonPrisEnCharge": "Cette action n'est pas proposée pour cet élément",
+    "elevationRefusee": "Vous avez refusé l'autorisation administrateur : rien n'a été modifié",
+    "ecritureEchouee": "L'écriture a échoué : rien n'a été modifié",
+    "etatIncertain": "L'écriture a été interrompue. La sauvegarde est gardée : vous pouvez annuler l'action depuis la vue Actions",
+    "actionInconnue": "Cette action est introuvable dans les sauvegardes",
+    "miseAJourEnCours": "Une mise à jour de la base est déjà en cours",
+    "reseau": "Le serveur n'a pas pu être joint",
+    "delai": "Le serveur n'a pas répondu à temps",
+    "certificat": "Le certificat du serveur a été refusé",
+    "baseRefusee": "Le fichier reçu a été refusé",
+    "annulee": "Opération annulée"
   },
   "elevation": {
     "lien": "Tester l'accès administrateur",
@@ -624,11 +645,11 @@
     "fermer": "Fermer",
     "envoi": {
       "titre": "Aucune donnée envoyée",
-      "texte": "Diwall fonctionne entièrement sur ce PC. Il n'envoie rien sur Internet : ni résultat d'analyse, ni statistique, ni identifiant"
+      "texte": "Diwall analyse ce PC localement. Il n'envoie rien sur Internet : ni résultat d'analyse, ni statistique, ni identifiant"
     },
     "stockage": {
       "titre": "Ce qui est conservé sur ce PC",
-      "texte": "Dans %LOCALAPPDATA%\\Diwall : l'historique des analyses (noms, versions et emplacements des éléments analysés), vos préférences, les retraits d'extension demandés, un journal technique sans donnée personnelle et les fichiers de l'affichage"
+      "texte": "Dans %LOCALAPPDATA%\\Diwall : l'historique des analyses (noms, versions et emplacements des éléments analysés), vos préférences, les retraits d'extension demandés, les sauvegardes des actions que vous avez confirmées, un journal technique sans donnée personnelle et les fichiers de l'affichage"
     },
     "duree": {
       "titre": "Durée de conservation",
@@ -636,15 +657,15 @@
     },
     "effacer": {
       "titre": "Tout effacer",
-      "texte": "Fermez Diwall puis supprimez le dossier %LOCALAPPDATA%\\Diwall. Rien d'autre n'est écrit sur ce PC, et l'exe ne s'installe pas"
+      "texte": "Annulez d'abord les actions faites sur le système (vue Actions), puis fermez Diwall et supprimez le dossier %LOCALAPPDATA%\\Diwall. En dehors des actions que vous confirmez vous-même, rien d'autre n'est écrit sur ce PC, et l'exe ne s'installe pas"
     },
     "rgpd": {
       "titre": "RGPD",
       "texte": "L'éditeur de Diwall ne reçoit et ne traite aucune donnée vous concernant : il n'y a pas de traitement de données personnelles de sa part"
     },
     "avenir": {
-      "titre": "Fonctions futures",
-      "texte": "Une mise à jour de la base de réputation et des statistiques anonymes sont envisagées. Elles ne sont pas actives ; si elles arrivent, elles seront facultatives et désactivées tant que vous ne les aurez pas acceptées"
+      "titre": "Mise à jour de la base de réputation",
+      "texte": "Seulement si vous la demandez (bouton dans les détails de l'analyse, ou option « Mettre à jour la base au lancement », désactivée par défaut) : Diwall télécharge la base signée depuis son site. La requête ne contient aucune donnée de ce PC ; l'hébergeur du site voit seulement votre adresse IP, comme pour toute page web. Il n'y a pas de statistiques d'usage"
     }
   },
   "approbation": {
@@ -673,6 +694,124 @@
     "irreversible": "Cette opération est définitive",
     "confirmer": "Tout effacer",
     "annuler": "Annuler",
-    "enCours": "Effacement en cours"
+    "enCours": "Effacement en cours",
+    "sauvegardes": "Les sauvegardes des actions faites sur le système sont conservées, pour pouvoir toujours les annuler"
+  },
+  "rappel": {
+    "titre": "Rappel mensuel",
+    "texte": "Diwall créera une tâche planifiée Windows à votre nom qui le relancera une fois par mois, pour vérifier ce qui a changé sur ce PC",
+    "sansAdmin": "Sans droits administrateur : la tâche s'exécute avec votre compte, comme si vous lanciez Diwall vous-même",
+    "deplacement": "Si vous déplacez Diwall.exe, la tâche est mise à jour au lancement suivant",
+    "desactivation": "Vous pouvez le désactiver ici à tout moment ; « Tout effacer » supprime aussi la tâche",
+    "etatActif": "Rappel activé",
+    "etatInactif": "Rappel désactivé",
+    "indisponible": "Rappel indisponible sur ce système",
+    "activer": "Activer le rappel",
+    "desactiver": "Désactiver le rappel",
+    "fermer": "Fermer",
+    "bandeau": {
+      "mensuel": "Analyse mensuelle : voici ce qui a changé depuis votre dernière analyse"
+    },
+    "avis": {
+      "recreee": "La tâche de rappel mensuel avait été supprimée : elle a été recréée",
+      "deplacee": "Diwall a été déplacé : le rappel mensuel lance désormais cet emplacement",
+      "emplacementTemporaire": "Diwall est lancé depuis un dossier temporaire : le rappel mensuel vise toujours l'ancien emplacement. Copiez Diwall.exe dans un dossier durable et relancez-le",
+      "echec": "Le rappel mensuel n'a pas pu être vérifié. Ouvrez « Rappel mensuel » dans le menu pour le réactiver"
+    }
+  },
+  "contestation": {
+    "lien": "Signaler une erreur",
+    "titre": "Signaler une erreur",
+    "texte": "Voici ce qui sera transmis aux mainteneurs de Diwall pour réexaminer ce signalement :",
+    "champ": {
+      "genre": "Type d'élément",
+      "identifiant": "Identifiant public",
+      "motifs": "Motifs",
+      "revision": "Révision de la base",
+      "version": "Version de Diwall"
+    },
+    "rienDautre": "Rien d'autre : ni nom, ni chemin, ni nom de profil, ni liste de vos autres extensions",
+    "github": "Votre navigateur ouvrira un formulaire GitHub pré-rempli. Rien n'est envoyé tant que vous ne le validez pas vous-même ; un compte GitHub est nécessaire",
+    "ouvrir": "Ouvrir le formulaire",
+    "annuler": "Annuler"
+  },
+  "action": {
+    "titre": "Action",
+    "desactiver": "Désactiver au démarrage",
+    "desactiverNote": "Comme le Gestionnaire des tâches : l'entrée reste en place, Windows ne la lance plus. Réversible depuis la vue Actions",
+    "desactiverNoteEleve": "Entrée commune à tous les comptes : l'autorisation administrateur sera demandée. Réversible depuis la vue Actions",
+    "dejaDesactivee": "Cette entrée est désactivée : Windows ne la lance pas au démarrage",
+    "avancees": "Options avancées",
+    "bloquer": "Bloquer cette extension",
+    "bloquerNote": "Ajoute l'extension à la liste de blocage du navigateur, pour tous les comptes du PC. Demande l'autorisation administrateur. Réversible depuis la vue Actions"
+  },
+  "revue": {
+    "titre": {
+      "desactivation": "Désactiver au démarrage",
+      "blocage": "Bloquer l'extension",
+      "annulation": "Annuler l'action"
+    },
+    "intro": "Voici exactement ce que Diwall va écrire pour « {nom} ». Rien n'est modifié tant que vous ne confirmez pas",
+    "introAnnulation": "Voici exactement ce que Diwall va écrire pour remettre « {nom} » dans l'état d'avant l'action",
+    "legende": "Modification du registre",
+    "cle": "Clé",
+    "valeur": "Valeur",
+    "avant": "Actuellement",
+    "apres": "Après",
+    "absente": "absente",
+    "supprimee": "supprimée",
+    "avertissement": {
+      "geree": "Le navigateur affichera « Géré par votre organisation » tant que le blocage existe",
+      "bloquee": "L'extension sera désactivée dans tous les profils et ne pourra plus être réinstallée tant que le blocage existe",
+      "elevation": "Windows va demander l'autorisation administrateur"
+    },
+    "noteSauvegarde": "L'état actuel est sauvegardé avant toute écriture ; l'action pourra être annulée depuis la vue Actions",
+    "noteAnnulation": "Si la valeur a été modifiée par un autre programme depuis l'action, rien ne sera écrit",
+    "enCours": "Écriture en cours",
+    "enCoursEleve": "En attente de l'autorisation administrateur",
+    "confirmer": {
+      "desactivation": "Désactiver",
+      "blocage": "Bloquer",
+      "annulation": "Restaurer"
+    },
+    "annuler": "Annuler"
+  },
+  "actions": {
+    "titre": "Actions",
+    "description": "Ce que Diwall a modifié sur ce PC à votre demande. Chaque action peut être annulée : l'état d'avant est restauré à l'identique",
+    "aucune": "Aucune action pour l'instant. Diwall ne modifie rien sans que vous l'ayez demandé et confirmé",
+    "colonne": {
+      "date": "Date",
+      "action": "Action",
+      "element": "Élément",
+      "etat": "État",
+      "commandes": "Commandes"
+    },
+    "genre": {
+      "desactiverDemarrage": "Désactivation au démarrage",
+      "bloquerExtension": "Blocage d'extension"
+    },
+    "etat": {
+      "preparee": "Interrompue",
+      "appliquee": "Appliquée",
+      "annulee": "Annulée"
+    },
+    "annuler": "Annuler"
+  },
+  "miseAJourBase": {
+    "bouton": "Mettre à jour la base de réputation",
+    "enCours": "Mise à jour en cours",
+    "annuler": "Annuler",
+    "explication": "Télécharge la dernière base signée depuis le site de Diwall. Aucune donnée de ce PC n'est envoyée",
+    "dejaAJour": "La base est à jour (révision {n})",
+    "miseAJour": "Base mise à jour : révision {n} du {date}. Elle servira dès la prochaine analyse",
+    "erreur": {
+      "reseau": "Le site de Diwall n'a pas pu être joint. Vérifiez la connexion à Internet",
+      "delai": "Le site de Diwall n'a pas répondu à temps. Réessayez plus tard",
+      "certificat": "Le certificat du site a été refusé par Windows : rien n'a été téléchargé",
+      "baseRefusee": "Le fichier reçu n'est pas une base valide et signée : il a été ignoré",
+      "annulee": "Mise à jour annulée",
+      "miseAJourEnCours": "Une mise à jour est déjà en cours"
+    }
   }
 }

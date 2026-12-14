@@ -1,10 +1,13 @@
 <script setup lang="ts">
 // Détails de l'analyse, repliés : état de chaque module, durée,
 // avertissements de lecture, base de réputation utilisée (révision, date,
-// origine). Utiles au support, pas à la lecture courante.
+// origine). Utiles au support, pas à la lecture courante. On peut y mettre à
+// jour la base de réputation (VIG-61) : seul accès réseau de Diwall, à la
+// demande de l'utilisateur.
 import type { InfoBase, ResultatModule } from "../bindings";
 import { duree } from "../lib/format";
 import { existe, t } from "../lib/i18n";
+import { useMiseAJourBase } from "../composables/useMiseAJourBase";
 import Icone from "./icones/Icone.vue";
 
 const props = defineProps<{ modules: ResultatModule[]; reputation?: InfoBase }>();
@@ -14,6 +17,8 @@ const ORIGINES: Record<string, string> = {
   locale: "apercu.baseLocale",
   aucune: "apercu.baseAucune",
 };
+
+const { enCours, message, lancer, annuler } = useMiseAJourBase();
 
 const avertissementsBase = props.reputation?.avertissements ?? [];
 const total =
@@ -58,6 +63,15 @@ function texteAvertissement(code: string): string {
       </span>
       <span class="secondaire">{{ t(ORIGINES[reputation.origine] ?? "apercu.baseAucune") }}</span>
     </p>
+    <div class="mise-a-jour petit">
+      <button type="button" :disabled="enCours" @click="lancer">
+        <Icone nom="actualiser" />
+        {{ enCours ? t("miseAJourBase.enCours") : t("miseAJourBase.bouton") }}
+      </button>
+      <button v-if="enCours" type="button" class="discret" @click="annuler">{{ t("miseAJourBase.annuler") }}</button>
+      <span v-if="message" :class="['message', message.ton]" role="status">{{ t(message.cle, message.params) }}</span>
+      <span v-else-if="!enCours" class="secondaire">{{ t("miseAJourBase.explication") }}</span>
+    </div>
     <ul v-if="total > 0" class="avertissements">
       <template v-for="m in modules" :key="m.module">
         <li v-for="(a, i) in m.avertissements" :key="`${m.module}-${i}`">
@@ -91,6 +105,9 @@ th { font-size: 12px; font-weight: 600; color: var(--texte-2); text-align: left;
 th, td { height: 32px; padding: 0 16px; border-bottom: 1px solid var(--bordure); }
 .nombre { text-align: right; }
 .base { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 8px 16px; border-bottom: 1px solid var(--bordure); }
+.mise-a-jour { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 8px 16px; border-bottom: 1px solid var(--bordure); }
+.message.succes { color: var(--succes); }
+.message.erreur { color: var(--critique); }
 .avertissements { list-style: none; margin: 0; padding: 8px 16px 12px; }
 .avertissements li { display: flex; gap: 8px; padding: 6px 0; }
 .info { color: var(--texte-3); margin-top: 2px; }

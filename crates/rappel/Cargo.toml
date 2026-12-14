@@ -1,0 +1,17 @@
+[package]
+name = "rappel"
+description = "Rappel mensuel optionnel (VIG-70) : tâche planifiée Windows de l'utilisateur courant"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+# Fichier XML temporaire de la définition, dans notre dossier de données.
+tempfile.workspace = true
+
+[lints]
+workspace = true

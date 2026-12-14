@@ -3,9 +3,11 @@
 // d'état. Aiguillage selon `commands.etat()` : accueil (aucune analyse),
 // analyse en cours, résultat. Pas de routeur.
 import { computed, onMounted, onUnmounted, provide, ref } from "vue";
-import { commands, type EtatApp, type ResultatAnalyse } from "./bindings";
+import { commands, type EtatApp, type ResultatAnalyse, type Revue } from "./bindings";
+import { useMiseAJourBase } from "./composables/useMiseAJourBase";
 import { useRetraits } from "./composables/useRetraits";
 import { aSignaler, demandesRestantes } from "./lib/retrait";
+import { analyseDemandeeParRappel, messagesRappel } from "./lib/rappel";
 import { CLE_APPROUVES, appliquerApprobations, effacerPreferences } from "./lib/approbations";
 import { nouveautes } from "./lib/ecart";
 import { depuis, duree } from "./lib/format";
@@ -14,11 +16,14 @@ import { resumerSections, type IdVue } from "./lib/sections";
 import Accueil from "./ecrans/Accueil.vue";
 import Analyse from "./ecrans/Analyse.vue";
 import Resultat from "./ecrans/Resultat.vue";
+import BandeauRappel from "./composants/BandeauRappel.vue";
 import BandeauRetraits from "./composants/BandeauRetraits.vue";
 import BarreTitre from "./composants/BarreTitre.vue";
 import DialogueConfidentialite from "./composants/DialogueConfidentialite.vue";
 import DialogueEffacer from "./composants/DialogueEffacer.vue";
 import DialogueElevation from "./composants/DialogueElevation.vue";
+import DialogueRappel from "./composants/DialogueRappel.vue";
+import DialogueRevue from "./composants/DialogueRevue.vue";
 import Navigation from "./composants/Navigation.vue";
 import Icone from "./composants/icones/Icone.vue";
 
@@ -34,9 +39,20 @@ const dialogueEffacer = ref(false);
 const occupe = ref(false);
 const vue = ref<IdVue>("apercu");
 const dialogueConfidentialite = ref(false);
+/** Revue d'une écriture sur le système en attente de confirmation. */
+const revue = ref<Revue | null>(null);
+const versionActions = ref(0);
 const bandeauRetraits = ref(false);
+const dialogueRappel = ref(false);
+const erreurRappel = ref<string | null>(null);
+const bandeauRappel = ref(true);
+const afficherBandeauRappel = computed(
+  () => bandeauRappel.value && etat.value !== null && messagesRappel(etat.value.rappel).length > 0,
+);
 const retraits = useRetraits();
 const analyseAuLancement = computed(() => etat.value?.preferences.analyseAuLancement ?? true);
+const baseAuLancement = computed(() => etat.value?.preferences.verifierBaseAuLancement ?? false);
+const miseAJourBase = useMiseAJourBase();
 
 // Horloge pour « il y a 2 min » : rafraîchie toutes les 30 s.
 const maintenant = ref(Date.now());
@@ -74,23 +90,51 @@ async function recharger() {
 /** Spec §6.2 : aux lancements suivants, l'analyse part d'elle-même (on
  * montre directement ce qui a changé). Premier lancement : écran d'accueil. */
 function analyserAuLancement(e: EtatApp): boolean {
+  if (analyseDemandeeParRappel(e.rappel, e.analyseEnCours, e.dernierResultat !== null)) return true;
   return e.preferences.analyseAuLancement && !e.analyseEnCours && !e.dernierResultat && (e.historique?.nombreAnalyses ?? 0) > 0;
 }
 
 async function demarrer() {
   await recharger();
+  // VIG-61 : seulement si l'utilisateur l'a choisi (désactivé par défaut).
+  // Avant l'analyse automatique, pour qu'elle profite d'une base plus
+  // récente ; le délai est borné côté Rust (15 s).
+  if (etat.value?.preferences.verifierBaseAuLancement) await miseAJourBase.lancer();
   if (etat.value && analyserAuLancement(etat.value)) await analyser();
 }
 
-async function basculerAnalyseAuLancement() {
+async function enregistrerPreferences(preferences: EtatApp["preferences"]) {
   if (!etat.value) return;
-  const preferences = { ...etat.value.preferences, analyseAuLancement: !etat.value.preferences.analyseAuLancement };
   const r = await commands.definirPreferences(preferences);
   if (r.status === "ok") etat.value = { ...etat.value, preferences };
   else erreur.value = t(`erreur.${r.error.code}`);
 }
 
-async function analyser() {
+async function basculerAnalyseAuLancement() {
+  if (!etat.value) return;
+  await enregistrerPreferences({ ...etat.value.preferences, analyseAuLancement: !etat.value.preferences.analyseAuLancement });
+}
+
+async function basculerBaseAuLancement() {
+  if (!etat.value) return;
+  await enregistrerPreferences({
+    ...etat.value.preferences,
+    verifierBaseAuLancement: !etat.value.preferences.verifierBaseAuLancement,
+  });
+}
+
+async function definirRappel(actif: boolean) {
+  if (!etat.value) return;
+  erreurRappel.value = null;
+  occupe.value = true;
+  const r = await commands.definirRappel(actif);
+  occupe.value = false;
+  if (r.status === "ok") etat.value = { ...etat.value, rappel: r.data };
+  else erreurRappel.value = t(`erreur.${r.error.code}`);
+}
+
+/** `garderVue` : après une action, on reste sur la vue courante. */
+async function analyser(garderVue = false) {
   erreur.value = null;
   ecran.value = "analyse";
   const r = await commands.analyser();
@@ -99,7 +143,7 @@ async function analyser() {
     retraits.definir(demandesRestantes(retraits.demandes.value, r.data.retraits));
     bandeauRetraits.value = aSignaler(r.data.retraits);
     maintenant.value = Date.now();
-    vue.value = "apercu";
+    if (!garderVue) vue.value = "apercu";
     ecran.value = "resultat";
   } else {
     erreur.value = t(`erreur.${r.error.code}`);
@@ -114,6 +158,14 @@ async function changerApprobation(cle: string, approuver: boolean) {
   occupe.value = false;
   if (r.status === "ok") resultat.value = r.data;
   else erreur.value = t(`erreur.${r.error.code}`);
+}
+
+/** Action appliquée ou annulée : la liste des actions et l'analyse sont
+ * rafraîchies pour montrer le nouvel état. */
+async function actionFaite() {
+  revue.value = null;
+  versionActions.value++;
+  await analyser(true);
 }
 
 async function toutEffacer() {
@@ -144,9 +196,15 @@ onUnmounted(() => clearInterval(minuteur));
       :etat-analyse="etatAnalyse"
       :en-cours="ecran === 'analyse'"
       :analyse-au-lancement="analyseAuLancement"
-      @analyser="analyser"
+      :base-au-lancement="baseAuLancement"
+      @analyser="analyser()"
       @elevation="dialogueElevation = true"
       @basculer-analyse-au-lancement="basculerAnalyseAuLancement"
+      @basculer-base-au-lancement="basculerBaseAuLancement"
+      @rappel="
+        erreurRappel = null;
+        dialogueRappel = true;
+      "
       @effacer="dialogueEffacer = true"
     />
 
@@ -159,15 +217,16 @@ onUnmounted(() => clearInterval(minuteur));
         @choisir="vue = $event"
       />
       <div class="zone">
-        <div v-if="erreur || (bandeauRetraits && ecran === 'resultat')" class="avis">
+        <div v-if="erreur || afficherBandeauRappel || (bandeauRetraits && ecran === 'resultat')" class="avis">
           <p v-if="erreur" class="erreur" role="alert"><Icone nom="erreur" />{{ erreur }}</p>
+          <BandeauRappel v-if="afficherBandeauRappel && etat" :rappel="etat.rappel" @fermer="bandeauRappel = false" />
           <BandeauRetraits
             v-if="bandeauRetraits && ecran === 'resultat' && resultat"
             :verification="resultat.retraits"
             @fermer="bandeauRetraits = false"
           />
         </div>
-        <Accueil v-if="ecran === 'accueil'" :modules="etat?.modules ?? []" @analyser="analyser" />
+        <Accueil v-if="ecran === 'accueil'" :modules="etat?.modules ?? []" @analyser="analyser()" />
         <Analyse v-else-if="ecran === 'analyse' && etat" :modules="etat.modules" />
         <Resultat
           v-else-if="ecran === 'resultat' && resultat"
@@ -177,9 +236,11 @@ onUnmounted(() => clearInterval(minuteur));
           :vue="vue"
           :historique="etat?.historique ?? null"
           :occupe="occupe"
+          :version-actions="versionActions"
           @naviguer="vue = $event"
           @approuver="changerApprobation($event, true)"
           @retirer-approbation="changerApprobation($event, false)"
+          @revue="revue = $event"
         />
       </div>
     </div>
@@ -194,6 +255,15 @@ onUnmounted(() => clearInterval(minuteur));
 
     <DialogueConfidentialite v-if="dialogueConfidentialite" @fermer="dialogueConfidentialite = false" />
     <DialogueElevation v-if="dialogueElevation" :deja-eleve="etat?.estEleve ?? false" @fermer="dialogueElevation = false" />
+    <DialogueRappel
+      v-if="dialogueRappel && etat"
+      :rappel="etat.rappel"
+      :en-cours="occupe"
+      :erreur="erreurRappel"
+      @fermer="dialogueRappel = false"
+      @definir="definirRappel"
+    />
+    <DialogueRevue v-if="revue" :key="revue.jeton" :revue="revue" @fermer="revue = null" @fait="actionFaite" />
     <DialogueEffacer v-if="dialogueEffacer" :en-cours="occupe" @fermer="dialogueEffacer = false" @confirmer="toutEffacer" />
   </div>
 </template>

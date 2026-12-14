@@ -20,6 +20,7 @@ onMounted(() => {
   <dialog ref="dialogue" aria-labelledby="titre-effacer" aria-describedby="texte-effacer" @close="emit('fermer')">
     <h2 id="titre-effacer">{{ t("effacer.titre") }}</h2>
     <p id="texte-effacer">{{ t("effacer.texte") }}</p>
+    <p>{{ t("effacer.sauvegardes") }}</p>
     <p><strong>{{ t("effacer.irreversible") }}</strong></p>
     <p v-if="enCours" role="status">{{ t("effacer.enCours") }}</p>
     <div class="boutons">

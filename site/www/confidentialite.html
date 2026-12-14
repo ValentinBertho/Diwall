@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Politique de confidentialité · Diwall</title>
+<meta name="description" content="Ce que Diwall lit, ce qu'il enregistre sur votre PC, et la seule connexion qu'il peut faire : la mise à jour de la base de réputation, à votre demande.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="alternate" hreflang="en" href="/en/privacy.html">
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="entete">
+  <div class="conteneur">
+    <a class="marque" href="/">
+      <svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.6 4 4.9v4.6c0 3.8 2.5 6.6 6 7.9 3.5-1.3 6-4.1 6-7.9V4.9L10 2.6Z"/><path d="M7.4 10.1l1.9 1.9 3.4-3.6"/></svg>
+      Diwall
+    </a>
+    <nav aria-label="Navigation principale">
+      <a href="/#telecharger">Télécharger</a>
+      <a href="/versions.html">Notes de version</a>
+      <a href="/confidentialite.html" aria-current="page">Confidentialité</a>
+      <a href="/en/privacy.html" lang="en" hreflang="en">English</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+  <section>
+    <div class="conteneur texte">
+<h1>Politique de confidentialité de Diwall</h1>
+<p class="discret">Version applicable à Diwall 0.x. Le même texte, résumé, est affiché dans l'application (lien « Confidentialité » en bas de la fenêtre), sans accès au réseau.</p>
+<h2>En bref</h2>
+<p>Diwall analyse votre PC <strong>localement</strong>. Il n'envoie <strong>rien</strong> sur Internet : pas de compte, pas de télémétrie, pas de statistiques d'usage, pas de rapport de plantage. L'éditeur de Diwall ne reçoit aucune donnée vous concernant.</p>
+<p>Une seule fonction utilise le réseau, et <strong>seulement si vous la déclenchez</strong> : la mise à jour de la base de réputation (voir plus bas).</p>
+<h2>Ce que Diwall lit</h2>
+<p>Pour répondre à « Qu'est-ce qui a changé sur mon PC, et est-ce que c'est normal ? », Diwall lit, en lecture seule :</p>
+<ul>
+<li>la liste des navigateurs installés (Chrome, Edge, Brave, Firefox), leurs profils et les extensions de ces profils (nom, version, permissions, source, état) ;</li>
+<li>les programmes lancés au démarrage, les tâches planifiées et les services ;</li>
+<li>la version de Windows et son état de support.</li>
+</ul>
+<p>Il ne lit <strong>ni</strong> votre historique de navigation, <strong>ni</strong> vos mots de passe, <strong>ni</strong> vos cookies, <strong>ni</strong> le contenu de vos documents.</p>
+<h2>Ce que Diwall enregistre, et où</h2>
+<p>Tout est enregistré sur votre PC, dans votre profil Windows, sous <code>%LOCALAPPDATA%\Diwall\</code> (rien à côté de l'exe, rien dans le registre, rien dans les profils de navigateur) :</p>
+<div class="defile"><table>
+<thead><tr><th scope="col">Élément</th><th scope="col">Emplacement</th><th scope="col">Contenu</th><th scope="col">Durée</th></tr></thead>
+<tbody>
+<tr><td>Historique des analyses</td><td><code>historique\scan-&lt;date&gt;.json</code></td><td>la liste des éléments relevés (noms, versions, emplacements, verdicts)</td><td>les 24 dernières analyses ; les plus anciennes sont supprimées automatiquement</td></tr>
+<tr><td>Préférences</td><td><code>preferences.json</code></td><td>par exemple « analyser au lancement », « mettre à jour la base au lancement »</td><td>jusqu'à effacement</td></tr>
+<tr><td>Base de réputation téléchargée</td><td><code>reputation\base.json</code></td><td>la dernière base signée, si vous l'avez mise à jour (aucune donnée vous concernant)</td><td>jusqu'à la mise à jour suivante ou la suppression du dossier</td></tr>
+<tr><td>Retraits demandés</td><td><code>retraits.json</code></td><td>les extensions dont vous avez demandé le retrait, pour vérifier à l'analyse suivante qu'elles ont disparu</td><td>jusqu'à confirmation du retrait</td></tr>
+<tr><td>Éléments approuvés</td><td>sous <code>%LOCALAPPDATA%\Diwall\</code></td><td>les éléments que vous avez marqués comme normaux</td><td>jusqu'à effacement</td></tr>
+<tr><td>Journal technique</td><td><code>journal\diwall.log</code></td><td>étapes et durées, pour le support ; aucune donnée personnelle</td><td>1 Mo au plus, remplacé en continu</td></tr>
+<tr><td>Données de l'interface</td><td><code>webview\</code></td><td>cache du moteur d'affichage de Windows (WebView2)</td><td>jusqu'à effacement</td></tr>
+</tbody>
+</table></div>
+<p>Les emplacements relevés peuvent contenir votre nom d'utilisateur Windows (par exemple <code>C:\Users\&lt;nom&gt;\…</code>) ; ils restent sur votre PC.</p>
+<h2>Effacer vos données</h2>
+<ul>
+<li>Dans l'application : menu « … » puis « Tout effacer » (quand cette fonction est disponible dans votre version).</li>
+<li>À la main : fermer Diwall, puis supprimer le dossier <code>%LOCALAPPDATA%\Diwall</code> (le coller dans la barre d'adresse de l'Explorateur). Supprimer ensuite l'exe suffit à retirer Diwall : il ne s'installe pas.</li>
+</ul>
+<h2>Actions sur votre PC</h2>
+<p>Diwall ne modifie rien de lui-même. Le seul effet visible est celui que vous déclenchez : par exemple « Ouvrir la page des extensions » lance votre navigateur sur sa page de gestion des extensions ; c'est vous qui retirez l'extension.</p>
+<h2>Mise à jour de la base de réputation</h2>
+<p>La base de réputation (extensions signalées, outils d'accès à distance, cycle de vie de Windows) est livrée dans l'exe. Vous pouvez la mettre à jour <strong>à la demande</strong> : bouton « Mettre à jour la base de réputation » dans les détails de l'analyse, ou option « Mettre à jour la base au lancement » du menu « … », <strong>désactivée par défaut</strong>.</p>
+<ul>
+<li>Diwall fait alors <strong>une seule requête</strong> <code>GET</code> vers <code>https://site-production-33e8e394.up.railway.app/reputation/v1/base.json</code>. Elle ne contient <strong>aucune donnée de votre PC</strong> : ni identifiant, ni version de Diwall, ni résultat d'analyse, ni cookie. Seuls les en-têtes imposés par le protocole sont envoyés (<code>Host</code>, <code>User-Agent: Diwall</code>, <code>Accept</code>, <code>Connection</code>).</li>
+<li>Le fichier reçu n'est utilisé que si sa <strong>signature</strong> est valide et s'il est plus récent que la base en service ; sinon il est ignoré.</li>
+<li>Comme pour toute page web, l'hébergeur du site (Railway, société américaine) voit votre <strong>adresse IP</strong> et l'heure de la requête. Le site ne tient <strong>aucun journal applicatif</strong> (journal d'accès désactivé) ; la plateforme d'hébergement conserve ses propres journaux techniques de requêtes, que l'éditeur ne peut pas désactiver entièrement et n'exploite pas.</li>
+</ul>
+<p>Sans cette action, Diwall ne contacte aucun serveur.</p>
+<h2>RGPD</h2>
+<p>L'analyse a lieu uniquement sur votre appareil, sous votre seul contrôle : l'éditeur ne collecte ni ne traite le contenu de vos analyses. La seule donnée personnelle qui puisse lui parvenir est l'adresse IP vue par l'hébergeur du site lors d'une mise à jour de la base que vous avez demandée ; elle n'est ni conservée dans un journal applicatif, ni associée à un identifiant, ni utilisée. Pour toute question : voir la page du projet.</p>
+<h2>Statistiques</h2>
+<p>Diwall ne collecte <strong>aucune statistique d'usage</strong>, même anonyme et même facultative : c'est un choix de conception. Diwall ne contient aucun code d'envoi de statistiques.</p>
+<h2>Évolutions</h2>
+<p>Une fonction future qui aurait besoin du réseau (par exemple la mise à jour de Diwall lui-même) serait <strong>désactivée par défaut</strong>, décrite ici avant son arrivée, et n'enverrait jamais le contenu de vos analyses. Toute modification de cette politique est indiquée dans les notes de version.</p>
+
+    </div>
+  </section>
+</main>
+
+<footer class="pied">
+  <div class="conteneur">
+    <span>Diwall · outil indépendant, sans publicité ni offre payante</span>
+    <a href="/">Accueil</a>
+    <a href="/versions.html">Notes de version</a>
+  </div>
+</footer>
+</body>
+</html>

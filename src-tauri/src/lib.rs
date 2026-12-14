@@ -4,12 +4,18 @@
 //! front, publier l'avancement par événements, tenir le journal technique.
 //!
 //! Ce qu'elle ne fait PAS : aucune analyse elle-même (crates `noyau`, `demarrage`,
-//! `extensions`) ni aucun appel Win32 (crate `systeme`). Aucun appel réseau.
+//! `extensions`), aucun appel Win32 (crate `systeme`) ni aucune écriture
+//! directe du registre (crate `ecriture`). Le seul accès réseau est la mise
+//! à jour de la base de réputation (crate `telechargement`), sur demande de
+//! l'utilisateur.
 
+mod actions;
 mod commandes;
+mod contestation;
 mod erreur;
 mod etat;
 mod evenements;
+mod rappel;
 mod reputation;
 mod suivi;
 mod travail;
@@ -52,6 +58,17 @@ fn constructeur_specta() -> tauri_specta::Builder<tauri::Wry> {
             commandes::approbations::retirer_approbation,
             commandes::donnees::tout_effacer,
             commandes::liens::ouvrir_lien,
+            commandes::rappel::definir_rappel,
+            commandes::contestation::apercu_contestation,
+            commandes::contestation::ouvrir_contestation,
+            commandes::actions::preparer_desactivation,
+            commandes::actions::preparer_blocage,
+            commandes::actions::preparer_annulation,
+            commandes::actions::abandonner_revue,
+            commandes::actions::appliquer_revue,
+            commandes::actions::actions,
+            commandes::base::mettre_a_jour_base,
+            commandes::base::annuler_mise_a_jour_base,
         ])
         .events(tauri_specta::collect_events![
             evenements::ProgressionAnalyse
@@ -103,6 +120,55 @@ fn plugin_journal(dossier: Option<PathBuf>) -> tauri::plugin::TauriPlugin<tauri:
         .build()
 }
 
+/// Planificateur réel sous Windows avec un dossier de données ; factice
+/// sinon (le rappel est alors présenté comme indisponible).
+fn contexte_rappel(dossier: Option<&std::path::Path>) -> etat::ContexteRappel {
+    let lance_par_rappel = std::env::args_os().any(|a| a == ::rappel::ARGUMENT_RAPPEL);
+    #[cfg(windows)]
+    if let Some(d) = dossier {
+        let racine = std::env::var("SystemRoot").ok();
+        return etat::ContexteRappel {
+            planificateur: std::sync::Arc::new(::rappel::PlanificateurWindows::new(
+                racine.as_deref(),
+                d.to_path_buf(),
+            )),
+            disponible: true,
+            lance_par_rappel,
+        };
+    }
+    let _ = dossier;
+    etat::ContexteRappel {
+        planificateur: std::sync::Arc::new(::rappel::PlanificateurIndisponible),
+        disponible: false,
+        lance_par_rappel,
+    }
+}
+
+/// VIG-70 : au lancement, rappel activé → la tâche doit viser l'exe courant
+/// (exe portable déplacé). Hors du fil principal : `schtasks` est un
+/// processus externe.
+fn verifier_rappel(app: tauri::AppHandle) {
+    tauri::async_runtime::spawn_blocking(move || {
+        let etat = app.state::<etat::Etat>();
+        let (Some(travail), Ok(exe)) = (etat.travail.as_ref(), std::env::current_exe()) else {
+            return;
+        };
+        let temp = std::env::var("TEMP").ok();
+        let avis = crate::rappel::au_lancement(
+            etat.planificateur.as_ref(),
+            travail,
+            &crate::rappel::Lancement {
+                exe: &exe,
+                dossier_temp: temp.as_deref(),
+                aujourd_hui: ::rappel::Date::aujourd_hui(),
+            },
+        );
+        if let Ok(mut a) = etat.avis_rappel.lock() {
+            *a = avis;
+        }
+    });
+}
+
 pub fn run() {
     let specta = constructeur_specta();
     let resultat = tauri::Builder::default()
@@ -119,14 +185,17 @@ pub fn run() {
             let approbations = dossier
                 .clone()
                 .map(historique::approbations::Approbations::new);
+            let contexte_rappel = contexte_rappel(dossier.as_deref());
             app.manage(etat::Etat::new(
                 historique,
                 travail,
                 dossier.clone(),
                 approbations,
+                contexte_rappel,
             ));
             app.handle().plugin(plugin_journal(dossier.clone()))?;
             specta.mount_events(app);
+            verifier_rappel(app.handle().clone());
             tracing::info!(
                 version = %app.package_info().version,
                 eleve = systeme::elevation::est_eleve(),
@@ -148,9 +217,16 @@ pub fn run() {
         .build(tauri::generate_context!());
 
     match resultat {
-        Ok(app) => app.run(|_, evenement| {
+        Ok(app) => app.run(|app, evenement| {
             if let tauri::RunEvent::ExitRequested { .. } = evenement {
                 tracing::info!("fermeture");
+                // Une mise à jour en cours s'arrête sans rien écrire.
+                if let Some(etat) = app.try_state::<etat::Etat>()
+                    && let Ok(en_cours) = etat.mise_a_jour_base.lock()
+                    && let Some(a) = en_cours.as_ref()
+                {
+                    a.annuler();
+                }
             }
         }),
         Err(e) => {

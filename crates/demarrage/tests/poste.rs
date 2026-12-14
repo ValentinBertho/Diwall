@@ -246,6 +246,52 @@ fn motifs(e: &Element) -> Vec<&str> {
     e.motifs.iter().map(|m| m.code.as_str()).collect()
 }
 
+// ---------------------------------------------------------------- VIG-23 --
+
+#[test]
+fn vig23_etat_startup_approved_lu() {
+    use demarrage::activation::{CHEMIN_DOSSIER, CHEMIN_RUN, encoder_desactivee};
+    let p = Poste::nouveau();
+    let mut activee = [0u8; 12];
+    activee[0] = 2;
+    let registre = p
+        .registre()
+        .avec_binaire(
+            Ruche::Utilisateur,
+            CHEMIN_RUN,
+            "agent",
+            &encoder_desactivee(42),
+        )
+        .avec_binaire(Ruche::Utilisateur, CHEMIN_RUN, "Editeur", &activee)
+        // Même nom côté HKLM : ne doit pas déteindre sur HKCU.
+        .avec_binaire(
+            Ruche::Machine,
+            CHEMIN_DOSSIER,
+            "Agent",
+            &encoder_desactivee(1),
+        );
+    let env = Environnement::sous_racine(&p.racine, Arc::new(registre));
+    let ctx = Contexte {
+        env,
+        annulation: Annulation::new(),
+    };
+    let s = ModuleDemarrage::new(Arc::new(p.verificateur()))
+        .analyser(&ctx)
+        .unwrap_or_else(|e| panic!("{e}"));
+    let m = par_cle(&s);
+    let agent = element(&m, "demarrage:run/hkcu/agent");
+    assert_eq!(agent.texte("etat"), Some("desactivee"));
+    assert!(agent.attributs_suivis.contains("etat"));
+    // Le verdict ne change pas (décision documentée dans le module).
+    assert_eq!(agent.verdict, Verdict::AVerifier);
+    assert_eq!(
+        element(&m, "demarrage:run/hkcu/editeur").texte("etat"),
+        Some("activee")
+    );
+    // Valeur absente : pas d'attribut (activée par défaut).
+    assert_eq!(element(&m, "demarrage:run/hklm/hote").texte("etat"), None);
+}
+
 // ---------------------------------------------------------------- VIG-20 --
 
 #[test]

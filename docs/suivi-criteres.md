@@ -21,7 +21,7 @@ La spec n'est pas modifiée ; les cases sont cochées ici. Légende :
 - [x] Journal technique local pour le support (`%LOCALAPPDATA%\Diwall\journal`)
 
 **VIG-4 — Élévation à la demande**
-- [~] Demande d'élévation uniquement sur les actions qui l'exigent : mécanisme `runas` + liste fermée d'actions ; aucune action réelle branchée ; non testé sous Windows
+- [~] Demande d'élévation uniquement sur les actions qui l'exigent : mécanisme `runas` + liste fermée d'actions ; branché sur les écritures HKLM (VIG-23, VIG-15) ; non testé sous Windows
 - [x] Texte expliquant pourquoi avant l'invite Windows (dialogue « Tester l'accès administrateur »)
 
 ## Epic VIG-E2 — Module Extensions
@@ -54,6 +54,11 @@ Tous ces critères sont vérifiés sur fixtures ; aucun n'a encore été confron
 - [~] Ouvre la page des extensions du bon navigateur et du bon profil : commande `ouvrir_page_extensions(cle)` ; navigateur, dossier de profil et ID repris du dernier rapport (seule la clé vient de l'interface), exe trouvé dans `App Paths` (HKCU puis HKLM), lancé sans shell avec `--profile-directory=<dossier>` et `chrome|edge|brave://extensions/?id=<id>` ; Firefox : `about:addons` (sans choix de profil). Arguments validés et testés ; lancement réel non testé sous Windows
 - [x] Instructions pas à pas affichées à côté (Chromium et Firefox, fr et en), y compris quand le navigateur est introuvable
 - [x] Vérification au scan suivant : demande enregistrée dans `%LOCALAPPDATA%\Diwall\retraits.json` ; l'analyse suivante confirme le retrait (module Extensions complet) ou affiche un rappel
+
+**VIG-15 — Action « bloquer » par stratégie (avancée)**
+- [~] Écrit la stratégie de liste de blocage pour l'ID concerné (admin) : `HKLM\SOFTWARE\Policies\{Google\Chrome, Microsoft\Edge, BraveSoftware\Brave}\ExtensionInstallBlocklist`, une valeur `REG_SZ` ajoutée au premier numéro libre, aucune autre valeur touchée ; écrite par le processus élevé (action privilégiée `ecrire-registre`, jetons revalidés) ; ID validé (32 lettres a–p), joker `*` refusé. Testé sur registre en mémoire ; écriture réelle sous Windows non testée. Firefox exclu de cette version (voir questions ouvertes)
+- [x] Avertit de l'affichage « géré par votre organisation » (et de l'impossibilité de réinstaller) dans la revue, avant toute écriture
+- [x] Réversible depuis l'historique : vue « Actions », « Annuler » supprime exactement la valeur ajoutée, après contrôle d'écart
 
 ## Epic VIG-E5 — Version de Windows
 
@@ -105,21 +110,29 @@ Tauri ; pas encore sur un vrai Windows. Scan automatique au lancement
 Verdict : `À vérifier` dès qu'une règle se déclenche, `OK` si tout est signé
 sans motif, `Non évalué` sinon ; jamais `À retirer` sans base de réputation.
 
+**VIG-23 — Désactiver de façon réversible**
+- [x] Export de l'entrée avant modification : avant toute écriture, le plan complet (état exact « avant » de chaque valeur) est sauvegardé atomiquement dans `%LOCALAPPDATA%\Diwall\sauvegardes\action-<id>.json` ; sans dossier de données, aucune écriture n'est proposée
+- [x] Restauration depuis l'historique : vue « Actions », « Annuler » applique le plan inverse (valeur remise à l'identique ou supprimée si elle n'existait pas), avec la même revue et le même contrôle d'écart
+- [~] Mécanisme : comme le Gestionnaire des tâches, valeur binaire `StartupApproved\{Run, Run32, StartupFolder}` (`03` + FILETIME), l'entrée `Run` ou le raccourci ne sont jamais supprimés ; HKCU sans élévation, HKLM et dossier commun par le processus élevé. Format à confirmer sur un vrai poste (voir questions ouvertes). RunOnce, stratégies et tâches planifiées : non proposés
+- [x] Garde-fous : revue de ce qui sera écrit (clé, valeur, avant → après) avec confirmation ; relecture juste avant l'écriture (écart → rien n'est écrit) ; liste fermée de clés (crate `ecriture`) ; tests uniquement sur registre en mémoire
+- [x] L'état « désactivée » est lu (attribut suivi `etat`) : une entrée désactivée dans le Gestionnaire des tâches n'apparaît plus comme active
+
 ## Epic VIG-E7 — Base de réputation
 
 **VIG-60 — Format et signature de la base**
 - [x] Format documenté et versionné : `crates/reputation/donnees/README.md` et `//!` de la crate ; enveloppe `enveloppe: 1`, charge `versionFormat: 1` + `revision` + `publieLe` ; sections `extensions` (chromium/firefox), `accesDistance`, `cycleDeVie`
 - [x] Signature vérifiée avant usage ; base invalide rejetée : Ed25519 (`ed25519-compact`), clés de confiance embarquées ; base absente, illisible, corrompue, mal signée, de clé inconnue ou de format plus récent → copie embarquée et avertissement, jamais de plantage (tests + proptest)
 
-**VIG-61 — Mise à jour en ligne et copie embarquée** (conception seule : `docs/adr/0003-mise-a-jour-base.md`)
-- [ ] Téléchargement simple, sans données envoyées : conçu, non écrit (aucun code réseau)
+**VIG-61 — Mise à jour en ligne et copie embarquée** (`docs/adr/0003-mise-a-jour-base.md`, accepté ; crate `telechargement`)
+- [x] Téléchargement simple, sans données envoyées : un `GET` HTTPS (`Host`, `User-Agent: Diwall`, `Accept`, `Connection: close`), à la demande (bouton, ou option au lancement décochée par défaut) ; signature, révision strictement supérieure, écriture atomique ; plafond 8 Mio, délai 15 s, annulable. Testé contre un serveur local (requête exacte, révision ancienne, signature invalide, trop gros, délai, annulation) et proptest sur le parseur
+- [~] Téléchargement réel depuis le site Railway : test `#[ignore]` (`DIWALL_TEST_RESEAU=1`), à lancer une fois le site déployé ; TLS avec le magasin de Windows non exécuté sur un vrai poste
 - [x] Repli sur la copie embarquée hors ligne : copie embarquée par défaut, copie locale retenue seulement si valide et de révision supérieure
 - [x] Date de la base affichée : révision, date et origine dans « Détails de l'analyse »
 
 **VIG-62 — Outil interne de publication** (`outils/publier-base`)
 - [~] Ajout d'un signalement avec sa source : par édition de `charge.json` ; la source est obligatoire et vérifiée par `signer` (même validation que l'application). Pas de commande dédiée
 - [x] Génération et signature du fichier : `generer-cle` (ne réécrit jamais un fichier existant, 0600), `signer` (valide puis revérifie), `verifier`, `extraire`
-- [ ] Publication sur le CDN : hors périmètre tant que VIG-61 n'est pas validé (aucun CDN choisi)
+- [~] Publication sur le CDN : `signer … --copie site/www/reputation/v1/base.json` écrit la copie publiée par le site (test de validité et de révision) ; mise en ligne par le déploiement du site, pas encore fait
 
 ## Epic VIG-E8 — Distribution (partiel)
 
@@ -127,7 +140,18 @@ sans motif, `Non évalué` sinon ; jamais `À retirer` sans base de réputation.
 - [ ] Soumission de chaque version aux principaux éditeurs antivirus : procédure écrite (`docs/faux-positifs-antivirus.md`), à faire à la main à chaque release ; métadonnées VERSIONINFO de l'exe renseignées (vérifiées dans l'exe gnu) ; release reproductible sans cache avec `SHA256SUMS` (`.github/workflows/release.yml`)
 
 **VIG-82 — Politique de confidentialité**
-- [~] Texte court en français, accessible depuis l'outil et le site : `docs/politique-confidentialite.md` et lien « Confidentialité » en pied de fenêtre (texte embarqué, sans réseau, fr et en) ; le site n'existe pas encore (VIG-83)
+- [x] Texte court en français, accessible depuis l'outil et le site : `docs/politique-confidentialite.md`, lien « Confidentialité » en pied de fenêtre (texte embarqué, sans réseau, fr et en) et `site/www/confidentialite.html` (+ `en/privacy.html`) ; section sur la mise à jour de la base
+
+**VIG-83 — Site de téléchargement** (`site/`)
+- [~] Page de téléchargement avec empreinte SHA-256 : section « Télécharger » (version, taille, configuration, empreinte, vérification par `Get-FileHash`, levée de SmartScreen) ; l'empreinte sera renseignée à la première version publique, le lien pointe vers les releases d'un dépôt privé (questions ouvertes) ; déploiement sur Railway à faire
+- [x] Notes de version : `versions.html` et `en/releases.html`
+- [ ] (Option) page publique des extensions signalées : non faite, la base ne contient encore aucune extension
+- Site statique fr/en, sans ressource externe ni script, CSP stricte ; Caddy épinglé par empreinte, sans journal d'accès, utilisateur sans privilège (`site/Dockerfile`, `site/Caddyfile`, configuration validée par `caddy validate` et servie localement)
+
+## Epic VIG-E8 — Statistiques
+
+**VIG-71 — Statistiques anonymes opt-in** et **VIG-72 — Tableau de bord de rétention**
+- [ ] Non implémentées, par décision : `CLAUDE.md` §1 (« pas de télémétrie, pas de backend ») prime sur la spec. Alternative sans télémétrie (compteurs de téléchargement côté hébergeur, sans identifiant) décrite dans `docs/questions-ouvertes.md`
 
 ## Epic VIG-E4 — Accès à distance
 
@@ -158,4 +182,16 @@ sans motif, `Non évalué` sinon ; jamais `À retirer` sans base de réputation.
 **VIG-54 — Effacer l'historique**
 - [x] « Tout effacer… » dans le menu de la barre d'outils, avec dialogue de confirmation (bouton par défaut : Annuler)
 - [x] Supprime l'historique, les approbations et les préférences du front, uniquement dans notre dossier de données ; refusé pendant une analyse ; l'état est rechargé
-- [ ] Tâche de rappel (VIG-70) : n'existe pas encore, point d'accroche noté dans `commandes/donnees.rs`
+- [x] Supprime aussi la tâche de rappel (VIG-70), en premier : si le Planificateur refuse, rien n'est effacé (testé avec le faux planificateur)
+
+**VIG-70 — Rappel mensuel optionnel**
+- [x] Désactivé par défaut (`rappel.json` absent = désactivé) ; activé uniquement depuis « Plus d'options › Rappel mensuel… », dialogue qui dit exactement ce qui sera créé
+- [~] Tâche planifiée : `\Diwall\Rappel mensuel`, utilisateur courant, sans élévation (`LeastPrivilege`, `InteractiveToken`, aucun compte nommé), déclencheur mensuel (jour ≤ 28, `StartWhenAvailable`), créée par `schtasks /Create /XML` ; définition et logique testées avec un faux planificateur, **création réelle à vérifier sur un vrai poste**
+- [~] Notification : la tâche relance Diwall avec `--rappel`, qui ouvre la fenêtre, lance l'analyse et affiche le bandeau « Analyse mensuelle ». Pas de notification Windows (toast) séparée : voir questions ouvertes
+- [~] Exe déplacé : au lancement suivant de l'exe, la tâche est recréée pour le nouvel emplacement et l'utilisateur est averti ; lancé depuis un dossier temporaire (archive ouverte), l'activation est refusée et la tâche n'est pas redirigée. Tant que l'exe déplacé n'est pas relancé, la tâche échoue sans bruit (pas de lien de repli possible sans exe)
+- [x] Désactivation : supprime la tâche (nom exact) ; « Tout effacer » aussi
+
+**VIG-63 — Contestation d'un signalement**
+- [~] Formulaire : « Signaler une erreur… » dans le volet de détail (verdict « À vérifier » ou « À retirer », extension ou outil d'accès à distance), dialogue « Voici ce qui sera transmis », puis modèle d'issue GitHub pré-rempli (`.github/ISSUE_TEMPLATE/contestation.yml`). Le dépôt est privé : formulaire pas encore public (questions ouvertes)
+- [x] Aucune donnée personnelle : genre, identifiant public, codes de motif, révision de la base, version ; URL construite et revérifiée côté Rust (préfixe exact, paramètres en liste blanche), testée
+- [x] Procédure de traitement documentée : `docs/contestation.md`
