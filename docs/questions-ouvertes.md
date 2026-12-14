@@ -171,10 +171,9 @@ trancher. La spec n'est pas modifiée ; ce fichier fait le lien.
   « Analyser aussi les tâches protégées » via l'élévation (VIG-4), ou passer
   par `ITaskService`, qui voit les tâches de l'utilisateur sans droits ? À
   mesurer sur de vrais postes.
-- **État « désactivé » dans le Gestionnaire des tâches.** Windows le stocke
-  dans `Explorer\StartupApproved\Run` (valeurs binaires). Le trait `Registre`
-  ne lit que du texte : une entrée désactivée par l'utilisateur apparaît donc
-  comme active. À ajouter (lecture binaire en lecture seule).
+- **État « désactivé » dans le Gestionnaire des tâches.** Réglé (VIG-23) :
+  lecture binaire ajoutée au trait `Registre`, attribut suivi `etat`. Voir
+  la section « Écritures réversibles ».
 - **Date d'apparition (DEM-03).** Le registre ne date pas les valeurs : la
   date d'apparition viendra de l'historique (VIG-50/51, « vu pour la première
   fois le … »). Non fait ici.
@@ -355,3 +354,54 @@ les permissions (`crates/extensions/src/verdict.rs`). Choix à relire :
   critique : lancer `explorer.exe <url>` depuis Rust.
 - Captures existantes (`docs/captures/refonte/`) prises avant l'ajout de la
   section : la barre latérale n'y montre pas encore « Accès à distance ».
+
+## Écritures réversibles (VIG-23, VIG-15)
+
+Décisions prises :
+
+- **Désactiver, jamais supprimer.** Diwall écrit la valeur `StartupApproved`
+  que le Gestionnaire des tâches utilise ; l'entrée `Run` ou le raccourci
+  restent en place. L'utilisateur peut aussi réactiver depuis le
+  Gestionnaire des tâches.
+- **Verdict inchangé** pour une entrée désactivée (elle peut être réactivée
+  par n'importe quel programme), comme pour les extensions désactivées. Le
+  motif reste affiché ; l'état est visible dans les propriétés.
+- **Attribut `etat` posé seulement si Windows a enregistré un état**, pour ne
+  pas faire apparaître un « changement » sur toutes les entrées à la mise à
+  jour de Diwall.
+- **HKCU par le processus normal, HKLM par le processus élevé.** Le HKCU du
+  processus élevé peut être celui d'un autre compte (administrateur qui
+  saisit son mot de passe) : il ne reçoit jamais d'opération HKCU.
+- **Un plan élevé = une opération = une invite UAC.**
+- **« Tout effacer » conserve `sauvegardes\`** : sans elles, les actions ne
+  pourraient plus être annulées depuis Diwall. Le dialogue le dit.
+- **Pas d'écriture sans dossier de données** (pas de sauvegarde possible).
+
+À vérifier sur un vrai poste :
+
+- **Format `StartupApproved`** : 12 octets, premier octet pair = activée
+  (`02`, parfois `06`), impair = désactivée (`03`, parfois `07`), octets 4 à
+  11 = FILETIME de la désactivation. Documenté par l'observation, pas par
+  Microsoft. Vérifier aussi que `StartupApproved\Run32` sous **HKCU** est
+  bien pris en compte pour les entrées `HKCU\Software\WOW6432Node\…\Run`
+  (cas rare) et que le Gestionnaire des tâches reflète l'état écrit.
+- **Prise en compte de la liste de blocage** par Chrome, Edge et Brave sans
+  redémarrage du navigateur (en principe au prochain rechargement des
+  stratégies, `chrome://policy`).
+- **Invite UAC** et code de sortie du processus élevé en conditions réelles.
+
+Questions :
+
+- **Firefox exclu du blocage.** Sa stratégie `ExtensionSettings` est un JSON
+  unique (`REG_MULTI_SZ` ou `REG_SZ`) : il faudrait le fusionner sans perdre
+  les réglages existants, et restaurer exactement l'ancienne valeur. Faisable
+  avec la même mécanique (valeur avant/après exacte), à décider.
+- **Tâches planifiées** : les désactiver demanderait le planificateur de
+  tâches (COM ou `schtasks /Change /Disable`). Hors périmètre de cette
+  version.
+- **Blocage en HKCU** (sans élévation) : Chrome lit aussi les stratégies
+  utilisateur, mais elles sont plus faciles à défaire par un logiciel
+  malveillant. Choix actuel : HKLM uniquement.
+- **Sauvegardes orphelines** : une action « Interrompue » (échec dont le
+  retour arrière n'a pas abouti) reste listée et annulable ; faut-il aussi
+  proposer de l'oublier sans rien écrire ?
