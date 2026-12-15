@@ -143,7 +143,7 @@ sans motif, `Non évalué` sinon ; jamais `À retirer` sans base de réputation.
 - [x] Texte court en français, accessible depuis l'outil et le site : `docs/politique-confidentialite.md`, lien « Confidentialité » en pied de fenêtre (texte embarqué, sans réseau, fr et en) et `site/www/confidentialite.html` (+ `en/privacy.html`) ; section sur la mise à jour de la base
 
 **VIG-83 — Site de téléchargement** (`site/`)
-- [~] Page de téléchargement avec empreinte SHA-256 : section « Télécharger » (version, taille, configuration, empreinte, vérification par `Get-FileHash`, levée de SmartScreen) ; l'empreinte sera renseignée à la première version publique ; le lien pointe vers les releases du dépôt public `Diwall-releases` ; site déployé sur Railway
+- [x] Page de téléchargement avec empreinte SHA-256 : section « Télécharger » (version, taille, configuration, empreinte, vérification par `Get-FileHash`, levée de SmartScreen) ; version, taille et empreinte remplies par la release ; le lien pointe vers les releases du dépôt public `Diwall-releases` ; site déployé sur Railway
 - [x] Notes de version : `versions.html` et `en/releases.html`
 - [ ] (Option) page publique des extensions signalées : non faite, la base ne contient encore aucune extension
 - Site statique fr/en, sans ressource externe ni script, CSP stricte ; Caddy épinglé par empreinte, sans journal d'accès, utilisateur sans privilège (`site/Dockerfile`, `site/Caddyfile`, configuration validée par `caddy validate` et servie localement)

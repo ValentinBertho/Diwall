@@ -45,7 +45,7 @@ jobs:
         run: git diff --exit-code src/bindings.ts
       - run: npm run typecheck
       - name: Tests de la collecte de la base
-        run: python3 -m unittest discover -s scripts/base
+        run: python3 -m unittest discover -s scripts/base && python3 -m unittest discover -s scripts/site
       - run: npm run test
 
   windows:

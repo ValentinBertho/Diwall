@@ -123,7 +123,11 @@ jour la base au lancement » dans le menu « … », désactivé par défaut).
 
 ## Publier une version
 
-1. Mettre `version` à jour dans `package.json` (source unique).
+1. Mettre `version` à jour dans `package.json` (source unique) et ajouter la
+   version aux notes (`site/www/versions.html`, `site/www/en/releases.html`),
+   avec le marqueur d'empreinte `<code data-champ="sha256-vX.Y.Z">à venir</code>`.
+   La fiche « Télécharger » et ce marqueur sont remplis par la release
+   (`scripts/site/maj_telechargement.py`).
 2. Pousser un tag `vX.Y.Z` identique. `.github/workflows/release.yml`
    compile l'exe sans cache, calcule `SHA256SUMS` et publie la release dans
    le dépôt **public** [`ValentinBertho/Diwall-releases`](https://github.com/ValentinBertho/Diwall-releases)
@@ -134,6 +138,9 @@ jour la base au lancement » dans le menu « … », désactivé par défaut).
    permission **Contents : Read and write**, enregistré comme secret
    `DIWALL_RELEASES_TOKEN` de l'environnement `release` de ce dépôt
    (*Settings → Environments → release*). Le renouveler avant son expiration.
+   Ajouter aussi à cet environnement le secret `RAILWAY_TOKEN` (voir
+   `docs/base-reputation.md`) pour que le site soit redéployé sans
+   approbation.
 3. Suivre [`docs/faux-positifs-antivirus.md`](docs/faux-positifs-antivirus.md).
 
 ## Développer

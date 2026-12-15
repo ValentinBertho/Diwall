@@ -115,7 +115,8 @@ sécurité, chercheur reconnu).
    déploiements déclenchés par un commit du bot. Dans Railway : projet
    « Diwall » → *Settings → Tokens* → créer un jeton de **projet** pour
    l'environnement `production`, puis l'ajouter comme secret `RAILWAY_TOKEN`
-   de l'environnement GitHub `publication`. Le workflow demande alors le
+   des environnements GitHub `publication` et `release` (la release met à
+   jour la fiche de téléchargement du site). Le workflow demande alors le
    déploiement du commit publié ; sans ce secret, il avertit et le
    déploiement attend une approbation dans le tableau de bord.
 
