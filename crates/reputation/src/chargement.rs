@@ -176,6 +176,9 @@ mod tests {
     #[test]
     fn copie_embarquee_valide() {
         let b = ouvrir(EMBARQUEE, CLES_DE_CONFIANCE).unwrap();
+        // La copie embarquée est signée par la clé de production.
+        let enveloppe: serde_json::Value = serde_json::from_slice(EMBARQUEE).unwrap();
+        assert_eq!(enveloppe["cle"], "49b49cc2677ca711");
         assert!(b.revision() >= 1);
         // La liste des extensions est calculée par la publication
         // (docs/base-reputation.md) ; son contenu n'est pas figé ici. Garde-fou :
