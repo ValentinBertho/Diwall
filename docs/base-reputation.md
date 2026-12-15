@@ -79,7 +79,8 @@ sécurité, chercheur reconnu).
    ```
 
    La commande affiche la clé **publique** (à transmettre pour l'ajouter à
-   `CLES_DE_CONFIANCE`) ; la clé privée est dans le fichier.
+   `CLES_DE_CONFIANCE`) ; la clé privée est dans le fichier. Clé de
+   production actuelle : `49b49cc2677ca711`.
 2. **Environnement GitHub** : *Settings → Environments → New environment*
    `publication`. *Deployment branches* : `main` uniquement. Ajouter le
    secret `DIWALL_CLE_BASE` avec le contenu du fichier, puis ranger le
@@ -88,9 +89,11 @@ sécurité, chercheur reconnu).
 3. **PR par GitHub Actions** : *Settings → Actions → General → Workflow
    permissions* : cocher *Allow GitHub Actions to create and approve pull
    requests* (sinon la collecte ouvre une issue avec un lien).
-4. Une fois la clé publique ajoutée à l'application : lancer *Actions →
-   Base de réputation : publication → Run workflow* avec **forcer** coché,
-   pour re-signer la base avec la clé de production.
+4. Re-signature : automatique. Dès que la clé du secret n'est pas celle
+   qui a signé la base actuelle, le workflow de publication re-signe la
+   base (révision + 1). Il s'exécute à chaque fusion qui touche
+   `reputation/` ou la liste des clés de confiance, ou à la main (*Run
+   workflow*).
 5. Premier import : *Actions → Base de réputation : collecte → Run
    workflow*, puis relire la PR.
 
