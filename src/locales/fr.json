@@ -731,7 +731,7 @@
       "version": "Version de Diwall"
     },
     "rienDautre": "Rien d'autre : ni nom, ni chemin, ni nom de profil, ni liste de vos autres extensions",
-    "github": "Votre navigateur ouvrira un formulaire GitHub pré-rempli. Rien n'est envoyé tant que vous ne le validez pas vous-même ; un compte GitHub est nécessaire",
+    "github": "Votre navigateur ouvrira un formulaire GitHub pré-rempli. Rien n'est envoyé tant que vous ne le validez pas vous-même ; un compte GitHub est nécessaire et le signalement sera public",
     "ouvrir": "Ouvrir le formulaire",
     "annuler": "Annuler"
   },

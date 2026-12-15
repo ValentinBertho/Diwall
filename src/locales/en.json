@@ -731,7 +731,7 @@
       "version": "Diwall version"
     },
     "rienDautre": "Nothing else: no name, no path, no profile name, no list of your other extensions",
-    "github": "Your browser will open a pre-filled GitHub form. Nothing is sent until you submit it yourself; a GitHub account is required",
+    "github": "Your browser will open a pre-filled GitHub form. Nothing is sent until you submit it yourself; a GitHub account is required and the report will be public",
     "ouvrir": "Open the form",
     "annuler": "Cancel"
   },

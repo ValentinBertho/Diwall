@@ -19,10 +19,13 @@ et comment l'équipe le traite.
    rien : la personne ajoute son explication et soumet elle-même (compte
    GitHub nécessaire).
 
-Un éditeur d'extension peut ouvrir le même formulaire directement depuis le
-dépôt, avec l'ID public de son extension.
-
-> Le dépôt est aujourd'hui privé : voir `docs/questions-ouvertes.md`.
+Le formulaire est publié dans le dépôt **public**
+[`ValentinBertho/Diwall-releases`](https://github.com/ValentinBertho/Diwall-releases/issues/new?template=contestation.yml)
+(le dépôt du code est privé). Un éditeur d'extension peut l'ouvrir
+directement, avec l'ID public de son extension ; le site y renvoie aussi.
+Les tickets sont publics. La copie de référence du modèle reste
+`.github/ISSUE_TEMPLATE/contestation.yml` : la garder identique à celle de
+`Diwall-releases`, et y créer le label `contestation`.
 
 ## Côté équipe
 
