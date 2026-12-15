@@ -49,12 +49,15 @@ la copie embarquée suit au prochain exe.
 | Type | Ce que fait la collecte |
 |---|---|
 | `rapport` | lit chaque URL de `rapports.json` non traitée et en extrait les identifiants Chromium (32 lettres a–p) ; une page inaccessible est réessayée la semaine suivante |
-| `depot-github` | lit les fichiers texte d'un dépôt public (API GitHub) et relève sa licence ; sans licence, la source reste en confiance faible |
+| `depot-github` | lit **uniquement** les fichiers listés dans `fichiers` (`sources.json`) d'un dépôt public (API GitHub) et relève sa licence ; sans licence, la source reste en confiance faible. Sans liste, la source est ignorée : un dépôt contient souvent d'autres listes (thèmes de spam, README) qui ne sont pas des signalements |
 | `boutique` | vérifie si chaque extension déjà signalée est encore sur le Chrome Web Store (au plus 300 par collecte, une requête par seconde) |
 | `mozilla` | interroge l'API blocklist v5 de Mozilla pour les extensions Firefox déjà signalées |
 
 Ajouter un rapport : une ligne dans `rapports.json` (URL, source existante),
-dans une PR. Ajouter une source : une entrée dans `sources.json` ; une
+dans une PR. Ne pas ajouter de rapport sur une **compromission de chaîne
+d'approvisionnement** (extension légitime piratée puis corrigée, ex. l'affaire
+Cyberhaven de décembre 2024) : l'identifiant reste celui d'une extension
+saine aujourd'hui, la signaler serait un faux positif. Ajouter une source : une entrée dans `sources.json` ; une
 source « forte » doit publier ses identifiants avec une analyse (éditeur de
 sécurité, chercheur reconnu).
 

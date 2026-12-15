@@ -24,7 +24,7 @@ def depot_de_test() -> Path:
         json.dumps(
             [
                 {"id": "koi", "nom": "Koi", "confiance": "forte", "type": "rapport"},
-                {"id": "liste", "nom": "Liste", "confiance": "faible", "type": "depot-github", "depot": "x/y"},
+                {"id": "liste", "nom": "Liste", "confiance": "faible", "type": "depot-github", "depot": "x/y", "fichiers": ["data/ids.csv"]},
                 {"id": "boutique", "nom": "Boutique", "confiance": "faible", "type": "boutique"},
             ]
         ),
@@ -99,13 +99,24 @@ class Tests(unittest.TestCase):
             "https://api.github.com/repos/x/y": (200, json.dumps({"default_branch": "main", "license": None})),
             "https://api.github.com/repos/x/y/git/trees/main?recursive=1": (
                 200,
-                json.dumps({"tree": [{"type": "blob", "path": "data/ids.csv", "size": 10}, {"type": "blob", "path": "a.png", "size": 1}]}),
+                json.dumps(
+                    {
+                        "tree": [
+                            {"type": "blob", "path": "data/ids.csv", "size": 10},
+                            {"type": "blob", "path": "themes.csv", "size": 10},
+                            {"type": "blob", "path": "a.png", "size": 1},
+                        ]
+                    }
+                ),
             ),
             "https://raw.githubusercontent.com/x/y/main/data/ids.csv": (200, f"id\n{B}\n"),
+            "https://raw.githubusercontent.com/x/y/main/themes.csv": (200, f"id\n{A}\n"),
         }
         c = self.collecte(pages)
         c.executer()
         self.assertIn(("chromium", B, "liste", "signalement"), c.preuves.cles)
+        # Seuls les fichiers listés dans sources.json sont lus.
+        self.assertNotIn(("chromium", A, "liste", "signalement"), c.preuves.cles)
         self.assertTrue(any("licence aucune" in a for a in c.avertissements))
 
     def test_une_source_qui_plante_ne_bloque_pas(self):

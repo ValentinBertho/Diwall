@@ -163,11 +163,23 @@ class Collecte:
         if statut != 200:
             self.avertissements.append(f"{source['nom']} : arborescence inaccessible (HTTP {statut})")
             return
+        # Liste blanche obligatoire : un dépôt mélange souvent la liste utile
+        # avec d'autres fichiers (README, thèmes de spam…) dont les
+        # identifiants ne sont pas des signalements de logiciel malveillant.
+        voulus = set(source.get("fichiers") or [])
+        if not voulus:
+            self.avertissements.append(f"{source['nom']} : aucun fichier listé dans sources.json (« fichiers »), source ignorée")
+            return
         fichiers = [
             e["path"]
             for e in json.loads(texte).get("tree", [])
-            if e.get("type") == "blob" and e["path"].lower().endswith(EXTENSIONS_FICHIERS) and e.get("size", 0) <= TAILLE_MAX
+            if e.get("type") == "blob"
+            and e["path"] in voulus
+            and e["path"].lower().endswith(EXTENSIONS_FICHIERS)
+            and e.get("size", 0) <= TAILLE_MAX
         ][:MAX_FICHIERS_DEPOT]
+        for absent in sorted(voulus - set(fichiers)):
+            self.avertissements.append(f"{source['nom']} : fichier « {absent} » introuvable ou trop gros, à vérifier")
         total = nouveaux = 0
         for chemin in fichiers:
             brut = f"https://raw.githubusercontent.com/{depot}/{urllib.parse.quote(branche)}/{urllib.parse.quote(chemin)}"
