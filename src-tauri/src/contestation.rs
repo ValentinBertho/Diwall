@@ -16,9 +16,11 @@
 use noyau::{Element, Genre, Valeur, Verdict};
 use serde::Serialize;
 
-/// Préfixe exact du formulaire (modèle `.github/ISSUE_TEMPLATE/contestation.yml`).
+/// Préfixe exact du formulaire. Le modèle d'issue est publié dans le dépôt
+/// **public** des versions (`Diwall-releases`), le dépôt du code étant
+/// privé ; sa copie de référence reste `.github/ISSUE_TEMPLATE/contestation.yml`.
 pub const PREFIXE: &str =
-    "https://github.com/ValentinBertho/Diwall/issues/new?template=contestation.yml";
+    "https://github.com/ValentinBertho/Diwall-releases/issues/new?template=contestation.yml";
 
 /// Champs du formulaire, dans l'ordre d'affichage ; les noms sont les `id`
 /// du modèle d'issue (pré-remplissage par paramètre d'URL).
@@ -306,6 +308,10 @@ mod tests {
         assert!(url_autorisee(&format!("{PREFIXE}&genre=x&version=0.1.0")));
         assert!(!url_autorisee(
             "https://github.com/ValentinBertho/Diwall/issues/new"
+        ));
+        // L'ancien formulaire, dans le dépôt privé, n'est plus autorisé.
+        assert!(!url_autorisee(
+            "https://github.com/ValentinBertho/Diwall/issues/new?template=contestation.yml"
         ));
         assert!(!url_autorisee(
             "https://exemple.org/?template=contestation.yml"

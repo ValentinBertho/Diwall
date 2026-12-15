@@ -382,7 +382,10 @@ les permissions (`crates/extensions/src/verdict.rs`). Choix à relire :
   une archive zip), l'activation est refusée et la tâche n'est pas
   redirigée.
 - **Jour du rappel** : jour d'activation, borné à 28 ; 11 h locale.
-- **Dépôt privé** : le lien « Signaler une erreur » ouvre un modèle d'issue
+- **Dépôt privé** : *résolu en 0.1.1 (2026-12-15)* : le formulaire est
+  publié dans le dépôt public `Diwall-releases`, vers lequel pointe
+  `PREFIXE` ; le site y renvoie les éditeurs d'extensions. Texte d'origine :
+  le lien « Signaler une erreur » ouvre un modèle d'issue
   du dépôt `ValentinBertho/Diwall`, aujourd'hui **privé** : seules les
   personnes qui y ont accès peuvent l'utiliser, et le critère « formulaire
   public pour les éditeurs d'extensions » n'est pas tenu. Pistes : rendre le
@@ -475,7 +478,8 @@ Questions :
   variables d'environnement, ni WinHTTP/WinINet) : derrière un proxy
   obligatoire, la mise à jour échoue proprement (« site injoignable »).
   Faut-il lire la configuration de proxy du système ?
-- **Contestation depuis le site.** Le site renvoie au bouton « Signaler une
+- **Contestation depuis le site.** *Résolu en 0.1.1* : lien direct vers le
+  formulaire public de `Diwall-releases`. Texte d'origine : le site renvoie au bouton « Signaler une
   erreur » de l'application (VIG-63, chantier parallèle). Un éditeur
   d'extension qui n'utilise pas Diwall n'a pas de canal public tant que le
   dépôt est privé : adresse de contact ou formulaire public à prévoir.

@@ -2,6 +2,8 @@
 # identifiant, motifs, revision et version sont pré-remplis par Diwall à
 # partir de paramètres d'URL ; ils ne contiennent aucune donnée personnelle.
 # Processus de traitement : docs/contestation.md
+# Copie de référence : le formulaire ouvert par Diwall est celui du dépôt
+# public ValentinBertho/Diwall-releases (à garder identique).
 name: Contester un signalement
 description: Diwall signale à tort une extension ou un outil d'accès à distance
 title: "Contestation : "
