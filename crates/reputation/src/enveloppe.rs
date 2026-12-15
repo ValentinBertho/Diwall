@@ -38,13 +38,22 @@ pub const TAILLE_MAX: usize = 8 * 1024 * 1024;
 
 /// Clés publiques de confiance (32 octets chacune).
 ///
-/// **Clé de développement** : la clé ci-dessous a servi à signer la copie
-/// embarquée pendant le développement ; sa clé privée n'a jamais été
-/// enregistrée dans le dépôt et a été détruite. Avant la première
-/// publication, le mainteneur génère la clé de production avec
-/// `publier-base generer-cle`, remplace cette liste par sa clé publique et
-/// re-signe `donnees/base.json` (voir `docs/questions-ouvertes.md`).
-pub const CLES_DE_CONFIANCE: &[[u8; 32]] = &[CLE_DEVELOPPEMENT];
+/// - **Clé de production** (`49b49cc2677ca711`) : sa clé privée n'existe que
+///   dans le secret `DIWALL_CLE_BASE` de l'environnement GitHub
+///   « publication » (et dans la sauvegarde du mainteneur). Le workflow de
+///   publication re-signe la base dès que la clé du secret n'est pas celle
+///   qui a signé la copie actuelle.
+/// - **Clé de développement** : a signé la copie embarquée pendant le
+///   développement ; sa clé privée a été détruite. Gardée le temps que la
+///   copie embarquée soit re-signée avec la clé de production, puis à
+///   retirer.
+pub const CLES_DE_CONFIANCE: &[[u8; 32]] = &[CLE_PRODUCTION, CLE_DEVELOPPEMENT];
+
+/// Clé publique de production (voir [`CLES_DE_CONFIANCE`]).
+const CLE_PRODUCTION: [u8; 32] = [
+    0x49, 0xb4, 0x9c, 0xc2, 0x67, 0x7c, 0xa7, 0x11, 0x23, 0x59, 0x11, 0xb1, 0xbd, 0x59, 0x13, 0xf4,
+    0x82, 0xfa, 0x0d, 0x04, 0x16, 0xb7, 0x0a, 0x75, 0x8b, 0xe9, 0xf2, 0x2e, 0x87, 0x52, 0x32, 0x9f,
+];
 
 /// Clé publique de développement (voir [`CLES_DE_CONFIANCE`]).
 const CLE_DEVELOPPEMENT: [u8; 32] = [

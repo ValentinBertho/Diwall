@@ -1,8 +1,10 @@
 # Base de réputation : compilation, signature et publication.
 #
 # Déclenché par une fusion dans main qui touche reputation/ (en pratique,
-# une PR de collecte relue), ou à la main (« forcer » : nouvelle révision
-# même sans changement, pour re-signer avec une nouvelle clé).
+# une PR de collecte relue) ou la liste des clés de confiance, ou à la main
+# (« forcer » : nouvelle révision même sans changement). Si la clé du
+# secret n'est pas celle qui a signé la base actuelle (nouvelle clé,
+# rotation), la base est re-signée d'office.
 #
 # La clé privée n'existe que dans le secret DIWALL_CLE_BASE de
 # l'environnement « publication » : elle passe par une variable
@@ -16,6 +18,7 @@ on:
     branches: [main]
     paths:
       - "reputation/**"
+      - "crates/reputation/src/enveloppe.rs"
   workflow_dispatch:
     inputs:
       forcer:
@@ -42,11 +45,28 @@ jobs:
           ref: main
           persist-credentials: false
 
+      - name: Clé du secret
+        env:
+          DIWALL_CLE_BASE: ${{ secrets.DIWALL_CLE_BASE }}
+        run: |
+          if [ -z "$DIWALL_CLE_BASE" ]; then
+            echo "::error::Secret DIWALL_CLE_BASE absent de l'environnement « publication » (voir docs/base-reputation.md)"
+            exit 1
+          fi
+          secret="$(cargo run -q -p publier-base -- identifiant --cle-env DIWALL_CLE_BASE)"
+          actuelle="$(python3 -c 'import json;print(json.load(open("crates/reputation/donnees/base.json"))["cle"])')"
+          echo "Clé du secret : $secret ; clé de la base actuelle : $actuelle" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$secret" != "$actuelle" ]; then
+            echo "Clé différente : la base sera re-signée." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "CLE_CHANGEE=--forcer" >> "$GITHUB_ENV"
+          fi
+
       - name: Compilation
         id: compilation
         env:
           FORCER: ${{ inputs.forcer && '--forcer' || '' }}
         run: |
+          FORCER="${FORCER:-${CLE_CHANGEE:-}}"
           date="$(date -u +%F)"
           sortie="$(cargo run -q -p publier-base -- compiler reputation crates/reputation/donnees/charge.json \
             crates/reputation/donnees/base.json --date "$date" $FORCER)"
@@ -58,10 +78,6 @@ jobs:
         env:
           DIWALL_CLE_BASE: ${{ secrets.DIWALL_CLE_BASE }}
         run: |
-          if [ -z "$DIWALL_CLE_BASE" ]; then
-            echo "::error::Secret DIWALL_CLE_BASE absent de l'environnement « publication » (voir docs/base-reputation.md)"
-            exit 1
-          fi
           cargo run -q -p publier-base -- signer --cle-env DIWALL_CLE_BASE \
             crates/reputation/donnees/charge.json crates/reputation/donnees/base.json \
             --copie site/www/reputation/v1/base.json

@@ -8,6 +8,7 @@
 //! publier-base signer --cle <fichier-cle-privee> <charge.json> <base.json> [--copie <fichier>]…
 //! publier-base signer --cle-env <VARIABLE> <charge.json> <base.json> [--copie <fichier>]…
 //! publier-base compiler <dossier reputation/> <charge.json> <base signée actuelle> --date AAAA-MM-JJ [--forcer]
+//! publier-base identifiant --cle-env <VARIABLE>
 //! publier-base verifier <base.json> [--cle-publique <hex>]
 //! publier-base extraire <base.json>
 //! ```
@@ -42,6 +43,7 @@ const AIDE: &str = "Utilisation :
   publier-base signer --cle <fichier-cle-privee> <charge.json> <base.json> [--copie <fichier>]…
   publier-base signer --cle-env <VARIABLE> <charge.json> <base.json> [--copie <fichier>]…
   publier-base compiler <dossier reputation/> <charge.json> <base signée actuelle> --date AAAA-MM-JJ [--forcer]
+  publier-base identifiant --cle-env <VARIABLE>
   publier-base verifier <base.json> [--cle-publique <hex>]
   publier-base extraire <base.json>";
 
@@ -109,6 +111,13 @@ pub fn executer(args: &[String]) -> Result<String, String> {
                 date,
                 forcer,
             )
+        }
+        // Identifiant public de la clé d'un secret (le workflow de
+        // publication le compare à celui de la base actuelle).
+        ["identifiant", "--cle-env", variable] => {
+            let texte = std::env::var(variable)
+                .map_err(|_| format!("variable d'environnement {variable} absente ou vide"))?;
+            Ok(identifiant_cle(&paire_depuis_texte(&texte)?.pk))
         }
         ["verifier", base] => verifier(Path::new(base), None),
         ["verifier", base, "--cle-publique", cle] => verifier(Path::new(base), Some(cle)),
