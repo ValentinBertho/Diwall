@@ -100,18 +100,18 @@
       <h2>Télécharger</h2>
       <div class="surface">
         <dl class="fiche">
-          <dt>Version</dt><dd><span data-champ="version">0.1.0</span> · bêta privée</dd>
-          <dt>Fichier</dt><dd><code>diwall.exe</code>, environ 8 Mo, sans installation</dd>
+          <dt>Version</dt><dd><span data-champ="version">0.1.0</span> · bêta</dd>
+          <dt>Fichier</dt><dd><code data-champ="fichier">diwall-0.1.0-windows-x64.exe</code>, <span data-champ="taille">10,2 Mo</span>, sans installation</dd>
           <dt>Système</dt><dd>Windows 10 22H2 ou Windows 11, 64 bits (x64). Le composant WebView2, inclus dans Windows, doit être présent</dd>
-          <dt>SHA-256</dt><dd><code data-champ="sha256">publiée avec la première version publique</code></dd>
+          <dt>SHA-256</dt><dd><code data-champ="sha256">422ee1f2904485292aaa609260a6614db24347da1bc58bcae386e28aa2ff28fa</code></dd>
         </dl>
-        <p class="actions"><a class="bouton" href="https://github.com/ValentinBertho/Diwall-releases/releases/latest">Télécharger diwall.exe</a> <a href="/versions.html">Notes de version</a></p>
-        <p class="note">Pendant la bêta privée, les versions sont publiées sur la page du projet, accessible aux testeurs invités.</p>
+        <p class="actions"><a class="bouton" href="https://github.com/ValentinBertho/Diwall-releases/releases/latest">Télécharger Diwall</a> <a href="/versions.html">Notes de version</a></p>
+        <p class="note">Les versions sont publiées sur GitHub, avec le fichier d'empreintes <code>SHA256SUMS</code>.</p>
       </div>
 
       <h3>Vérifier le fichier</h3>
       <p class="texte">Dans PowerShell, dans le dossier du fichier téléchargé, la commande suivante doit afficher exactement l'empreinte ci-dessus :</p>
-      <p><code>Get-FileHash .\diwall.exe -Algorithm SHA256</code></p>
+      <p><code>Get-FileHash .\<span data-champ="fichier">diwall-0.1.0-windows-x64.exe</span> -Algorithm SHA256</code></p>
 
       <h3>Si Windows affiche « Windows a protégé votre ordinateur »</h3>
       <p class="texte">Diwall n'est pas encore signé par un certificat de signature de code : SmartScreen avertit alors pour tout programme peu téléchargé. Après avoir vérifié l'empreinte, cliquez sur « Informations complémentaires », puis sur « Exécuter quand même ». Si votre antivirus bloque le fichier, signalez-le nous : c'est très probablement un faux positif, et nous le soumettons à l'éditeur concerné.</p>
