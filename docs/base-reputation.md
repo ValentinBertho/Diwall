@@ -111,6 +111,13 @@ sécurité, chercheur reconnu).
    workflow*).
 5. Premier import : *Actions → Base de réputation : collecte → Run
    workflow*, puis relire la PR.
+6. **Déploiement automatique du site** : Railway met en attente les
+   déploiements déclenchés par un commit du bot. Dans Railway : projet
+   « Diwall » → *Settings → Tokens* → créer un jeton de **projet** pour
+   l'environnement `production`, puis l'ajouter comme secret `RAILWAY_TOKEN`
+   de l'environnement GitHub `publication`. Le workflow demande alors le
+   déploiement du commit publié ; sans ce secret, il avertit et le
+   déploiement attend une approbation dans le tableau de bord.
 
 ## Limites
 

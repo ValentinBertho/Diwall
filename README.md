@@ -253,10 +253,10 @@ cette crate. Test contre le vrai site (jamais en CI) :
 DIWALL_TEST_RESEAU=1 cargo test -p telechargement -- --ignored
 ```
 
-**Avant la première version publique**, le mainteneur doit générer la clé de
-production et remplacer la clé de développement embarquée (procédure dans
-`crates/reputation/src/enveloppe.rs`). La clé privée ne va **jamais** dans
-le dépôt.
+La base est signée par la clé de production `49b49cc2677ca711`, seule clé de
+confiance (`crates/reputation/src/enveloppe.rs`, procédure de rotation en
+commentaire). Sa clé privée ne va **jamais** dans le dépôt : elle n'existe
+que dans le secret `DIWALL_CLE_BASE` et la sauvegarde du mainteneur.
 
 Outil interne de publication (non livré avec l'exe, VIG-62) :
 

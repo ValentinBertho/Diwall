@@ -245,7 +245,10 @@ les permissions (`crates/extensions/src/verdict.rs`). Choix à relire :
 
 ## Base de réputation (VIG-60 à VIG-62)
 
-- **Clé de production à générer.** La copie embarquée est signée par une
+- **Clé de production à générer.** *Résolu (2026-12-15)* : clé
+  `49b49cc2677ca711`, privée dans le secret `DIWALL_CLE_BASE` et la
+  sauvegarde du mainteneur ; la clé de développement est retirée des clés de
+  confiance. Texte d'origine : la copie embarquée est signée par une
   clé de **développement** dont la clé privée a été détruite. Avant la
   première version publique, le mainteneur doit lancer
   `publier-base generer-cle` hors du dépôt, remplacer `CLE_DEVELOPPEMENT`

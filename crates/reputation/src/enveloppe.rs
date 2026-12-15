@@ -43,22 +43,19 @@ pub const TAILLE_MAX: usize = 8 * 1024 * 1024;
 ///   « publication » (et dans la sauvegarde du mainteneur). Le workflow de
 ///   publication re-signe la base dès que la clé du secret n'est pas celle
 ///   qui a signé la copie actuelle.
-/// - **Clé de développement** : a signé la copie embarquée pendant le
-///   développement ; sa clé privée a été détruite. Gardée le temps que la
-///   copie embarquée soit re-signée avec la clé de production, puis à
-///   retirer.
-pub const CLES_DE_CONFIANCE: &[[u8; 32]] = &[CLE_PRODUCTION, CLE_DEVELOPPEMENT];
+///
+/// La clé de développement, qui signait la copie embarquée avant la
+/// révision 2, a été retirée : une base qu'elle signe (vieux fichier
+/// téléchargé) est refusée et Diwall revient à la copie embarquée.
+///
+/// Rotation : ajouter la nouvelle clé ici, publier une version de Diwall, la
+/// laisser se diffuser, re-signer la base, puis retirer l'ancienne.
+pub const CLES_DE_CONFIANCE: &[[u8; 32]] = &[CLE_PRODUCTION];
 
 /// Clé publique de production (voir [`CLES_DE_CONFIANCE`]).
 const CLE_PRODUCTION: [u8; 32] = [
     0x49, 0xb4, 0x9c, 0xc2, 0x67, 0x7c, 0xa7, 0x11, 0x23, 0x59, 0x11, 0xb1, 0xbd, 0x59, 0x13, 0xf4,
     0x82, 0xfa, 0x0d, 0x04, 0x16, 0xb7, 0x0a, 0x75, 0x8b, 0xe9, 0xf2, 0x2e, 0x87, 0x52, 0x32, 0x9f,
-];
-
-/// Clé publique de développement (voir [`CLES_DE_CONFIANCE`]).
-const CLE_DEVELOPPEMENT: [u8; 32] = [
-    0x5c, 0xf4, 0x09, 0x82, 0x5e, 0x9f, 0x8c, 0xbc, 0x5a, 0xd4, 0x74, 0x26, 0xcf, 0x8e, 0xf4, 0x62,
-    0xdd, 0xda, 0x45, 0x50, 0xb7, 0xb3, 0x43, 0x90, 0xd8, 0x69, 0x24, 0x6c, 0x43, 0x2a, 0xe8, 0x1e,
 ];
 
 /// Pourquoi une base est refusée. Le détail est technique (journal,

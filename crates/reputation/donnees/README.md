@@ -44,5 +44,5 @@ Signature : clé de production `49b49cc2677ca711`, dont la clé privée n'est
 que dans le secret `DIWALL_CLE_BASE` de l'environnement GitHub
 « publication ». La signature est faite par le workflow « Base de
 réputation : publication » (voir `docs/base-reputation.md`), jamais à la
-main. La clé de développement (copies antérieures) reste acceptée le temps
-de la transition ; sa clé privée a été détruite.
+main. La clé de développement, qui signait les copies antérieures à la
+révision 2, n'est plus acceptée.
