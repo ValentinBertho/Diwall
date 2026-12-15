@@ -53,6 +53,18 @@ la copie embarquée suit au prochain exe.
 | `boutique` | vérifie si chaque extension déjà signalée est encore sur le Chrome Web Store (au plus 300 par collecte, une requête par seconde) |
 | `mozilla` | interroge l'API blocklist v5 de Mozilla pour les extensions Firefox déjà signalées |
 
+### Licences et crédits
+
+| Source | Licence | Obligation |
+|---|---|---|
+| Rapports et presse | faits (identifiants) cités avec leur source | lien vers le rapport dans chaque preuve |
+| Malicious Extension Sentry (malext.io) | **CC BY 4.0** pour les données publiées depuis le 2026-10-17 (code sous MIT) ; vérifiée à la main le 2026-12-15 (`licenceVerifiee`) | crédit « Modified from: Extension IOC data from malext.io (malicious_extension_sentry), licensed under CC BY 4.0 » avec lien vers la licence, sur la page Confidentialité du site (fr/en) et dans le README ; ne pas suggérer d'approbation, ne pas utiliser le nom ou le logo malext.io comme marque |
+
+Une source dont la licence n'est pas reconnue par GitHub (`NOASSERTION`)
+déclenche une alerte à chaque collecte tant que `licenceVerifiee` n'est pas
+renseigné après lecture du fichier `LICENSE`. Si la licence d'une source
+change, revoir cette table avant de fusionner sa collecte.
+
 Ajouter un rapport : une ligne dans `rapports.json` (URL, source existante),
 dans une PR. Ne pas ajouter de rapport sur une **compromission de chaîne
 d'approvisionnement** (extension légitime piratée puis corrigée, ex. l'affaire

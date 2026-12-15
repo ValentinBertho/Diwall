@@ -268,6 +268,17 @@ octet à la copie embarquée.
 cargo run -p publier-base -- verifier crates/reputation/donnees/base.json
 ```
 
+## Sources de la base de réputation
+
+Extensions signalées : rapports d'éditeurs de sécurité et presse spécialisée
+(source citée par entrée), et données modifiées à partir de « Extension IOC
+data from malext.io (malicious_extension_sentry) », sous licence
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+(<https://github.com/toborrm9/malicious_extension_sentry>) : seuls les
+identifiants sont repris, filtrés et fusionnés ; sur cette seule source, une
+extension est « risquée », jamais « malveillante ». Détails :
+[`docs/base-reputation.md`](docs/base-reputation.md).
+
 ## Site
 
 Le site public (VIG-83) est dans `site/` : pages statiques fr/en

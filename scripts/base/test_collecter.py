@@ -119,6 +119,34 @@ class Tests(unittest.TestCase):
         self.assertNotIn(("chromium", A, "liste", "signalement"), c.preuves.cles)
         self.assertTrue(any("licence aucune" in a for a in c.avertissements))
 
+    def test_titre_page(self):
+        self.assertEqual(collecter.titre_page("<html><TITLE>\n Ext  - Chrome Web Store</TITLE>"), "Ext - Chrome Web Store")
+        self.assertEqual(collecter.titre_page("sans titre"), "")
+
+    def test_diagnostic_boutique_sans_preuve(self):
+        pages = {
+            "https://ex/rapport": (200, f"Voir {A} et {B}."),
+            "https://chromewebstore.google.com/detail/" + A: (200, "<title>Chrome Web Store</title>"),
+            "https://chromewebstore.google.com/detail/" + B: (200, "<title>Outil - Chrome Web Store</title>"),
+        }
+        c = self.collecte(pages)
+        c.executer()
+        # Un titre générique est relevé, mais n'est pas (encore) une preuve de retrait.
+        self.assertFalse(any(cle[3] == "retiree-boutique" for cle in c.preuves.cles))
+        self.assertTrue(any("1 page(s) au titre générique sur 2" in j for j in c.journal))
+
+    def test_licence_verifiee_sans_alerte(self):
+        sources = json.loads((self.racine / "reputation" / "sources.json").read_text(encoding="utf-8"))
+        sources[1]["licenceVerifiee"] = "CC-BY-4.0"
+        (self.racine / "reputation" / "sources.json").write_text(json.dumps(sources), encoding="utf-8")
+        pages = {
+            "https://api.github.com/repos/x/y": (200, json.dumps({"default_branch": "main", "license": {"spdx_id": "NOASSERTION"}})),
+            "https://api.github.com/repos/x/y/git/trees/main?recursive=1": (200, json.dumps({"tree": []})),
+        }
+        c = self.collecte(pages)
+        c.executer()
+        self.assertFalse(any("licence NOASSERTION" in a for a in c.avertissements))
+
     def test_une_source_qui_plante_ne_bloque_pas(self):
         def reseau(url):
             raise RuntimeError("panne")
