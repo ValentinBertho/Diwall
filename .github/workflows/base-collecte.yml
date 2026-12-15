@@ -1,0 +1,82 @@
+# Base de réputation : collecte hebdomadaire des preuves.
+#
+# Ajoute les nouvelles preuves (reputation/preuves/*.jsonl) et ouvre une PR
+# de relecture avec un compte rendu. Rien n'est signé ni publié ici : la
+# fusion de la PR déclenche base-publication.yml. Voir docs/base-reputation.md.
+name: "Base de réputation : collecte"
+
+on:
+  schedule:
+    - cron: "17 5 * * 1" # lundi, 05:17 UTC
+  workflow_dispatch:
+    inputs:
+      max_boutique:
+        description: "Nombre maximal d'extensions vérifiées sur le Chrome Web Store"
+        default: "300"
+
+permissions: {}
+
+concurrency:
+  group: base-collecte
+  cancel-in-progress: false
+
+jobs:
+  collecte:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write # pousser la branche de collecte
+      pull-requests: write # ouvrir la PR de relecture
+      issues: write # repli si les PR par GitHub Actions sont désactivées
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tests de la collecte
+        run: python3 -m unittest discover -s scripts/base
+
+      - name: Collecte
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MAX_BOUTIQUE: ${{ inputs.max_boutique || '300' }}
+        run: |
+          echo "DATE=$(date -u +%F)" >> "$GITHUB_ENV"
+          python3 scripts/base/collecter.py --date "$(date -u +%F)" \
+            --compte-rendu "$RUNNER_TEMP/compte-rendu.md" --max-boutique "$MAX_BOUTIQUE"
+
+      - name: Verdicts qui seraient publiés
+        run: |
+          cp crates/reputation/donnees/charge.json "$RUNNER_TEMP/charge.json"
+          cargo run -q -p publier-base -- compiler reputation "$RUNNER_TEMP/charge.json" \
+            crates/reputation/donnees/base.json --date "$DATE" | tee "$RUNNER_TEMP/verdicts.txt"
+          python3 scripts/base/collecter.py --date "$DATE" --rendu-seul \
+            --compte-rendu "$RUNNER_TEMP/compte-rendu.md" --verdicts "$RUNNER_TEMP/verdicts.txt"
+          cat "$RUNNER_TEMP/compte-rendu.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Branche et PR de relecture
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPOT: ${{ github.repository }}
+        run: |
+          if git diff --quiet -- reputation/; then
+            echo "Aucune nouvelle preuve : pas de PR." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          branche="base/collecte-$DATE-$GITHUB_RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branche"
+          git add reputation/
+          git commit -q -m "Base de réputation : collecte du $DATE"
+          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${DEPOT}.git" "$branche"
+          titre="Base de réputation : collecte du $DATE"
+          if ! gh api "repos/$DEPOT/pulls" -f title="$titre" -f head="$branche" -f base=main \
+               -F body=@"$RUNNER_TEMP/compte-rendu.md" --jq .html_url; then
+            # Réglage « Allow GitHub Actions to create and approve pull
+            # requests » désactivé : on prévient par une issue.
+            lien="https://github.com/$DEPOT/compare/main...$branche?expand=1"
+            printf 'Les PR créées par GitHub Actions sont désactivées sur ce dépôt.\n\nOuvrir la PR : %s\n\n%s\n' \
+              "$lien" "$(cat "$RUNNER_TEMP/compte-rendu.md")" > "$RUNNER_TEMP/issue.md"
+            gh api "repos/$DEPOT/issues" -f title="$titre (PR à ouvrir)" -F body=@"$RUNNER_TEMP/issue.md" --jq .html_url
+          fi

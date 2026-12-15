@@ -1,0 +1,88 @@
+# Base de réputation : compilation, signature et publication.
+#
+# Déclenché par une fusion dans main qui touche reputation/ (en pratique,
+# une PR de collecte relue), ou à la main (« forcer » : nouvelle révision
+# même sans changement, pour re-signer avec une nouvelle clé).
+#
+# La clé privée n'existe que dans le secret DIWALL_CLE_BASE de
+# l'environnement « publication » : elle passe par une variable
+# d'environnement (publier-base signer --cle-env), jamais par un fichier.
+# Le commit poussé sur main met à jour la copie embarquée (prochain exe) et
+# la copie du site, que Railway redéploie seul.
+name: "Base de réputation : publication"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "reputation/**"
+  workflow_dispatch:
+    inputs:
+      forcer:
+        description: "Nouvelle révision même sans changement (re-signature)"
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: base-publication
+  cancel-in-progress: false
+
+jobs:
+  publication:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: publication
+    permissions:
+      contents: write # pousser la base signée sur main
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Compilation
+        id: compilation
+        env:
+          FORCER: ${{ inputs.forcer && '--forcer' || '' }}
+        run: |
+          date="$(date -u +%F)"
+          sortie="$(cargo run -q -p publier-base -- compiler reputation crates/reputation/donnees/charge.json \
+            crates/reputation/donnees/base.json --date "$date" $FORCER)"
+          echo "$sortie" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "changement=$(echo "$sortie" | sed -n 's/^changement=//p')" >> "$GITHUB_OUTPUT"
+
+      - name: Signature
+        if: steps.compilation.outputs.changement == 'oui'
+        env:
+          DIWALL_CLE_BASE: ${{ secrets.DIWALL_CLE_BASE }}
+        run: |
+          if [ -z "$DIWALL_CLE_BASE" ]; then
+            echo "::error::Secret DIWALL_CLE_BASE absent de l'environnement « publication » (voir docs/base-reputation.md)"
+            exit 1
+          fi
+          cargo run -q -p publier-base -- signer --cle-env DIWALL_CLE_BASE \
+            crates/reputation/donnees/charge.json crates/reputation/donnees/base.json \
+            --copie site/www/reputation/v1/base.json
+          # Sans --cle-publique : vérifie avec les clés de confiance de
+          # l'application. Échoue si la clé du secret n'y figure pas.
+          cargo run -q -p publier-base -- verifier crates/reputation/donnees/base.json | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Tests de la base
+        if: steps.compilation.outputs.changement == 'oui'
+        run: cargo test -q -p reputation
+
+      - name: Commit sur main
+        if: steps.compilation.outputs.changement == 'oui'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPOT: ${{ github.repository }}
+        run: |
+          revision="$(python3 -c 'import json;print(json.load(open("crates/reputation/donnees/charge.json"))["revision"])')"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add crates/reputation/donnees/charge.json crates/reputation/donnees/base.json site/www/reputation/v1/base.json
+          git commit -q -m "Base de réputation : révision $revision"
+          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${DEPOT}.git" HEAD:main
+          echo "Révision $revision publiée." | tee -a "$GITHUB_STEP_SUMMARY"

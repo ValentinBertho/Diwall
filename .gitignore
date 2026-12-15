@@ -4,3 +4,4 @@
 *.log
 /src-tauri/gen
 /src-tauri/target
+__pycache__/

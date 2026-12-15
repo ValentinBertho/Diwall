@@ -1,0 +1,309 @@
+#!/usr/bin/env python3
+"""Collecte des preuves de la base de réputation (exécutée dans GitHub Actions).
+
+Ce script n'est jamais livré avec Diwall : l'application ne fait aucun accès
+réseau pour sa base, hormis la mise à jour optionnelle de la base signée.
+
+Rôle : ajouter des lignes à `reputation/preuves/*.jsonl` à partir des
+sources de `reputation/sources.json`, et écrire un compte rendu Markdown
+pour la PR de relecture. Il ne décide d'aucun verdict : les règles sont
+dans `outils/publier-base/src/compiler.rs`.
+
+Garde-fous :
+- une source en panne produit un avertissement, jamais un échec ;
+- une preuve n'est ajoutée qu'une fois (famille, id, source, signal) ;
+- les extensions de `reputation/vigilance.json` et les gros lots sont
+  signalés en tête du compte rendu ;
+- bibliothèque standard uniquement.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+from typing import Callable, Iterable
+
+AGENT = "Diwall-collecte"
+TAILLE_MAX = 10 * 1024 * 1024
+SEUIL_GROS_LOT = 200
+ID_CHROMIUM = re.compile(r"(?<![a-z])([a-p]{32})(?![a-z])")
+EXTENSIONS_FICHIERS = (".json", ".csv", ".txt", ".md", ".tsv")
+MAX_FICHIERS_DEPOT = 60
+
+# (statut HTTP ou None, corps en texte)
+Telecharger = Callable[[str], "tuple[int | None, str]"]
+
+
+def telecharger(url: str) -> "tuple[int | None, str]":
+    """GET simple, borné en taille ; renvoie (statut, texte) sans lever."""
+    entetes = {"User-Agent": AGENT, "Accept": "*/*"}
+    jeton = os.environ.get("GITHUB_TOKEN")
+    if jeton and urllib.parse.urlparse(url).hostname == "api.github.com":
+        entetes["Authorization"] = f"Bearer {jeton}"
+    requete = urllib.request.Request(url, headers=entetes)
+    try:
+        with urllib.request.urlopen(requete, timeout=25) as r:
+            corps = r.read(TAILLE_MAX + 1)
+            if len(corps) > TAILLE_MAX:
+                return r.status, ""
+            return r.status, corps.decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as e:
+        return e.code, ""
+    except (urllib.error.URLError, TimeoutError, OSError):
+        return None, ""
+
+
+def ids_chromium(texte: str) -> list[str]:
+    """Identifiants Chromium (32 lettres a–p) dans un texte, sans doublon."""
+    vus: dict[str, None] = {}
+    for m in ID_CHROMIUM.finditer(texte.lower()):
+        vus.setdefault(m.group(1), None)
+    return list(vus)
+
+
+class Preuves:
+    """Fichiers JSONL des preuves, avec déduplication."""
+
+    def __init__(self, dossier: Path) -> None:
+        self.dossier = dossier
+        self.lignes: dict[str, list[dict]] = {}
+        self.cles: set[tuple[str, str, str, str]] = set()
+        self.ajouts: list[dict] = []
+        for famille in ("chromium", "firefox"):
+            chemin = dossier / f"{famille}.jsonl"
+            lignes = []
+            if chemin.exists():
+                for l in chemin.read_text(encoding="utf-8").splitlines():
+                    if l.strip():
+                        p = json.loads(l)
+                        lignes.append(p)
+                        self.cles.add(self._cle(p))
+            self.lignes[famille] = lignes
+
+    @staticmethod
+    def _cle(p: dict) -> tuple[str, str, str, str]:
+        return (p["famille"], p["id"], p["source"], p["signal"])
+
+    def ajouter(self, famille: str, id_: str, source: str, signal: str, date: str, url: str) -> bool:
+        p = {"famille": famille, "id": id_, "source": source, "signal": signal, "date": date, "url": url}
+        if self._cle(p) in self.cles:
+            return False
+        self.cles.add(self._cle(p))
+        self.lignes[famille].append(p)
+        self.ajouts.append(p)
+        return True
+
+    def ids(self, famille: str) -> list[str]:
+        return list(dict.fromkeys(p["id"] for p in self.lignes[famille]))
+
+    def a_signal(self, famille: str, id_: str, signal: str) -> bool:
+        return any(p["id"] == id_ and p["signal"] == signal for p in self.lignes[famille])
+
+    def ecrire(self) -> None:
+        for famille, lignes in self.lignes.items():
+            texte = "".join(json.dumps(p, ensure_ascii=False, sort_keys=True) + "\n" for p in lignes)
+            (self.dossier / f"{famille}.jsonl").write_text(texte, encoding="utf-8")
+
+
+class Collecte:
+    def __init__(self, racine: Path, date: str, get: Telecharger, pause: float = 1.0, max_boutique: int = 300):
+        self.racine = racine
+        self.date = date
+        self.get = get
+        self.pause = pause
+        self.max_boutique = max_boutique
+        rep = racine / "reputation"
+        self.sources = {s["id"]: s for s in json.loads((rep / "sources.json").read_text(encoding="utf-8"))}
+        self.chemin_rapports = rep / "rapports.json"
+        self.rapports = json.loads(self.chemin_rapports.read_text(encoding="utf-8"))
+        self.vigilance = json.loads((rep / "vigilance.json").read_text(encoding="utf-8")).get("chromium", {})
+        self.preuves = Preuves(rep / "preuves")
+        self.journal: list[str] = []
+        self.avertissements: list[str] = []
+
+    # --- sources -----------------------------------------------------------
+
+    def rapports_chercheurs(self) -> None:
+        for r in self.rapports:
+            if r.get("traite"):
+                continue
+            if r["source"] not in self.sources:
+                self.avertissements.append(f"rapport {r['url']} : source inconnue `{r['source']}`")
+                continue
+            statut, texte = self.get(r["url"])
+            if statut != 200 or not texte:
+                self.avertissements.append(f"rapport {r['url']} : inaccessible (HTTP {statut}), réessayé la prochaine fois")
+                continue
+            ids = ids_chromium(texte)
+            n = sum(self.preuves.ajouter("chromium", i, r["source"], "signalement", self.date, r["url"]) for i in ids)
+            r["traite"] = True
+            r["traiteLe"] = self.date
+            r["identifiants"] = len(ids)
+            self.journal.append(f"rapport {r['url']} : {len(ids)} identifiant(s), {n} nouvelle(s) preuve(s)")
+
+    def depot_github(self, source: dict) -> None:
+        depot = source["depot"]
+        statut, texte = self.get(f"https://api.github.com/repos/{depot}")
+        if statut != 200:
+            self.avertissements.append(f"{source['nom']} ({depot}) : dépôt inaccessible (HTTP {statut})")
+            return
+        meta = json.loads(texte)
+        licence = (meta.get("license") or {}).get("spdx_id") or "aucune"
+        branche = meta.get("default_branch", "main")
+        statut, texte = self.get(f"https://api.github.com/repos/{depot}/git/trees/{urllib.parse.quote(branche)}?recursive=1")
+        if statut != 200:
+            self.avertissements.append(f"{source['nom']} : arborescence inaccessible (HTTP {statut})")
+            return
+        fichiers = [
+            e["path"]
+            for e in json.loads(texte).get("tree", [])
+            if e.get("type") == "blob" and e["path"].lower().endswith(EXTENSIONS_FICHIERS) and e.get("size", 0) <= TAILLE_MAX
+        ][:MAX_FICHIERS_DEPOT]
+        total = nouveaux = 0
+        for chemin in fichiers:
+            brut = f"https://raw.githubusercontent.com/{depot}/{urllib.parse.quote(branche)}/{urllib.parse.quote(chemin)}"
+            statut, contenu = self.get(brut)
+            if statut != 200:
+                continue
+            page = f"https://github.com/{depot}/blob/{branche}/{chemin}"
+            for i in ids_chromium(contenu):
+                total += 1
+                nouveaux += self.preuves.ajouter("chromium", i, source["id"], "signalement", self.date, page)
+            time.sleep(self.pause / 4)
+        self.journal.append(
+            f"{source['nom']} ({depot}, licence : {licence}) : {len(fichiers)} fichier(s), {total} identifiant(s), {nouveaux} nouvelle(s) preuve(s)"
+        )
+        if licence in ("aucune", "NOASSERTION"):
+            self.avertissements.append(
+                f"{source['nom']} : licence {licence} — source gardée en confiance faible (verdict « risquée » au plus)"
+            )
+
+    def boutique_chrome(self, source: dict) -> None:
+        candidats = [i for i in self.preuves.ids("chromium") if not self.preuves.a_signal("chromium", i, "retiree-boutique")]
+        retirees = presentes = indetermines = 0
+        for i in candidats[: self.max_boutique]:
+            url = f"https://chromewebstore.google.com/detail/{i}"
+            statut, _ = self.get(url)
+            if statut == 404:
+                retirees += self.preuves.ajouter("chromium", i, source["id"], "retiree-boutique", self.date, url)
+            elif statut == 200:
+                presentes += 1
+            else:
+                indetermines += 1
+            time.sleep(self.pause)
+        self.journal.append(
+            f"Chrome Web Store : {min(len(candidats), self.max_boutique)} vérifiée(s) sur {len(candidats)} ; "
+            f"{retirees} retirée(s), {presentes} encore présente(s), {indetermines} indéterminée(s)"
+        )
+        if indetermines and not (retirees or presentes):
+            self.avertissements.append("Chrome Web Store : aucune réponse exploitable (format de la boutique changé ?)")
+
+    def mozilla(self, source: dict) -> None:
+        bloquees = 0
+        ids = self.preuves.ids("firefox")
+        for guid in ids:
+            url = f"https://addons.mozilla.org/api/v5/blocklist/block/{urllib.parse.quote(guid, safe='')}/"
+            statut, _ = self.get(url)
+            if statut == 200:
+                bloquees += self.preuves.ajouter("firefox", guid, source["id"], "signalement", self.date, url)
+            time.sleep(self.pause)
+        self.journal.append(f"Mozilla : {len(ids)} extension(s) Firefox vérifiée(s), {bloquees} nouvellement bloquée(s)")
+
+    def executer(self) -> None:
+        etapes: Iterable[tuple[str, Callable[[], None]]] = [("rapports", self.rapports_chercheurs)]
+        for s in self.sources.values():
+            if not s.get("actif", True):
+                continue
+            t = s.get("type")
+            if t == "depot-github":
+                etapes = [*etapes, (s["id"], lambda s=s: self.depot_github(s))]
+        for s in self.sources.values():
+            if s.get("actif", True) and s.get("type") == "boutique":
+                etapes = [*etapes, (s["id"], lambda s=s: self.boutique_chrome(s))]
+            if s.get("actif", True) and s.get("type") == "mozilla":
+                etapes = [*etapes, (s["id"], lambda s=s: self.mozilla(s))]
+        for nom, etape in etapes:
+            try:
+                etape()
+            except Exception as e:  # une source ne fait jamais échouer la collecte
+                self.avertissements.append(f"{nom} : erreur inattendue ({type(e).__name__})")
+
+    def ecrire(self) -> None:
+        self.preuves.ecrire()
+        self.chemin_rapports.write_text(json.dumps(self.rapports, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    # --- compte rendu --------------------------------------------------------
+
+    def compte_rendu(self, verdicts: str = "") -> str:
+        ajouts = self.preuves.ajouts
+        signalements = [p for p in ajouts if p["signal"] == "signalement"]
+        lignes = [f"## Collecte du {self.date}", ""]
+        alertes = []
+        vus = sorted({p["id"] for p in signalements if p["id"] in self.vigilance})
+        for i in vus:
+            alertes.append(f"- **Extension très répandue citée** : {self.vigilance[i]} (`{i}`) — vérifier la preuve avant de fusionner")
+        if len(signalements) > SEUIL_GROS_LOT:
+            alertes.append(f"- **Gros lot** : {len(signalements)} nouveaux signalements (seuil {SEUIL_GROS_LOT})")
+        if alertes:
+            lignes += ["### ⚠ Relecture approfondie", "", *alertes, ""]
+        lignes += ["### Sources", "", *[f"- {j}" for j in self.journal], ""]
+        if self.avertissements:
+            lignes += ["### Avertissements", "", *[f"- {a}" for a in self.avertissements], ""]
+        if verdicts:
+            lignes += ["### Base qui serait publiée", "", "```", verdicts.strip(), "```", ""]
+        if signalements:
+            lignes += ["### Nouveaux signalements", "", "| Identifiant | Source | Preuve |", "|---|---|---|"]
+            for p in signalements[:150]:
+                nom = self.sources.get(p["source"], {}).get("nom", p["source"])
+                lignes.append(f"| `{p['id']}` | {nom} | [lien]({p['url']}) |")
+            if len(signalements) > 150:
+                lignes.append(f"| … | {len(signalements) - 150} de plus | |")
+            lignes.append("")
+        lignes += [
+            "### Relecture",
+            "",
+            "- Ouvrir quelques preuves, surtout pour les sources nouvelles et les extensions très répandues.",
+            "- Un identifiant cité à tort : ajouter une ligne à `reputation/exceptions.jsonl` dans cette PR.",
+            "- La fusion déclenche la signature et la publication (workflow « Base de réputation : publication »).",
+        ]
+        return "\n".join(lignes) + "\n"
+
+
+def main(argv: list[str]) -> int:
+    a = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    a.add_argument("--racine", type=Path, default=Path(__file__).resolve().parents[2])
+    a.add_argument("--date", default=dt.date.today().isoformat())
+    a.add_argument("--compte-rendu", type=Path, required=True)
+    a.add_argument("--verdicts", type=Path, help="sortie de `publier-base compiler`, ajoutée au compte rendu")
+    a.add_argument("--max-boutique", type=int, default=300)
+    a.add_argument("--rendu-seul", action="store_true", help="ne collecte pas : réécrit seulement le compte rendu")
+    args = a.parse_args(argv)
+    c = Collecte(args.racine, args.date, telecharger, max_boutique=args.max_boutique)
+    etat = args.compte_rendu.with_suffix(".etat.json")
+    if args.rendu_seul:
+        e = json.loads(etat.read_text(encoding="utf-8"))
+        c.journal, c.avertissements, c.preuves.ajouts = e["journal"], e["avertissements"], e["ajouts"]
+    else:
+        c.executer()
+        c.ecrire()
+        etat.write_text(
+            json.dumps({"journal": c.journal, "avertissements": c.avertissements, "ajouts": c.preuves.ajouts}, ensure_ascii=False),
+            encoding="utf-8",
+        )
+    verdicts = args.verdicts.read_text(encoding="utf-8") if args.verdicts and args.verdicts.exists() else ""
+    args.compte_rendu.write_text(c.compte_rendu(verdicts), encoding="utf-8")
+    print(f"{len(c.preuves.ajouts)} nouvelle(s) preuve(s), {len(c.avertissements)} avertissement(s)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
