@@ -8,6 +8,12 @@
 #   brouillon, y joint les fichiers, puis la publie. Une release déjà publiée
 #   n'est jamais modifiée.
 #
+# Le code reste privé : la release est publiée dans le dépôt PUBLIC
+# ValentinBertho/Diwall-releases, avec le jeton DIWALL_RELEASES_TOKEN de
+# l'environnement « release » (jeton à grain fin limité à ce seul dépôt,
+# permission Contents en lecture-écriture ; voir README, « Publier une
+# version »). Le GITHUB_TOKEN du workflow ne peut pas écrire ailleurs.
+#
 # Signature Authenticode et mise à jour automatique : étapes prévues mais
 # commentées tant que les secrets n'existent pas (voir
 # docs/faux-positifs-antivirus.md et docs/questions-ouvertes.md).
@@ -81,8 +87,10 @@ jobs:
   publier:
     needs: build
     runs-on: ubuntu-24.04
+    environment: release
+    # Aucune écriture sur CE dépôt : le jeton dédié n'agit que sur Diwall-releases.
     permissions:
-      contents: write
+      actions: read
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -101,11 +109,16 @@ jobs:
       - name: Créer puis publier la release
         working-directory: paquets
         env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.DIWALL_RELEASES_TOKEN }}
+          GH_REPO: ValentinBertho/Diwall-releases
           TAG: ${{ github.ref_name }}
+          SOURCE: ${{ github.sha }}
         run: |
           set -euo pipefail
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::error::Secret DIWALL_RELEASES_TOKEN absent de l'environnement « release » (voir README)"
+            exit 1
+          fi
           if etat=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null); then
             if [[ "$etat" != "true" ]]; then
               echo "::error::La release $TAG est déjà publiée : elle n'est jamais modifiée"
@@ -114,7 +127,9 @@ jobs:
             # Brouillon laissé par un essai précédent : on le complète.
             gh release upload "$TAG" -- * --clobber
           else
-            gh release create "$TAG" --draft --verify-tag --title "Diwall ${TAG#v}" \
-              --notes "Exe portable Windows x64. Vérifier l'empreinte avec SHA256SUMS." -- *
+            # Le tag est créé dans Diwall-releases (sur sa branche par défaut) ;
+            # le commit source du dépôt privé est cité dans les notes.
+            gh release create "$TAG" --draft --title "Diwall ${TAG#v}" \
+              --notes "Exe portable Windows x64. Vérifier l'empreinte avec SHA256SUMS (voir le README). Notes de version : https://site-production-33e8e394.up.railway.app/versions.html — compilé depuis le commit ${SOURCE:0:12}." -- *
           fi
           gh release edit "$TAG" --draft=false
