@@ -1,0 +1,11 @@
+[
+  {"id": "koi-security", "nom": "Koi Security", "confiance": "forte", "type": "rapport", "licence": "faits cités avec leur source"},
+  {"id": "layerx", "nom": "LayerX", "confiance": "forte", "type": "rapport", "licence": "faits cités avec leur source"},
+  {"id": "domaintools", "nom": "DomainTools", "confiance": "forte", "type": "rapport", "licence": "faits cités avec leur source"},
+  {"id": "malwarebytes", "nom": "Malwarebytes", "confiance": "forte", "type": "rapport", "licence": "faits cités avec leur source"},
+  {"id": "socket", "nom": "Socket", "confiance": "forte", "type": "rapport", "licence": "faits cités avec leur source"},
+  {"id": "presse-securite", "nom": "Presse spécialisée", "confiance": "faible", "type": "rapport", "licence": "faits cités avec leur source"},
+  {"id": "malicious-extension-sentry", "nom": "Malicious Extension Sentry", "confiance": "faible", "type": "depot-github", "depot": "toborrm9/malicious_extension_sentry", "licence": "à vérifier (relevée à chaque collecte)"},
+  {"id": "boutique-chrome", "nom": "Chrome Web Store", "confiance": "faible", "type": "boutique"},
+  {"id": "mozilla-blocklist", "nom": "Mozilla", "confiance": "forte", "type": "mozilla"}
+]

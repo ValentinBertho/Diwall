@@ -44,6 +44,8 @@ jobs:
       - name: bindings.ts à jour
         run: git diff --exit-code src/bindings.ts
       - run: npm run typecheck
+      - name: Tests de la collecte de la base
+        run: python3 -m unittest discover -s scripts/base
       - run: npm run test
 
   windows:

@@ -6,6 +6,8 @@
 //! ```text
 //! publier-base generer-cle <fichier-cle-privee>
 //! publier-base signer --cle <fichier-cle-privee> <charge.json> <base.json> [--copie <fichier>]…
+//! publier-base signer --cle-env <VARIABLE> <charge.json> <base.json> [--copie <fichier>]…
+//! publier-base compiler <dossier reputation/> <charge.json> <base signée actuelle> --date AAAA-MM-JJ [--forcer]
 //! publier-base verifier <base.json> [--cle-publique <hex>]
 //! publier-base extraire <base.json>
 //! ```
@@ -19,7 +21,13 @@
 //! - aucune clé, aucun secret n'est affiché, hormis la clé publique ;
 //! - `--copie` écrit les mêmes octets à un autre endroit : la copie publiée
 //!   par le site (`site/www/reputation/v1/base.json`, VIG-61) reste ainsi
-//!   identique à la copie embarquée dans l'exe.
+//!   identique à la copie embarquée dans l'exe ;
+//! - `--cle-env` lit la clé dans une variable d'environnement : dans GitHub
+//!   Actions, le secret n'est ainsi jamais écrit sur le disque du runner ;
+//! - `compiler` calcule la section `extensions` à partir des preuves
+//!   (voir [`compiler`]) ; aucun accès réseau.
+
+mod compiler;
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -32,6 +40,8 @@ use reputation::{
 const AIDE: &str = "Utilisation :
   publier-base generer-cle <fichier-cle-privee>
   publier-base signer --cle <fichier-cle-privee> <charge.json> <base.json> [--copie <fichier>]…
+  publier-base signer --cle-env <VARIABLE> <charge.json> <base.json> [--copie <fichier>]…
+  publier-base compiler <dossier reputation/> <charge.json> <base signée actuelle> --date AAAA-MM-JJ [--forcer]
   publier-base verifier <base.json> [--cle-publique <hex>]
   publier-base extraire <base.json>";
 
@@ -54,7 +64,14 @@ pub fn executer(args: &[String]) -> Result<String, String> {
     let a: Vec<&str> = args.iter().map(String::as_str).collect();
     match a.as_slice() {
         ["generer-cle", fichier] => generer_cle(Path::new(fichier)),
-        ["signer", "--cle", cle, charge, sortie, copies @ ..] => {
+        [
+            "signer",
+            option @ ("--cle" | "--cle-env"),
+            cle,
+            charge,
+            sortie,
+            copies @ ..,
+        ] => {
             let mut chemins = vec![Path::new(*sortie)];
             for paire in copies.chunks(2) {
                 match paire {
@@ -62,7 +79,36 @@ pub fn executer(args: &[String]) -> Result<String, String> {
                     _ => return Err(AIDE.to_owned()),
                 }
             }
-            signer(Path::new(cle), Path::new(charge), &chemins)
+            let paire = if *option == "--cle" {
+                lire_cle(Path::new(cle))?
+            } else {
+                let texte = std::env::var(cle)
+                    .map_err(|_| format!("variable d'environnement {cle} absente ou vide"))?;
+                paire_depuis_texte(&texte)?
+            };
+            signer(&paire, Path::new(charge), &chemins)
+        }
+        [
+            "compiler",
+            dossier,
+            charge,
+            base,
+            "--date",
+            date,
+            reste @ ..,
+        ] => {
+            let forcer = match reste {
+                [] => false,
+                ["--forcer"] => true,
+                _ => return Err(AIDE.to_owned()),
+            };
+            compiler::commande(
+                Path::new(dossier),
+                Path::new(charge),
+                Path::new(base),
+                date,
+                forcer,
+            )
         }
         ["verifier", base] => verifier(Path::new(base), None),
         ["verifier", base, "--cle-publique", cle] => verifier(Path::new(base), Some(cle)),
@@ -127,6 +173,10 @@ fn generer_cle(fichier: &Path) -> Result<String, String> {
 fn lire_cle(fichier: &Path) -> Result<KeyPair, String> {
     let texte =
         std::fs::read_to_string(fichier).map_err(|e| format!("{} : {e}", fichier.display()))?;
+    paire_depuis_texte(&texte)
+}
+
+fn paire_depuis_texte(texte: &str) -> Result<KeyPair, String> {
     let graine = hex::decoder::<32>(texte.trim())
         .ok_or("clé privée mal formée (64 caractères hexadécimaux attendus)")?;
     Ok(KeyPair::from_seed(Seed::new(graine)))
@@ -147,11 +197,10 @@ pub fn envelopper(paire: &KeyPair, charge: &str) -> Result<String, String> {
         .map_err(|e| e.to_string())
 }
 
-fn signer(cle: &Path, charge: &Path, sorties: &[&Path]) -> Result<String, String> {
-    let paire = lire_cle(cle)?;
+fn signer(paire: &KeyPair, charge: &Path, sorties: &[&Path]) -> Result<String, String> {
     let texte =
         std::fs::read_to_string(charge).map_err(|e| format!("{} : {e}", charge.display()))?;
-    let enveloppe = envelopper(&paire, &texte)?;
+    let enveloppe = envelopper(paire, &texte)?;
     // Revérification avec la seule clé utilisée : l'enveloppe écrite est
     // forcément lisible par l'application qui fait confiance à cette clé.
     let base = ouvrir(enveloppe.as_bytes(), &[*paire.pk]).map_err(|e| e.to_string())?;

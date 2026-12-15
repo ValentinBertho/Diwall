@@ -1,7 +1,10 @@
 # Base de réputation embarquée
 
-- `charge.json` : **source** de la base, éditée à la main (format décrit
-  dans `crates/reputation/src/modele.rs`).
+- `charge.json` : charge de la base (format décrit dans
+  `crates/reputation/src/modele.rs`). La section `extensions` est
+  **calculée** à partir de `reputation/preuves/` (voir
+  `docs/base-reputation.md`) : ne pas l'éditer à la main. `accesDistance`
+  et `cycleDeVie` restent édités à la main.
 - `base.json` : enveloppe **signée** de `charge.json`, embarquée dans l'exe
   (`include_bytes!`). Ne jamais l'éditer à la main.
 

@@ -8,6 +8,7 @@ publish.workspace = true
 
 [dependencies]
 reputation = { path = "../../crates/reputation" }
+serde.workspace = true
 serde_json.workspace = true
 # `random` : génération de clé (getrandom). Absent de l'exe de l'application.
 ed25519-compact = { workspace = true, features = ["random"] }

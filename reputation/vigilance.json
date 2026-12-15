@@ -1,0 +1,14 @@
+{
+  "_role": "Extensions très répandues : leur apparition dans une collecte n'est jamais bloquée, mais signalée en tête de la PR pour une relecture attentive (une extension légitime peut être compromise, ou citée à tort). Ce n'est pas une liste d'extensions saines.",
+  "chromium": {
+    "cjpalhdlnbpafiamejdnhcphjbkeiagm": "uBlock Origin",
+    "efaidnbmnnnibpcajpcglclefindmkaj": "Adobe Acrobat",
+    "ghbmnnjooekpmoecnnnilnnbdlolhkhi": "Google Docs hors connexion",
+    "aapbdbdomjkkjkaonfhkkikfgjllcleb": "Google Traduction",
+    "kbfnbcaeplbcioakkpcpgfkobkghlhen": "Grammarly",
+    "hdokiejnpimakedhajhdlcegeplioahd": "LastPass",
+    "nngceckbapebfimnlniiiahkandclblb": "Bitwarden",
+    "nkbihfbeogaeaoehlefnkodbefgpgknn": "MetaMask",
+    "eimadpbcbfnmbkopoojfekhnkhdbieeh": "Dark Reader"
+  }
+}
