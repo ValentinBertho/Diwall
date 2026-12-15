@@ -12,6 +12,8 @@ dans `outils/publier-base/src/compiler.rs`.
 Garde-fous :
 - une source en panne produit un avertissement, jamais un échec ;
 - une preuve n'est ajoutée qu'une fois (famille, id, source, signal) ;
+  revue dans sa source, elle est « rafraîchie » (champ `vu`) au plus tous les
+  `RAFRAICHIR_JOURS`, pour qu'une entrée toujours signalée n'expire pas ;
 - les extensions de `reputation/vigilance.json` et les gros lots sont
   signalés en tête du compte rendu ;
 - bibliothèque standard uniquement.
@@ -20,6 +22,8 @@ Garde-fous :
 from __future__ import annotations
 
 import argparse
+import csv
+import io
 import datetime as dt
 import json
 import os
@@ -38,6 +42,18 @@ SEUIL_GROS_LOT = 200
 ID_CHROMIUM = re.compile(r"(?<![a-z])([a-p]{32})(?![a-z])")
 EXTENSIONS_FICHIERS = (".json", ".csv", ".txt", ".md", ".tsv")
 MAX_FICHIERS_DEPOT = 60
+# Une preuve revue dans sa source n'est rafraîchie qu'au-delà de ce délai :
+# assez souvent pour rester loin de l'expiration (365 jours, compiler.rs),
+# assez rarement pour ne pas réécrire des milliers de lignes chaque semaine.
+RAFRAICHIR_JOURS = 90
+# Colonnes reconnues dans un CSV détaillé (noms normalisés : minuscules,
+# sans espaces ni tirets bas). La première trouvée l'emporte.
+COLONNES = {
+    "id": ("extensionid", "id", "extension"),
+    "nom": ("name", "extensionname", "nom"),
+    "motif": ("reason", "category", "type", "motif"),
+    "dateSource": ("date", "dateadded", "added", "detected", "datedetected", "reported"),
+}
 
 # (statut HTTP ou None, corps en texte)
 Telecharger = Callable[[str], "tuple[int | None, str]"]
@@ -71,6 +87,57 @@ def titre_page(html: str) -> str:
     return " ".join(m.group(1).split()) if m else ""
 
 
+def ecart_jours(avant: str, apres: str) -> int:
+    """Jours entre deux dates AAAA-MM-JJ ; 0 si l'une est illisible."""
+    try:
+        return (dt.date.fromisoformat(apres) - dt.date.fromisoformat(avant)).days
+    except ValueError:
+        return 0
+
+
+def date_iso(texte: str) -> str:
+    """Date AAAA-MM-JJ au début d'un texte (« 2025-07-08 », « 2025-07-08T… »), sinon vide."""
+    m = re.match(r"\s*(\d{4}-\d{2}-\d{2})", texte or "")
+    if not m:
+        return ""
+    try:
+        return dt.date.fromisoformat(m.group(1)).isoformat()
+    except ValueError:
+        return ""
+
+
+def lignes_detaillees(contenu: str) -> "tuple[list[dict], list[str]]":
+    """Lit un CSV détaillé : (lignes {id, nom, motif, dateSource}, en-tête).
+
+    Liste vide si aucune colonne d'identifiant n'est reconnue : l'appelant
+    revient alors à l'extraction simple des identifiants.
+    """
+    lecteur = csv.DictReader(io.StringIO(contenu))
+    entete = [c or "" for c in (lecteur.fieldnames or [])]
+    normal = {re.sub(r"[\s_\-]", "", c.lower()): c for c in entete}
+    colonnes = {}
+    for champ, candidats in COLONNES.items():
+        for c in candidats:
+            if c in normal:
+                colonnes[champ] = normal[c]
+                break
+    if "id" not in colonnes:
+        return [], entete
+    lignes = []
+    for ligne in lecteur:
+        id_ = (ligne.get(colonnes["id"]) or "").strip().lower()
+        if not re.fullmatch(r"[a-p]{32}", id_):
+            continue
+        infos = {}
+        for champ in ("nom", "motif"):
+            if champ in colonnes:
+                infos[champ] = " ".join((ligne.get(colonnes[champ]) or "").split())[:200]
+        if "dateSource" in colonnes:
+            infos["dateSource"] = date_iso(ligne.get(colonnes["dateSource"]) or "")
+        lignes.append({"id": id_, **infos})
+    return lignes, entete
+
+
 def ids_chromium(texte: str) -> list[str]:
     """Identifiants Chromium (32 lettres a–p) dans un texte, sans doublon."""
     vus: dict[str, None] = {}
@@ -87,6 +154,9 @@ class Preuves:
         self.lignes: dict[str, list[dict]] = {}
         self.cles: set[tuple[str, str, str, str]] = set()
         self.ajouts: list[dict] = []
+        self.rafraichies = 0
+        self.completees = 0
+        self._idx: dict | None = None
         for famille in ("chromium", "firefox"):
             chemin = dossier / f"{famille}.jsonl"
             lignes = []
@@ -102,14 +172,44 @@ class Preuves:
     def _cle(p: dict) -> tuple[str, str, str, str]:
         return (p["famille"], p["id"], p["source"], p["signal"])
 
-    def ajouter(self, famille: str, id_: str, source: str, signal: str, date: str, url: str) -> bool:
-        p = {"famille": famille, "id": id_, "source": source, "signal": signal, "date": date, "url": url}
-        if self._cle(p) in self.cles:
+    def ajouter(
+        self, famille: str, id_: str, source: str, signal: str, date: str, url: str, infos: dict | None = None
+    ) -> bool:
+        """Ajoute une preuve ; renvoie False si elle existait déjà.
+
+        `infos` (nom, motif, dateSource) est informatif : il complète une
+        preuve existante sans en changer l'identité. Une preuve existante
+        revue est rafraîchie (`vu`) si sa dernière observation date de plus
+        de RAFRAICHIR_JOURS.
+        """
+        infos = {k: v for k, v in (infos or {}).items() if v}
+        p = {"famille": famille, "id": id_, "source": source, "signal": signal, "date": date, "url": url, **infos}
+        cle = self._cle(p)
+        if cle in self.cles:
+            existante = self._index().get(cle)
+            if existante is not None:
+                change = False
+                for k, v in infos.items():
+                    if existante.get(k) != v:
+                        existante[k] = v
+                        change = True
+                derniere = max(existante["date"], existante.get("vu", ""))
+                if ecart_jours(derniere, date) >= RAFRAICHIR_JOURS:
+                    existante["vu"] = date
+                    self.rafraichies += 1
+                elif change:
+                    self.completees += 1
             return False
-        self.cles.add(self._cle(p))
+        self.cles.add(cle)
         self.lignes[famille].append(p)
         self.ajouts.append(p)
+        self._idx = None
         return True
+
+    def _index(self) -> dict:
+        if self._idx is None:
+            self._idx = {self._cle(p): p for lignes in self.lignes.values() for p in lignes}
+        return self._idx
 
     def ids(self, famille: str) -> list[str]:
         return list(dict.fromkeys(p["id"] for p in self.lignes[famille]))
@@ -196,9 +296,28 @@ class Collecte:
             if statut != 200:
                 continue
             page = f"https://github.com/{depot}/blob/{branche}/{chemin}"
-            for i in ids_chromium(contenu):
-                total += 1
-                nouveaux += self.preuves.ajouter("chromium", i, source["id"], "signalement", self.date, page)
+            detail, entete = lignes_detaillees(contenu) if chemin.lower().endswith(".csv") else ([], [])
+            if detail:
+                motifs: dict[str, int] = {}
+                for d in detail:
+                    total += 1
+                    infos = {k: d.get(k, "") for k in ("nom", "motif", "dateSource")}
+                    nouveaux += self.preuves.ajouter("chromium", d["id"], source["id"], "signalement", self.date, page, infos)
+                    motif = d.get("motif") or "(sans motif)"
+                    motifs[motif] = motifs.get(motif, 0) + 1
+                principaux = sorted(motifs.items(), key=lambda x: (-x[1], x[0]))[:15]
+                self.journal.append(
+                    f"{source['nom']} — {chemin} : colonnes {', '.join(entete)} ; motifs : "
+                    + ", ".join(f"{m} ({n})" for m, n in principaux)
+                )
+            else:
+                if chemin.lower().endswith(".csv"):
+                    self.avertissements.append(
+                        f"{source['nom']} — {chemin} : aucune colonne d'identifiant reconnue ({', '.join(entete) or 'en-tête vide'}), extraction simple"
+                    )
+                for i in ids_chromium(contenu):
+                    total += 1
+                    nouveaux += self.preuves.ajouter("chromium", i, source["id"], "signalement", self.date, page)
             time.sleep(self.pause / 4)
         self.journal.append(
             f"{source['nom']} ({depot}, licence : {licence}) : {len(fichiers)} fichier(s), {total} identifiant(s), {nouveaux} nouvelle(s) preuve(s)"
@@ -292,6 +411,12 @@ class Collecte:
         if alertes:
             lignes += ["### ⚠ Relecture approfondie", "", *alertes, ""]
         lignes += ["### Sources", "", *[f"- {j}" for j in self.journal], ""]
+        if self.preuves.rafraichies or self.preuves.completees:
+            lignes += [
+                f"Preuves existantes revues dans leur source : {self.preuves.rafraichies} rafraîchie(s) "
+                f"(plus de {RAFRAICHIR_JOURS} jours), {self.preuves.completees} complétée(s) (nom, motif, date).",
+                "",
+            ]
         if self.avertissements:
             lignes += ["### Avertissements", "", *[f"- {a}" for a in self.avertissements], ""]
         if verdicts:
@@ -328,11 +453,21 @@ def main(argv: list[str]) -> int:
     if args.rendu_seul:
         e = json.loads(etat.read_text(encoding="utf-8"))
         c.journal, c.avertissements, c.preuves.ajouts = e["journal"], e["avertissements"], e["ajouts"]
+        c.preuves.rafraichies, c.preuves.completees = e.get("rafraichies", 0), e.get("completees", 0)
     else:
         c.executer()
         c.ecrire()
         etat.write_text(
-            json.dumps({"journal": c.journal, "avertissements": c.avertissements, "ajouts": c.preuves.ajouts}, ensure_ascii=False),
+            json.dumps(
+                {
+                    "journal": c.journal,
+                    "avertissements": c.avertissements,
+                    "ajouts": c.preuves.ajouts,
+                    "rafraichies": c.preuves.rafraichies,
+                    "completees": c.preuves.completees,
+                },
+                ensure_ascii=False,
+            ),
             encoding="utf-8",
         )
     verdicts = args.verdicts.read_text(encoding="utf-8") if args.verdicts and args.verdicts.exists() else ""

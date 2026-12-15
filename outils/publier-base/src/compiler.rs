@@ -81,6 +81,14 @@ pub struct Preuve {
     #[serde(default)]
     #[allow(dead_code)]
     pub url: String,
+    /// Dernière fois que la collecte a revu la preuve dans sa source
+    /// (rafraîchie au plus tous les 90 jours) : repousse l'expiration.
+    #[serde(default)]
+    pub vu: Option<String>,
+    /// Date du signalement selon la source elle-même (informative) : sert
+    /// de « depuis » affiché, jamais au calcul de l'expiration.
+    #[serde(default, rename = "dateSource")]
+    pub date_source: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -190,7 +198,13 @@ pub fn compiler(
         } else {
             Niveau::Risquee
         };
-        let plus_recent = liste.iter().map(|(_, _, j)| *j).max().unwrap_or(maintenant);
+        // Dernière observation : date de la preuve, ou dernière fois qu'elle
+        // a été revue dans sa source.
+        let plus_recent = liste
+            .iter()
+            .map(|(p, _, j)| p.vu.as_deref().and_then(jours).map_or(*j, |v| v.max(*j)))
+            .max()
+            .unwrap_or(maintenant);
         if niveau == Niveau::Risquee && maintenant - plus_recent > EXPIRATION_RISQUEE_JOURS {
             c.expirees += 1;
             continue;
@@ -200,10 +214,18 @@ pub fn compiler(
         let mut tries = signalements.clone();
         tries.sort_by_key(|(p, s, j)| (s.confiance != Confiance::Forte, *j, p.source.clone()));
         let (_, source, _) = tries[0];
+        // « Depuis » : la date de signalement la plus ancienne selon les
+        // sources, sinon la première observation.
         let depuis = liste
             .iter()
-            .min_by_key(|(_, _, j)| *j)
-            .map(|(p, _, _)| p.date.clone());
+            .map(
+                |(p, _, j)| match p.date_source.as_deref().filter(|d| jours(d).is_some()) {
+                    Some(d) => (jours(d).unwrap_or(*j), d.to_owned()),
+                    None => (*j, p.date.clone()),
+                },
+            )
+            .min()
+            .map(|(_, d)| d);
         let entree = EntreeExtension {
             niveau,
             source: source.nom.clone(),
@@ -341,6 +363,8 @@ mod tests {
             signal,
             date: date.into(),
             url: String::new(),
+            vu: None,
+            date_source: None,
         }
     }
 
@@ -379,6 +403,30 @@ mod tests {
         assert_eq!(e.niveau, Niveau::Risquee);
         assert_eq!(e.source, "Nom koi");
         assert_eq!(e.depuis.as_deref(), Some("2026-12-01"));
+    }
+
+    #[test]
+    fn preuve_revue_dans_sa_source_n_expire_pas() {
+        let mut ancienne = p(A, "liste", Signal::Signalement, "2025-06-01");
+        let c = compiler(&sources(), std::slice::from_ref(&ancienne), &[], AUJ).unwrap();
+        assert!(c.chromium.is_empty(), "expirée sans rafraîchissement");
+        ancienne.vu = Some("2026-10-01".into());
+        let c = compiler(&sources(), &[ancienne], &[], AUJ).unwrap();
+        assert_eq!(c.chromium[A].niveau, Niveau::Risquee);
+        // « Depuis » reste la première observation.
+        assert_eq!(c.chromium[A].depuis.as_deref(), Some("2025-06-01"));
+    }
+
+    #[test]
+    fn date_de_la_source_affichee_sans_changer_l_expiration() {
+        let mut preuve = p(A, "liste", Signal::Signalement, "2026-12-15");
+        preuve.date_source = Some("2023-04-02".into());
+        let c = compiler(&sources(), &[preuve.clone()], &[], AUJ).unwrap();
+        assert_eq!(c.chromium[A].depuis.as_deref(), Some("2023-04-02"));
+        // Une date de source illisible est ignorée.
+        preuve.date_source = Some("avril 2023".into());
+        let c = compiler(&sources(), &[preuve], &[], AUJ).unwrap();
+        assert_eq!(c.chromium[A].depuis.as_deref(), Some("2026-12-15"));
     }
 
     #[test]

@@ -119,6 +119,59 @@ class Tests(unittest.TestCase):
         self.assertNotIn(("chromium", A, "liste", "signalement"), c.preuves.cles)
         self.assertTrue(any("licence aucune" in a for a in c.avertissements))
 
+    def test_csv_detaille(self):
+        texte = (
+            "extension_id,name,reason,source,date_added\n"
+            f"{A},Mauvais Outil,Malware: data theft,report,2024-03-05T10:00:00Z\n"
+            "pas-un-id,X,Y,Z,2024-01-01\n"
+            f"{B.upper()},  Autre   nom ,Adware,store,date inconnue\n"
+        )
+        lignes, entete = collecter.lignes_detaillees(texte)
+        self.assertEqual(entete[0], "extension_id")
+        self.assertEqual([l["id"] for l in lignes], [A, B])
+        self.assertEqual(lignes[0]["motif"], "Malware: data theft")
+        self.assertEqual(lignes[0]["dateSource"], "2024-03-05")
+        self.assertEqual(lignes[1]["nom"], "Autre nom")
+        self.assertEqual(lignes[1]["dateSource"], "")
+        # Sans colonne d'identifiant reconnue : liste vide, extraction simple.
+        self.assertEqual(collecter.lignes_detaillees("foo,bar\n1,2\n")[0], [])
+
+    def test_preuve_existante_completee_puis_rafraichie(self):
+        preuves = collecter.Preuves(self.racine / "reputation" / "preuves")
+        self.assertTrue(preuves.ajouter("chromium", A, "liste", "signalement", "2026-01-01", "u"))
+        # Revue 30 jours plus tard avec un motif : complétée, pas rafraîchie.
+        self.assertFalse(preuves.ajouter("chromium", A, "liste", "signalement", "2026-01-31", "u", {"motif": "Adware"}))
+        self.assertEqual((preuves.completees, preuves.rafraichies), (1, 0))
+        ligne = preuves.lignes["chromium"][0]
+        self.assertEqual(ligne["motif"], "Adware")
+        self.assertNotIn("vu", ligne)
+        self.assertEqual(ligne["date"], "2026-01-01")
+        # Revue plus de 90 jours après : rafraîchie.
+        preuves.ajouter("chromium", A, "liste", "signalement", "2026-04-15", "u", {"motif": "Adware"})
+        self.assertEqual(ligne["vu"], "2026-04-15")
+        # Puis pas avant 90 jours après ce rafraîchissement.
+        preuves.ajouter("chromium", A, "liste", "signalement", "2026-05-15", "u")
+        self.assertEqual(ligne["vu"], "2026-04-15")
+        self.assertEqual(preuves.rafraichies, 1)
+
+    def test_depot_avec_csv_detaille(self):
+        sources = json.loads((self.racine / "reputation" / "sources.json").read_text(encoding="utf-8"))
+        sources[1]["fichiers"] = ["detail.csv"]
+        (self.racine / "reputation" / "sources.json").write_text(json.dumps(sources), encoding="utf-8")
+        pages = {
+            "https://api.github.com/repos/x/y": (200, json.dumps({"default_branch": "main", "license": None})),
+            "https://api.github.com/repos/x/y/git/trees/main?recursive=1": (
+                200,
+                json.dumps({"tree": [{"type": "blob", "path": "detail.csv", "size": 10}]}),
+            ),
+            "https://raw.githubusercontent.com/x/y/main/detail.csv": (200, f"id,name,reason,date\n{B},Outil,Spyware,2025-01-02\n"),
+        }
+        c = self.collecte(pages)
+        c.executer()
+        ligne = next(p for p in c.preuves.lignes["chromium"] if p["id"] == B and p["source"] == "liste")
+        self.assertEqual((ligne["nom"], ligne["motif"], ligne["dateSource"]), ("Outil", "Spyware", "2025-01-02"))
+        self.assertTrue(any("motifs : Spyware (1)" in j for j in c.journal))
+
     def test_titre_page(self):
         self.assertEqual(collecter.titre_page("<html><TITLE>\n Ext  - Chrome Web Store</TITLE>"), "Ext - Chrome Web Store")
         self.assertEqual(collecter.titre_page("sans titre"), "")
