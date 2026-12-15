@@ -3,6 +3,5 @@
   {"url": "https://layerxsecurity.com/blog/attack-campaign-targeting-browser-extensions", "source": "layerx", "traite": false},
   {"url": "https://dti.domaintools.com/research/hidden-threats-of-dual-function-malware-found-in-chrome-extensions", "source": "domaintools", "traite": false},
   {"url": "https://www.malwarebytes.com/blog/news/2025/07/millions-of-people-spied-on-by-malicious-browser-extensions-in-chrome-and-edge", "source": "malwarebytes", "traite": false},
-  {"url": "https://bleepingcomputer.com/news/security/chrome-web-store-extensions-caught-stealing-crypto-browser-data", "source": "presse-securite", "traite": false},
-  {"url": "https://www.bankinfosecurity.com/36-chrome-extensions-compromised-in-supply-chain-attack-a-27207", "source": "presse-securite", "traite": false}
+  {"url": "https://bleepingcomputer.com/news/security/chrome-web-store-extensions-caught-stealing-crypto-browser-data", "source": "presse-securite", "traite": false}
 ]
