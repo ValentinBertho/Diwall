@@ -62,6 +62,15 @@ def telecharger(url: str) -> "tuple[int | None, str]":
         return None, ""
 
 
+TITRES_GENERIQUES = {"", "Chrome Web Store", "Chrome Web Store - Google"}
+
+
+def titre_page(html: str) -> str:
+    """Titre d'une page HTML, espaces normalisés ; vide si absent."""
+    m = re.search(r"<title[^>]*>(.*?)</title>", html, re.I | re.S)
+    return " ".join(m.group(1).split()) if m else ""
+
+
 def ids_chromium(texte: str) -> list[str]:
     """Identifiants Chromium (32 lettres a–p) dans un texte, sans doublon."""
     vus: dict[str, None] = {}
@@ -194,7 +203,10 @@ class Collecte:
         self.journal.append(
             f"{source['nom']} ({depot}, licence : {licence}) : {len(fichiers)} fichier(s), {total} identifiant(s), {nouveaux} nouvelle(s) preuve(s)"
         )
-        if licence in ("aucune", "NOASSERTION"):
+        # GitHub ne reconnaît pas les licences de données mixtes (ex. CC BY
+        # pour les données, MIT pour le code) : `licenceVerifiee` note une
+        # vérification manuelle du fichier LICENSE et fait taire l'alerte.
+        if licence in ("aucune", "NOASSERTION") and not source.get("licenceVerifiee"):
             self.avertissements.append(
                 f"{source['nom']} : licence {licence} — source gardée en confiance faible (verdict « risquée » au plus)"
             )
@@ -202,13 +214,19 @@ class Collecte:
     def boutique_chrome(self, source: dict) -> None:
         candidats = [i for i in self.preuves.ids("chromium") if not self.preuves.a_signal("chromium", i, "retiree-boutique")]
         retirees = presentes = indetermines = 0
+        titres: dict[str, int] = {}
         for i in candidats[: self.max_boutique]:
             url = f"https://chromewebstore.google.com/detail/{i}"
-            statut, _ = self.get(url)
+            statut, _corps = self.get(url)
             if statut == 404:
                 retirees += self.preuves.ajouter("chromium", i, source["id"], "retiree-boutique", self.date, url)
             elif statut == 200:
                 presentes += 1
+                # La boutique répond peut-être 200 même pour une fiche retirée :
+                # on relève le titre pour trouver un critère fiable avant de
+                # s'en servir comme preuve.
+                titre = titre_page(_corps)
+                titres[titre] = titres.get(titre, 0) + 1
             else:
                 indetermines += 1
             time.sleep(self.pause)
@@ -216,6 +234,12 @@ class Collecte:
             f"Chrome Web Store : {min(len(candidats), self.max_boutique)} vérifiée(s) sur {len(candidats)} ; "
             f"{retirees} retirée(s), {presentes} encore présente(s), {indetermines} indéterminée(s)"
         )
+        generiques = sum(n for t, n in titres.items() if t in TITRES_GENERIQUES)
+        if presentes:
+            self.journal.append(
+                f"Chrome Web Store (diagnostic) : {generiques} page(s) au titre générique sur {presentes} réponse(s) 200"
+                " (fiche retirée probable, non comptée comme preuve)"
+            )
         if indetermines and not (retirees or presentes):
             self.avertissements.append("Chrome Web Store : aucune réponse exploitable (format de la boutique changé ?)")
 

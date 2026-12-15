@@ -5,7 +5,7 @@
   {"id": "malwarebytes", "nom": "Malwarebytes", "confiance": "forte", "type": "rapport", "licence": "faits cités avec leur source"},
   {"id": "socket", "nom": "Socket", "confiance": "forte", "type": "rapport", "licence": "faits cités avec leur source"},
   {"id": "presse-securite", "nom": "Presse spécialisée", "confiance": "faible", "type": "rapport", "licence": "faits cités avec leur source"},
-  {"id": "malicious-extension-sentry", "nom": "Malicious Extension Sentry", "confiance": "faible", "type": "depot-github", "depot": "toborrm9/malicious_extension_sentry", "fichiers": ["Malicious-Extensions.csv"], "licence": "à vérifier (relevée à chaque collecte)"},
+  {"id": "malicious-extension-sentry", "nom": "Malicious Extension Sentry", "confiance": "faible", "type": "depot-github", "depot": "toborrm9/malicious_extension_sentry", "fichiers": ["Malicious-Extensions.csv"], "licence": "CC BY 4.0 (données, depuis le 2026-10-17)", "licenceVerifiee": "CC-BY-4.0", "credit": "Modified from: Extension IOC data from malext.io (malicious_extension_sentry), licensed under CC BY 4.0. https://github.com/toborrm9/malicious_extension_sentry"},
   {"id": "boutique-chrome", "nom": "Chrome Web Store", "confiance": "faible", "type": "boutique"},
   {"id": "mozilla-blocklist", "nom": "Mozilla", "confiance": "forte", "type": "mozilla"}
 ]
