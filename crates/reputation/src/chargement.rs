@@ -171,14 +171,26 @@ pub fn charger_avec(
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
+    use crate::modele::{FamilleNavigateur, Niveau};
 
     #[test]
     fn copie_embarquee_valide() {
         let b = ouvrir(EMBARQUEE, CLES_DE_CONFIANCE).unwrap();
         assert!(b.revision() >= 1);
-        // Aucune extension inventée : la liste est vide tant qu'aucune source
-        // vérifiée n'a été intégrée.
-        assert_eq!(b.nombre_extensions(), 0);
+        // La liste des extensions est calculée par la publication
+        // (docs/base-reputation.md) ; son contenu n'est pas figé ici. Garde-fou :
+        // une extension très répandue n'y figure jamais comme « malveillante »
+        // sans relecture (reputation/vigilance.json, contrôlé par la collecte).
+        for id in [
+            "cjpalhdlnbpafiamejdnhcphjbkeiagm",
+            "nngceckbapebfimnlniiiahkandclblb",
+        ] {
+            assert!(
+                b.extension(FamilleNavigateur::Chromium, id)
+                    .is_none_or(|e| !matches!(e.niveau, Niveau::Malveillante)),
+                "{id} classée malveillante"
+            );
+        }
         assert!(!b.acces_distance().is_empty());
         assert!(b.cycle_de_vie().is_some());
     }
