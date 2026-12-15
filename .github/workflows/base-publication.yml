@@ -18,7 +18,8 @@ on:
     branches: [main]
     paths:
       - "reputation/**"
-      - "crates/reputation/src/enveloppe.rs"
+      # Tout le code de la crate : ses tests conditionnent la publication.
+      - "crates/reputation/src/**"
   workflow_dispatch:
     inputs:
       forcer:
