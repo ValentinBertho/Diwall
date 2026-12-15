@@ -125,8 +125,15 @@ jour la base au lancement » dans le menu « … », désactivé par défaut).
 
 1. Mettre `version` à jour dans `package.json` (source unique).
 2. Pousser un tag `vX.Y.Z` identique. `.github/workflows/release.yml`
-   compile l'exe sans cache, calcule `SHA256SUMS` et publie la release (une
-   release déjà publiée n'est jamais modifiée).
+   compile l'exe sans cache, calcule `SHA256SUMS` et publie la release dans
+   le dépôt **public** [`ValentinBertho/Diwall-releases`](https://github.com/ValentinBertho/Diwall-releases)
+   (le code reste privé ; une release déjà publiée n'est jamais modifiée).
+
+   Prérequis, une fois : un jeton GitHub à grain fin (*Settings → Developer
+   settings → Fine-grained tokens*) limité au seul dépôt `Diwall-releases`,
+   permission **Contents : Read and write**, enregistré comme secret
+   `DIWALL_RELEASES_TOKEN` de l'environnement `release` de ce dépôt
+   (*Settings → Environments → release*). Le renouveler avant son expiration.
 3. Suivre [`docs/faux-positifs-antivirus.md`](docs/faux-positifs-antivirus.md).
 
 ## Développer

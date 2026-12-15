@@ -454,12 +454,12 @@ Questions :
   l'interroger. Choisir et brancher un domaine propre au projet (question 4
   de la spec) **avant la v1 publique** ; garder ensuite l'ancienne adresse
   en service le temps que les anciennes versions disparaissent.
-- **Où héberger l'exe publiquement ?** Le dépôt GitHub est privé : le lien
-  « Télécharger » du site pointe vers `releases/latest`, accessible aux
-  seuls testeurs invités. Pour la v1 publique : releases d'un dépôt public
-  (le code ou un dépôt dédié aux binaires), ou fichier servi par le site
-  lui-même (image Docker plus lourde à chaque version) ? La première option
-  garde `SHA256SUMS` et `latest.json` au même endroit que `release.yml`.
+- **Où héberger l'exe publiquement ?** *Tranché (2026-12-15)* : le code
+  reste privé, les releases sont publiées dans le dépôt public dédié
+  `ValentinBertho/Diwall-releases` par `release.yml` (jeton à grain fin
+  limité à ce dépôt, environnement `release`). Le lien « Télécharger » du
+  site pointe vers `Diwall-releases/releases/latest`. `latest.json` (mise à
+  jour automatique) y sera publié au même endroit le jour venu.
 - **Empreinte SHA-256 sur le site.** Les pages portent des marqueurs
   `data-champ="version"` et `data-champ="sha256"` ; à mettre à jour à la
   main à chaque version (ou par une étape de `release.yml`, à écrire quand
