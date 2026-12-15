@@ -27,7 +27,7 @@ la copie embarquée suit au prochain exe.
 |---|---|---|
 | `reputation/sources.json` | sources, nom affiché, confiance (`forte`/`faible`), type | à la main |
 | `reputation/rapports.json` | rapports de chercheurs à lire (URL, source) ; `traite` une fois lu | à la main (ajout), collecte (`traite`) |
-| `reputation/preuves/chromium.jsonl`, `firefox.jsonl` | une ligne par observation : identifiant, source, signal, date, URL | collecte (ou à la main) |
+| `reputation/preuves/chromium.jsonl`, `firefox.jsonl` | une ligne par observation : identifiant, source, signal, date, URL ; facultatifs : `vu` (dernière fois revue dans la source), `nom`, `motif`, `dateSource` (date du signalement selon la source) | collecte (ou à la main) |
 | `reputation/exceptions.jsonl` | faux positifs reconnus (contestations acceptées) | à la main |
 | `reputation/vigilance.json` | extensions très répandues : signalées en tête de PR, jamais bloquées | à la main |
 
@@ -37,7 +37,11 @@ la copie embarquée suit au prochain exe.
   retrait observé du Chrome Web Store, ou deux sources fortes distinctes.
 - **Risquée** (« À vérifier ») : tout autre signalement.
 - Une entrée risquée sans nouvelle observation depuis 365 jours disparaît ;
-  une entrée malveillante n'expire jamais.
+  une entrée malveillante n'expire jamais. Une preuve encore présente dans
+  sa source est « revue » par la collecte (`vu`, rafraîchi au plus tous les
+  90 jours) : elle n'expire donc pas tant que la source la cite.
+- Date affichée (« depuis ») : la plus ancienne `dateSource` valide, sinon
+  la première observation. Elle n'intervient pas dans l'expiration.
 - Une ligne de `exceptions.jsonl` retire l'entrée, quelles que soient les
   preuves.
 - **Saine** n'est jamais produit automatiquement.
@@ -49,7 +53,7 @@ la copie embarquée suit au prochain exe.
 | Type | Ce que fait la collecte |
 |---|---|
 | `rapport` | lit chaque URL de `rapports.json` non traitée et en extrait les identifiants Chromium (32 lettres a–p) ; une page inaccessible est réessayée la semaine suivante |
-| `depot-github` | lit **uniquement** les fichiers listés dans `fichiers` (`sources.json`) d'un dépôt public (API GitHub) et relève sa licence ; sans licence, la source reste en confiance faible. Sans liste, la source est ignorée : un dépôt contient souvent d'autres listes (thèmes de spam, README) qui ne sont pas des signalements |
+| `depot-github` | lit **uniquement** les fichiers listés dans `fichiers` (`sources.json`) d'un dépôt public (API GitHub) et relève sa licence ; sans licence, la source reste en confiance faible. Sans liste, la source est ignorée : un dépôt contient souvent d'autres listes (thèmes de spam, README) qui ne sont pas des signalements. Un CSV détaillé (colonne d'identifiant reconnue : `extension_id`, `id`…) apporte aussi nom, motif et date de signalement, résumés par motif dans la PR ; sinon, extraction simple des identifiants |
 | `boutique` | vérifie si chaque extension déjà signalée est encore sur le Chrome Web Store (au plus 300 par collecte, une requête par seconde) |
 | `mozilla` | interroge l'API blocklist v5 de Mozilla pour les extensions Firefox déjà signalées |
 
