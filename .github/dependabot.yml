@@ -16,6 +16,11 @@ updates:
     groups:
       npm-mineures:
         update-types: [minor, patch]
+    ignore:
+      # TypeScript 7 (portage natif) ne fournit plus `lib/tsc`, dont vue-tsc
+      # a besoin : on reste en 5.x tant que vue-tsc ne le prend pas en charge.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
     schedule:
