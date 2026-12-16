@@ -10,7 +10,7 @@
 # - site : met à jour la fiche « Télécharger » du site (version, taille,
 #   empreinte) sur main et en demande le déploiement à Railway.
 #
-# Le code reste privé : la release est publiée dans le dépôt PUBLIC
+# La release est publiée dans le dépôt public dédié
 # ValentinBertho/Diwall-releases, avec le jeton DIWALL_RELEASES_TOKEN de
 # l'environnement « release » (jeton à grain fin limité à ce seul dépôt,
 # permission Contents en lecture-écriture ; voir README, « Publier une
@@ -130,7 +130,7 @@ jobs:
             gh release upload "$TAG" -- * --clobber
           else
             # Le tag est créé dans Diwall-releases (sur sa branche par défaut) ;
-            # le commit source du dépôt privé est cité dans les notes.
+            # le commit source de ce dépôt est cité dans les notes.
             gh release create "$TAG" --draft --title "Diwall ${TAG#v}" \
               --notes "Exe portable Windows x64. Vérifier l'empreinte avec SHA256SUMS (voir le README). Notes de version : https://site-production-33e8e394.up.railway.app/versions.html — compilé depuis le commit ${SOURCE:0:12}." -- *
           fi

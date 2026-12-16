@@ -460,8 +460,10 @@ Questions :
   l'interroger. Choisir et brancher un domaine propre au projet (question 4
   de la spec) **avant la v1 publique** ; garder ensuite l'ancienne adresse
   en service le temps que les anciennes versions disparaissent.
-- **Où héberger l'exe publiquement ?** *Tranché (2026-12-15)* : le code
-  reste privé, les releases sont publiées dans le dépôt public dédié
+- **Où héberger l'exe publiquement ?** *Tranché (2026-12-15), puis
+  2026-12-16 : le dépôt du code est public, sous GPL-3.0-or-later (voir
+  « Licence » dans le README) ; les releases restent publiées à part.*
+  Décision d'origine : le code reste privé, les releases sont publiées dans le dépôt public dédié
   `ValentinBertho/Diwall-releases` par `release.yml` (jeton à grain fin
   limité à ce dépôt, environnement `release`). Le lien « Télécharger » du
   site pointe vers `Diwall-releases/releases/latest`. `latest.json` (mise à

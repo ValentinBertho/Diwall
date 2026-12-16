@@ -25,6 +25,7 @@ suivant ; « Tout effacer » la supprime.
 - Spec produit : [`spec-v1-outil-securite-windows.md`](spec-v1-outil-securite-windows.md)
 - Règles techniques : [`CLAUDE.md`](CLAUDE.md), choix de pile : [`docs/adr/0001-stack.md`](docs/adr/0001-stack.md)
 - Suivi des critères d'acceptation : [`docs/suivi-criteres.md`](docs/suivi-criteres.md)
+- Licence : GPL-3.0-or-later, voir [Licence](#licence)
 - Écarts et questions : [`docs/questions-ouvertes.md`](docs/questions-ouvertes.md)
 - Évolutions prévues : [`docs/cahier-evolutions.md`](docs/cahier-evolutions.md), schéma du rapport partageable : [`docs/schema-rapport.md`](docs/schema-rapport.md)
 
@@ -267,7 +268,7 @@ protégé votre ordinateur ». Cliquer sur « Informations complémentaires » p
 2. Pousser un tag `vX.Y.Z` identique. `.github/workflows/release.yml`
    compile l'exe sans cache, calcule `SHA256SUMS` et publie la release dans
    le dépôt **public** [`ValentinBertho/Diwall-releases`](https://github.com/ValentinBertho/Diwall-releases)
-   (le code reste privé ; une release déjà publiée n'est jamais modifiée).
+   (une release déjà publiée n'est jamais modifiée).
 
    Prérequis, une fois : un jeton GitHub à grain fin (*Settings → Developer
    settings → Fine-grained tokens*) limité au seul dépôt `Diwall-releases`,
@@ -497,3 +498,25 @@ Mesurées le 10/12/2026.
 | Durée du scan, faux poste de test | 1 à 4 ms | 3 navigateurs, 7 profils, 13 extensions |
 | Durée du scan, poste synthétique | 27 ms (600 extensions), 83 ms (3 000 extensions) | `cargo run --release -p extensions --example mesure_scan -- 5 40` puis `-- 10 100`, conteneur Linux, cache disque chaud |
 | Durée du scan, vrai PC | **à mesurer** | durée affichée par l'écran de résultat. Cible : < 30 s |
+
+## Licence
+
+Diwall est un logiciel libre, publié sous la licence **GNU GPL version 3 ou
+ultérieure** (`GPL-3.0-or-later`, texte complet dans [`LICENSE`](LICENSE)).
+Vous pouvez l'utiliser, l'étudier, le modifier et le redistribuer. Une
+version modifiée et redistribuée doit l'être sous la même licence, avec son
+code source. Diwall est fourni **sans aucune garantie** (articles 15 et 16 de
+la licence).
+
+Les dépendances (crates Rust, paquets npm) gardent leurs propres licences,
+toutes compatibles (MIT, Apache-2.0, BSD…, contrôlées par `cargo deny`). Les
+données de la base de réputation issues de malext.io restent sous CC BY 4.0,
+avec le crédit indiqué dans [Sources de la base de réputation](#sources-de-la-base-de-réputation).
+
+**Versions officielles.** La licence ne protège pas le nom : une copie
+modifiée peut circuler sous le nom « Diwall ». Les seules versions
+officielles sont publiées dans
+[`ValentinBertho/Diwall-releases`](https://github.com/ValentinBertho/Diwall-releases)
+et annoncées sur le site, avec leur empreinte SHA-256 (voir
+[Publier une version](#publier-une-version)). Pour un outil de sécurité,
+vérifiez l'empreinte avant de lancer un exe obtenu ailleurs.
