@@ -17,6 +17,7 @@ members = [
   "crates/reglages",
   "crates/rapport_export",
   "crates/destinations",
+  "crates/logiciels",
   "src-tauri",
 ]
 
@@ -34,6 +35,7 @@ version_windows = { path = "crates/version_windows" }
 reglages = { path = "crates/reglages" }
 rapport_export = { path = "crates/rapport_export" }
 destinations = { path = "crates/destinations" }
+logiciels = { path = "crates/logiciels" }
 store = { path = "crates/store" }
 historique = { path = "crates/historique" }
 demarrage = { path = "crates/demarrage" }

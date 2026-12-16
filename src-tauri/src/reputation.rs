@@ -54,9 +54,10 @@ pub fn modules_avec(base: &Arc<Base>) -> Vec<Box<dyn Module>> {
         ))),
         Box::new(demarrage::ModuleDemarrage::new(verificateur.clone())),
         Box::new(acces_distance::ModuleAccesDistance::new(
-            verificateur,
+            verificateur.clone(),
             Arc::new(catalogue_acces_distance(base)),
         )),
+        Box::new(logiciels::ModuleLogiciels::new(verificateur)),
         Box::new(reglages::ModuleReglages),
     ]
 }

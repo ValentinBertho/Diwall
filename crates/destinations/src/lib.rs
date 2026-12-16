@@ -93,6 +93,8 @@ pub fn destination(e: &Element) -> Option<Destination> {
         Genre::VersionWindows => Destination::WindowsUpdate,
         Genre::OutilAccesDistance => acces_distance(e),
         Genre::ReglageSysteme => reglage(e.cle.as_str().strip_prefix(PREFIXE_REGLAGE)?),
+        Genre::ProgrammeInstalle => Destination::ApplicationsInstallees,
+        Genre::Service => Destination::Services,
     })
 }
 

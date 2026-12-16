@@ -840,7 +840,15 @@ export type Genre = "navigateur" | "profilNavigateur" | "extensionChromium" | "e
  * Defender, proxy, DNS, fichier hosts, certificats racine, page
  * d'accueil imposée).
  */
-"reglageSysteme"
+"reglageSysteme" | 
+/**
+ * Programme déclaré dans les clés `Uninstall` (Applications installées).
+ */
+"programmeInstalle" | 
+/**
+ * Service Windows dont le programme est hors du dossier de Windows.
+ */
+"service"
 /**
  * Nature de l'action, pour le libellé et le choix des avertissements.
  */

@@ -39,6 +39,14 @@ fn destination_par_genre() {
         destination(&el(Genre::VersionWindows, &["systeme"])),
         Some(Destination::WindowsUpdate)
     );
+    assert_eq!(
+        destination(&el(Genre::ProgrammeInstalle, &["hklm64", "x"])),
+        Some(Destination::ApplicationsInstallees)
+    );
+    assert_eq!(
+        destination(&el(Genre::Service, &["x"])),
+        Some(Destination::Services)
+    );
 }
 
 #[test]

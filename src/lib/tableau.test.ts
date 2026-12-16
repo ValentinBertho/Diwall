@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { elementsDeSection } from "./sections";
 import { basculerTri, colonnes, filtrer, FILTRE_VIDE, origines, texteAttribut, trier, TRI_DEFAUT, type Filtre } from "./tableau";
-import { elements } from "./fixtures.test-utils";
+import { el, elements } from "./fixtures.test-utils";
 
 const ext = elementsDeSection(elements, "extensions");
 const cols = colonnes("extensions");
@@ -48,6 +48,24 @@ describe("tableau", () => {
     const editeur = colonnes("demarrage").find((c) => c.id === "editeur")!;
     const d = elementsDeSection(elements, "demarrage");
     expect(d.map((e) => editeur.valeur(e, elements))).toEqual(["Microsoft Corporation", "Non signé", ""]);
+  });
+
+  it("colonnes des programmes et services : éditeur déclaré du programme, éditeur vérifié du service", () => {
+    const editeur = colonnes("logiciels").find((c) => c.id === "editeur")!;
+    const programme = el("programme:hklm64/a", "programmeInstalle", null, "Lecteur", "nonEvalue", {
+      editeurDeclare: { type: "texte", valeur: "Éditeur SA" },
+    });
+    const signe = el("service:a", "service", null, "Agent", "ok", {
+      editeur: { type: "texte", valeur: "Éditeur SA" },
+      editeurDeclare: { type: "texte", valeur: "Autre" },
+    });
+    // Service non signé : l'éditeur déclaré par le fichier n'est pas affiché.
+    const nonSigne = el("service:b", "service", null, "B", "aVerifier", {
+      signature: { type: "texte", valeur: "nonSigne" },
+      editeurDeclare: { type: "texte", valeur: "Prétendu" },
+    });
+    const l = [programme, signe, nonSigne];
+    expect(l.map((e) => editeur.valeur(e, l))).toEqual(["Éditeur SA", "Éditeur SA", "Non signé"]);
   });
 
   it("attribut absent ou inconnu : chaîne vide", () => {

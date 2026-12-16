@@ -32,6 +32,7 @@
     "systeme": "Système",
     "autres": "Autres",
     "accesDistance": "Accès à distance",
+    "logiciels": "Programmes et services",
     "reglages": "Réglages"
   },
   "sectionDescription": {
@@ -40,6 +41,7 @@
     "systeme": "Version de Windows et fin du support",
     "autres": "Autres éléments analysés",
     "accesDistance": "Logiciels permettant de contrôler ce PC à distance",
+    "logiciels": "Programmes installés et services Windows hors du dossier de Windows. Un nouveau programme apparaît dans Changements ; il n'est signalé que s'il présente un signe concret",
     "reglages": "Protection, réseau et navigateurs : réglages qu'un logiciel indésirable modifie pour se protéger ou détourner votre trafic"
   },
   "apercu": {
@@ -201,7 +203,8 @@
     "versionWindows": "Version de Windows",
     "demarrage": "Démarrage et tâches planifiées",
     "reglages": "Réglages modifiés",
-    "accesDistance": "Logiciels d'accès à distance"
+    "accesDistance": "Logiciels d'accès à distance",
+    "logiciels": "Programmes et services installés"
   },
   "genre": {
     "navigateur": "Navigateur",
@@ -213,7 +216,9 @@
     "entreeDemarrage": "Démarrage",
     "tachePlanifiee": "Tâche",
     "outilAccesDistance": "Accès à distance",
-    "reglageSysteme": "Réglage"
+    "reglageSysteme": "Réglage",
+    "programmeInstalle": "Programme",
+    "service": "Service"
   },
   "valeur": {
     "oui": "Oui",
@@ -363,7 +368,12 @@
     "certificats": "Certificats",
     "pageAccueil": "Page d'accueil imposée",
     "moteurRecherche": "Moteur de recherche imposé",
-    "pagesDemarrage": "Pages ouvertes au démarrage"
+    "pagesDemarrage": "Pages ouvertes au démarrage",
+    "dateInstallation": "Installé le",
+    "portee": "Installé pour",
+    "nomService": "Nom du service",
+    "typeDemarrage": "Démarrage",
+    "compte": "Compte d'exécution"
   },
   "code": {
     "etat": {
@@ -470,6 +480,17 @@
       "telechargements": "Analyse des téléchargements",
       "scripts": "Analyse des scripts",
       "protectionCloud": "Blocage dès la première détection"
+    },
+    "portee": {
+      "machine": "Tous les utilisateurs",
+      "utilisateur": "Cet utilisateur"
+    },
+    "typeDemarrage": {
+      "automatique": "Automatique",
+      "automatiqueDiffere": "Automatique (différé)",
+      "manuel": "Manuel",
+      "desactive": "Désactivé",
+      "inconnu": "Inconnu"
     }
   },
   "resume": {
@@ -517,6 +538,16 @@
       "zero": "aucun réglage",
       "one": "{n} réglage vérifié",
       "other": "{n} réglages vérifiés"
+    },
+    "programmeInstalle": {
+      "zero": "aucun programme installé",
+      "one": "{n} programme installé",
+      "other": "{n} programmes installés"
+    },
+    "service": {
+      "zero": "aucun service",
+      "one": "{n} service",
+      "other": "{n} services"
     }
   },
   "motif": {
@@ -642,6 +673,21 @@
       "texte": "Une règle de l'ordinateur impose la page d'accueil, le moteur de recherche ou les pages ouvertes au démarrage d'un navigateur, et vous empêche de les changer",
       "etape1": "Sur un PC d'entreprise ou d'école, c'est normal : posez la question à votre service informatique",
       "etape2": "Sur un PC personnel, c'est la marque d'un pirate de navigateur : faites analyser le PC par un outil de nettoyage comme AdwCleaner"
+    },
+    "serviceNonSigne": {
+      "texte": "Le programme de ce service n'est pas signé : rien ne permet de savoir qui l'a publié",
+      "etape1": "Si vous ne reconnaissez ni le service ni son éditeur, ne le supprimez pas vous-même : notez son nom et demandez conseil",
+      "etape2": "Ouvrez la console Services pour lire sa description et son état"
+    },
+    "serviceSignatureInvalide": {
+      "texte": "La signature du programme de ce service est invalide : le fichier a pu être modifié après sa publication",
+      "etape1": "Faites une analyse complète avec votre antivirus",
+      "etape2": "Si le problème persiste, réinstallez le logiciel concerné depuis le site de son éditeur ou demandez conseil"
+    },
+    "programmeDossierExpose": {
+      "texte": "Programme installé dans le dossier temporaire ou Téléchargements, où un logiciel normal ne s'installe pas",
+      "etape1": "Si vous ne l'avez pas installé vous-même, désinstallez-le depuis Paramètres > Applications installées",
+      "etape2": "En cas de doute, demandez conseil avant de le lancer"
     }
   },
   "ecart": {
