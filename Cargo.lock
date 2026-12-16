@@ -10,7 +10,7 @@ checksum = "fe438c63458706e03479442743baae6c88256498e6431708f6dfc520a26515d3"
 
 [[package]]
 name = "acces_distance"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "demarrage",
  "noyau",
@@ -742,7 +742,7 @@ dependencies = [
 
 [[package]]
 name = "demarrage"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "noyau",
  "proptest",
@@ -783,7 +783,7 @@ dependencies = [
 
 [[package]]
 name = "destinations"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "noyau",
  "serde",
@@ -847,7 +847,7 @@ dependencies = [
 
 [[package]]
 name = "diwall"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "acces_distance",
  "demarrage",
@@ -955,7 +955,7 @@ checksum = "d0881ea181b1df73ff77ffaaf9c7544ecc11e82fba9b5f27b262a3c73a332555"
 
 [[package]]
 name = "ecriture"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "demarrage",
  "noyau",
@@ -1085,7 +1085,7 @@ dependencies = [
 
 [[package]]
 name = "extensions"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "noyau",
  "proptest",
@@ -1590,7 +1590,7 @@ checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
 
 [[package]]
 name = "historique"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "noyau",
  "proptest",
@@ -2368,7 +2368,7 @@ checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
 
 [[package]]
 name = "noyau"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "serde",
  "serde_json",
@@ -2926,7 +2926,7 @@ dependencies = [
 
 [[package]]
 name = "publier-base"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "ed25519-compact",
  "reputation",
@@ -2998,7 +2998,7 @@ dependencies = [
 
 [[package]]
 name = "rappel"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "tempfile",
  "thiserror 2.0.21",
@@ -3006,7 +3006,7 @@ dependencies = [
 
 [[package]]
 name = "rapport_export"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "historique",
  "noyau",
@@ -3093,7 +3093,7 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
 name = "reglages"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "noyau",
  "proptest",
@@ -3103,7 +3103,7 @@ dependencies = [
 
 [[package]]
 name = "reputation"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "ed25519-compact",
  "noyau",
@@ -3763,7 +3763,7 @@ checksum = "ff7589a1859b09232522bb9edf076ca7fcf14ded96685d3fa629db73023ffbb7"
 
 [[package]]
 name = "store"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "tempfile",
  "thiserror 2.0.21",
@@ -3886,7 +3886,7 @@ dependencies = [
 
 [[package]]
 name = "systeme"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "noyau",
  "thiserror 2.0.21",
@@ -4293,7 +4293,7 @@ dependencies = [
 
 [[package]]
 name = "telechargement"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "ed25519-compact",
  "noyau",
@@ -4712,7 +4712,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "version_windows"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "noyau",
  "proptest",
