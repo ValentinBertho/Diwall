@@ -5,6 +5,7 @@ use extensions::chromium::{local_state, locales, manifest, preferences, version}
 use extensions::fichiers::json_depuis_octets;
 use extensions::firefox::profils::analyser_profiles_ini;
 use extensions::firefox::{extensions_json, strategies};
+use extensions::reglages_profil;
 use proptest::prelude::*;
 use serde_json::Value;
 
@@ -103,6 +104,9 @@ proptest! {
             let _ = preferences::analyser(reglage);
         }
         firefox(&v);
+        let _ = reglages_profil::chromium(Some(&v), Some(&v));
+        let _ = reglages_profil::imposes_par_extension(Some(&v), v.as_object());
+        let _ = reglages_profil::imposes_firefox(&v);
         // Une entrée arbitraire dans un `addons` bien formé.
         firefox(&serde_json::json!({"addons": [v.clone(), {"id": "x@y", "userPermissions": v}]}));
     }
@@ -114,6 +118,9 @@ proptest! {
         let _ = analyser_profiles_ini(&format!("[Profile0]\n{a}\n{b}"));
         let _ = extensions::chromium::strategies::id_depuis_valeur(&a);
         let _ = extensions::verdict::est_hote_large(&a);
+        let _ = reglages_profil::adresse_nettoyee(&a);
+        let prefs = reglages_profil::prefs_js(&format!("user_pref({a}, {b});\nuser_pref(\"{a}\", \"{b}\");"));
+        let _ = reglages_profil::firefox(&prefs, &prefs);
     }
 
     /// VIG-13 : le verdict ne panique jamais et ne produit jamais « À

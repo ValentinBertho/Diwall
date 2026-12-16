@@ -43,7 +43,7 @@ fn codes_motifs(e: &Element) -> Vec<&str> {
 #[test]
 fn poste_d_origine_tout_conforme() {
     let (_d, s) = analyser(RegistreMemoire::new(), Some(b"# vide\r\n"));
-    assert_eq!(s.elements.len(), 8);
+    assert_eq!(s.elements.len(), 9);
     for e in &s.elements {
         assert_eq!(e.verdict, Verdict::Ok, "{}", e.cle.as_str());
         assert_eq!(
@@ -386,4 +386,69 @@ fn motifs_regroupes_et_tronques() {
     motif_groupe(&mut e, "vide", &Vec::new());
     assert_eq!(e.motifs.len(), 1);
     assert_eq!(e.motifs[0].source.as_deref(), Some("c1, c2, c3 (+2)"));
+}
+
+#[test]
+fn strategies_de_navigateur_sur_pc_personnel() {
+    let reg = RegistreMemoire::new()
+        .avec_valeur(
+            Ruche::Machine,
+            r"SOFTWARE\Policies\Google\Chrome\ExtensionInstallForcelist",
+            "1",
+            "abc;https://x",
+        )
+        .avec_entier(
+            Ruche::Utilisateur,
+            r"SOFTWARE\Policies\Microsoft\Edge",
+            "BrowserSignin",
+            0,
+        );
+    let (_d, s) = analyser(reg.clone(), None);
+    let e = trouver(&s, id::STRATEGIES_NAVIGATEURS);
+    assert_eq!(e.verdict, Verdict::AVerifier);
+    assert_eq!(e.motifs[0].code, code::STRATEGIES_NAVIGATEURS);
+    // Les noms seulement, jamais les valeurs (adresses, identifiants). Le
+    // registre en mémoire rend les noms en minuscules.
+    assert_eq!(
+        ens(e, attr::STRATEGIES),
+        ["Chrome : extensioninstallforcelist", "Edge : browsersignin"]
+    );
+    assert!(e.attributs_suivis.contains(attr::STRATEGIES));
+
+    // Même stratégies, PC inscrit à une gestion des appareils : normal.
+    let gere = reg.avec_valeur(
+        Ruche::Machine,
+        r"SOFTWARE\Microsoft\Enrollments\0A1B",
+        "ProviderID",
+        "MS DM Server",
+    );
+    let (_d, s) = analyser(gere, None);
+    let e = trouver(&s, id::STRATEGIES_NAVIGATEURS);
+    assert_eq!(e.verdict, Verdict::Ok);
+    assert_eq!(ens(e, attr::GESTION_POSTE), ["mdm"]);
+}
+
+#[test]
+fn strategies_absentes_ou_poste_de_domaine() {
+    let (_d, s) = analyser(RegistreMemoire::new(), None);
+    let e = trouver(&s, id::STRATEGIES_NAVIGATEURS);
+    assert_eq!(e.verdict, Verdict::Ok);
+    assert!(ens(e, attr::STRATEGIES).is_empty());
+    let reg = RegistreMemoire::new()
+        .avec_valeur(
+            Ruche::Machine,
+            r"SOFTWARE\Policies\Mozilla\Firefox",
+            "DisableTelemetry",
+            "1",
+        )
+        .avec_valeur(
+            Ruche::Machine,
+            r"SOFTWARE\Microsoft\Windows\CurrentVersion\Group Policy\State\Machine",
+            "Distinguished-Name",
+            "CN=PC,OU=Postes,DC=entreprise,DC=local",
+        );
+    let (_d, s) = analyser(reg, None);
+    let e = trouver(&s, id::STRATEGIES_NAVIGATEURS);
+    assert_eq!(e.verdict, Verdict::Ok);
+    assert_eq!(ens(e, attr::GESTION_POSTE), ["domaine"]);
 }

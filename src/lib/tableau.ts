@@ -39,6 +39,19 @@ const COLONNES: Record<IdSection | "apercu", Colonne[]> = {
     { id: "source", titre: "colonne.source", valeur: (e) => texteAttribut(e, "source"), largeur: "minmax(110px, 0.8fr)" },
     { id: "version", titre: "colonne.version", valeur: (e) => texteAttribut(e, "version"), mono: true, largeur: "88px" },
   ],
+  navigateurs: [
+    STATUT,
+    { ...NOM, titre: "colonne.profil", largeur: "minmax(120px, 0.9fr)" },
+    {
+      id: "navigateur",
+      titre: "colonne.navigateur",
+      // Le navigateur est le plus haut ancêtre (navigateur > profil).
+      valeur: (e, elements) => ancetres(e, elements)[0]?.libelle ?? "",
+      largeur: "96px",
+    },
+    { id: "accueil", titre: "attribut.pageAccueil", valeur: (e) => texteAttribut(e, "pageAccueil"), largeur: "minmax(140px, 1.2fr)" },
+    { id: "moteur", titre: "attribut.moteurRecherche", valeur: (e) => texteAttribut(e, "moteurRecherche"), largeur: "minmax(120px, 1fr)" },
+  ],
   demarrage: [
     STATUT,
     NOM,

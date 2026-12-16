@@ -13,6 +13,7 @@ defineEmits<{ choisir: [vue: IdVue] }>();
 const ICONES: Record<IdVue, NomIcone> = {
   apercu: "apercu",
   extensions: "extension",
+  navigateurs: "navigateurs",
   demarrage: "demarrage",
   accesDistance: "accesDistance",
   logiciels: "logiciels",

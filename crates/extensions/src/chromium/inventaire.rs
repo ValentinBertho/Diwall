@@ -47,6 +47,9 @@ pub struct ExtensionInventoriee {
     pub chemin: Option<PathBuf>,
     pub url_mise_a_jour: Option<String>,
     pub acces_sites_restreint: Option<bool>,
+    /// Réglages du navigateur que l'extension impose (codes de
+    /// `reglages_profil::reglage`), vide si elle est désactivée.
+    pub impose: BTreeSet<&'static str>,
 }
 
 /// Mises à jour servies par les boutiques officielles.
@@ -134,6 +137,19 @@ fn lire_preferences(
     }
 }
 
+/// `Preferences` et `Secure Preferences` d'un profil (un fichier
+/// illisible donne un avertissement et `None`).
+pub fn lire_les_preferences(
+    dossier_profil: &Path,
+    env: &Environnement,
+    avertissements: &mut Vec<Avertissement>,
+) -> (Option<Value>, Option<Value>) {
+    (
+        lire_preferences(dossier_profil, "Preferences", env, avertissements),
+        lire_preferences(dossier_profil, "Secure Preferences", env, avertissements),
+    )
+}
+
 /// Inventorie les extensions d'un profil.
 pub fn inventorier_profil(
     dossier_profil: &Path,
@@ -141,9 +157,28 @@ pub fn inventorier_profil(
     env: &Environnement,
     avertissements: &mut Vec<Avertissement>,
 ) -> Vec<ExtensionInventoriee> {
-    let prefs = lire_preferences(dossier_profil, "Preferences", env, avertissements);
-    let securisees = lire_preferences(dossier_profil, "Secure Preferences", env, avertissements);
-    let reglages = preferences::fusionner(prefs.as_ref(), securisees.as_ref());
+    let (prefs, securisees) = lire_les_preferences(dossier_profil, env, avertissements);
+    inventorier_avec(
+        dossier_profil,
+        prefs.as_ref(),
+        securisees.as_ref(),
+        ids_strategie,
+        env,
+        avertissements,
+    )
+}
+
+/// Comme [`inventorier_profil`], avec les préférences déjà lues (le module
+/// s'en sert aussi pour les réglages du profil).
+pub fn inventorier_avec(
+    dossier_profil: &Path,
+    prefs: Option<&Value>,
+    securisees: Option<&Value>,
+    ids_strategie: &BTreeSet<String>,
+    env: &Environnement,
+    avertissements: &mut Vec<Avertissement>,
+) -> Vec<ExtensionInventoriee> {
+    let reglages = preferences::fusionner(prefs, securisees);
 
     let dossier_extensions = dossier_profil.join("Extensions");
     let sur_disque: BTreeSet<String> = match fichiers::sous_dossiers(&dossier_extensions) {
@@ -251,6 +286,12 @@ pub fn inventorier_profil(
         });
 
         let url_mise_a_jour = m.as_ref().and_then(|m| m.url_mise_a_jour.clone());
+        let etat = reglage.as_ref().map(|r| r.etat);
+        let impose = if etat == Some(EtatActivation::Desactivee) {
+            BTreeSet::new()
+        } else {
+            crate::reglages_profil::imposes_par_extension(manifest_json.as_ref(), reglages.get(id))
+        };
         res.push(ExtensionInventoriee {
             id: id.clone(),
             nom,
@@ -261,7 +302,7 @@ pub fn inventorier_profil(
             permissions_optionnelles: m.as_ref().map(|m| m.permissions_optionnelles.clone()),
             hotes_optionnels: m.as_ref().map(|m| m.hotes_optionnels.clone()),
             hotes_accordes: reglage.as_ref().and_then(|r| r.hotes_accordes.clone()),
-            etat: reglage.as_ref().map(|r| r.etat),
+            etat,
             raisons_desactivation: reglage
                 .as_ref()
                 .map(|r| r.raisons_desactivation.clone())
@@ -274,6 +315,7 @@ pub fn inventorier_profil(
             chemin,
             url_mise_a_jour,
             acces_sites_restreint: reglage.as_ref().and_then(|r| r.acces_sites_restreint),
+            impose,
         });
     }
     res

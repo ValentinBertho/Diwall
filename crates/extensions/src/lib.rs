@@ -16,6 +16,11 @@
 //! - les dossiers connus et le registre sont injectés : les tests tournent
 //!   sur des fixtures, sans jamais lire les vrais profils.
 //!
+//! Les réglages de chaque profil (page d'accueil, moteur, démarrage,
+//! notifications ; cahier, lot 2.3) sont lus dans les mêmes fichiers et
+//! rendus par un élément `ReglagesNavigateur` sous le profil
+//! ([`reglages_profil`]).
+//!
 //! Le verdict (VIG-13, [`verdict`]) ne regarde que la source et les
 //! permissions : la base de réputation (VIG-60) n'existe pas encore.
 //!
@@ -26,6 +31,7 @@ pub mod fichiers;
 pub mod firefox;
 pub mod module;
 pub mod navigateurs;
+pub mod reglages_profil;
 pub mod retrait;
 pub mod source;
 pub mod verdict;

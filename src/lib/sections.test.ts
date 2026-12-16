@@ -13,6 +13,7 @@ describe("sections", () => {
     expect(sectionDuGenre("service")).toBe("logiciels");
     expect(sectionDuModule("logiciels")).toBe("logiciels");
     expect(sectionDuGenre("compteWindows")).toBe("comptes");
+    expect(sectionDuGenre("reglagesNavigateur")).toBe("navigateurs");
     expect(sectionDuModule("comptes")).toBe("comptes");
     expect(sectionDuModule("reglages")).toBe("reglages");
     expect(sectionDuModule("accesDistance")).toBe("accesDistance");

@@ -90,6 +90,9 @@ pub enum Genre {
     /// Compte local de Windows, ou membre du groupe Administrateurs venu
     /// d'ailleurs (domaine, Microsoft Entra).
     CompteWindows,
+    /// Réglages d'un profil de navigateur : page d'accueil, pages au
+    /// démarrage, moteur de recherche, sites autorisés à notifier.
+    ReglagesNavigateur,
 }
 
 impl Genre {
@@ -108,6 +111,7 @@ impl Genre {
             Genre::ProgrammeInstalle => "programme",
             Genre::Service => "service",
             Genre::CompteWindows => "compte",
+            Genre::ReglagesNavigateur => "navigation",
         }
     }
 }

@@ -61,6 +61,16 @@ secondes, peut être annulée, et ne modifie rien.
   (proxy, dialogue avec un programme du PC…), ou si une stratégie l'impose
   avec un accès à tous les sites.
 
+**Réglages des navigateurs** (par profil)
+- Page d'accueil, ouverture au démarrage (pages choisies, reprise de la
+  session…), moteur de recherche, sites autorisés à envoyer des
+  notifications (Chrome, Edge, Brave). Les adresses sont gardées sans leur
+  partie « ?… », qui porte souvent un identifiant.
+- Un changement apparaît dans **Changements**. « À vérifier » si une
+  extension impose l'un de ces réglages ou la page Nouvel onglet, ou si un
+  fichier `user.js` de Firefox force la page d'accueil ou le moteur vers un
+  site.
+
 **Démarrage** (clés `Run` et `RunOnce` de l'utilisateur et de la machine,
 dossiers Démarrage, tâches planifiées hors Microsoft)
 - Commande lancée, fichier réel derrière les raccourcis et les
@@ -113,6 +123,9 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
 - Certificats racine ajoutés (inspection des connexions chiffrées).
 - Page d'accueil, moteur de recherche ou pages de démarrage imposés aux
   navigateurs.
+- Stratégies de navigateur (« Géré par votre organisation ») : noms des
+  règles imposées, sans leur valeur. « À vérifier » si le PC n'est géré par
+  aucune organisation (domaine, Microsoft Entra, gestion des appareils).
 - Chaque contrôle donne une ligne : « Réglage d'origine », « Modifié » ou
   « Non lu ».
 
@@ -495,7 +508,7 @@ crates/store        E/S confinées au dossier de données, écriture atomique
 crates/destinations  « M'y emmener » : écran Windows par élément (liste fermée), constat après manipulation (cahier 1.2)
 crates/rapport_export  rapport partageable : structure, masquage, page HTML sans script, relecture (cahier 1.1)
 crates/historique   historique des analyses (JSON), écarts, approbations (VIG-50, VIG-51, VIG-53)
-crates/extensions   navigateurs, profils, extensions Chromium (VIG-10, VIG-11)
+crates/extensions   navigateurs, profils, extensions Chromium et Firefox, réglages des profils (VIG-10 à 12, lot 2)
 crates/demarrage    clés Run/RunOnce, dossiers Démarrage, tâches planifiées, règles de suspicion (VIG-20 à 22)
 crates/reputation   base de réputation signée : format, signature, copie embarquée ou locale (VIG-60)
 crates/rappel       rappel mensuel : tâche planifiée de l'utilisateur, réparation si l'exe a bougé (VIG-70)

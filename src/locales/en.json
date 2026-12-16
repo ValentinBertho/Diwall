@@ -34,7 +34,8 @@
     "accesDistance": "Remote access",
     "logiciels": "Programs and services",
     "reglages": "Settings",
-    "comptes": "Windows accounts"
+    "comptes": "Windows accounts",
+    "navigateurs": "Browser settings"
   },
   "sectionDescription": {
     "extensions": "Extensions in Chrome, Edge, Brave and Firefox",
@@ -44,7 +45,8 @@
     "accesDistance": "Software that lets someone control this PC remotely",
     "logiciels": "Installed programs and Windows services outside the Windows folder. A new program shows up in Changes; it is only flagged when there is a concrete sign",
     "reglages": "Protection, network and browsers: settings that unwanted software changes to protect itself or divert your traffic",
-    "comptes": "Accounts on this PC and members of the Administrators group. An added administrator account shows up in Changes; the built-in Administrator and Guest accounts are flagged when they are enabled"
+    "comptes": "Accounts on this PC and members of the Administrators group. An added administrator account shows up in Changes; the built-in Administrator and Guest accounts are flagged when they are enabled",
+    "navigateurs": "Home page, search engine, startup pages and sites allowed to send notifications, per profile. A change shows up in Changes; a setting enforced by an extension is flagged"
   },
   "apercu": {
     "etatAttention": {
@@ -108,7 +110,9 @@
     "support": "Security updates",
     "finSupport": "End of support",
     "categorie": "Category",
-    "constat": "Finding"
+    "constat": "Finding",
+    "profil": "Profile",
+    "navigateur": "Browser"
   },
   "liste": {
     "recherche": "Search",
@@ -222,7 +226,8 @@
     "reglageSysteme": "Setting",
     "programmeInstalle": "Program",
     "service": "Service",
-    "compteWindows": "Account"
+    "compteWindows": "Account",
+    "reglagesNavigateur": "Profile settings"
   },
   "valeur": {
     "oui": "Yes",
@@ -370,8 +375,8 @@
     "entreesBlocage": "Blocked sites",
     "entreesNonAffichees": "Entries not shown",
     "certificats": "Certificates",
-    "pageAccueil": "Enforced home page",
-    "moteurRecherche": "Enforced search engine",
+    "pageAccueil": "Home page",
+    "moteurRecherche": "Search engine",
     "pagesDemarrage": "Pages opened at startup",
     "dateInstallation": "Installed on",
     "portee": "Installed for",
@@ -385,7 +390,14 @@
     "origine": "Origin",
     "profilsDesactives": "Disabled profiles",
     "profilsParStrategie": "Profiles set by a policy",
-    "reglesEntrantes": "Added inbound rules"
+    "reglesEntrantes": "Added inbound rules",
+    "ouvertureDemarrage": "On startup",
+    "sitesNotifications": "Sites allowed to send notifications",
+    "reglagesImposes": "Settings enforced by an extension",
+    "imposePar": "Extensions enforcing them",
+    "userJs": "Settings forced by a user.js file",
+    "strategies": "Enforced policies",
+    "gestionPoste": "PC managed by an organization"
   },
   "code": {
     "etat": {
@@ -525,6 +537,36 @@
       "domaine": "Domain",
       "prive": "Private",
       "public": "Public"
+    },
+    "pageAccueil": {
+      "nouvelOnglet": "New tab page"
+    },
+    "moteurRecherche": {
+      "parDefaut": "Browser's original engine"
+    },
+    "ouvertureDemarrage": {
+      "nouvelOnglet": "New tab page",
+      "reprendre": "Continue where you left off",
+      "pages": "Specific pages",
+      "accueil": "Home page",
+      "pageVide": "Blank page"
+    },
+    "reglagesImposes": {
+      "pageAccueil": "Home page",
+      "moteurRecherche": "Search engine",
+      "pagesDemarrage": "Startup pages",
+      "nouvelOnglet": "New tab page"
+    },
+    "userJs": {
+      "pageAccueil": "Home page",
+      "moteurRecherche": "Search engine",
+      "pagesDemarrage": "Startup pages",
+      "nouvelOnglet": "New tab page"
+    },
+    "gestionPoste": {
+      "domaine": "Company domain",
+      "entra": "Microsoft Entra",
+      "mdm": "Device management (Intune or other)"
     }
   },
   "resume": {
@@ -587,6 +629,11 @@
       "zero": "no accounts",
       "one": "{n} account",
       "other": "{n} accounts"
+    },
+    "reglagesNavigateur": {
+      "zero": "no profiles",
+      "one": "{n} profile",
+      "other": "{n} profiles"
     }
   },
   "motif": {
@@ -749,6 +796,21 @@
       "texte": "This enabled account has administrator rights and is not the one of the current session",
       "etape1": "If you know this account (another household member, a support account), all is well",
       "etape2": "Otherwise, open Settings, then Accounts, Other users, and change its account type from Administrator or remove it"
+    },
+    "reglageImposeParExtension": {
+      "texte": "An extension enforces the home page, search engine, startup pages or new tab page. This is how browser hijackers work",
+      "etape1": "If you installed this extension for that purpose (a search engine you chose, a custom new tab page), all is well",
+      "etape2": "Otherwise, remove the extension from the Extensions section, then restore your settings in the browser settings"
+    },
+    "reglageImposeUserJs": {
+      "texte": "A user.js file in the Firefox profile forces the home page or search engine to a website: it rewrites these settings at every launch",
+      "etape1": "If you did not create this file yourself, close Firefox, open the profile folder (about:profiles) and delete or rename user.js",
+      "etape2": "Then have the PC scanned by a cleaning tool such as AdwCleaner"
+    },
+    "strategiesNavigateurs": {
+      "texte": "Company rules apply to a browser although no organization manages this PC. The browser shows \"Managed by your organization\" and some settings can no longer be changed",
+      "etape1": "Some antivirus or parental control software install them: if you use one, it is probably the cause",
+      "etape2": "Otherwise, it is the sign of unwanted software: have the PC scanned by a cleaning tool such as AdwCleaner, then check the chrome://policy (or edge://policy) page"
     }
   },
   "ecart": {
@@ -1032,7 +1094,8 @@
     "hosts": "Hosts file",
     "certificatsRacine": "Added root certificates",
     "pagesImposees": "Enforced home page and search engine",
-    "pareFeu": "Windows Firewall"
+    "pareFeu": "Windows Firewall",
+    "strategiesNavigateurs": "Browsers managed by an organization"
   },
   "exportRapport": {
     "bouton": "Export report",
@@ -1166,6 +1229,11 @@
       "etape1": "Start menu > Settings > Accounts",
       "etape2": "Open \"Other users\" (or \"Family & other users\")",
       "etape3": "Click the account to change its type or remove it"
+    },
+    "parametresNavigateur": {
+      "etape1": "Open the browser concerned, menu ⋮, … or ≡ > Settings",
+      "etape2": "Home page and startup pages: \"On startup\" section; engine: \"Search engine\" section",
+      "etape3": "Notifications: Privacy and security > Site settings > Notifications"
     }
   },
   "reconnus": {

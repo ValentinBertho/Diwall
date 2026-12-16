@@ -1,19 +1,23 @@
 //! Module d'analyse « extensions » : navigateurs → profils → extensions,
 //! convertis en éléments normalisés (VIG-3, VIG-10, VIG-11).
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
 use std::sync::Arc;
 
 use noyau::{
-    Avertissement, CleElement, Contexte, Element, ErreurModule, Genre, Module, SortieModule, Valeur,
+    Avertissement, CleElement, Contexte, Element, ErreurModule, Genre, Module, Motif, SortieModule,
+    Valeur, Verdict,
 };
 
 use crate::chromium::inventaire::{self, ExtensionInventoriee};
 use crate::chromium::preferences::EtatActivation;
 use crate::chromium::strategies;
+use crate::fichiers::{self, ProblemeFichier};
 use crate::firefox::extensions_json::{ExtensionFirefox, signature};
 use crate::firefox::{inventaire as inventaire_firefox, strategies as strategies_firefox};
 use crate::navigateurs::{self, Famille, NavigateurDetecte, Profil};
+use crate::reglages_profil::{self, ReglagesProfil};
 use crate::source::Source;
 use crate::verdict;
 
@@ -46,6 +50,24 @@ pub mod attr {
     pub const SIGNATURE: &str = "signature";
     /// Accès effectif à tous les sites (informatif, calculé par le verdict).
     pub const ACCES_TOUS_SITES: &str = "accesTousSites";
+    // Réglages du profil (cahier, lot 2.3).
+    pub const PAGE_ACCUEIL: &str = "pageAccueil";
+    pub const OUVERTURE_DEMARRAGE: &str = "ouvertureDemarrage";
+    pub const PAGES_DEMARRAGE: &str = "pagesDemarrage";
+    pub const MOTEUR_RECHERCHE: &str = "moteurRecherche";
+    pub const SITES_NOTIFICATIONS: &str = "sitesNotifications";
+    /// Codes des réglages imposés par une extension (`code.reglagesImposes.*`).
+    pub const REGLAGES_IMPOSES: &str = "reglagesImposes";
+    /// Noms des extensions qui les imposent.
+    pub const IMPOSE_PAR: &str = "imposePar";
+    /// Firefox : réglages fixés par `user.js` (`code.reglagesImposes.*`).
+    pub const USER_JS: &str = "userJs";
+}
+
+/// Motifs des réglages du profil.
+pub mod motifs {
+    pub const IMPOSE_PAR_EXTENSION: &str = "reglageImposeParExtension";
+    pub const USER_JS: &str = "reglageImposeUserJs";
 }
 
 fn code_etat(etat: Option<EtatActivation>) -> &'static str {
@@ -265,6 +287,111 @@ fn element_extension_firefox(
     )
 }
 
+fn texte_ou_inconnu(v: Option<&str>) -> Valeur {
+    v.map(|s| Valeur::Texte(s.to_owned()))
+        .unwrap_or(Valeur::Inconnu)
+}
+
+/// Élément « réglages du profil ». Une valeur qui change apparaît dans
+/// Changements ; « À vérifier » seulement si une extension ou un `user.js`
+/// impose un réglage (cahier, D6).
+fn element_reglages(
+    n: &NavigateurDetecte,
+    p: &Profil,
+    r: &ReglagesProfil,
+    imposes: &BTreeMap<&'static str, BTreeSet<String>>,
+    parent: &CleElement,
+) -> Element {
+    let cle = CleElement::nouvelle(Genre::ReglagesNavigateur, &[n.def.id, &p.id_dossier]);
+    let codes: BTreeSet<String> = imposes.keys().map(|c| (*c).to_owned()).collect();
+    let noms: BTreeSet<String> = imposes.values().flatten().cloned().collect();
+    let mut e = Element::nouveau(cle, Genre::ReglagesNavigateur, p.nom_affiche.clone())
+        .avec_parent(parent)
+        .attribut_suivi(
+            attr::PAGE_ACCUEIL,
+            texte_ou_inconnu(r.page_accueil.as_deref()),
+        )
+        .attribut_suivi(attr::OUVERTURE_DEMARRAGE, texte_ou_inconnu(r.ouverture))
+        .attribut_suivi(attr::PAGES_DEMARRAGE, r.pages_demarrage.clone())
+        .attribut_suivi(
+            attr::MOTEUR_RECHERCHE,
+            texte_ou_inconnu(r.moteur.as_deref()),
+        )
+        .attribut_suivi(attr::REGLAGES_IMPOSES, codes)
+        .attribut_suivi(attr::IMPOSE_PAR, noms.clone());
+    if let Some(sites) = &r.notifications {
+        e = e.attribut_suivi(attr::SITES_NOTIFICATIONS, sites.clone());
+    }
+    if !r.user_js.is_empty() {
+        let codes: BTreeSet<String> = r.user_js.iter().map(|c| (*c).to_owned()).collect();
+        e = e.attribut_suivi(attr::USER_JS, codes);
+        e.motifs.push(Motif {
+            code: motifs::USER_JS.to_owned(),
+            source: Some("user.js".to_owned()),
+        });
+    }
+    if !noms.is_empty() {
+        e.motifs.push(Motif {
+            code: motifs::IMPOSE_PAR_EXTENSION.to_owned(),
+            source: Some(noms.into_iter().collect::<Vec<_>>().join(", ")),
+        });
+    }
+    e.verdict = if !e.motifs.is_empty() {
+        Verdict::AVerifier
+    } else if r.page_accueil.is_none() {
+        // Préférences illisibles ou absentes : rien n'a été vérifié.
+        Verdict::NonEvalue
+    } else {
+        Verdict::Ok
+    };
+    e
+}
+
+/// Fichier texte facultatif d'un profil (absent = vide).
+fn texte_facultatif(
+    chemin: &Path,
+    ctx: &Contexte,
+    avertissements: &mut Vec<Avertissement>,
+) -> String {
+    match fichiers::lire_octets(chemin) {
+        Ok(o) => String::from_utf8_lossy(&o).into_owned(),
+        Err(ProblemeFichier::Absent) => String::new(),
+        Err(p) => {
+            avertissements.extend(p.avertissement(&ctx.env, chemin));
+            String::new()
+        }
+    }
+}
+
+/// Réglages d'un profil Firefox et identifiants des extensions qui en
+/// imposent.
+fn reglages_firefox(
+    dossier: &Path,
+    ctx: &Contexte,
+    avertissements: &mut Vec<Avertissement>,
+) -> (ReglagesProfil, BTreeMap<&'static str, BTreeSet<String>>) {
+    let prefs = reglages_profil::prefs_js(&texte_facultatif(
+        &dossier.join("prefs.js"),
+        ctx,
+        avertissements,
+    ));
+    let user_js = reglages_profil::prefs_js(&texte_facultatif(
+        &dossier.join("user.js"),
+        ctx,
+        avertissements,
+    ));
+    let chemin = dossier.join("extension-settings.json");
+    let imposes = match fichiers::lire_json(&chemin) {
+        Ok(v) => reglages_profil::imposes_firefox(&v),
+        Err(ProblemeFichier::Absent) => BTreeMap::new(),
+        Err(p) => {
+            avertissements.extend(p.avertissement(&ctx.env, &chemin));
+            BTreeMap::new()
+        }
+    };
+    (reglages_profil::firefox(&prefs, &user_js), imposes)
+}
+
 impl Module for ModuleExtensions {
     fn id(&self) -> &'static str {
         ID_MODULE
@@ -301,18 +428,33 @@ impl Module for ModuleExtensions {
                 elements.push(el_profil);
 
                 let avant = elements.len();
-                match nav.def.famille {
+                let mut imposes: BTreeMap<&'static str, BTreeSet<String>> = BTreeMap::new();
+                let reglages = match nav.def.famille {
                     Famille::Chromium => {
-                        let extensions = inventaire::inventorier_profil(
+                        let (prefs, securisees) = inventaire::lire_les_preferences(
                             &profil.dossier,
+                            &ctx.env,
+                            &mut avertissements,
+                        );
+                        let extensions = inventaire::inventorier_avec(
+                            &profil.dossier,
+                            prefs.as_ref(),
+                            securisees.as_ref(),
                             &imposees,
                             &ctx.env,
                             &mut avertissements,
                         );
+                        for e in &extensions {
+                            let nom = e.nom.clone().unwrap_or_else(|| e.id.clone());
+                            for code in &e.impose {
+                                imposes.entry(code).or_default().insert(nom.clone());
+                            }
+                        }
                         elements.extend(extensions.iter().map(|e| {
                             let r = self.consulter(Famille::Chromium, &e.id);
                             element_extension(nav.def.id, profil, e, &cle_profil, ctx, r.as_ref())
                         }));
+                        reglages_profil::chromium(prefs.as_ref(), securisees.as_ref())
                     }
                     Famille::Firefox => {
                         let extensions = inventaire_firefox::inventorier_profil(
@@ -321,12 +463,32 @@ impl Module for ModuleExtensions {
                             &ctx.env,
                             &mut avertissements,
                         );
+                        let (reglages, par_id) =
+                            reglages_firefox(&profil.dossier, ctx, &mut avertissements);
+                        for (code, ids) in par_id {
+                            let noms = ids.into_iter().map(|id| {
+                                extensions
+                                    .iter()
+                                    .find(|e| e.id == id)
+                                    .and_then(|e| e.nom.clone())
+                                    .unwrap_or(id)
+                            });
+                            imposes.entry(code).or_default().extend(noms);
+                        }
                         elements.extend(extensions.iter().map(|e| {
                             let r = self.consulter(Famille::Firefox, &e.id);
                             element_extension_firefox(profil, e, &cle_profil, ctx, r.as_ref())
                         }));
+                        reglages
                     }
-                }
+                };
+                elements.push(element_reglages(
+                    &nav,
+                    profil,
+                    &reglages,
+                    &imposes,
+                    &cle_profil,
+                ));
                 tracing::info!(
                     navigateur = nav.def.id,
                     profil = %profil.id_dossier,
