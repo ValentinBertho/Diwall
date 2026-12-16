@@ -12,9 +12,11 @@
 mod actions;
 mod commandes;
 mod contestation;
+mod emplacement;
 mod erreur;
 mod etat;
 mod evenements;
+mod parc;
 mod rappel;
 mod reputation;
 mod suivi;
@@ -88,9 +90,21 @@ fn constructeur_specta() -> tauri_specta::Builder<tauri::Wry> {
             commandes::base::annuler_mise_a_jour_base,
             commandes::rapport::preparer_rapport,
             commandes::rapport::enregistrer_rapport,
+            commandes::parc::definir_libelle_poste,
+            commandes::parc::ouvrir_rapport,
+            commandes::parc::choisir_dossier_parc,
+            commandes::parc::oublier_dossier_parc,
+            commandes::parc::definir_depot,
+            commandes::parc::lister_parc,
+            commandes::parc::etat_referentiel,
+            commandes::parc::confirmer_referentiel,
+            commandes::parc::ignorer_referentiel,
+            commandes::parc::publier_referentiel,
+            commandes::parc::enregistrer_synthese,
         ])
         .events(tauri_specta::collect_events![
-            evenements::ProgressionAnalyse
+            evenements::ProgressionAnalyse,
+            evenements::FichierDepose
         ])
 }
 
@@ -107,8 +121,10 @@ pub fn exporter_bindings(chemin: &std::path::Path) -> Result<(), String> {
 }
 
 /// `%LOCALAPPDATA%\Diwall` : journal, historique et données WebView2. Jamais
-/// à côté de l'exe (VIG-2 : « aucun fichier à côté »).
-fn dossier_donnees(app: &tauri::App) -> Option<PathBuf> {
+/// à côté de l'exe (VIG-2 : « aucun fichier à côté »), sauf en mode
+/// portable, choisi explicitement par un fichier `diwall.portable` (3.1,
+/// voir [`emplacement`]).
+fn dossier_local(app: &tauri::App) -> Option<PathBuf> {
     app.path()
         .local_data_dir()
         .ok()
@@ -140,11 +156,12 @@ fn plugin_journal(dossier: Option<PathBuf>) -> tauri::plugin::TauriPlugin<tauri:
 }
 
 /// Planificateur réel sous Windows avec un dossier de données ; factice
-/// sinon (le rappel est alors présenté comme indisponible).
-fn contexte_rappel(dossier: Option<&std::path::Path>) -> etat::ContexteRappel {
+/// sinon (le rappel est alors présenté comme indisponible). En mode
+/// portable aussi : une tâche vers une clé débranchée échouerait.
+fn contexte_rappel(dossier: Option<&std::path::Path>, portable: bool) -> etat::ContexteRappel {
     let lance_par_rappel = std::env::args_os().any(|a| a == ::rappel::ARGUMENT_RAPPEL);
     #[cfg(windows)]
-    if let Some(d) = dossier {
+    if let Some(d) = dossier.filter(|_| !portable) {
         let racine = std::env::var("SystemRoot").ok();
         return etat::ContexteRappel {
             planificateur: std::sync::Arc::new(::rappel::PlanificateurWindows::new(
@@ -155,7 +172,7 @@ fn contexte_rappel(dossier: Option<&std::path::Path>) -> etat::ContexteRappel {
             lance_par_rappel,
         };
     }
-    let _ = dossier;
+    let _ = (dossier, portable);
     etat::ContexteRappel {
         planificateur: std::sync::Arc::new(::rappel::PlanificateurIndisponible),
         disponible: false,
@@ -188,14 +205,52 @@ fn verifier_rappel(app: tauri::AppHandle) {
     });
 }
 
+/// Cahier 3.2 : un fichier déposé sur la fenêtre est gardé côté Rust (le
+/// premier seulement) et signalé au front, qui en demande l'ouverture.
+fn fichier_depose(fenetre: &tauri::Window, evenement: &tauri::WindowEvent) {
+    use tauri_specta::Event;
+    let tauri::WindowEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }) = evenement else {
+        return;
+    };
+    let Some(chemin) = paths.first() else {
+        return;
+    };
+    let app = fenetre.app_handle();
+    if let Some(etat) = app.try_state::<etat::Etat>()
+        && let Ok(mut depose) = etat.fichier_depose.lock()
+    {
+        *depose = Some(chemin.clone());
+    }
+    let evenement = evenements::FichierDepose {};
+    if let Err(e) = evenement.emit(app) {
+        tracing::warn!(erreur = %e, "événement de dépôt non émis");
+    }
+}
+
 pub fn run() {
     let specta = constructeur_specta();
     let resultat = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(specta.invoke_handler())
+        .on_window_event(fichier_depose)
         .setup(move |app| {
-            let dossier = dossier_donnees(app);
+            let local = dossier_local(app);
+            // Identifiant calculé une fois : le repli (MachineGuid illisible)
+            // est conservé dans le dossier local, jamais sur la clé.
+            let poste_id = commandes::rapport::identifiant_poste(
+                systeme::registre_systeme().as_ref(),
+                local.as_deref(),
+            );
+            let exe = std::env::current_exe().ok();
+            let emplacement = emplacement::resoudre(
+                exe.as_deref(),
+                local.clone(),
+                |p| p.is_file(),
+                || poste_id.clone(),
+            );
+            let dossier = emplacement.as_ref().map(|e| e.donnees.clone());
+            let portable = emplacement.as_ref().and_then(|e| e.portable.clone());
             // Historique sous %LOCALAPPDATA%\Diwall\historique : indépendant
             // de l'emplacement de l'exe (VIG-50).
             let historique = dossier
@@ -205,20 +260,27 @@ pub fn run() {
             let approbations = dossier
                 .clone()
                 .map(historique::approbations::Approbations::new);
-            let contexte_rappel = contexte_rappel(dossier.as_deref());
-            app.manage(etat::Etat::new(
+            let contexte_rappel = contexte_rappel(dossier.as_deref(), portable.is_some());
+            let mut etat = etat::Etat::new(
                 historique,
                 travail,
                 dossier.clone(),
                 approbations,
                 contexte_rappel,
-            ));
+            );
+            etat.poste = etat::Poste {
+                id: poste_id,
+                portable: portable.clone(),
+                dossier_local: local,
+            };
+            app.manage(etat);
             app.handle().plugin(plugin_journal(dossier.clone()))?;
             specta.mount_events(app);
             verifier_rappel(app.handle().clone());
             tracing::info!(
                 version = %app.package_info().version,
                 eleve = systeme::elevation::est_eleve(),
+                portable = portable.is_some(),
                 "démarrage"
             );
 
@@ -226,10 +288,10 @@ pub fn run() {
                 .title("Diwall")
                 .inner_size(1040.0, 720.0)
                 .min_inner_size(720.0, 500.0);
-            if let Some(d) = dossier {
-                // Données WebView2 sous %LOCALAPPDATA%\Diwall, pas sous
-                // l'identifiant ni à côté de l'exe.
-                fenetre = fenetre.data_directory(d.join("webview"));
+            if let Some(e) = emplacement {
+                // Données WebView2 sous %LOCALAPPDATA%\Diwall (ou data\ en
+                // mode portable), pas sous l'identifiant ni à côté de l'exe.
+                fenetre = fenetre.data_directory(e.webview);
             }
             fenetre.build()?;
             Ok(())

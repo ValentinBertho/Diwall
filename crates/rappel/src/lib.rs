@@ -30,7 +30,7 @@ pub use date::Date;
 pub use planificateur::{
     ErreurRappel, Planificateur, PlanificateurIndisponible, PlanificateurMemoire,
 };
-pub use tache::{ARGUMENT_RAPPEL, DefinitionTache, NOM_TACHE};
+pub use tache::{ANCIEN_NOM_TACHE, ARGUMENT_RAPPEL, DefinitionTache, Frequence, NOM_TACHE};
 #[cfg(windows)]
 pub use windows::PlanificateurWindows;
 
@@ -51,13 +51,18 @@ pub enum Raison {
     Deplacee,
 }
 
-fn definition(exe: &Path, aujourd_hui: Date) -> Result<DefinitionTache, ErreurRappel> {
+fn definition(
+    exe: &Path,
+    aujourd_hui: Date,
+    frequence: Frequence,
+) -> Result<DefinitionTache, ErreurRappel> {
     if !tache::executable_valide(exe) {
         return Err(ErreurRappel::ExecutableInvalide);
     }
     Ok(DefinitionTache {
         executable: exe.to_path_buf(),
         debut: aujourd_hui,
+        frequence,
     })
 }
 
@@ -66,8 +71,9 @@ pub fn activer(
     p: &dyn Planificateur,
     exe: &Path,
     aujourd_hui: Date,
+    frequence: Frequence,
 ) -> Result<String, ErreurRappel> {
-    let d = definition(exe, aujourd_hui)?;
+    let d = definition(exe, aujourd_hui, frequence)?;
     p.creer(&d)?;
     Ok(exe.to_string_lossy().into_owned())
 }
@@ -88,6 +94,7 @@ pub fn verifier(
     exe: &Path,
     cible_memorisee: Option<&str>,
     aujourd_hui: Date,
+    frequence: Frequence,
 ) -> Result<(Verification, String), ErreurRappel> {
     let actuel = exe.to_string_lossy().into_owned();
     let raison = if !p.existe()? {
@@ -100,7 +107,7 @@ pub fn verifier(
     match raison {
         None => Ok((Verification::AJour, actuel)),
         Some(r) => {
-            let cible = activer(p, exe, aujourd_hui)?;
+            let cible = activer(p, exe, aujourd_hui, frequence)?;
             Ok((Verification::Recreee(r), cible))
         }
     }
@@ -121,7 +128,7 @@ mod tests {
     #[test]
     fn activer_puis_desactiver() {
         let p = PlanificateurMemoire::default();
-        let cible = activer(&p, Path::new(EXE), JOUR).unwrap();
+        let cible = activer(&p, Path::new(EXE), JOUR, Frequence::Mensuelle).unwrap();
         assert_eq!(cible, EXE);
         let t = p.actuelle().unwrap();
         assert_eq!(t.executable, Path::new(EXE));
@@ -136,7 +143,7 @@ mod tests {
     fn exe_invalide_rien_n_est_cree() {
         let p = PlanificateurMemoire::default();
         assert_eq!(
-            activer(&p, Path::new("Diwall.exe"), JOUR),
+            activer(&p, Path::new("Diwall.exe"), JOUR, Frequence::Mensuelle),
             Err(ErreurRappel::ExecutableInvalide)
         );
         assert!(p.actuelle().is_none());
@@ -145,8 +152,15 @@ mod tests {
     #[test]
     fn verification_a_jour() {
         let p = PlanificateurMemoire::default();
-        activer(&p, Path::new(EXE), JOUR).unwrap();
-        let (v, cible) = verifier(&p, Path::new(EXE), Some(r"c:\outils\diwall.exe"), JOUR).unwrap();
+        activer(&p, Path::new(EXE), JOUR, Frequence::Mensuelle).unwrap();
+        let (v, cible) = verifier(
+            &p,
+            Path::new(EXE),
+            Some(r"c:\outils\diwall.exe"),
+            JOUR,
+            Frequence::Mensuelle,
+        )
+        .unwrap();
         assert_eq!(v, Verification::AJour);
         assert_eq!(cible, EXE);
     }
@@ -154,9 +168,16 @@ mod tests {
     #[test]
     fn exe_deplace_tache_reparee() {
         let p = PlanificateurMemoire::default();
-        activer(&p, Path::new(EXE), JOUR).unwrap();
+        activer(&p, Path::new(EXE), JOUR, Frequence::Mensuelle).unwrap();
         let nouveau = r"D:\Portable\Diwall.exe";
-        let (v, cible) = verifier(&p, Path::new(nouveau), Some(EXE), JOUR).unwrap();
+        let (v, cible) = verifier(
+            &p,
+            Path::new(nouveau),
+            Some(EXE),
+            JOUR,
+            Frequence::Mensuelle,
+        )
+        .unwrap();
         assert_eq!(v, Verification::Recreee(Raison::Deplacee));
         assert_eq!(cible, nouveau);
         assert_eq!(p.actuelle().unwrap().executable, Path::new(nouveau));
@@ -165,7 +186,7 @@ mod tests {
     #[test]
     fn tache_supprimee_hors_diwall_recreee() {
         let p = PlanificateurMemoire::default();
-        let (v, _) = verifier(&p, Path::new(EXE), Some(EXE), JOUR).unwrap();
+        let (v, _) = verifier(&p, Path::new(EXE), Some(EXE), JOUR, Frequence::Mensuelle).unwrap();
         assert_eq!(v, Verification::Recreee(Raison::Absente));
         assert!(p.actuelle().is_some());
     }
@@ -173,8 +194,8 @@ mod tests {
     #[test]
     fn cible_inconnue_recreee() {
         let p = PlanificateurMemoire::default();
-        activer(&p, Path::new(EXE), JOUR).unwrap();
-        let (v, _) = verifier(&p, Path::new(EXE), None, JOUR).unwrap();
+        activer(&p, Path::new(EXE), JOUR, Frequence::Mensuelle).unwrap();
+        let (v, _) = verifier(&p, Path::new(EXE), None, JOUR, Frequence::Mensuelle).unwrap();
         assert_eq!(v, Verification::Recreee(Raison::Deplacee));
     }
 
@@ -185,17 +206,17 @@ mod tests {
             ..Default::default()
         };
         assert!(matches!(
-            activer(&p, Path::new(EXE), JOUR),
+            activer(&p, Path::new(EXE), JOUR, Frequence::Mensuelle),
             Err(ErreurRappel::Planificateur(_))
         ));
-        assert!(verifier(&p, Path::new(EXE), Some(EXE), JOUR).is_err());
+        assert!(verifier(&p, Path::new(EXE), Some(EXE), JOUR, Frequence::Mensuelle).is_err());
     }
 
     #[test]
     fn indisponible_hors_windows() {
         let p = PlanificateurIndisponible;
         assert_eq!(
-            activer(&p, Path::new(EXE), JOUR),
+            activer(&p, Path::new(EXE), JOUR, Frequence::Mensuelle),
             Err(ErreurRappel::Indisponible)
         );
     }

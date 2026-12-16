@@ -219,9 +219,9 @@ async ouvrirLien(lien: LienExterne) : Promise<Result<null, ErreurCommande>> {
 /**
  * Active ou désactive le rappel, puis renvoie son nouvel état.
  */
-async definirRappel(actif: boolean) : Promise<Result<RappelVue, ErreurCommande>> {
+async definirRappel(actif: boolean, frequence: FrequenceRappel) : Promise<Result<RappelVue, ErreurCommande>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("definir_rappel", { actif }) };
+    return { status: "ok", data: await TAURI_INVOKE("definir_rappel", { actif, frequence }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -345,6 +345,135 @@ async enregistrerRapport(jeton: number, page: string) : Promise<Result<string | 
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
+},
+/**
+ * Nomme ce poste (vide : retire le nom).
+ */
+async definirLibellePoste(libelle: string | null) : Promise<Result<PosteVue, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("definir_libelle_poste", { libelle }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Ouvre un rapport exporté (3.2) pour l'afficher en lecture seule.
+ * `Ok(None)` : ouverture annulée (ou rien de déposé).
+ */
+async ouvrirRapport(source: SourceRapport) : Promise<Result<RapportOuvert | null, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ouvrir_rapport", { source }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Choisit le dossier de rapports du parc (3.3). `Ok(None)` : annulé.
+ */
+async choisirDossierParc() : Promise<Result<ParcVue | null, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("choisir_dossier_parc") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Oublie le dossier de rapports : plus de dépôt ni de référentiel. Les
+ * fichiers déjà déposés restent dans le dossier.
+ */
+async oublierDossierParc() : Promise<Result<ParcVue, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("oublier_dossier_parc") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Option « Déposer le rapport dans ce dossier après chaque analyse ».
+ */
+async definirDepot(deposer: boolean, masquer: boolean) : Promise<Result<ParcVue, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("definir_depot", { deposer, masquer }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Liste les postes du dossier de rapports.
+ */
+async listerParc() : Promise<Result<ListeParc, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("lister_parc") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * État du référentiel commun du dossier (lit le fichier).
+ */
+async etatReferentiel() : Promise<Result<ReferentielVue, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("etat_referentiel") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Confirme sur ce poste le référentiel **tel qu'il a été montré** :
+ * `empreinte` est celle de la revue ; si le fichier a changé depuis, rien
+ * n'est confirmé (`Ecart`).
+ */
+async confirmerReferentiel(empreinte: string) : Promise<Result<ReferentielVue, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("confirmer_referentiel", { empreinte }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Cesse d'appliquer le référentiel sur ce poste.
+ */
+async ignorerReferentiel() : Promise<Result<ReferentielVue, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ignorer_referentiel") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Écrit dans le dossier un référentiel construit à partir des éléments
+ * reconnus de ce poste (remplace l'existant), puis le confirme ici : son
+ * auteur l'a vu. Les notes ne sont pas reprises.
+ */
+async publierReferentiel() : Promise<Result<ReferentielVue, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("publier_referentiel") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Enregistre la synthèse du parc (page HTML rendue par le front, sans
+ * script) là où l'utilisateur le choisit ; il l'imprime en PDF. `Ok(None)` :
+ * annulé.
+ */
+async enregistrerSynthese(page: string, nomPropose: string) : Promise<Result<string | null, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("enregistrer_synthese", { page, nomPropose }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
 }
 }
 
@@ -352,8 +481,10 @@ async enregistrerRapport(jeton: number, page: string) : Promise<Result<string | 
 
 
 export const events = __makeEvents__<{
+fichierDepose: FichierDepose,
 progressionAnalyse: ProgressionAnalyse
 }>({
+fichierDepose: "fichier-depose",
 progressionAnalyse: "progression-analyse"
 })
 
@@ -368,6 +499,11 @@ export type Accepte = { cle: CleElement; empreinte: string; dateUnixMs: number;
  * Note libre (1.3) ; `None` tant qu'aucune n'est saisie.
  */
 note: string | null }
+export type AccepteCommun = { cle: CleElement; empreinte: string; 
+/**
+ * Libellé, pour la revue avant confirmation.
+ */
+libelle: string | null }
 export type Action = { versionFormat: number; id: string; dateUnixMs: number; etat: EtatAction; 
 /**
  * Date de l'annulation, le cas échéant.
@@ -641,7 +777,26 @@ export type CodeErreur = "analyseEnCours" |
 /**
  * Fichier des épingles illisible ou d'une version plus récente.
  */
-"epinglesIndisponibles" | "interne"
+"epinglesIndisponibles" | 
+/**
+ * Rapport ouvert refusé : pas un rapport Diwall, trop grand ou
+ * invalide (cahier 3.2).
+ */
+"rapportIllisible" | 
+/**
+ * Rapport créé par une version plus récente de Diwall.
+ */
+"rapportPlusRecent" | 
+/**
+ * Dossier de rapports du parc absent, introuvable ou non accessible
+ * en écriture (3.3).
+ */
+"dossierParcIndisponible" | 
+/**
+ * Référentiel commun absent, illisible ou d'une version plus récente
+ * (3.4).
+ */
+"referentielIllisible" | "interne"
 export type Comparaison = { referenceUnixMs: number; 
 /**
  * Analyse épinglée comme référence (1.4) ; `None` sinon.
@@ -677,6 +832,14 @@ export type Constat =
  * transmis ») et l'URL correspondante.
  */
 export type Contestation = { champs: ChampContestation[]; url: string }
+/**
+ * Résultat du dernier dépôt (gardé en mémoire, affiché par la vue parc).
+ */
+export type DepotVue = { dateUnixMs: number; reussi: boolean; 
+/**
+ * Nom du fichier écrit (sans le dossier).
+ */
+fichier: string | null }
 /**
  * Écran à ouvrir. Le front en tire le libellé du bouton et les étapes
  * (`emmener.<destination>.etapeN`), affichées dans tous les cas : elles
@@ -806,9 +969,17 @@ historique: Resume | null; estEleve: boolean; preferences: Preferences;
  */
 retraitsDemandes: RetraitDemande[]; 
 /**
- * Rappel mensuel (VIG-70).
+ * Rappel (VIG-70, cahier 3.5).
  */
-rappel: RappelVue }
+rappel: RappelVue; 
+/**
+ * Identité du poste et mode portable (3.1).
+ */
+poste: PosteVue; 
+/**
+ * Mode parc (3.3), sans lecture du dossier.
+ */
+parc: ParcVue }
 /**
  * Où en est un élément reconnu par rapport à la dernière analyse.
  */
@@ -830,6 +1001,16 @@ export type EtatReconnu =
  * Aucune analyse dans cette session.
  */
 "sansAnalyse"
+/**
+ * Un fichier a été déposé sur la fenêtre (cahier 3.2). Sans chemin : le
+ * front demande son ouverture par `ouvrir_rapport`, le chemin reste côté
+ * Rust.
+ */
+export type FichierDepose = Record<string, never>
+/**
+ * Fréquence du rappel (cahier 3.5).
+ */
+export type FrequenceRappel = "mensuelle" | "hebdomadaire"
 /**
  * Nature d'un élément. Énumération fermée : l'interface traduit chaque valeur.
  */
@@ -951,6 +1132,19 @@ export type LigneRevue = { emplacement: string; nom: string;
  * `None` : valeur absente.
  */
 avant: string | null; apres: string | null }
+export type ListeParc = { postes: PosteParc[]; 
+/**
+ * Fichiers `diwall-*` qui ne sont pas des rapports valides.
+ */
+illisibles: string[]; 
+/**
+ * Rapports créés par une version plus récente de Diwall.
+ */
+plusRecents: number; 
+/**
+ * Fichiers au-delà de [`FICHIERS_MAX`], non lus.
+ */
+ignores: number }
 export type Masquage = { actif: boolean; 
 /**
  * Catégories effectivement remplacées : `utilisateur`, `poste`,
@@ -971,6 +1165,15 @@ export type Nature = "ajout" | "suppression" | "modification" |
  * Une valeur à faire passer de `avant` à `apres` (`None` = absente).
  */
 export type Operation = { portee: Portee; cle: CleAutorisee; nom: string; avant: ValeurRegistre | null; apres: ValeurRegistre | null }
+/**
+ * Ce que le front sait du mode parc, sans lire le dossier (cheap, pour
+ * `etat()`).
+ */
+export type ParcVue = { dossier: string | null; deposer: boolean; masquer: boolean; 
+/**
+ * Un référentiel a été confirmé sur ce poste.
+ */
+referentielConfirme: boolean; dernierDepot: DepotVue | null }
 /**
  * Plan prêt à être revu puis appliqué.
  */
@@ -1011,6 +1214,52 @@ nom: string | null;
  * Nom donné par l'aidant (mode portable, lot 3).
  */
 libelle: string | null }
+/**
+ * Un poste du parc : son rapport le plus récent.
+ */
+export type PosteParc = { id: string; 
+/**
+ * Nom du PC (absent si le rapport est masqué).
+ */
+nom: string | null; 
+/**
+ * Nom donné par l'aidant (3.1).
+ */
+libelle: string | null; 
+/**
+ * Date de génération du rapport le plus récent.
+ */
+derniereUnixMs: number; resume: ResumeRapport; 
+/**
+ * Fichier du rapport le plus récent (nom seul, dans le dossier).
+ */
+fichier: string; versionApplication: string; 
+/**
+ * Plusieurs rapports de cet identifiant portent des noms de PC
+ * différents : PC clonés sans `sysprep` (schéma §4.2). Signalé, pas
+ * fusionné en silence.
+ */
+conflit: boolean }
+/**
+ * Identité du poste présentée au front (3.1, 3.6).
+ */
+export type PosteVue = { id: string; 
+/**
+ * Nom donné par l'aidant.
+ */
+libelle: string | null; 
+/**
+ * Nom du PC (`COMPUTERNAME`), affiché localement seulement.
+ */
+nomPc: string | null; 
+/**
+ * Mode portable (clé USB).
+ */
+portable: boolean; 
+/**
+ * Dossier `data\` de la clé, en mode portable.
+ */
+dossierPortable: string | null }
 /**
  * Préférences de comportement (persistées côté Rust : ce ne sont pas des
  * préférences purement visuelles, CLAUDE.md §9).
@@ -1060,11 +1309,16 @@ export type RaisonNonCompare =
 /**
  * Ce que le front affiche du rappel.
  */
-export type RappelVue = { actif: boolean; 
+export type RappelVue = { actif: boolean; frequence: FrequenceRappel; 
 /**
- * Faux hors Windows ou sans dossier de données.
+ * Faux hors Windows, sans dossier de données ou en mode portable.
  */
 disponible: boolean; 
+/**
+ * Indisponible parce que Diwall tourne depuis une clé (3.1) : une
+ * tâche vers une clé débranchée échouerait.
+ */
+portable: boolean; 
 /**
  * Diwall a été lancé par la tâche (`--rappel`).
  */
@@ -1080,6 +1334,11 @@ export type RapportExport = { schema: string; schemaVersion: number; genereLeUni
  * Langue des textes du HTML (`fr`, `en`).
  */
 langue: string; masquage: Masquage; poste: Poste; base: BaseRapport; resume: ResumeRapport; analyse: Rapport; comparaison: Comparaison | null; acceptes: Accepte[] }
+export type RapportOuvert = { rapport: RapportExport; 
+/**
+ * Nom du fichier (sans le dossier), pour le bandeau.
+ */
+fichier: string }
 export type RapportPrepare = { jeton: number; rapport: RapportExport; 
 /**
  * Nom de fichier proposé dans « Enregistrer sous ».
@@ -1091,6 +1350,50 @@ export type ReconnuVue = { cle: CleElement;
  * gardé lors de l'approbation.
  */
 libelle: string | null; genre: Genre | null; dateUnixMs: number; note: string | null; etat: EtatReconnu }
+export type Referentiel = { schema: string; schemaVersion: number; creeLeUnixMs: number; 
+/**
+ * Version de Diwall qui l'a écrit.
+ */
+application: string; acceptes: AccepteCommun[]; 
+/**
+ * Identifiants du catalogue des outils d'accès à distance
+ * (`anydesk`, `teamviewer`…).
+ */
+accesDistanceAutorises: string[] }
+/**
+ * Référentiel lu, avec l'empreinte du fichier.
+ */
+export type ReferentielLu = { referentiel: Referentiel; 
+/**
+ * SHA-256 du fichier, en hexadécimal.
+ */
+empreinte: string }
+/**
+ * État du référentiel commun pour ce poste.
+ */
+export type ReferentielVue = 
+/**
+ * Aucun dossier de rapports choisi.
+ */
+{ type: "sansDossier" } | 
+/**
+ * Pas de référentiel dans le dossier.
+ */
+{ type: "absent" } | 
+/**
+ * Fichier présent mais refusé (illisible, trop grand, version plus
+ * récente).
+ */
+{ type: "illisible"; plus_recent: boolean } | 
+/**
+ * Présent, pas (ou plus) confirmé sur ce poste : il ne s'applique pas.
+ * `modifie` : un autre référentiel avait été confirmé.
+ */
+{ type: "aconfirmer"; lu: ReferentielLu; modifie: boolean } | 
+/**
+ * Confirmé sur ce poste : il s'applique.
+ */
+{ type: "confirme"; lu: ReferentielLu }
 export type ResultatAnalyse = { rapport: Rapport; suivi: Suivi; avis: Avis[]; 
 /**
  * Base de réputation utilisée (révision, date, origine).
@@ -1104,7 +1407,12 @@ retraits: VerificationRetraits;
  * Éléments « À vérifier » que l'utilisateur a reconnus et qui n'ont pas
  * changé depuis (VIG-53) : ils ne comptent plus dans « À vérifier ».
  */
-approuves: CleElement[] }
+approuves: CleElement[]; 
+/**
+ * Éléments « À vérifier » acceptés par le référentiel commun confirmé
+ * sur ce poste (cahier 3.4) ; ils ne se retirent pas d'ici.
+ */
+approuvesReferentiel: CleElement[] }
 export type ResultatElevation = 
 /**
  * Le processus élevé a confirmé avoir les droits administrateur.
@@ -1180,6 +1488,22 @@ eleve: boolean;
  * Codes d'avertissement traduits par le front (`revue.avertissement.*`).
  */
 avertissements: string[] }
+/**
+ * D'où vient le rapport à ouvrir.
+ */
+export type SourceRapport = 
+/**
+ * Boîte de dialogue « Ouvrir ».
+ */
+{ type: "choisir" } | 
+/**
+ * Dernier fichier déposé sur la fenêtre.
+ */
+{ type: "depose" } | 
+/**
+ * Fichier du dossier de rapports (nom seul).
+ */
+{ type: "parc"; fichier: string }
 export type Statut = 
 /**
  * Aucun avertissement.

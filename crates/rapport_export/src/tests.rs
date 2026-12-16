@@ -138,6 +138,7 @@ fn entree<'a>(
         nom_poste: Some("PC-SALON".into()),
         inclure_notes: true,
         epingle_reference: Some("après réinstallation".into()),
+        libelle: None,
     }
 }
 
