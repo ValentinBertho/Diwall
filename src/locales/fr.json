@@ -264,7 +264,8 @@
     "baseRefusee": "Le fichier reçu a été refusé",
     "annulee": "Opération annulée",
     "rapportRefuse": "Le rapport n'a pas pu être créé",
-    "enregistrementEchoue": "Le fichier n'a pas pu être enregistré à cet emplacement"
+    "enregistrementEchoue": "Le fichier n'a pas pu être enregistré à cet emplacement",
+    "ouvertureImpossible": "L'écran Windows n'a pas pu être ouvert"
   },
   "elevation": {
     "lien": "Tester l'accès administrateur",
@@ -957,6 +958,85 @@
       "sansComparaison": "Première analyse : pas encore de comparaison",
       "pied": "Analyse faite localement par Diwall, sans envoi de données. Ce fichier a été créé et transmis par l'utilisateur",
       "nonSigne": "Ce rapport n'est pas signé : il peut avoir été modifié après sa création"
+    }
+  },
+  "emmener": {
+    "titre": "M'y emmener",
+    "titreVerification": "Après la manipulation",
+    "ouvert": "L'écran est ouvert. Faites la manipulation, puis revenez ici",
+    "echec": "L'écran n'a pas pu s'ouvrir directement : suivez les étapes ci-dessous",
+    "fait": "J'ai fait la manipulation",
+    "verificationEnCours": "Vérification en cours",
+    "miseAJour": "La liste sera mise à jour à la prochaine analyse",
+    "constat": {
+      "retire": "Retiré : l'élément n'est plus trouvé",
+      "resolu": "Corrigé : ce point est maintenant conforme",
+      "modifie": "Modifié, mais toujours signalé : vérifiez que la manipulation est complète",
+      "toujoursPresent": "Toujours présent : rien n'a changé pour cet élément",
+      "nonVerifiable": "Vérification impossible cette fois : une partie de l'analyse n'a pas pu être lue. Relancez une analyse complète"
+    },
+    "applicationsDemarrage": {
+      "bouton": "Ouvrir les applications au démarrage",
+      "etape1": "Paramètres > Applications > Démarrage (ou Gestionnaire des tâches > onglet Démarrage)",
+      "etape2": "Repérez le programme dans la liste",
+      "etape3": "Désactivez-le si vous ne le reconnaissez pas"
+    },
+    "planificateurTaches": {
+      "bouton": "Ouvrir le Planificateur de tâches",
+      "etape1": "Menu Démarrer > tapez « Planificateur de tâches »",
+      "etape2": "Ouvrez « Bibliothèque du Planificateur de tâches » et retrouvez la tâche par son nom",
+      "etape3": "Clic droit > Désactiver"
+    },
+    "applicationsInstallees": {
+      "bouton": "Ouvrir les applications installées",
+      "etape1": "Paramètres > Applications > Applications installées",
+      "etape2": "Recherchez le programme par son nom",
+      "etape3": "Cliquez sur « … » puis « Désinstaller »"
+    },
+    "services": {
+      "bouton": "Ouvrir les services",
+      "etape1": "Menu Démarrer > tapez « Services »",
+      "etape2": "Retrouvez le service de l'outil dans la liste",
+      "etape3": "Double-cliquez dessus, cliquez sur « Arrêter » puis choisissez « Désactivé » comme type de démarrage"
+    },
+    "windowsUpdate": {
+      "bouton": "Ouvrir Windows Update",
+      "etape1": "Paramètres > Windows Update",
+      "etape2": "Installez les mises à jour proposées",
+      "etape3": "Si votre version n'est plus suivie, la mise à niveau vers une version récente est proposée au même endroit"
+    },
+    "parametresAntivirus": {
+      "bouton": "Ouvrir la protection antivirus",
+      "etape1": "Sécurité Windows > Protection contre les virus et menaces",
+      "etape2": "Sous « Paramètres de protection », cliquez sur « Gérer les paramètres »",
+      "etape3": "Activez la protection en temps réel, puis vérifiez la liste des exclusions en bas de page"
+    },
+    "proxy": {
+      "bouton": "Ouvrir les réglages du proxy",
+      "etape1": "Paramètres > Réseau et Internet > Proxy",
+      "etape2": "Si vous n'utilisez pas de proxy, désactivez « Utiliser un serveur proxy » et le script de configuration"
+    },
+    "connexionsReseau": {
+      "bouton": "Ouvrir les connexions réseau",
+      "etape1": "Panneau de configuration > Réseau et Internet > Connexions réseau",
+      "etape2": "Clic droit sur votre connexion > Propriétés > « Protocole Internet version 4 » > Propriétés",
+      "etape3": "Choisissez « Obtenir les adresses des serveurs DNS automatiquement » sauf si vous avez choisi ces serveurs"
+    },
+    "dossierHosts": {
+      "bouton": "Ouvrir le dossier du fichier hosts",
+      "etape1": "Le fichier s'appelle hosts, dans C:\\Windows\\System32\\drivers\\etc",
+      "etape2": "Ouvrez le Bloc-notes en tant qu'administrateur, puis ouvrez ce fichier",
+      "etape3": "Supprimez les lignes que vous n'avez pas ajoutées, puis enregistrez"
+    },
+    "certificats": {
+      "bouton": "Ouvrir les certificats",
+      "etape1": "Menu Démarrer > tapez « Gérer les certificats utilisateur »",
+      "etape2": "Ouvrez « Autorités de certification racines de confiance » > Certificats",
+      "etape3": "Supprimez le certificat signalé seulement si vous savez d'où il vient (logiciel d'entreprise, antivirus…)"
+    },
+    "etapesSeulement": {
+      "etape1": "Aucun écran Windows ne permet d'agir directement sur cet élément",
+      "etape2": "Suivez la marche à suivre indiquée plus haut, ou demandez de l'aide à une personne de confiance"
     }
   }
 }

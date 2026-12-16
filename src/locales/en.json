@@ -264,7 +264,8 @@
     "baseRefusee": "The file received was rejected",
     "annulee": "Operation cancelled",
     "rapportRefuse": "The report could not be created",
-    "enregistrementEchoue": "The file could not be saved to this location"
+    "enregistrementEchoue": "The file could not be saved to this location",
+    "ouvertureImpossible": "The Windows screen could not be opened"
   },
   "elevation": {
     "lien": "Test administrator access",
@@ -957,6 +958,85 @@
       "sansComparaison": "First analysis: no comparison yet",
       "pied": "Analysis run locally by Diwall, without sending any data. This file was created and shared by the user",
       "nonSigne": "This report is not signed: it may have been modified after it was created"
+    }
+  },
+  "emmener": {
+    "titre": "Take me there",
+    "titreVerification": "After the change",
+    "ouvert": "The screen is open. Make the change, then come back here",
+    "echec": "The screen could not be opened directly: follow the steps below",
+    "fait": "I made the change",
+    "verificationEnCours": "Checking",
+    "miseAJour": "The list will be updated at the next analysis",
+    "constat": {
+      "retire": "Removed: the item is no longer found",
+      "resolu": "Fixed: this setting is now as expected",
+      "modifie": "Changed, but still flagged: check that the change is complete",
+      "toujoursPresent": "Still there: nothing changed for this item",
+      "nonVerifiable": "Could not check this time: part of the analysis could not be read. Run a full analysis"
+    },
+    "applicationsDemarrage": {
+      "bouton": "Open startup apps",
+      "etape1": "Settings > Apps > Startup (or Task Manager > Startup tab)",
+      "etape2": "Find the program in the list",
+      "etape3": "Turn it off if you don't recognize it"
+    },
+    "planificateurTaches": {
+      "bouton": "Open Task Scheduler",
+      "etape1": "Start menu > type \"Task Scheduler\"",
+      "etape2": "Open \"Task Scheduler Library\" and find the task by its name",
+      "etape3": "Right-click > Disable"
+    },
+    "applicationsInstallees": {
+      "bouton": "Open installed apps",
+      "etape1": "Settings > Apps > Installed apps",
+      "etape2": "Search for the program by its name",
+      "etape3": "Click \"…\" then \"Uninstall\""
+    },
+    "services": {
+      "bouton": "Open Services",
+      "etape1": "Start menu > type \"Services\"",
+      "etape2": "Find the tool's service in the list",
+      "etape3": "Double-click it, click \"Stop\" then set the startup type to \"Disabled\""
+    },
+    "windowsUpdate": {
+      "bouton": "Open Windows Update",
+      "etape1": "Settings > Windows Update",
+      "etape2": "Install the available updates",
+      "etape3": "If your version is no longer supported, the upgrade to a recent version is offered in the same place"
+    },
+    "parametresAntivirus": {
+      "bouton": "Open antivirus protection",
+      "etape1": "Windows Security > Virus & threat protection",
+      "etape2": "Under \"Virus & threat protection settings\", click \"Manage settings\"",
+      "etape3": "Turn on real-time protection, then check the exclusions list at the bottom of the page"
+    },
+    "proxy": {
+      "bouton": "Open proxy settings",
+      "etape1": "Settings > Network & internet > Proxy",
+      "etape2": "If you don't use a proxy, turn off \"Use a proxy server\" and the setup script"
+    },
+    "connexionsReseau": {
+      "bouton": "Open network connections",
+      "etape1": "Control Panel > Network and Internet > Network Connections",
+      "etape2": "Right-click your connection > Properties > \"Internet Protocol Version 4\" > Properties",
+      "etape3": "Choose \"Obtain DNS server address automatically\" unless you chose these servers"
+    },
+    "dossierHosts": {
+      "bouton": "Open the hosts file folder",
+      "etape1": "The file is named hosts, in C:\\Windows\\System32\\drivers\\etc",
+      "etape2": "Open Notepad as administrator, then open this file",
+      "etape3": "Delete the lines you did not add, then save"
+    },
+    "certificats": {
+      "bouton": "Open certificates",
+      "etape1": "Start menu > type \"Manage user certificates\"",
+      "etape2": "Open \"Trusted Root Certification Authorities\" > Certificates",
+      "etape3": "Delete the flagged certificate only if you know where it comes from (company software, antivirus…)"
+    },
+    "etapesSeulement": {
+      "etape1": "No Windows screen lets you act on this item directly",
+      "etape2": "Follow the steps shown above, or ask a trusted person for help"
     }
   }
 }

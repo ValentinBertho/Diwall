@@ -1,0 +1,18 @@
+[package]
+name = "destinations"
+description = "« M'y emmener » : écran Windows à ouvrir pour un élément, et constat après la manipulation (cahier 1.2)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+noyau.workspace = true
+serde.workspace = true
+specta = { workspace = true, optional = true }
+
+[features]
+specta = ["dep:specta", "noyau/specta"]
+
+[lints]
+workspace = true

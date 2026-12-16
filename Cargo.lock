@@ -782,6 +782,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "destinations"
+version = "0.1.2"
+dependencies = [
+ "noyau",
+ "serde",
+ "specta",
+]
+
+[[package]]
 name = "digest"
 version = "0.11.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -842,6 +851,7 @@ version = "0.1.2"
 dependencies = [
  "acces_distance",
  "demarrage",
+ "destinations",
  "ecriture",
  "extensions",
  "historique",

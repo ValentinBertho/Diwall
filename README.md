@@ -117,6 +117,14 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
 - **Retirer une extension** : Diwall ouvre la page des extensions du bon
   navigateur et du bon profil, affiche les étapes, et l'analyse suivante
   confirme la disparition.
+- **M'y emmener** : pour chaque élément à vérifier ou à retirer, un bouton
+  ouvre l'écran Windows où agir (applications au démarrage, Planificateur
+  de tâches, applications installées, Services, Windows Update, protection
+  antivirus, proxy, connexions réseau, dossier du fichier hosts,
+  certificats), avec le chemin pas à pas. Les écrans viennent d'une liste
+  fermée écrite dans le code. « J'ai fait la manipulation » relit ensuite
+  la seule partie concernée et affiche : retiré, corrigé, modifié ou
+  toujours présent.
 - **Désactiver un programme au démarrage** ou **bloquer une extension** :
   seules écritures sur le système, toujours revues puis annulables (détail
   ci-dessous).
@@ -444,6 +452,7 @@ crates/noyau        éléments normalisés, interface des modules, orchestrateur
 crates/systeme      registre en lecture, dossiers connus, élévation à la demande (VIG-4)
 crates/ecriture     seules écritures hors du dossier de données : liste fermée de clés, plans, revue, écart, sauvegarde, annulation (VIG-23, VIG-15)
 crates/store        E/S confinées au dossier de données, écriture atomique
+crates/destinations  « M'y emmener » : écran Windows par élément (liste fermée), constat après manipulation (cahier 1.2)
 crates/rapport_export  rapport partageable : structure, masquage, page HTML sans script, relecture (cahier 1.1)
 crates/historique   historique des analyses (JSON), écarts, approbations (VIG-50, VIG-51, VIG-53)
 crates/extensions   navigateurs, profils, extensions Chromium (VIG-10, VIG-11)

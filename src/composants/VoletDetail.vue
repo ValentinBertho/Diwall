@@ -14,9 +14,11 @@ import { changementsDe, texteDiff } from "../lib/ecart";
 import { attributsOrdonnes, libelleAttribut, motifsAffiches, texteValeur } from "../lib/elements";
 import { t } from "../lib/i18n";
 import { phrasesCapacites } from "../lib/permissions";
+import { afficherEmmener } from "../lib/emmener";
 import { localisation } from "../lib/rapport";
 import Icone from "./icones/Icone.vue";
 import BlocActions from "./BlocActions.vue";
+import BlocEmmener from "./BlocEmmener.vue";
 import BlocRetrait from "./BlocRetrait.vue";
 import DialogueContestation from "./DialogueContestation.vue";
 import StatutVerdict from "./StatutVerdict.vue";
@@ -39,6 +41,7 @@ async function ouvrirCybermalveillance() {
   await commands.ouvrirLien("cybermalveillance");
 }
 
+const emmener = computed(() => afficherEmmener(props.element, approuve.value));
 const estExtension = computed(() => props.element.genre === "extensionChromium" || props.element.genre === "extensionFirefox");
 const capacites = computed(() => phrasesCapacites(props.element));
 const motifs = computed(() => motifsAffiches(props.element));
@@ -137,9 +140,11 @@ async function copier(nom: string, texte: string) {
         <p v-else class="secondaire">{{ t("detail.aucuneCapacite") }}</p>
       </section>
 
+      <BlocEmmener v-if="emmener && !estExtension" :element="element" :occupe="occupe" />
       <BlocActions v-if="!estExtension" :element="element" :elements="elements" :occupe="occupe" @revue="emit('revue', $event)" />
 
       <BlocRetrait v-if="estExtension" :element="element" :elements="elements" />
+      <BlocEmmener v-if="emmener && estExtension" :element="element" :occupe="occupe" />
       <BlocActions v-if="estExtension" :element="element" :elements="elements" :occupe="occupe" @revue="emit('revue', $event)" />
 
       <section v-if="ecart" class="bloc">
