@@ -8,6 +8,19 @@ import type { Element } from "../bindings";
  * d'affichage du statut. */
 export const CLE_APPROUVES: InjectionKey<Ref<ReadonlySet<string>>> = Symbol("approuves");
 
+/** Clés acceptées par le référentiel commun du parc et non reconnues
+ * localement (cahier 3.4) : elles ne se retirent pas depuis ce poste. */
+export const CLE_REFERENTIEL: InjectionKey<Ref<ReadonlySet<string>>> = Symbol("referentiel");
+
+/** Vrai quand l'écran affiche un rapport ouvert (cahier 3.2) : aucune
+ * action, aucune écriture, rien ne vise ce PC. */
+export const CLE_LECTURE_SEULE: InjectionKey<Ref<boolean>> = Symbol("lectureSeule");
+
+/** Clés à présenter comme reconnues : localement ou par le référentiel. */
+export function tousApprouves(approuves: readonly string[], referentiel: readonly string[] = []): string[] {
+  return [...new Set([...approuves, ...referentiel])];
+}
+
 /** Un élément approuvé ne compte plus dans « À vérifier » : il est présenté
  * comme vérifié (`ok`) dans les compteurs, la vue d'ensemble et les
  * sections. Seul un élément « À vérifier » peut l'être ; un élément « À

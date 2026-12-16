@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Vue d'ensemble : état général, une tuile par section, éléments à
 // vérifier, résumé des changements, détails de l'analyse.
-import { computed, ref } from "vue";
+import { computed, inject, ref } from "vue";
+import { CLE_LECTURE_SEULE } from "../lib/approbations";
 import type { Element, ResultatAnalyse } from "../bindings";
 import { nouveautes } from "../lib/ecart";
 import { dateCourte, duree } from "../lib/format";
@@ -25,6 +26,9 @@ const props = defineProps<{
 defineEmits<{ naviguer: [vue: IdVue]; selectionner: [e: Element] }>();
 
 const dialogueExport = ref(false);
+/** Rapport ouvert (3.2) : il s'exporte déjà, c'est un fichier. */
+const lectureSeuleRef = inject(CLE_LECTURE_SEULE, null);
+const lectureSeule = computed(() => lectureSeuleRef?.value ?? false);
 const compte = computed(() => compteVerdicts(props.elements));
 const total = computed(() => compte.value.ok + compte.value.aVerifier + compte.value.aRetirer + compte.value.nonEvalue);
 const points = computed(() => pointsAExaminer(props.elements));
@@ -60,7 +64,7 @@ const ICONES: Record<string, NomIcone> = { extensions: "extension", navigateurs:
         </p>
         <p v-if="etat.classe === 'neutre'" class="secondaire">{{ t("apercu.detailNonEvalue") }}</p>
       </div>
-      <button type="button" class="exporter" @click="dialogueExport = true"><Icone nom="document" />{{ t("exportRapport.bouton") }}</button>
+      <button v-if="!lectureSeule" type="button" class="exporter" @click="dialogueExport = true"><Icone nom="document" />{{ t("exportRapport.bouton") }}</button>
     </section>
 
     <div class="tuiles">

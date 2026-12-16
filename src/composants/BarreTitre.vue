@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Barre d'outils de l'application : nom, état de la dernière analyse,
-// bouton « Analyser », menu « Plus d'options » (accès administrateur,
-// analyse et mise à jour de la base au lancement, rappel mensuel, « Tout effacer »).
+// bouton « Analyser », menu « Plus d'options » (ouvrir un rapport, vue
+// parc, nom du poste, accès administrateur, analyse et mise à jour de la
+// base au lancement, rappel, « Tout effacer »).
 import { onMounted, onUnmounted, ref } from "vue";
 import { t } from "../lib/i18n";
 import Icone from "./icones/Icone.vue";
@@ -12,6 +13,9 @@ const emit = defineEmits<{
   elevation: [];
   basculerAnalyseAuLancement: [];
   rappel: [];
+  ouvrirRapport: [];
+  parc: [];
+  poste: [];
   basculerBaseAuLancement: [];
   effacer: [];
 }>();
@@ -28,6 +32,13 @@ function basculer() {
 function fermer(rendreFocus = false) {
   menuOuvert.value = false;
   if (rendreFocus) bouton.value?.focus();
+}
+
+function choisir(action: "ouvrirRapport" | "parc" | "poste") {
+  fermer();
+  if (action === "ouvrirRapport") emit("ouvrirRapport");
+  else if (action === "parc") emit("parc");
+  else emit("poste");
 }
 
 function choisirElevation() {
@@ -90,6 +101,18 @@ onUnmounted(() => document.removeEventListener("mousedown", clicDehors));
         <Icone nom="options" />
       </button>
       <div v-if="menuOuvert" ref="menu" class="menu" role="menu" @keydown.esc="fermer(true)">
+        <button type="button" role="menuitem" class="discret" @click="choisir('ouvrirRapport')">
+          <Icone nom="document" />
+          {{ t("barre.ouvrirRapport") }}…
+        </button>
+        <button type="button" role="menuitem" class="discret" :disabled="enCours" @click="choisir('parc')">
+          <Icone nom="parc" />
+          {{ t("barre.parc") }}
+        </button>
+        <button type="button" role="menuitem" class="discret" @click="choisir('poste')">
+          <Icone nom="modifie" />
+          {{ t("barre.poste") }}…
+        </button>
         <button type="button" role="menuitem" class="discret" @click="choisirElevation">
           <Icone nom="cle" />
           {{ t("barre.elevation") }}

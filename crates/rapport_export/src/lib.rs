@@ -284,8 +284,8 @@ pub fn json(rapport: &RapportExport) -> Result<String, ErreurRapport> {
 }
 
 /// Nom de fichier proposé : `diwall-<poste>-<AAAA-MM-JJ>.html`, où
-/// `<poste>` est le nom du PC s'il figure dans le rapport, sinon les huit
-/// premiers caractères de l'identifiant. Seuls les caractères sûrs pour un
+/// `<poste>` est le libellé du poste, sinon le nom du PC s'il figure dans le
+/// rapport, sinon les huit premiers caractères de l'identifiant. Seuls les caractères sûrs pour un
 /// nom de fichier Windows sont gardés.
 pub fn nom_fichier(rapport: &RapportExport) -> String {
     let poste = rapport

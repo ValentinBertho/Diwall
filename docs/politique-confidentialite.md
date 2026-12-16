@@ -32,7 +32,9 @@ Il ne lit **ni** votre historique de navigation, **ni** vos mots de passe,
 Tout est enregistré sur votre PC, dans votre profil Windows, sous
 `%LOCALAPPDATA%\Diwall\` (rien à côté de l'exe, rien dans les profils de
 navigateur ; le registre n'est modifié que par les actions que vous
-confirmez, voir plus bas) :
+confirmez, voir plus bas). En mode portable (fichier `diwall.portable` à
+côté de l'exe), le même contenu est écrit sur la clé, dans
+`data\postes\<identifiant du PC>\`, et rien dans votre profil :
 
 | Élément | Emplacement | Contenu | Durée |
 |---|---|---|---|
@@ -40,7 +42,9 @@ confirmez, voir plus bas) :
 | Préférences | `preferences.json` | par exemple « analyser au lancement », « mettre à jour la base au lancement » | jusqu'à effacement |
 | Base de réputation téléchargée | `reputation\base.json` | la dernière base signée, si vous l'avez mise à jour (aucune donnée vous concernant) | jusqu'à la mise à jour suivante ou la suppression du dossier |
 | Retraits demandés | `retraits.json` | les extensions dont vous avez demandé le retrait, pour vérifier à l'analyse suivante qu'elles ont disparu | jusqu'à confirmation du retrait |
-| Rappel mensuel | `rappel.json` | si vous l'avez activé, et l'emplacement de Diwall.exe visé par la tâche | jusqu'à désactivation ou effacement |
+| Rappel d'analyse | `rappel.json` | si vous l'avez activé, sa fréquence et l'emplacement de Diwall.exe visé par la tâche | jusqu'à désactivation ou effacement |
+| Nom du poste | `poste-libelle.json` | le nom que vous avez donné au PC, s'il y en a un | jusqu'à effacement |
+| Mode parc | `parc.json` | le dossier de rapports choisi, le dépôt activé ou non, l'empreinte du référentiel confirmé | jusqu'à effacement |
 | Éléments approuvés | sous `%LOCALAPPDATA%\Diwall\` | les éléments que vous avez marqués comme normaux | jusqu'à effacement |
 | Sauvegardes des actions | `sauvegardes\action-<id>.json` | pour chaque action confirmée (désactivation au démarrage, blocage d'extension) : la valeur de registre avant et après, et le nom de l'élément | conservées, y compris par « Tout effacer », pour pouvoir annuler l'action |
 | Journal technique | `journal\diwall.log` | étapes et durées, pour le support ; aucune donnée personnelle | 1 Mo au plus, remplacé en continu |
@@ -52,7 +56,7 @@ Les emplacements relevés peuvent contenir votre nom d'utilisateur Windows
 ## Effacer vos données
 
 - Dans l'application : menu « … » puis « Tout effacer » (supprime aussi la
-  tâche de rappel mensuel, si vous l'aviez activée).
+  tâche de rappel d'analyse, si vous l'aviez activée).
 - À la main : fermer Diwall, puis supprimer le dossier
   `%LOCALAPPDATA%\Diwall` (le coller dans la barre d'adresse de
   l'Explorateur). Supprimer ensuite l'exe suffit à retirer Diwall : il ne
@@ -68,12 +72,28 @@ valeur dans le registre, après vous avoir montré exactement laquelle et
 avoir obtenu votre confirmation. Ces deux actions sont annulables depuis la
 vue « Actions » et n'envoient rien sur Internet.
 
-**Rappel mensuel** (désactivé par défaut) : si vous l'activez, Diwall crée
-une tâche planifiée Windows à votre nom, `\Diwall\Rappel mensuel`, qui
-relance Diwall une fois par mois. Elle reste sur votre PC, s'exécute sans
+**Rappel d'analyse** (désactivé par défaut, absent en mode portable) : si
+vous l'activez, Diwall crée une tâche planifiée Windows à votre nom,
+`\Diwall\Diwall – rappel d'analyse`, qui relance Diwall une fois par mois
+ou par semaine. Elle reste sur votre PC, s'exécute sans
 droits administrateur et ne contacte aucun serveur. Elle est supprimée quand
 vous désactivez le rappel ou utilisez « Tout effacer » ; vous pouvez aussi la
 supprimer dans le Planificateur de tâches de Windows.
+
+## Mode parc
+
+Si vous choisissez un dossier de rapports et activez « Déposer le rapport
+dans ce dossier après chaque analyse », Diwall y écrit après chaque analyse
+le rapport de ce PC (`diwall-poste-<identifiant>.json`, remplacé à chaque
+fois). Nom d'utilisateur, profils et comptes y sont masqués par défaut ; vos
+notes n'y figurent jamais. Le dossier est celui que vous avez choisi
+(réseau, OneDrive…) : Diwall ne contacte aucun serveur, ce sont les
+personnes ayant accès au dossier qui voient les rapports. L'accueil de
+Diwall le rappelle tant que le dépôt est actif. Un référentiel commun
+(`diwall-referentiel.json`) n'est écrit dans ce dossier que si vous
+cliquez sur « Publier mes éléments reconnus ».
+
+Ouvrir un rapport reçu ne copie rien : le fichier est lu puis affiché.
 
 ## Signaler une erreur
 

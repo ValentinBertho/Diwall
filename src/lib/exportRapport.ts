@@ -16,7 +16,7 @@ import { ORDRE_SECTIONS, sectionDuGenre } from "./sections";
 /** Doit rester identique à `rapport_export::html::MARQUEUR`. */
 export const MARQUEUR = "<!--DIWALL-DONNEES-->";
 
-const CSP = "default-src 'none'; style-src 'unsafe-inline'";
+export const CSP = "default-src 'none'; style-src 'unsafe-inline'";
 
 export function echapperHtml(s: string): string {
   return s
@@ -112,7 +112,7 @@ function sectionReconnus(r: RapportExport): string {
   )}</p><ul class="changements">${lignes}</ul></section>`;
 }
 
-const STYLE = `
+export const STYLE = `
 :root{color-scheme:light;--t:#1c1d21;--t2:#5b5f6a;--b:#dcdfe5;--s:#f5f6f8;--rouge:#b42318;--orange:#9a5b00;--gris:#5b5f6a}
 *{box-sizing:border-box}
 body{margin:0 auto;max-width:860px;padding:32px 24px;font:14px/1.5 system-ui,"Segoe UI",sans-serif;color:var(--t);background:#fff}

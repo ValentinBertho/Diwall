@@ -213,18 +213,60 @@
   const suivi = scenario === "premiere" ? { type: "premiereAnalyse" } : { type: "ecart", ecart };
   const reputation = { revision: 1, publieLe: "2026-12-11", origine: "embarquee", avertissements: [] };
   const retraits = { retirees: [], toujoursPresentes: [], nonVerifiees: [] };
-  const dernierResultat = { rapport, suivi, avis: [], reputation, retraits, approuves: [] };
+  const dernierResultat = { rapport, suivi, avis: [], reputation, retraits, approuves: [], approuvesReferentiel: [] };
+  // Lot 3 : parc fictif (trois postes), référentiel à confirmer.
+  const jour = 86_400_000;
+  const resume = (aVerifier, aRetirer) => ({ aVerifier, aRetirer, nonEvalue: 0, changements: 0, modulesEnEchec: 0 });
+  const parcActif = scenario === "parc" || scenario === "transparence";
+  const listeParc = {
+    postes: [
+      { id: "0123456789abcdef", nom: null, libelle: "Accueil", derniereUnixMs: maintenant, resume: resume(1, 0), fichier: "diwall-poste-0123456789abcdef.json", versionApplication: "0.1.4", conflit: false },
+      { id: "1111222233334444", nom: null, libelle: "Comptabilité", derniereUnixMs: maintenant - 3 * jour, resume: resume(0, 1), fichier: "diwall-poste-1111222233334444.json", versionApplication: "0.1.4", conflit: false },
+      { id: "aaaabbbbccccdddd", nom: "PC-ATELIER", libelle: null, derniereUnixMs: maintenant - 42 * jour, resume: resume(0, 0), fichier: "diwall-poste-aaaabbbbccccdddd.json", versionApplication: "0.1.4", conflit: true },
+    ],
+    illisibles: ["diwall-ancien.json"],
+    plusRecents: 0,
+    ignores: 0,
+  };
+  const referentiel = {
+    type: "aConfirmer",
+    modifie: false,
+    lu: {
+      empreinte: "5f0c1e9a7b3d2c4e8f6a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f5a6",
+      referentiel: {
+        schema: "diwall.referentiel", schemaVersion: 1, creeLeUnixMs: maintenant - 5 * jour, application: "0.1.4",
+        acceptes: [{ cle: "ext:chromium/aaa", empreinte: "e", libelle: "Bitwarden" }],
+        accesDistanceAutorises: ["anydesk"],
+      },
+    },
+  };
+  const rapportExterne = {
+    schema: "diwall.rapport", schemaVersion: 1, genereLeUnixMs: maintenant, application: { nom: "Diwall", version: "0.1.4" }, langue: "fr",
+    masquage: { actif: true, categories: ["utilisateur"] }, poste: { id: "1111222233334444", nom: null, libelle: "Comptabilité" },
+    base: { revision: 1, publieLe: "2026-12-11", origine: "embarquee" }, resume: resume(2, 1),
+    analyse: rapport, comparaison: { referenceUnixMs: maintenant - 7 * jour, epinglee: null, ecart }, acceptes: [],
+  };
   const etat = {
     version: "0.1.0",
     modules: ["versionWindows", "extensions", "demarrage", "accesDistance"],
     analyseEnCours: scenario === "analyse",
-    dernierResultat: scenario === "accueil" || scenario === "analyse" ? null : dernierResultat,
-    historique: scenario === "accueil" ? null : { nombreAnalyses: 6, derniereUnixMs: maintenant },
+    dernierResultat: scenario === "accueil" || scenario === "analyse" || scenario === "transparence" ? null : dernierResultat,
+    historique: scenario === "accueil" || scenario === "transparence" ? null : { nombreAnalyses: 6, derniereUnixMs: maintenant },
     estEleve: false,
     preferences: { analyseAuLancement: true, verifierBaseAuLancement: false },
     retraitsDemandes: [],
+    poste: { id: "0123456789abcdef", libelle: parcActif ? "Accueil" : null, nomPc: "PC-SALON", portable: scenario === "portable", dossierPortable: scenario === "portable" ? "E:\\Diwall\\data" : null },
+    parc: {
+      dossier: parcActif ? "\\\\serveur\\partage\\Diwall" : null,
+      deposer: parcActif,
+      masquer: true,
+      referentielConfirme: false,
+      dernierDepot: parcActif ? { dateUnixMs: maintenant, reussi: true, fichier: "diwall-poste-0123456789abcdef.json" } : null,
+    },
     rappel: {
       actif: scenario === "mensuel",
+      frequence: "mensuelle",
+      portable: false,
       disponible: true,
       lanceParRappel: scenario === "mensuel",
       avis: scenario === "mensuel" ? "deplacee" : null,
@@ -278,7 +320,7 @@
         }
         case "ouvrir_contestation": return null;
         case "definir_rappel":
-          etat.rappel = { ...etat.rappel, actif: args.actif, avis: null };
+          etat.rappel = { ...etat.rappel, actif: args.actif, frequence: args.frequence, avis: null };
           return structuredClone(etat.rappel);
         // Actions sur le système (VIG-23, VIG-15) : revue et liste fictives.
         case "preparer_desactivation":
@@ -318,6 +360,21 @@
         }
         case "mettre_a_jour_base": return { type: "miseAJour", ancienne: 1, nouvelle: 2, publieLe: "2026-12-14" };
         case "annuler_mise_a_jour_base": return null;
+        case "definir_libelle_poste":
+          etat.poste = { ...etat.poste, libelle: args.libelle };
+          return structuredClone(etat.poste);
+        case "ouvrir_rapport": return { rapport: rapportExterne, fichier: "diwall-poste-1111222233334444.json" };
+        case "choisir_dossier_parc": return null;
+        case "oublier_dossier_parc": return structuredClone(etat.parc);
+        case "definir_depot":
+          etat.parc = { ...etat.parc, deposer: args.deposer, masquer: args.masquer };
+          return structuredClone(etat.parc);
+        case "lister_parc": return structuredClone(listeParc);
+        case "etat_referentiel": return structuredClone(referentiel);
+        case "confirmer_referentiel": return { type: "confirme", lu: referentiel.lu };
+        case "ignorer_referentiel": return structuredClone(referentiel);
+        case "publier_referentiel": return { type: "confirme", lu: referentiel.lu };
+        case "enregistrer_synthese": return "diwall-parc-2026-12.html";
         case "plugin:event|listen": {
           const l = ecouteurs.get(args.event) || [];
           l.push(args.handler);

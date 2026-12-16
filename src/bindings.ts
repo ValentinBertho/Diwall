@@ -1384,12 +1384,12 @@ export type ReferentielVue =
  * Fichier présent mais refusé (illisible, trop grand, version plus
  * récente).
  */
-{ type: "illisible"; plus_recent: boolean } | 
+{ type: "illisible"; plusRecent: boolean } | 
 /**
  * Présent, pas (ou plus) confirmé sur ce poste : il ne s'applique pas.
  * `modifie` : un autre référentiel avait été confirmé.
  */
-{ type: "aconfirmer"; lu: ReferentielLu; modifie: boolean } | 
+{ type: "aConfirmer"; lu: ReferentielLu; modifie: boolean } | 
 /**
  * Confirmé sur ce poste : il s'applique.
  */

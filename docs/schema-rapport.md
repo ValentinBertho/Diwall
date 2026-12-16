@@ -24,10 +24,10 @@ lot 3.2. Les lots 3.2 (ouvrir un rapport externe), 3.3 (vue parc) et 3.4
 | Enveloppe | Nom proposé | Usage |
 |---|---|---|
 | HTML autonome | `diwall-<poste>-<AAAA-MM-JJ>.html` | Export manuel (1.1) : lu par l'aidant, imprimable en PDF |
-| JSON seul | `diwall-<poste>-<AAAA-MM-JJ>.json` | Dépôt automatique dans le dossier parc (3.3), plus léger |
+| JSON seul | `diwall-poste-<id>.json` | Dépôt automatique dans le dossier parc (3.3), un fichier par poste remplacé à chaque analyse (cahier, D7) |
 
-`<poste>` est le nom du PC si le masquage est désactivé, sinon les
-8 premiers caractères de l'identifiant de poste (§4.2).
+Pour l'export HTML, `<poste>` suit le §8.1. Pour le dépôt, `<id>` est
+l'identifiant complet du poste (§4.2), quel que soit le masquage.
 
 Dans le HTML, le JSON est embarqué dans :
 
@@ -233,8 +233,10 @@ Un rapport est traité comme une donnée hostile :
    que le nombre.
 3. « Inclure mes notes » : case cochée par défaut (lot 1.3) ; décochée,
    `note` vaut `null`. Les notes sont masquées comme le reste.
-4. Pas d'enveloppe JSON seule avant le lot 3 : le HTML embarque déjà le JSON
-   complet, et la lecture accepte les deux formes.
+4. ~~Pas d'enveloppe JSON seule avant le lot 3.~~ Lot 3 : l'enveloppe JSON
+   sert au dépôt dans le dossier parc ; la lecture accepte les deux formes.
+5. `poste.libelle` : nom donné au poste (menu « Nom de ce poste… »), présent
+   même masqué puisqu'il est choisi pour être partagé.
 
 ## 9. Implémentation
 

@@ -16,10 +16,10 @@ GitHub pré-rempli, relu avant ouverture, sans donnée personnelle : voir
 [`docs/contestation.md`](docs/contestation.md)), ouverts dans votre
 navigateur.
 
-**Rappel mensuel** (désactivé par défaut, menu « … › Rappel mensuel… ») :
+**Rappel d'analyse** (désactivé par défaut, menu « … › Rappel d'analyse… ») :
 Diwall crée alors une tâche planifiée Windows à votre nom,
-`\Diwall\Rappel mensuel`, sans droits administrateur, qui le relance une
-fois par mois. Si vous déplacez l'exe, la tâche est corrigée au lancement
+`\Diwall\Diwall – rappel d'analyse`, sans droits administrateur, qui le
+relance une fois par mois ou par semaine. Si vous déplacez l'exe, la tâche est corrigée au lancement
 suivant ; « Tout effacer » la supprime.
 
 - Spec produit : [`spec-v1-outil-securite-windows.md`](spec-v1-outil-securite-windows.md)
@@ -167,6 +167,9 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
   jamais supprimée. Le nombre d'analyses conservées se règle au même
   endroit (24 par défaut, de 5 à 100).
 - **Éléments reconnus** : voir ci-dessous.
+- **Vue parc** (menu « … ») : dossier de rapports partagé, dépôt du
+  rapport de ce poste, liste des postes, synthèse à imprimer, référentiel
+  commun (voir « Mode aidant et mode parc »).
 - **Actions** : les modifications faites par Diwall à votre demande, avec
   leur annulation.
 - **Détails de l'analyse** : durée, modules, avertissements (fichier ou clé
@@ -209,10 +212,35 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
   ([`docs/contestation.md`](docs/contestation.md)).
 - **Tester l'accès administrateur** : certaines lectures (exclusions de
   Defender) et l'action « Bloquer » demandent l'élévation.
-- **Rappel mensuel**, **analyse au lancement**, **mise à jour de la base au
-  lancement** : préférences du menu « … ».
+- **Ouvrir un rapport reçu** (menu « … » ou glisser-déposer d'un `.html`
+  ou `.json`) : affiché en lecture seule sous un bandeau « Rapport du PC X,
+  analysé le… ».
+- **Nommer ce poste** (menu « … ») : nom libre repris dans les rapports et
+  la vue parc.
+- **Rappel d'analyse** (mensuel ou hebdomadaire), **analyse au lancement**,
+  **mise à jour de la base au lancement** : préférences du menu « … ».
 - **Tout effacer** : historique, approbations, rappel et sa tâche planifiée,
-  identifiant de secours du poste.
+  nom du poste, réglages du parc, identifiant de secours du poste.
+
+### Mode aidant et mode parc
+
+Sans serveur : les rapports sont des fichiers que vous déplacez ou qu'un
+dossier partagé synchronise. Détail et modèle de note d'information des
+salariés : [`docs/mode-parc.md`](docs/mode-parc.md).
+
+- **Portable** : un fichier `diwall.portable` à côté de l'exe, et les
+  données vont dans `data\` à côté de lui (un sous-dossier par PC). Le
+  rappel n'est alors pas proposé.
+- **Vue parc** : un poste dépose `diwall-poste-<id>.json` dans le dossier
+  choisi après chaque analyse (masqué par défaut, sans les notes) ; la vue
+  liste les postes, signale ceux sans analyse depuis 30 jours et produit
+  une synthèse HTML à imprimer en PDF.
+- **Référentiel commun** (`diwall-referentiel.json`) : éléments acceptés et
+  outils d'accès à distance autorisés pour tous les postes, appliqué sur un
+  poste seulement après confirmation de son empreinte ; jamais sur un
+  élément « À retirer ».
+- **Transparence** : tant que le dépôt est actif, l'accueil du poste dit ce
+  qui est relevé et où va le rapport.
 
 ### Base de réputation
 
@@ -231,18 +259,27 @@ Sous `%LOCALAPPDATA%\Diwall\` : le journal technique (`journal\diwall.log`,
 les analyses épinglées listées dans `historique\epingles.json`, voir
 `docs/adr/0002-historique.md`), les préférences (`preferences.json`), les
 retraits d'extension demandés (`retraits.json`), les éléments que vous avez
-reconnus (`approbations.json`), l'identifiant de secours du poste
+reconnus (`approbations.json`), le nom donné au poste
+(`poste-libelle.json`), les réglages du parc (`parc.json`), l'identifiant de secours du poste
 (`poste.txt`, seulement si `MachineGuid` est illisible), les sauvegardes des actions sur le système
 (`sauvegardes\action-<id>.json`) et les données de la WebView. Un fichier
 illisible est mis de côté (`….illisible-<horodatage>`), jamais effacé.
 « Tout effacer… », dans le menu de la barre d'outils, supprime l'historique
 et les approbations, mais garde les sauvegardes (sans elles, les actions ne
 pourraient plus être annulées). « Tout effacer » supprime aussi
-`rappel.json`, `poste.txt` et la tâche de rappel mensuel. Les rapports
-exportés sont écrits là où vous les enregistrez. Rien à côté de l'exe, rien dans les profils de navigateur. Le
-registre n'est modifié que par les actions que vous confirmez (ci-dessous).
-La seule autre trace hors de ce dossier est la tâche planifiée du rappel
-mensuel, si vous l'activez.
+`rappel.json`, `poste.txt`, `poste-libelle.json`, `parc.json` et la tâche
+de rappel. Les rapports exportés sont écrits là où vous les enregistrez ;
+en mode parc, le rapport du poste (et le référentiel, si vous le publiez)
+dans le dossier choisi. Rien à côté de l'exe hors mode portable, rien dans
+les profils de navigateur. Le registre n'est modifié que par les actions
+que vous confirmez (ci-dessous). La seule autre trace hors de ce dossier
+est la tâche planifiée `\Diwall\Diwall – rappel d'analyse`, si vous
+l'activez.
+
+En mode portable, tout ce qui précède est écrit sur la clé, dans
+`data\postes\<id>\` (données de la WebView dans `data\webview\`) ;
+seul l'identifiant de secours éventuel reste dans
+`%LOCALAPPDATA%\Diwall\`.
 
 ### Désactiver au démarrage, bloquer une extension
 
@@ -528,7 +565,7 @@ crates/historique   historique des analyses (JSON), écarts, approbations (VIG-5
 crates/extensions   navigateurs, profils, extensions Chromium et Firefox, réglages des profils (VIG-10 à 12, lot 2)
 crates/demarrage    clés Run/RunOnce, dossiers Démarrage, tâches planifiées, règles de suspicion (VIG-20 à 22)
 crates/reputation   base de réputation signée : format, signature, copie embarquée ou locale (VIG-60)
-crates/rappel       rappel mensuel : tâche planifiée de l'utilisateur, réparation si l'exe a bougé (VIG-70)
+crates/rappel       rappel d'analyse (mensuel ou hebdomadaire) : tâche planifiée de l'utilisateur, réparation si l'exe a bougé (VIG-70)
 outils/publier-base outil interne : générer la clé, signer, vérifier la base (VIG-62)
 
 crates/acces_distance  outils de prise de contrôle à distance : installés, services, copies portables (VIG-30)
@@ -537,6 +574,7 @@ crates/logiciels       programmes installés et services hors du dossier de Wind
 crates/fichiers_bureau raccourcis de navigateur détournés, exécutables récents de Téléchargements (cahier, lot 2)
 crates/comptes_locaux  comptes Windows et membres du groupe Administrateurs (cahier, lot 2)
 crates/pare_feu        lecture du pare-feu : profils désactivés, règles autorisées (cahier, lot 2)
+crates/parc            mode parc : dépôt et lecture des rapports d'un dossier partagé, référentiel commun (cahier, lot 3)
 crates/telechargement  mise à jour en ligne de la base : un GET HTTPS, rustls, seul code réseau (VIG-61)
 site                site statique et base publiée, servis par Caddy (VIG-83)
 src-tauri           application Tauri : commandes, événements, journal (VIG-2)

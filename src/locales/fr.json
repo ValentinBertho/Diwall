@@ -4,7 +4,9 @@
     "promesse": "Qu'est-ce qui a changé sur mon PC, et est-ce que c'est normal ?",
     "version": "Version {v}",
     "local": "Analyse locale, aucune donnée ne quitte ce PC",
-    "lectureSeule": "Aucune modification sans votre accord"
+    "lectureSeule": "Aucune modification sans votre accord",
+    "portable": "Mode portable",
+    "depot": "Rapport déposé dans le dossier du parc après chaque analyse"
   },
   "barre": {
     "analyser": "Analyser",
@@ -15,9 +17,12 @@
     "elevation": "Tester l'accès administrateur",
     "analyseAuLancement": "Analyser au lancement",
     "toutEffacer": "Tout effacer",
-    "rappel": "Rappel mensuel",
+    "rappel": "Rappel d'analyse",
     "baseAuLancement": "Mettre à jour la base au lancement",
-    "baseAuLancementAide": "Télécharge la base de réputation signée à chaque ouverture de Diwall. Aucune donnée de ce PC n'est envoyée"
+    "baseAuLancementAide": "Télécharge la base de réputation signée à chaque ouverture de Diwall. Aucune donnée de ce PC n'est envoyée",
+    "ouvrirRapport": "Ouvrir un rapport",
+    "parc": "Vue parc",
+    "poste": "Nom de ce poste"
   },
   "vue": {
     "navigation": "Navigation",
@@ -269,7 +274,7 @@
     "nonApprouvable": "Seul un élément à vérifier peut être reconnu",
     "formatPlusRecent": "Ces données ont été enregistrées par une version plus récente de Diwall",
     "donneesIndisponibles": "Le dossier de données de Diwall est introuvable",
-    "rappelIndisponible": "Le rappel mensuel n'est disponible que sous Windows",
+    "rappelIndisponible": "Le rappel n'est disponible que sous Windows, hors mode portable",
     "planificateur": "Le Planificateur de tâches de Windows a refusé l'opération",
     "emplacementTemporaire": "Diwall est lancé depuis un dossier temporaire (archive ouverte). Copiez Diwall.exe dans un dossier durable, par exemple Documents, puis réessayez",
     "nonContestable": "Ce signalement ne peut pas être contesté depuis Diwall",
@@ -296,7 +301,11 @@
     "analyseIntrouvable": "Cette analyse n'est plus conservée ou ne peut pas être lue",
     "libelleInvalide": "Le nom doit faire entre 1 et 60 caractères",
     "tropDEpingles": "Dix analyses au plus peuvent être épinglées",
-    "epinglesIndisponibles": "La liste des références épinglées est illisible : rien n'a été modifié"
+    "epinglesIndisponibles": "La liste des références épinglées est illisible : rien n'a été modifié",
+    "rapportIllisible": "Ce fichier n'est pas un rapport Diwall valide",
+    "rapportPlusRecent": "Rapport créé par une version plus récente de Diwall : mettez Diwall à jour pour l'ouvrir",
+    "dossierParcIndisponible": "Le dossier de rapports est introuvable ou inaccessible",
+    "referentielIllisible": "Le référentiel commun est absent ou illisible"
   },
   "elevation": {
     "lien": "Tester l'accès administrateur",
@@ -1010,7 +1019,9 @@
     "inconnu": "Je ne le reconnais pas",
     "approuve": "Vous avez reconnu cet élément. Il ne compte plus dans les éléments à vérifier et réapparaîtra s'il change",
     "retirer": "Retirer l'approbation",
-    "actions": "Votre avis"
+    "actions": "Votre avis",
+    "approuveSurLePoste": "Reconnu sur le poste d'origine",
+    "parReferentiel": "Accepté par le référentiel commun du parc. Pour le retirer, modifiez le référentiel"
   },
   "guide": {
     "titre": "Vous avez peut-être été victime d'une arnaque au faux support",
@@ -1034,26 +1045,36 @@
     "sauvegardes": "Les sauvegardes des actions faites sur le système sont conservées, pour pouvoir toujours les annuler"
   },
   "rappel": {
-    "titre": "Rappel mensuel",
-    "texte": "Diwall créera une tâche planifiée Windows à votre nom qui le relancera une fois par mois, pour vérifier ce qui a changé sur ce PC",
+    "titre": "Rappel d'analyse",
+    "texte": "Diwall créera une tâche planifiée Windows à votre nom, « Diwall – rappel d'analyse », qui le relancera chaque mois ou chaque semaine, pour vérifier ce qui a changé sur ce PC",
     "sansAdmin": "Sans droits administrateur : la tâche s'exécute avec votre compte, comme si vous lanciez Diwall vous-même",
     "deplacement": "Si vous déplacez Diwall.exe, la tâche est mise à jour au lancement suivant",
     "desactivation": "Vous pouvez le désactiver ici à tout moment ; « Tout effacer » supprime aussi la tâche",
-    "etatActif": "Rappel activé",
+    "etatActif": {
+      "mensuelle": "Rappel mensuel activé",
+      "hebdomadaire": "Rappel hebdomadaire activé"
+    },
     "etatInactif": "Rappel désactivé",
     "indisponible": "Rappel indisponible sur ce système",
     "activer": "Activer le rappel",
     "desactiver": "Désactiver le rappel",
     "fermer": "Fermer",
     "bandeau": {
-      "mensuel": "Analyse mensuelle : voici ce qui a changé depuis votre dernière analyse"
+      "mensuel": "Analyse de rappel : voici ce qui a changé depuis votre dernière analyse"
     },
     "avis": {
-      "recreee": "La tâche de rappel mensuel avait été supprimée : elle a été recréée",
-      "deplacee": "Diwall a été déplacé : le rappel mensuel lance désormais cet emplacement",
-      "emplacementTemporaire": "Diwall est lancé depuis un dossier temporaire : le rappel mensuel vise toujours l'ancien emplacement. Copiez Diwall.exe dans un dossier durable et relancez-le",
-      "echec": "Le rappel mensuel n'a pas pu être vérifié. Ouvrez « Rappel mensuel » dans le menu pour le réactiver"
-    }
+      "recreee": "La tâche de rappel avait été supprimée : elle a été recréée",
+      "deplacee": "Diwall a été déplacé : le rappel lance désormais cet emplacement",
+      "emplacementTemporaire": "Diwall est lancé depuis un dossier temporaire : le rappel vise toujours l'ancien emplacement. Copiez Diwall.exe dans un dossier durable et relancez-le",
+      "echec": "Le rappel n'a pas pu être vérifié. Ouvrez « Rappel d'analyse » dans le menu pour le réactiver"
+    },
+    "indisponiblePortable": "Rappel indisponible en mode portable : la tâche échouerait dès que la clé serait débranchée",
+    "frequence": "Fréquence",
+    "frequences": {
+      "mensuelle": "Chaque mois",
+      "hebdomadaire": "Chaque semaine"
+    },
+    "modifier": "Changer la fréquence"
   },
   "contestation": {
     "lien": "Signaler une erreur",
@@ -1371,5 +1392,96 @@
     "annuler": "Annuler",
     "conservation": "Analyses conservées",
     "aide": "Une analyse épinglée n'est jamais supprimée et ne compte pas dans le nombre d'analyses conservées. Un nouveau réglage s'applique à la prochaine analyse"
+  },
+  "parc": {
+    "posteId": "PC {id}",
+    "alerte": "aucune analyse depuis plus de {n} jours",
+    "aucunPoste": "Aucun rapport dans ce dossier pour l'instant",
+    "synthese": {
+      "titre": "Synthèse du parc au {date}",
+      "intro": "État de sécurité des postes d'après leur dernier rapport Diwall",
+      "resume": "En bref",
+      "liste": "Postes",
+      "postes": "postes",
+      "sansAlerte": "sans alerte",
+      "anciens": "sans analyse depuis {n} jours",
+      "etatRetirer": "{n} élément(s) à retirer : à traiter en priorité",
+      "etatVerifier": "{n} élément(s) à vérifier",
+      "etatOk": "Rien à signaler",
+      "derniere": "Dernière analyse le {date}",
+      "pied": "Synthèse établie par Diwall à partir des rapports déposés par chaque poste. Diwall ne modifie rien sur les postes",
+      "bouton": "Enregistrer la synthèse"
+    },
+    "titre": "Vue parc",
+    "intro": "Rassemblez les rapports de plusieurs postes dans un dossier que vous choisissez (dossier réseau, OneDrive, SharePoint synchronisé). Aucun serveur : les rapports sont de simples fichiers",
+    "dossierTitre": "Dossier de rapports",
+    "aucunDossier": "Aucun dossier choisi",
+    "dossierAide": "Diwall n'y écrit que le rapport de ce poste et, si vous le demandez, le référentiel commun. Il n'y supprime rien",
+    "choisirDossier": "Choisir le dossier",
+    "changerDossier": "Changer de dossier",
+    "oublierDossier": "Ne plus utiliser ce dossier",
+    "posteTitre": "Ce poste",
+    "deposer": "Déposer le rapport dans ce dossier après chaque analyse",
+    "masquer": "Masquer le nom d'utilisateur, les profils et les comptes dans le rapport déposé",
+    "depotReussi": "Rapport déposé le {date}",
+    "depotEchoue": "Le dépôt du {date} a échoué : vérifiez que le dossier est accessible",
+    "postesTitre": "Postes",
+    "actualiser": "Actualiser",
+    "chargement": "Lecture des rapports…",
+    "colPoste": "Poste",
+    "colDerniere": "Dernière analyse",
+    "colOuvrir": "Ouvrir le rapport",
+    "ouvrir": "Ouvrir",
+    "conflit": "doublon",
+    "conflitAide": "Plusieurs PC portent cet identifiant : ils ont sans doute été clonés depuis la même image. Le rapport le plus récent est affiché",
+    "illisibles": "{n} fichier(s) Diwall illisible(s) ignoré(s)",
+    "plusRecents": "{n} rapport(s) créé(s) par une version plus récente de Diwall",
+    "ignores": "{n} fichier(s) non lu(s) : trop de fichiers dans le dossier",
+    "syntheseEnregistree": "Synthèse enregistrée ({fichier}). Ouvrez-la dans votre navigateur et imprimez-la en PDF"
+  },
+  "rapportOuvert": {
+    "titre": "Rapport du PC {poste}, analysé le {date}",
+    "lectureSeule": "Lecture seule : rien ne concerne ce PC",
+    "nonSigne": "Rapport non signé : son contenu peut avoir été modifié",
+    "fermer": "Revenir à ce PC",
+    "deposer": "Déposez le fichier pour l'ouvrir"
+  },
+  "poste": {
+    "titre": "Nom de ce poste",
+    "texte": "Ce nom remplace le nom du PC dans les rapports et la vue parc. Il est repris même quand les noms sont masqués : choisissez un nom sans donnée personnelle",
+    "libelle": "Nom du poste",
+    "identifiant": "Identifiant du poste : {id}",
+    "portableTitre": "Mode portable",
+    "portableTexte": "Diwall tourne depuis une clé : les analyses de ce PC sont rangées sur la clé, dans un dossier à son identifiant. Rien n'est écrit dans le profil Windows, sauf l'identifiant de secours si Windows ne fournit pas le sien",
+    "portableAide": "Mode portable : placez un fichier vide nommé diwall.portable à côté de Diwall.exe sur une clé USB pour y garder les analyses de chaque PC",
+    "enregistrer": "Enregistrer"
+  },
+  "transparence": {
+    "releve": "Ce que le rapport contient : extensions de navigateur, programmes lancés au démarrage, outils d'accès à distance, programmes installés, services, comptes Windows, pare-feu et réglages de sécurité, avec le verdict de Diwall",
+    "jamais": "Jamais relevé : historique de navigation, contenu des fichiers, mots de passe",
+    "information": "Sur le poste d'un salarié, informez-le avant d'activer le dépôt (modèle de note dans la documentation du mode parc)",
+    "titre": "Ce poste fait partie d'un parc",
+    "dossier": "Après chaque analyse, son rapport est déposé dans : {dossier}"
+  },
+  "referentiel": {
+    "titre": "Référentiel commun",
+    "aide": "Liste partagée d'éléments acceptés et d'outils d'accès à distance autorisés pour tous les postes. Il ne s'applique sur un poste qu'après confirmation sur ce poste",
+    "absent": "Aucun référentiel dans ce dossier",
+    "illisible": "Le référentiel du dossier est illisible : il n'est pas appliqué",
+    "plusRecent": "Le référentiel a été créé par une version plus récente de Diwall : il n'est pas appliqué",
+    "aConfirmer": "Un référentiel est présent. Vérifiez son contenu avant de l'appliquer sur ce poste",
+    "modifie": "Le référentiel a été modifié depuis votre confirmation : il n'est plus appliqué tant que vous ne l'avez pas revu",
+    "confirme": "Appliqué sur ce poste",
+    "creeLe": "Créé le",
+    "empreinte": "Empreinte",
+    "outils": "Outils d'accès à distance autorisés ({n})",
+    "acceptes": "Éléments acceptés ({n})",
+    "garantie": "Un élément « À retirer » n'est jamais accepté, et un élément modifié depuis son acceptation redevient « À vérifier »",
+    "confirmer": "Appliquer sur ce poste",
+    "ignorer": "Ne plus l'appliquer",
+    "publier": "Publier mes éléments reconnus",
+    "publierTexte": "Le référentiel du dossier sera remplacé par les éléments reconnus de ce poste (sans les notes). Chaque poste devra le confirmer à nouveau",
+    "publierConfirmer": "Remplacer le référentiel",
+    "annuler": "Annuler"
   }
 }

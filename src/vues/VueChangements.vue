@@ -2,8 +2,9 @@
 // Changements depuis l'analyse précédente, ou une autre analyse conservée
 // choisie (cahier 1.4) : nouveautés et modifications
 // (les plus graves en tête), éléments supprimés, modules non comparés.
-import { computed, ref } from "vue";
+import { computed, inject, ref } from "vue";
 import type { Element, ResultatAnalyse, Resume } from "../bindings";
+import { CLE_LECTURE_SEULE } from "../lib/approbations";
 import { disparus, ilYa, nouveautes } from "../lib/ecart";
 import { dateCourte } from "../lib/format";
 import { t } from "../lib/i18n";
@@ -23,6 +24,10 @@ const props = defineProps<{
 defineEmits<{ selectionner: [e: Element]; resultat: [r: ResultatAnalyse]; conservation: [n: number] }>();
 
 const dialogueExport = ref(false);
+/** Rapport ouvert (3.2) : ni export ni changement de référence, la
+ * comparaison est celle du rapport. */
+const lectureSeuleRef = inject(CLE_LECTURE_SEULE, null);
+const lectureSeule = computed(() => lectureSeuleRef?.value ?? false);
 const ecart = computed(() => (props.resultat.suivi.type === "ecart" ? props.resultat.suivi.ecart : null));
 const nouveaux = computed(() => (ecart.value ? nouveautes(ecart.value) : []));
 const partis = computed(() => (ecart.value ? disparus(ecart.value) : []));
@@ -33,13 +38,14 @@ const partis = computed(() => (ecart.value ? disparus(ecart.value) : []));
     <header class="tete">
       <div class="ligne-titre">
         <h1>{{ t("changements.titre") }}</h1>
-        <button type="button" @click="dialogueExport = true"><Icone nom="document" />{{ t("exportRapport.bouton") }}</button>
+        <button v-if="!lectureSeule" type="button" @click="dialogueExport = true"><Icone nom="document" />{{ t("exportRapport.bouton") }}</button>
       </div>
       <p v-if="ecart" class="secondaire">
         {{ t("changements.compare", { date: dateCourte(ecart.precedentUnixMs), quand: ilYa(ecart.precedentUnixMs, ecart.actuelUnixMs) }) }}
-        <template v-if="historique"> · {{ t("changements.historique", { n: historique.nombreAnalyses }) }}</template>
+        <template v-if="historique && !lectureSeule"> · {{ t("changements.historique", { n: historique.nombreAnalyses }) }}</template>
       </p>
       <SelecteurReference
+        v-if="!lectureSeule"
         :resultat="resultat"
         :reference="ecart?.precedentUnixMs ?? null"
         :conservation="conservation"

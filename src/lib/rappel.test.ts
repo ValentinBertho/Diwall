@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { RappelVue } from "../bindings";
 import { analyseDemandeeParRappel, messagesRappel } from "./rappel";
 
-const base: RappelVue = { actif: true, disponible: true, lanceParRappel: false, avis: null };
+const base: RappelVue = { actif: true, frequence: "mensuelle", disponible: true, portable: false, lanceParRappel: false, avis: null };
 
 describe("rappel mensuel", () => {
   it("rien à dire par défaut", () => {

@@ -2,12 +2,25 @@
 // Barre latérale : vue d'ensemble, une entrée par section présente (avec le
 // nombre d'éléments à vérifier), changements. Désactivée tant qu'aucune
 // analyse n'est disponible.
+import { computed } from "vue";
 import { t } from "../lib/i18n";
 import type { IdVue, ResumeSection } from "../lib/sections";
 import Icone from "./icones/Icone.vue";
 import type { NomIcone } from "./icones/traces";
 
-defineProps<{ sections: ResumeSection[]; vue: IdVue; changements: number | null; active: boolean }>();
+/** `lectureSeule` : rapport ouvert (3.2), sans « Reconnus » ni « Actions »
+ * (ils concernent ce PC). */
+/** `horsVues` : un écran hors des vues (vue parc) est affiché, aucune
+ * entrée n'est courante. */
+const props = defineProps<{
+  sections: ResumeSection[];
+  vue: IdVue;
+  changements: number | null;
+  active: boolean;
+  lectureSeule?: boolean;
+  horsVues?: boolean;
+}>();
+const courante = computed<IdVue | null>(() => (props.horsVues ? null : props.vue));
 defineEmits<{ choisir: [vue: IdVue] }>();
 
 const ICONES: Record<IdVue, NomIcone> = {
@@ -35,8 +48,8 @@ const ICONES: Record<IdVue, NomIcone> = {
       <li>
         <button
           type="button"
-          :class="{ courante: vue === 'apercu' }"
-          :aria-current="vue === 'apercu' ? 'page' : undefined"
+          :class="{ courante: courante === 'apercu' }"
+          :aria-current="courante === 'apercu' ? 'page' : undefined"
           :disabled="!active"
           :title="t('vue.apercu')"
           @click="$emit('choisir', 'apercu')"
@@ -48,8 +61,8 @@ const ICONES: Record<IdVue, NomIcone> = {
       <li v-for="s in sections" :key="s.id">
         <button
           type="button"
-          :class="{ courante: vue === s.id }"
-          :aria-current="vue === s.id ? 'page' : undefined"
+          :class="{ courante: courante === s.id }"
+          :aria-current="courante === s.id ? 'page' : undefined"
           :disabled="!active"
           :title="t(`section.${s.id}`)"
           @click="$emit('choisir', s.id)"
@@ -66,8 +79,8 @@ const ICONES: Record<IdVue, NomIcone> = {
       <li>
         <button
           type="button"
-          :class="{ courante: vue === 'changements' }"
-          :aria-current="vue === 'changements' ? 'page' : undefined"
+          :class="{ courante: courante === 'changements' }"
+          :aria-current="courante === 'changements' ? 'page' : undefined"
           :disabled="!active"
           :title="t('vue.changements')"
           @click="$emit('choisir', 'changements')"
@@ -77,11 +90,11 @@ const ICONES: Record<IdVue, NomIcone> = {
           <span v-if="active && changements" class="compte chiffre">{{ changements }}</span>
         </button>
       </li>
-      <li>
+      <li v-if="!lectureSeule">
         <button
           type="button"
-          :class="{ courante: vue === 'reconnus' }"
-          :aria-current="vue === 'reconnus' ? 'page' : undefined"
+          :class="{ courante: courante === 'reconnus' }"
+          :aria-current="courante === 'reconnus' ? 'page' : undefined"
           :disabled="!active"
           :title="t('vue.reconnus')"
           @click="$emit('choisir', 'reconnus')"
@@ -90,11 +103,11 @@ const ICONES: Record<IdVue, NomIcone> = {
           <span class="libelle">{{ t("vue.reconnus") }}</span>
         </button>
       </li>
-      <li>
+      <li v-if="!lectureSeule">
         <button
           type="button"
-          :class="{ courante: vue === 'actions' }"
-          :aria-current="vue === 'actions' ? 'page' : undefined"
+          :class="{ courante: courante === 'actions' }"
+          :aria-current="courante === 'actions' ? 'page' : undefined"
           :disabled="!active"
           :title="t('vue.actions')"
           @click="$emit('choisir', 'actions')"

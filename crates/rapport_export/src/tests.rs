@@ -318,3 +318,16 @@ fn notes_incluses_masquees_ou_exclues() {
     let r = construire(sans).unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(r.acceptes[0].note, None);
 }
+
+#[test]
+fn libelle_conserve_meme_masque() {
+    // Le libellé est choisi pour être partagé (3.1) : il reste présent quand
+    // le nom du PC est masqué, et sert au nom du fichier.
+    let a = analyse();
+    let ids = identites();
+    let mut avec = entree(&a, None, &[], &[], Some(&ids));
+    avec.libelle = Some("Comptabilité".into());
+    let r = construire(avec).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(r.poste.nom, None);
+    assert_eq!(r.poste.libelle.as_deref(), Some("Comptabilité"));
+}

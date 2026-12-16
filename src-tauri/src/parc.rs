@@ -35,9 +35,13 @@ pub enum ReferentielVue {
     Absent,
     /// Fichier présent mais refusé (illisible, trop grand, version plus
     /// récente).
-    Illisible { plus_recent: bool },
+    Illisible {
+        #[serde(rename = "plusRecent")]
+        plus_recent: bool,
+    },
     /// Présent, pas (ou plus) confirmé sur ce poste : il ne s'applique pas.
     /// `modifie` : un autre référentiel avait été confirmé.
+    #[serde(rename = "aConfirmer")]
     AConfirmer { lu: ReferentielLu, modifie: bool },
     /// Confirmé sur ce poste : il s'applique.
     Confirme { lu: ReferentielLu },
