@@ -150,6 +150,9 @@ pub struct Entree<'a> {
     pub masquer: Option<&'a Identites>,
     /// Nom du PC, repris seulement sans masquage.
     pub nom_poste: Option<String>,
+    /// Reprendre les notes des éléments reconnus (cahier 1.3). Masquées
+    /// comme le reste si `masquer`.
+    pub inclure_notes: bool,
 }
 
 /// Éléments qui en regroupent d'autres : ils donnent le « où », ils ne
@@ -225,7 +228,11 @@ pub fn construire(e: Entree<'_>) -> Result<RapportExport, ErreurRapport> {
             empreinte: a.empreinte.clone(),
             // Millisecondes : exactes en f64 jusqu'en l'an 287 396.
             date_unix_ms: a.date_unix_ms as f64,
-            note: None,
+            note: if e.inclure_notes {
+                a.note.clone()
+            } else {
+                None
+            },
         })
         .collect();
     let rapport = RapportExport {

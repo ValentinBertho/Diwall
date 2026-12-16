@@ -96,6 +96,22 @@ function sectionChangements(r: RapportExport): string {
   }</section>`;
 }
 
+/** Éléments reconnus par l'utilisateur, avec leur note s'il l'a incluse. */
+function sectionReconnus(r: RapportExport): string {
+  if (r.acceptes.length === 0) return "";
+  const parCle = new Map(r.analyse.modules.flatMap((m) => m.elements).map((x) => [x.cle, x]));
+  const lignes = r.acceptes
+    .map((a) => {
+      const x = parCle.get(a.cle);
+      const nom = x ? libelle(x) : a.cle;
+      return `<li><strong>${e(nom)}</strong>${a.note ? `<div class="ou">${e(a.note)}</div>` : ""}</li>`;
+    })
+    .join("");
+  return `<section><h2>${e(t("exportRapport.page.reconnusTitre"))} (${r.acceptes.length})</h2><p class="discret">${e(
+    t("exportRapport.page.reconnusAide"),
+  )}</p><ul class="changements">${lignes}</ul></section>`;
+}
+
 const STYLE = `
 :root{color-scheme:light;--t:#1c1d21;--t2:#5b5f6a;--b:#dcdfe5;--s:#f5f6f8;--rouge:#b42318;--orange:#9a5b00;--gris:#5b5f6a}
 *{box-sizing:border-box}
@@ -120,7 +136,6 @@ footer{margin-top:32px;padding-top:12px;border-top:1px solid var(--b);color:var(
 /** Page complète, prête à recevoir les données JSON à la place du marqueur. */
 export function rendreRapportHtml(r: RapportExport): string {
   const nomPoste = r.poste.libelle ?? r.poste.nom ?? t("exportRapport.page.posteId", { id: r.poste.id.slice(0, 8) });
-  const nbReconnus = r.acceptes.length;
   const avertissements = r.analyse.modules.reduce((n, m) => n + m.avertissements.length, 0);
   const res = r.resume;
   const chiffres = [
@@ -141,9 +156,7 @@ export function rendreRapportHtml(r: RapportExport): string {
 
   const resume = `<section><h2>${e(t("exportRapport.page.resume"))}</h2><ul class="chiffres">${chiffres}</ul>${
     res.modulesEnEchec > 0 ? `<p>${e(t("exportRapport.page.modulesEchec", { n: res.modulesEnEchec }))}</p>` : ""
-  }${avertissements > 0 ? `<p class="discret">${e(t("exportRapport.page.avertissements", { n: avertissements }))}</p>` : ""}${
-    nbReconnus > 0 ? `<p class="discret">${e(t("exportRapport.page.reconnus", { n: nbReconnus }))}</p>` : ""
-  }</section>`;
+  }${avertissements > 0 ? `<p class="discret">${e(t("exportRapport.page.avertissements", { n: avertissements }))}</p>` : ""}</section>`;
 
   const pied = `<footer><p>${e(t("exportRapport.page.pied"))}</p><p>${e(t("exportRapport.page.nonSigne"))}</p></footer>`;
 
@@ -162,6 +175,7 @@ ${entete}
 ${resume}
 ${sectionElements(r)}
 ${sectionChangements(r)}
+${sectionReconnus(r)}
 ${pied}
 ${MARQUEUR}
 </body>

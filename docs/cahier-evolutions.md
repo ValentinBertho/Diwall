@@ -269,6 +269,16 @@ l'utilisateur déplace lui-même.
   affichée est mise à jour à l'analyse suivante. Un élément absent n'est
   déclaré « retiré » que si le module a été relu sans avertissement.
 
+- **D4 (16/12/2026) — éléments reconnus et notes (1.3).** « Je connais cet
+  élément » reprend l'approbation existante (VIG-53) : seul un élément « À
+  vérifier » peut être reconnu, jamais un élément « À retirer ». La note
+  (500 caractères au plus) est gardée avec l'approbation, ainsi que le
+  libellé et le genre pour afficher la liste hors analyse. Le fichier
+  `approbations.json` reste au format 1 (champs facultatifs). L'export est
+  un JSON `diwall.elementsReconnus` v1 ; l'import est revu avant d'être
+  appliqué, et une clé déjà connue prend l'empreinte importée en gardant
+  la note locale si l'import n'en a pas.
+
 ### Écarts et points à trancher (propositions)
 
 - **Nouveauté ≠ « À vérifier » (lot 2).** Signaler « À vérifier » chaque

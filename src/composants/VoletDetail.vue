@@ -6,7 +6,7 @@
 // et « Signaler une erreur » sur un verdict issu d'une règle ou de la base
 // (VIG-63). Actions sur le système (VIG-23, VIG-15) : voir BlocActions.
 // Non modal : Échap le ferme, le parent rend le focus.
-import { computed, inject, ref } from "vue";
+import { computed, inject, ref, watch } from "vue";
 import { commands, type Ecart, type Element, type Revue } from "../bindings";
 import { CLE_APPROUVES } from "../lib/approbations";
 import { contestable } from "../lib/contestation";
@@ -20,6 +20,7 @@ import Icone from "./icones/Icone.vue";
 import BlocActions from "./BlocActions.vue";
 import BlocEmmener from "./BlocEmmener.vue";
 import BlocRetrait from "./BlocRetrait.vue";
+import ChampNote from "./ChampNote.vue";
 import DialogueContestation from "./DialogueContestation.vue";
 import StatutVerdict from "./StatutVerdict.vue";
 
@@ -32,6 +33,18 @@ const accesDistance = computed(() => props.element.genre === "outilAccesDistance
 /** Seul un élément « À vérifier » se reconnaît (un approuvé est affiché `ok`). */
 const reconnaissable = computed(() => props.element.verdict === "aVerifier");
 const guide = ref(false);
+/** Note de l'élément reconnu (cahier 1.3), relue dans la liste. */
+const note = ref<string | null>(null);
+watch(
+  approuve,
+  async (oui) => {
+    note.value = null;
+    if (!oui) return;
+    const r = await commands.listerReconnus();
+    if (r.status === "ok") note.value = r.data.find((x) => x.cle === props.element.cle)?.note ?? null;
+  },
+  { immediate: true },
+);
 const contestation = ref(false);
 const peutContester = computed(() => contestable(props.element));
 const ETAPES_GUIDE = [1, 2, 3, 4, 5, 6];
@@ -99,6 +112,7 @@ async function copier(nom: string, texte: string) {
       <section v-if="approuve" class="bloc approuve" role="status">
         <p><Icone nom="ok" />{{ t("approbation.approuve") }}</p>
         <button type="button" :disabled="occupe" @click="emit('retirerApprobation', element.cle)">{{ t("approbation.retirer") }}</button>
+        <ChampNote :cle="element.cle" :note="note" @enregistree="note = $event" />
       </section>
       <section v-else-if="reconnaissable" class="bloc">
         <h3>{{ t("approbation.actions") }}</h3>

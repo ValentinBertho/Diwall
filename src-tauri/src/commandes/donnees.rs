@@ -50,6 +50,9 @@ pub fn tout_effacer(etat: State<'_, Etat>) -> Result<(), ErreurCommande> {
     if let Ok(mut prepare) = etat.rapport_prepare.lock() {
         *prepare = None;
     }
+    if let Ok(mut prepare) = etat.import_prepare.lock() {
+        *prepare = None;
+    }
     drop(en_cours);
     tracing::info!("données effacées à la demande de l'utilisateur");
     Ok(())

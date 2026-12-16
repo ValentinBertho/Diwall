@@ -117,11 +117,13 @@ fn maintenant_ms() -> f64 {
         .map_or(0.0, |d| d.as_millis() as f64)
 }
 
-/// Prépare le rapport de la dernière analyse, masqué si `masquer`.
+/// Prépare le rapport de la dernière analyse, masqué si `masquer`, avec
+/// les notes des éléments reconnus si `inclure_notes`.
 #[tauri::command]
 #[specta::specta]
 pub fn preparer_rapport(
     masquer: bool,
+    inclure_notes: bool,
     langue: String,
     app: AppHandle,
     etat: State<'_, Etat>,
@@ -164,6 +166,7 @@ pub fn preparer_rapport(
         genere_le_unix_ms: maintenant_ms(),
         masquer: masquer.then_some(&ids),
         nom_poste: std::env::var("COMPUTERNAME").ok(),
+        inclure_notes,
     })
     .map_err(|e| interne(e.to_string()))?;
     let jeton = etat.prochain_jeton.fetch_add(1, Ordering::Relaxed);
@@ -182,7 +185,7 @@ pub fn preparer_rapport(
 
 /// Écrit `contenu` à `chemin`, de façon atomique (fichier temporaire dans le
 /// même dossier puis renommage).
-fn ecrire(chemin: &Path, contenu: &str) -> Result<(), String> {
+pub(crate) fn ecrire(chemin: &Path, contenu: &[u8]) -> Result<(), String> {
     let dossier = chemin.parent().ok_or("dossier introuvable")?;
     let nom = chemin
         .file_name()
@@ -190,21 +193,23 @@ fn ecrire(chemin: &Path, contenu: &str) -> Result<(), String> {
         .ok_or("nom de fichier invalide")?;
     let relatif = store::CheminRelatif::new(nom).map_err(|e| e.to_string())?;
     store::Store::new(dossier)
-        .ecrire(&relatif, contenu.as_bytes())
+        .ecrire(&relatif, contenu)
         .map_err(|e| e.to_string())
 }
 
-/// Ajoute l'extension `.html` si l'utilisateur l'a retirée.
-fn avec_extension(mut chemin: PathBuf) -> PathBuf {
-    let html = chemin
-        .extension()
-        .is_some_and(|e| e.eq_ignore_ascii_case("html") || e.eq_ignore_ascii_case("htm"));
-    if !html {
+/// Ajoute l'extension `ext` si l'utilisateur l'a retirée (`.htm` vaut
+/// `.html`).
+pub(crate) fn avec_extension(mut chemin: PathBuf, ext: &str) -> PathBuf {
+    let bonne = chemin.extension().is_some_and(|e| {
+        e.eq_ignore_ascii_case(ext) || (ext == "html" && e.eq_ignore_ascii_case("htm"))
+    });
+    if !bonne {
         let mut nom = chemin
             .file_name()
             .map(|n| n.to_os_string())
             .unwrap_or_default();
-        nom.push(".html");
+        nom.push(".");
+        nom.push(ext);
         chemin.set_file_name(nom);
     }
     chemin
@@ -251,14 +256,18 @@ pub async fn enregistrer_rapport(
     let Some(choix) = choix else {
         return Ok(None);
     };
-    let chemin = avec_extension(choix.into_path().map_err(|e| interne(e.to_string()))?);
+    let chemin = avec_extension(
+        choix.into_path().map_err(|e| interne(e.to_string()))?,
+        "html",
+    );
     let nom = chemin
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let ecriture = tauri::async_runtime::spawn_blocking(move || ecrire(&chemin, &contenu))
-        .await
-        .map_err(|e| interne(e.to_string()))?;
+    let ecriture =
+        tauri::async_runtime::spawn_blocking(move || ecrire(&chemin, contenu.as_bytes()))
+            .await
+            .map_err(|e| interne(e.to_string()))?;
     ecriture.map_err(|e| ErreurCommande::new(CodeErreur::EnregistrementEchoue, e))?;
     // Ni chemin ni nom de fichier dans le journal : ils peuvent contenir le
     // nom de session.
@@ -341,15 +350,15 @@ mod tests {
     #[test]
     fn extension_html_ajoutee() {
         assert_eq!(
-            avec_extension(PathBuf::from("a/rapport")),
+            avec_extension(PathBuf::from("a/rapport"), "html"),
             PathBuf::from("a/rapport.html")
         );
         assert_eq!(
-            avec_extension(PathBuf::from("a/r.HTML")),
+            avec_extension(PathBuf::from("a/r.HTML"), "html"),
             PathBuf::from("a/r.HTML")
         );
         assert_eq!(
-            avec_extension(PathBuf::from("a/r.txt")),
+            avec_extension(PathBuf::from("a/r.txt"), "html"),
             PathBuf::from("a/r.txt.html")
         );
     }
@@ -358,7 +367,7 @@ mod tests {
     fn ecriture_atomique() {
         let dossier = tempfile::tempdir().unwrap_or_else(|e| panic!("{e}"));
         let chemin = dossier.path().join("r.html");
-        ecrire(&chemin, "<!DOCTYPE html>").unwrap_or_else(|e| panic!("{e}"));
+        ecrire(&chemin, b"<!DOCTYPE html>").unwrap_or_else(|e| panic!("{e}"));
         assert_eq!(
             std::fs::read_to_string(&chemin).unwrap_or_default(),
             "<!DOCTYPE html>"

@@ -8,6 +8,7 @@ import VoletDetail from "../composants/VoletDetail.vue";
 import VueActions from "../vues/VueActions.vue";
 import VueChangements from "../vues/VueChangements.vue";
 import VueEnsemble from "../vues/VueEnsemble.vue";
+import VueReconnus from "../vues/VueReconnus.vue";
 import VueSection from "../vues/VueSection.vue";
 
 const props = defineProps<{
@@ -20,13 +21,19 @@ const props = defineProps<{
   /** Change après chaque action : recharge la liste des actions. */
   versionActions: number;
 }>();
-defineEmits<{ naviguer: [vue: IdVue]; approuver: [cle: string]; retirerApprobation: [cle: string]; revue: [revue: Revue] }>();
+defineEmits<{
+  naviguer: [vue: IdVue];
+  approuver: [cle: string];
+  retirerApprobation: [cle: string];
+  revue: [revue: Revue];
+  resultat: [r: ResultatAnalyse];
+}>();
 
 const contenu = ref<HTMLElement | null>(null);
 const selection = ref<string | null>(null);
 const element = computed(() => props.elements.find((e) => e.cle === selection.value) ?? null);
 const ecart = computed(() => (props.resultat.suivi.type === "ecart" ? props.resultat.suivi.ecart : null));
-const section = computed(() => (props.vue === "apercu" || props.vue === "changements" || props.vue === "actions" ? null : props.vue));
+const section = computed(() => (props.vue === "apercu" || props.vue === "changements" || props.vue === "reconnus" || props.vue === "actions" ? null : props.vue));
 
 watch(
   () => props.vue,
@@ -69,6 +76,13 @@ async function fermer() {
         :historique="historique"
         :selection="selection"
         @selectionner="selectionner"
+      />
+      <VueReconnus
+        v-else-if="vue === 'reconnus'"
+        :resultat="resultat"
+        :occupe="occupe"
+        @retirer-approbation="$emit('retirerApprobation', $event)"
+        @resultat="$emit('resultat', $event)"
       />
       <VueActions v-else-if="vue === 'actions'" :version="versionActions" :occupe="occupe" @revue="$emit('revue', $event)" />
       <VueSection
