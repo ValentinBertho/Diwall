@@ -61,6 +61,11 @@ pub enum CodeErreur {
     BaseRefusee,
     /// Opération annulée par l'utilisateur.
     Annulee,
+    /// Rapport : page refusée (contrôle de l'enveloppe) ou préparation
+    /// introuvable (analyse relancée entre l'aperçu et l'enregistrement).
+    RapportRefuse,
+    /// Le fichier choisi n'a pas pu être écrit.
+    EnregistrementEchoue,
     Interne,
 }
 

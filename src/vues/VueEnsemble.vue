@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Vue d'ensemble : état général, une tuile par section, éléments à
 // vérifier, résumé des changements, détails de l'analyse.
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import type { Element, ResultatAnalyse } from "../bindings";
 import { nouveautes } from "../lib/ecart";
 import { dateCourte, duree } from "../lib/format";
@@ -11,6 +11,7 @@ import type { IdVue, ResumeSection } from "../lib/sections";
 import { colonnes } from "../lib/tableau";
 import Icone from "../composants/icones/Icone.vue";
 import type { NomIcone } from "../composants/icones/traces";
+import DialogueExport from "../composants/DialogueExport.vue";
 import JournalAnalyse from "../composants/JournalAnalyse.vue";
 import ResumeChangements from "../composants/ResumeChangements.vue";
 import TableauElements from "../composants/TableauElements.vue";
@@ -23,6 +24,7 @@ const props = defineProps<{
 }>();
 defineEmits<{ naviguer: [vue: IdVue]; selectionner: [e: Element] }>();
 
+const dialogueExport = ref(false);
 const compte = computed(() => compteVerdicts(props.elements));
 const total = computed(() => compte.value.ok + compte.value.aVerifier + compte.value.aRetirer + compte.value.nonEvalue);
 const points = computed(() => pointsAExaminer(props.elements));
@@ -58,6 +60,7 @@ const ICONES: Record<string, NomIcone> = { extensions: "extension", demarrage: "
         </p>
         <p v-if="etat.classe === 'neutre'" class="secondaire">{{ t("apercu.detailNonEvalue") }}</p>
       </div>
+      <button type="button" class="exporter" @click="dialogueExport = true"><Icone nom="document" />{{ t("exportRapport.bouton") }}</button>
     </section>
 
     <div class="tuiles">
@@ -111,6 +114,7 @@ const ICONES: Record<string, NomIcone> = { extensions: "extension", demarrage: "
     <section class="bloc">
       <JournalAnalyse :modules="resultat.rapport.modules" :reputation="resultat.reputation" />
     </section>
+    <DialogueExport v-if="dialogueExport" @fermer="dialogueExport = false" />
   </div>
 </template>
 
@@ -123,6 +127,7 @@ const ICONES: Record<string, NomIcone> = { extensions: "extension", demarrage: "
 .bandeau.succes .bouclier { color: var(--succes); }
 .bandeau.neutre .bouclier { color: var(--texte-3); }
 .bandeau h1 { margin-bottom: 2px; }
+.bandeau .exporter { margin-left: auto; flex-shrink: 0; }
 .tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
 .tuile {
   display: grid;

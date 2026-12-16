@@ -255,8 +255,9 @@ l'utilisateur déplace lui-même.
   désactivation ou modification automatique » du hors périmètre reste
   vraie : rien n'est automatique.
 - **D2 (16/12/2026) — schéma du rapport.** Proposition rédigée dans
-  [`schema-rapport.md`](schema-rapport.md), à valider avant toute
-  implémentation du 1.1.
+  [`schema-rapport.md`](schema-rapport.md), validé le 16/12/2026 avec les
+  quatre décisions de son §8 ; export implémenté (1.1). Pas d'aperçu dans
+  l'application : l'utilisateur ouvre le fichier enregistré.
 
 ### Écarts et points à trancher (propositions)
 

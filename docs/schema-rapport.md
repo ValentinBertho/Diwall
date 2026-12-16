@@ -1,8 +1,11 @@
-# Schéma du rapport partageable — proposition (cahier 1.1, consigne 3)
+# Schéma du rapport partageable (cahier 1.1, consigne 3)
 
-État : **proposition à valider**, rien n'est implémenté. Les lots 3.2 (ouvrir
-un rapport externe), 3.3 (vue parc) et 3.4 (référentiel commun) en
-dépendent : ce document fixe le format avant le code.
+État : **validé le 16/12/2026 et implémenté** pour l'export (crate
+`rapport_export`, commandes `preparer_rapport` et `enregistrer_rapport`,
+dialogue « Exporter le rapport »). La lecture d'un rapport reçu (§7) est
+écrite et testée dans la crate, mais aucun écran ne l'utilise avant le
+lot 3.2. Les lots 3.2 (ouvrir un rapport externe), 3.3 (vue parc) et 3.4
+(référentiel commun) en dépendent : ce document fixe le format.
 
 ## 1. Objectifs et contraintes
 
@@ -220,17 +223,19 @@ Un rapport est traité comme une donnée hostile :
   demanderait une clé privée sur chaque PC ; à reconsidérer pour le
   référentiel commun (3.4), où l'enjeu est plus fort.
 
-## 8. Ce qui reste à décider
+## 8. Décisions (16/12/2026)
 
-1. Nom des fichiers : `<poste>` = identifiant court si masqué, ou libellé
-   donné par l'aidant (3.1) s'il existe ?
-2. Inclure les avertissements de chaque module dans le HTML (fichiers
-   illisibles…) ou seulement dans le JSON ?
-3. « Inclure mes notes » coché ou décoché par défaut ?
-4. Faut-il une enveloppe JSON seule dès le lot 1, ou seulement avec la vue
-   parc (lot 3) ?
+1. Nom des fichiers : `<poste>` = libellé donné par l'aidant (3.1) s'il
+   existe, sinon le nom du PC s'il n'est pas masqué, sinon les 8 premiers
+   caractères de l'identifiant du poste.
+2. Les avertissements de lecture restent dans le JSON ; le HTML n'en montre
+   que le nombre.
+3. « Inclure mes notes » : sans objet tant que les notes (1.3) n'existent
+   pas ; `note` vaut `null`. La case sera ajoutée avec le lot 1.3.
+4. Pas d'enveloppe JSON seule avant le lot 3 : le HTML embarque déjà le JSON
+   complet, et la lecture accepte les deux formes.
 
-## 9. Implémentation envisagée (pour mémoire)
+## 9. Implémentation
 
 - Rust : une crate `rapport_export` sans dépendance à Tauri (structure,
   masquage, sérialisation, échappement, lecture et validation), testée sur
@@ -238,5 +243,11 @@ Un rapport est traité comme une donnée hostile :
 - Tauri : commande `preparer_rapport(options)` (structure masquée pour
   l'aperçu), commande `enregistrer_rapport(...)` avec la boîte de dialogue
   « Enregistrer sous » de Windows (`tauri-plugin-dialog`, sans réseau).
-- Front : rendu du HTML à partir des composants et traductions existants
-  (motifs, étapes), aperçu avant enregistrement.
+- Front : rendu du HTML à partir des traductions existantes (motifs,
+  étapes) dans `src/lib/exportRapport.ts`. Rust refuse la page si elle ne
+  commence pas par `<!doctype html>`, contient `<script`, n'a pas de CSP ou
+  pas exactement un marqueur de données.
+- Écart : pas d'aperçu dans l'application pour l'instant ; l'utilisateur
+  ouvre le fichier enregistré dans son navigateur avant de l'envoyer.
+- Identifiant de secours (si `MachineGuid` est illisible) : `poste.txt` dans
+  le dossier de données, supprimé par « Tout effacer ».

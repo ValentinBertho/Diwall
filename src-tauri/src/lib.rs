@@ -70,6 +70,8 @@ fn constructeur_specta() -> tauri_specta::Builder<tauri::Wry> {
             commandes::actions::actions,
             commandes::base::mettre_a_jour_base,
             commandes::base::annuler_mise_a_jour_base,
+            commandes::rapport::preparer_rapport,
+            commandes::rapport::enregistrer_rapport,
         ])
         .events(tauri_specta::collect_events![
             evenements::ProgressionAnalyse
@@ -174,6 +176,7 @@ pub fn run() {
     let specta = constructeur_specta();
     let resultat = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
         .invoke_handler(specta.invoke_handler())
         .setup(move |app| {
             let dossier = dossier_donnees(app);

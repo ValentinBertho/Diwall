@@ -1,11 +1,12 @@
 <script setup lang="ts">
 // Changements depuis l'analyse précédente : nouveautés et modifications
 // (les plus graves en tête), éléments supprimés, modules non comparés.
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import type { Element, ResultatAnalyse, Resume } from "../bindings";
 import { disparus, ilYa, nouveautes } from "../lib/ecart";
 import { dateCourte } from "../lib/format";
 import { t } from "../lib/i18n";
+import DialogueExport from "../composants/DialogueExport.vue";
 import Icone from "../composants/icones/Icone.vue";
 import ListeChangements from "../composants/ListeChangements.vue";
 import ResumeChangements from "../composants/ResumeChangements.vue";
@@ -13,6 +14,7 @@ import ResumeChangements from "../composants/ResumeChangements.vue";
 const props = defineProps<{ resultat: ResultatAnalyse; elements: Element[]; historique: Resume | null; selection: string | null }>();
 defineEmits<{ selectionner: [e: Element] }>();
 
+const dialogueExport = ref(false);
 const ecart = computed(() => (props.resultat.suivi.type === "ecart" ? props.resultat.suivi.ecart : null));
 const nouveaux = computed(() => (ecart.value ? nouveautes(ecart.value) : []));
 const partis = computed(() => (ecart.value ? disparus(ecart.value) : []));
@@ -21,7 +23,10 @@ const partis = computed(() => (ecart.value ? disparus(ecart.value) : []));
 <template>
   <div class="vue">
     <header class="tete">
-      <h1>{{ t("changements.titre") }}</h1>
+      <div class="ligne-titre">
+        <h1>{{ t("changements.titre") }}</h1>
+        <button type="button" @click="dialogueExport = true"><Icone nom="document" />{{ t("exportRapport.bouton") }}</button>
+      </div>
       <p v-if="ecart" class="secondaire">
         {{ t("changements.compare", { date: dateCourte(ecart.precedentUnixMs), quand: ilYa(ecart.precedentUnixMs, ecart.actuelUnixMs) }) }}
         <template v-if="historique"> · {{ t("changements.historique", { n: historique.nombreAnalyses }) }}</template>
@@ -45,11 +50,13 @@ const partis = computed(() => (ecart.value ? disparus(ecart.value) : []));
       </ul>
     </template>
     <ResumeChangements v-else :suivi="resultat.suivi" :elements="elements" />
+    <DialogueExport v-if="dialogueExport" @fermer="dialogueExport = false" />
   </div>
 </template>
 
 <style scoped>
 .vue { display: grid; gap: 20px; align-content: start; }
+.ligne-titre { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
 .bloc h2 { margin-bottom: 8px; display: flex; gap: 8px; align-items: baseline; }
 .bloc h2 .secondaire { font-weight: 400; font-size: 14px; }
 .notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; color: var(--texte-2); font-size: 12px; }

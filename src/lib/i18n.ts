@@ -15,6 +15,10 @@ export function definirLangue(l: Langue): void {
   langue = l;
 }
 
+export function langueCourante(): Langue {
+  return langue;
+}
+
 function chercher(arbre: Arbre, cle: string): string | Arbre | undefined {
   let noeud: string | Arbre | undefined = arbre;
   for (const morceau of cle.split(".")) {

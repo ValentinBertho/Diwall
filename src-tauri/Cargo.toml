@@ -25,6 +25,7 @@ historique = { workspace = true, features = ["specta"] }
 demarrage.workspace = true
 acces_distance.workspace = true
 reglages.workspace = true
+rapport_export = { workspace = true, features = ["specta"] }
 rappel.workspace = true
 ecriture = { workspace = true, features = ["specta"] }
 telechargement.workspace = true
@@ -38,6 +39,9 @@ specta-typescript = "=0.0.9"
 tauri-plugin-log = "2.10"
 log = "0.4"
 tauri-plugin-opener = "2"
+# Boîte « Enregistrer sous » du rapport, appelée depuis Rust seulement
+# (aucune permission accordée au front).
+tauri-plugin-dialog = "2"
 
 [dev-dependencies]
 tempfile.workspace = true
