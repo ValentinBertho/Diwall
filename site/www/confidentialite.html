@@ -37,33 +37,47 @@
 <h2>Ce que Diwall lit</h2>
 <p>Pour répondre à « Qu'est-ce qui a changé sur mon PC, et est-ce que c'est normal ? », Diwall lit, en lecture seule :</p>
 <ul>
-<li>la liste des navigateurs installés (Chrome, Edge, Brave, Firefox), leurs profils et les extensions de ces profils (nom, version, permissions, source, état) ;</li>
-<li>les programmes lancés au démarrage, les tâches planifiées et les services ;</li>
+<li>les navigateurs (Chrome, Edge, Brave, Firefox, leurs versions de test, Vivaldi, Opera), leurs profils, les extensions de ces profils (nom, version, permissions, source, état) et quelques réglages des profils (page d'accueil, moteur de recherche, sites autorisés à afficher des notifications) ;</li>
+<li>les programmes lancés au démarrage, les tâches planifiées, les programmes installés et les services ;</li>
+<li>les outils de prise en main à distance présents ;</li>
+<li>les comptes Windows du PC et les membres du groupe Administrateurs ;</li>
+<li>l'état du pare-feu, de l'antivirus, du proxy, du DNS, du fichier hosts, des certificats racine et des stratégies des navigateurs ;</li>
+<li>les raccourcis de navigateur (Bureau, menu Démarrer, barre des tâches) et les programmes récents du dossier Téléchargements (nom et signature, jamais leur adresse d'origine) ;</li>
 <li>la version de Windows et son état de support.</li>
 </ul>
 <p>Il ne lit <strong>ni</strong> votre historique de navigation, <strong>ni</strong> vos mots de passe, <strong>ni</strong> vos cookies, <strong>ni</strong> le contenu de vos documents.</p>
 <h2>Ce que Diwall enregistre, et où</h2>
-<p>Tout est enregistré sur votre PC, dans votre profil Windows, sous <code>%LOCALAPPDATA%\Diwall\</code> (rien à côté de l'exe, rien dans le registre, rien dans les profils de navigateur) :</p>
+<p>Tout est enregistré sur votre PC, dans votre profil Windows, sous <code>%LOCALAPPDATA%\Diwall\</code> (rien à côté de l'exe, rien dans les profils de navigateur ; le registre n'est modifié que par les actions que vous confirmez, voir plus bas). En mode portable (fichier <code>diwall.portable</code> à côté de l'exe), le même contenu est écrit sur la clé, dans <code>data\postes\&lt;identifiant du PC&gt;\</code>, et rien dans votre profil :</p>
 <div class="defile"><table>
 <thead><tr><th scope="col">Élément</th><th scope="col">Emplacement</th><th scope="col">Contenu</th><th scope="col">Durée</th></tr></thead>
 <tbody>
-<tr><td>Historique des analyses</td><td><code>historique\scan-&lt;date&gt;.json</code></td><td>la liste des éléments relevés (noms, versions, emplacements, verdicts)</td><td>les 24 dernières analyses ; les plus anciennes sont supprimées automatiquement</td></tr>
+<tr><td>Historique des analyses</td><td><code>historique\scan-&lt;date&gt;.json</code></td><td>la liste des éléments relevés (noms, versions, emplacements, verdicts)</td><td>les 24 dernières analyses par défaut, plus celles que vous épinglez ; les plus anciennes sont supprimées automatiquement</td></tr>
 <tr><td>Préférences</td><td><code>preferences.json</code></td><td>par exemple « analyser au lancement », « mettre à jour la base au lancement »</td><td>jusqu'à effacement</td></tr>
 <tr><td>Base de réputation téléchargée</td><td><code>reputation\base.json</code></td><td>la dernière base signée, si vous l'avez mise à jour (aucune donnée vous concernant)</td><td>jusqu'à la mise à jour suivante ou la suppression du dossier</td></tr>
 <tr><td>Retraits demandés</td><td><code>retraits.json</code></td><td>les extensions dont vous avez demandé le retrait, pour vérifier à l'analyse suivante qu'elles ont disparu</td><td>jusqu'à confirmation du retrait</td></tr>
-<tr><td>Éléments approuvés</td><td>sous <code>%LOCALAPPDATA%\Diwall\</code></td><td>les éléments que vous avez marqués comme normaux</td><td>jusqu'à effacement</td></tr>
+<tr><td>Rappel d'analyse</td><td><code>rappel.json</code></td><td>si vous l'avez activé, sa fréquence et l'emplacement de Diwall.exe visé par la tâche</td><td>jusqu'à désactivation ou effacement</td></tr>
+<tr><td>Nom du poste</td><td><code>poste-libelle.json</code></td><td>le nom que vous avez donné au PC, s'il y en a un</td><td>jusqu'à effacement</td></tr>
+<tr><td>Mode parc</td><td><code>parc.json</code></td><td>le dossier de rapports choisi, le dépôt activé ou non, l'empreinte du référentiel confirmé</td><td>jusqu'à effacement</td></tr>
+<tr><td>Éléments reconnus</td><td><code>approbations.json</code></td><td>les éléments que vous avez marqués comme normaux, avec vos notes</td><td>jusqu'à effacement</td></tr>
+<tr><td>Sauvegardes des actions</td><td><code>sauvegardes\action-&lt;id&gt;.json</code></td><td>pour chaque action confirmée (désactivation au démarrage, blocage d'extension) : la valeur de registre avant et après, et le nom de l'élément</td><td>conservées, y compris par « Tout effacer », pour pouvoir annuler l'action</td></tr>
 <tr><td>Journal technique</td><td><code>journal\diwall.log</code></td><td>étapes et durées, pour le support ; aucune donnée personnelle</td><td>1 Mo au plus, remplacé en continu</td></tr>
 <tr><td>Données de l'interface</td><td><code>webview\</code></td><td>cache du moteur d'affichage de Windows (WebView2)</td><td>jusqu'à effacement</td></tr>
 </tbody>
 </table></div>
-<p>Les emplacements relevés peuvent contenir votre nom d'utilisateur Windows (par exemple <code>C:\Users\&lt;nom&gt;\…</code>) ; ils restent sur votre PC.</p>
+<p>Les emplacements relevés peuvent contenir votre nom d'utilisateur Windows (par exemple <code>C:\Users\&lt;nom&gt;\…</code>) ; ils restent sur votre PC. Un rapport que vous exportez est enregistré là où vous le choisissez, nom d'utilisateur et nom du PC masqués par défaut.</p>
 <h2>Effacer vos données</h2>
 <ul>
-<li>Dans l'application : menu « … » puis « Tout effacer » (quand cette fonction est disponible dans votre version).</li>
+<li>Dans l'application : menu « … » puis « Tout effacer » (supprime aussi la tâche de rappel d'analyse, si vous l'aviez activée).</li>
 <li>À la main : fermer Diwall, puis supprimer le dossier <code>%LOCALAPPDATA%\Diwall</code> (le coller dans la barre d'adresse de l'Explorateur). Supprimer ensuite l'exe suffit à retirer Diwall : il ne s'installe pas.</li>
 </ul>
 <h2>Actions sur votre PC</h2>
-<p>Diwall ne modifie rien de lui-même. Le seul effet visible est celui que vous déclenchez : par exemple « Ouvrir la page des extensions » lance votre navigateur sur sa page de gestion des extensions ; c'est vous qui retirez l'extension.</p>
+<p>Diwall ne modifie rien de lui-même. Les seuls effets sont ceux que vous déclenchez : « Ouvrir la page des extensions » lance votre navigateur sur sa page de gestion des extensions (c'est vous qui retirez l'extension) ; « Désactiver au démarrage » et « Bloquer cette extension » écrivent une valeur dans le registre, après vous avoir montré exactement laquelle et avoir obtenu votre confirmation. Ces deux actions sont annulables depuis la vue « Actions » et n'envoient rien sur Internet.</p>
+<p><strong>Rappel d'analyse</strong> (désactivé par défaut, absent en mode portable) : si vous l'activez, Diwall crée une tâche planifiée Windows à votre nom, <code>\Diwall\Diwall – rappel d'analyse</code>, qui relance Diwall une fois par mois ou par semaine. Elle reste sur votre PC, s'exécute sans droits administrateur et ne contacte aucun serveur. Elle est supprimée quand vous désactivez le rappel ou utilisez « Tout effacer » ; vous pouvez aussi la supprimer dans le Planificateur de tâches de Windows.</p>
+<h2>Mode parc</h2>
+<p>Si vous choisissez un dossier de rapports et activez « Déposer le rapport dans ce dossier après chaque analyse », Diwall y écrit après chaque analyse le rapport de ce PC (<code>diwall-poste-&lt;identifiant&gt;.json</code>, remplacé à chaque fois). Nom d'utilisateur, profils et comptes y sont masqués par défaut ; vos notes n'y figurent jamais. Le dossier est celui que vous avez choisi (réseau, OneDrive…) : Diwall ne contacte aucun serveur, ce sont les personnes ayant accès au dossier qui voient les rapports. L'accueil de Diwall le rappelle tant que le dépôt est actif. Un référentiel commun (<code>diwall-referentiel.json</code>) n'est écrit dans ce dossier que si vous cliquez sur « Publier mes éléments reconnus ».</p>
+<p>Ouvrir un rapport reçu ne copie rien : le fichier est lu puis affiché.</p>
+<h2>Signaler une erreur</h2>
+<p>Si un signalement vous semble erroné, « Signaler une erreur… » ouvre dans votre navigateur un formulaire GitHub pré-rempli. Diwall vous montre avant l'ouverture exactement ce qui y figure : type d'élément, identifiant public (celui de la boutique de l'extension ou de l'outil), codes des motifs, révision de la base et version de Diwall. Ni nom, ni chemin, ni nom de profil. Diwall n'envoie rien lui-même : c'est vous qui soumettez le formulaire, avec votre compte GitHub, et le contenu est alors visible des personnes qui ont accès au dépôt.</p>
 <h2>Mise à jour de la base de réputation</h2>
 <p>La base de réputation (extensions signalées, outils d'accès à distance, cycle de vie de Windows) est livrée dans l'exe. Vous pouvez la mettre à jour <strong>à la demande</strong> : bouton « Mettre à jour la base de réputation » dans les détails de l'analyse, ou option « Mettre à jour la base au lancement » du menu « … », <strong>désactivée par défaut</strong>.</p>
 <ul>

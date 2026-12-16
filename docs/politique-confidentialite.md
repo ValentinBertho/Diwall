@@ -18,10 +18,20 @@ déclenchez** : la mise à jour de la base de réputation (voir plus bas).
 Pour répondre à « Qu'est-ce qui a changé sur mon PC, et est-ce que c'est
 normal ? », Diwall lit, en lecture seule :
 
-- la liste des navigateurs installés (Chrome, Edge, Brave, Firefox), leurs
-  profils et les extensions de ces profils (nom, version, permissions,
-  source, état) ;
-- les programmes lancés au démarrage, les tâches planifiées et les services ;
+- les navigateurs (Chrome, Edge, Brave, Firefox, leurs versions de test,
+  Vivaldi, Opera), leurs profils, les extensions de ces profils (nom,
+  version, permissions, source, état) et quelques réglages des profils
+  (page d'accueil, moteur de recherche, sites autorisés à afficher des
+  notifications) ;
+- les programmes lancés au démarrage, les tâches planifiées, les
+  programmes installés et les services ;
+- les outils de prise en main à distance présents ;
+- les comptes Windows du PC et les membres du groupe Administrateurs ;
+- l'état du pare-feu, de l'antivirus, du proxy, du DNS, du fichier hosts,
+  des certificats racine et des stratégies des navigateurs ;
+- les raccourcis de navigateur (Bureau, menu Démarrer, barre des tâches)
+  et les programmes récents du dossier Téléchargements (nom et signature,
+  jamais leur adresse d'origine) ;
 - la version de Windows et son état de support.
 
 Il ne lit **ni** votre historique de navigation, **ni** vos mots de passe,

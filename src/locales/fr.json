@@ -45,7 +45,7 @@
     "telechargements": "Téléchargements"
   },
   "sectionDescription": {
-    "extensions": "Extensions des navigateurs Chrome, Edge, Brave et Firefox",
+    "extensions": "Extensions des navigateurs Chrome, Edge, Brave, Firefox, Vivaldi et Opera",
     "demarrage": "Programmes lancés à l'ouverture de session et tâches planifiées",
     "systeme": "Version de Windows et fin du support",
     "autres": "Autres éléments analysés",
@@ -971,18 +971,22 @@
       "chromium": {
         "1": "Dans la page des extensions, repérez « {nom} »",
         "2": "Cliquez sur Supprimer, puis confirmez",
-        "3": "Si l'extension revient ou ne peut pas être supprimée, elle est imposée par un logiciel ou une stratégie : demandez conseil"
+        "3": "Si l'extension revient ou ne peut pas être supprimée, elle est imposée par un logiciel ou une stratégie : demandez conseil",
+        "ouvrir": "Ouvrez {navigateur}, puis sa page des extensions (menu, Extensions)"
       },
       "firefox": {
         "1": "Dans Modules et thèmes, ouvrez Extensions et repérez « {nom} »",
         "2": "Cliquez sur les trois points, puis sur Supprimer",
-        "3": "Si vous utilisez plusieurs profils Firefox, ouvrez celui indiqué en haut de ce volet"
+        "3": "Si vous utilisez plusieurs profils Firefox, ouvrez celui indiqué en haut de ce volet",
+        "ouvrir": "Ouvrez {navigateur}, puis Modules et thèmes (menu, Extensions et thèmes)"
       }
     },
     "verification": "Diwall vérifiera à la prochaine analyse que l'extension a bien disparu",
     "rappel": "Retrait demandé le {quand} : l'extension est toujours présente",
     "confirme": "Extension retirée : {nom} ({lieu})",
-    "toujoursPresente": "Toujours présente : {nom} ({lieu}). Le retrait n'a pas abouti"
+    "toujoursPresente": "Toujours présente : {nom} ({lieu}). Le retrait n'a pas abouti",
+    "noter": "J'ai retiré l'extension, vérifier à la prochaine analyse",
+    "note": "Noté : Diwall vérifiera à la prochaine analyse que l'extension a disparu"
   },
   "confidentialite": {
     "lien": "Confidentialité",

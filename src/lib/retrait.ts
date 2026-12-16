@@ -4,21 +4,42 @@
 import type { Element, RetraitDemande, VerificationRetraits } from "../bindings";
 import { ancetres } from "./rapport";
 
-export type Navigateur = "chrome" | "edge" | "brave" | "firefox";
+/** Navigateurs dont Diwall sait ouvrir la page des extensions. Les autres
+ * (versions Beta, Dev et Canary, Vivaldi, Opera, Firefox du Store) sont
+ * analysés de la même façon, mais l'utilisateur ouvre la page lui-même. */
+export type NavigateurOuvrable = "chrome" | "edge" | "brave" | "firefox";
+const OUVRABLES: readonly string[] = ["chrome", "edge", "brave", "firefox"];
+
+export interface Navigateur {
+  /** Identifiant technique (`chrome`, `edge-beta`, `opera`…). */
+  id: string;
+  /** Nom affiché, celui de l'élément « navigateur » du rapport. */
+  nom: string;
+  famille: "chromium" | "firefox";
+  ouvrable: NavigateurOuvrable | null;
+}
 
 /** Navigateur d'une extension : l'ancêtre de genre « navigateur », dont la
  * clé est `navigateur:<id>`. */
 export function navigateurDe(e: Element, elements: Element[]): Navigateur | null {
   if (e.genre !== "extensionChromium" && e.genre !== "extensionFirefox") return null;
   const nav = ancetres(e, elements).find((a) => a.genre === "navigateur");
-  const id = nav?.cle.startsWith("navigateur:") ? nav.cle.slice("navigateur:".length) : null;
-  return id === "chrome" || id === "edge" || id === "brave" || id === "firefox" ? id : null;
+  if (!nav?.cle.startsWith("navigateur:")) return null;
+  const id = nav.cle.slice("navigateur:".length);
+  if (!/^[a-z0-9-]{1,32}$/.test(id)) return null;
+  return {
+    id,
+    nom: nav.libelle,
+    famille: e.genre === "extensionFirefox" ? "firefox" : "chromium",
+    ouvrable: OUVRABLES.includes(id) ? (id as NavigateurOuvrable) : null,
+  };
 }
 
-/** Clés de traduction des étapes de retrait, dans l'ordre. */
+/** Clés de traduction des étapes de retrait, dans l'ordre. Quand Diwall ne
+ * peut pas ouvrir la page, une première étape dit comment y aller. */
 export function clesEtapes(nav: Navigateur): string[] {
-  const famille = nav === "firefox" ? "firefox" : "chromium";
-  return [1, 2, 3].map((n) => `retrait.etapes.${famille}.${n}`);
+  const etapes = [1, 2, 3].map((n) => `retrait.etapes.${nav.famille}.${n}`);
+  return nav.ouvrable ? etapes : [`retrait.etapes.${nav.famille}.ouvrir`, ...etapes];
 }
 
 /** Demande de retrait en attente pour cet élément, s'il y en a une. */

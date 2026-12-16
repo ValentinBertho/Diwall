@@ -32,6 +32,18 @@
       <h1>Notes de version</h1>
       <p class="discret">Chaque version publiée est listée ici avec son empreinte SHA-256. Toute modification de la politique de confidentialité y est signalée.</p>
 
+      <h2 id="v0.1.4">0.1.4 · bêta</h2>
+      <ul>
+        <li>Analyse étendue : programmes installés et services, comptes Windows et membres du groupe Administrateurs, pare-feu, réglages des navigateurs (page d'accueil, moteur de recherche, notifications, stratégies « Géré par votre organisation »), raccourcis de navigateur détournés et programmes récents du dossier Téléchargements. Une signature perdue ou un éditeur d'extension changé depuis l'analyse précédente est signalé.</li>
+        <li>Navigateurs supplémentaires : versions Beta, Dev et Canary de Chrome et d'Edge, Brave Beta et Nightly, Vivaldi, Opera, Opera GX et Firefox installé depuis le Microsoft Store.</li>
+        <li>Mode portable : avec un fichier <code>diwall.portable</code> à côté de l'exe, Diwall garde ses données sur la clé USB, un dossier par PC, et chaque PC peut recevoir un nom.</li>
+        <li>Ouvrir un rapport reçu (menu ou glisser-déposer) : il s'affiche en lecture seule, avec le nom du PC et la date d'analyse.</li>
+        <li>Vue parc : chaque poste peut déposer son rapport dans un dossier partagé (réseau, OneDrive…) après chaque analyse ; la vue liste les postes, signale ceux qui n'ont pas été analysés depuis 30 jours et produit une synthèse à imprimer. Référentiel commun d'éléments acceptés et d'outils d'accès à distance autorisés, appliqué sur un poste seulement après confirmation.</li>
+        <li>Rappel d'analyse mensuel ou hebdomadaire ; la tâche planifiée s'appelle désormais « Diwall – rappel d'analyse ».</li>
+        <li>Politique de confidentialité mise à jour : nouvelles lectures, mode portable, mode parc et fichiers <code>poste-libelle.json</code> et <code>parc.json</code>. Rien de plus n'est envoyé sur Internet.</li>
+      </ul>
+      <p>Empreinte SHA-256 : <code data-champ="sha256-v0.1.4">à venir</code></p>
+
       <h2 id="v0.1.3">0.1.3 · bêta</h2>
       <ul>
         <li>Rapport à partager : « Exporter le rapport » crée une page HTML lisible dans n'importe quel navigateur, imprimable en PDF, à envoyer à la personne qui vous aide. Le nom d'utilisateur et le nom du PC sont masqués par défaut. Diwall n'envoie rien : vous choisissez où enregistrer le fichier.</li>
