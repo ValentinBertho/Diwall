@@ -43,7 +43,7 @@ fn codes_motifs(e: &Element) -> Vec<&str> {
 #[test]
 fn poste_d_origine_tout_conforme() {
     let (_d, s) = analyser(RegistreMemoire::new(), Some(b"# vide\r\n"));
-    assert_eq!(s.elements.len(), 7);
+    assert_eq!(s.elements.len(), 8);
     for e in &s.elements {
         assert_eq!(e.verdict, Verdict::Ok, "{}", e.cle.as_str());
         assert_eq!(
@@ -52,6 +52,52 @@ fn poste_d_origine_tout_conforme() {
         );
     }
     assert!(s.avertissements.is_empty());
+}
+
+#[test]
+fn pare_feu_desactive_et_regles_ajoutees() {
+    let politique = r"SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy";
+    let reg = RegistreMemoire::new()
+        .avec_entier(
+            Ruche::Machine,
+            &format!(r"{politique}\PublicProfile"),
+            "EnableFirewall",
+            0,
+        )
+        .avec_valeur(
+            Ruche::Machine,
+            &format!(r"{politique}\FirewallRules"),
+            "a",
+            "v2.33|Action=Allow|Active=TRUE|Dir=In|Protocol=6|LPort=5900|Name=VNC|",
+        )
+        .avec_valeur(
+            Ruche::Machine,
+            &format!(r"{politique}\FirewallRules"),
+            "b",
+            "v2.33|Action=Allow|Active=TRUE|Dir=In|App=%SystemRoot%\\system32\\svchost.exe|Name=@FirewallAPI.dll,-1|",
+        );
+    let (_d, s) = analyser(reg, None);
+    let e = trouver(&s, id::PARE_FEU);
+    assert_eq!(e.verdict, Verdict::AVerifier);
+    assert_eq!(codes_motifs(e), [code::PARE_FEU_DESACTIVE]);
+    assert_eq!(ens(e, attr::PROFILS_DESACTIVES), ["public"]);
+    assert_eq!(ens(e, attr::REGLES_ENTRANTES), ["port 5900 TCP"]);
+    assert!(e.attributs_suivis.contains(attr::REGLES_ENTRANTES));
+}
+
+#[test]
+fn regle_entrante_seule_sans_alerte() {
+    let reg = RegistreMemoire::new().avec_valeur(
+        Ruche::Machine,
+        r"SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\FirewallRules",
+        "a",
+        "v2.33|Action=Allow|Active=TRUE|Dir=In|LPort=8080|Name=Serveur|",
+    );
+    let (_d, s) = analyser(reg, None);
+    let e = trouver(&s, id::PARE_FEU);
+    // Nouveauté ≠ alerte (D6) : la règle est suivie, pas signalée.
+    assert_eq!(e.verdict, Verdict::Ok);
+    assert_eq!(ens(e, attr::REGLES_ENTRANTES), ["port 8080"]);
 }
 
 #[test]

@@ -316,6 +316,23 @@ l'utilisateur déplace lui-même.
   nom de Windows) ; « OK » s'il est signé. Les applications du Store (MSIX)
   ne sont pas lues. Tout est lisible sans droits administrateur.
 
+  *2.2, comptes et pare-feu.* Comptes : comptes locaux normaux
+  (`NetUserEnum`) et membres du groupe Administrateurs, retrouvé par son
+  SID bien connu (le nom du groupe dépend de la langue). Un compte est
+  identifié par son RID (local) ou son SID (externe), jamais par son nom ;
+  « administrateur » et « actif » sont suivis. « À vérifier » : compte
+  Administrateur intégré (RID 500) actif, Invité (RID 501) actif, autre
+  administrateur actif que la session en cours ; un compte externe
+  (Microsoft, domaine, Entra) est « Non évalué ». Les noms sont des
+  données personnelles : jamais journalisés, masqués à l'export (catégorie
+  `comptes`). Pare-feu : contrôle de la section Réglages lu dans le
+  registre (`FirewallPolicy`, la stratégie l'emportant sur le réglage
+  local) : profil désactivé = « À vérifier » ; règles entrantes autorisées
+  ajoutées (hors règles intégrées « @… » et programmes de Windows)
+  suivies, sans alerte à elles seules. Le module Accès à distance relève en
+  plus une règle entrante dont le programme est un outil du catalogue.
+  Aucune API COM du pare-feu : le registre suffit et reste testable.
+
 ### Écarts et points à trancher (propositions)
 - **Référentiel commun (3.4).** Toute personne pouvant écrire dans le
   dossier partagé pourrait « autoriser » un outil d'accès à distance sur

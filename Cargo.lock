@@ -14,6 +14,7 @@ version = "0.1.3"
 dependencies = [
  "demarrage",
  "noyau",
+ "pare_feu",
  "proptest",
  "serde",
  "serde_json",
@@ -551,6 +552,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "comptes_locaux"
+version = "0.1.3"
+dependencies = [
+ "noyau",
+]
+
+[[package]]
 name = "concurrent-queue"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -850,6 +858,7 @@ name = "diwall"
 version = "0.1.3"
 dependencies = [
  "acces_distance",
+ "comptes_locaux",
  "demarrage",
  "destinations",
  "ecriture",
@@ -2705,6 +2714,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "pare_feu"
+version = "0.1.3"
+dependencies = [
+ "demarrage",
+ "noyau",
+ "proptest",
+]
+
+[[package]]
 name = "parking"
 version = "2.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3107,6 +3125,7 @@ name = "reglages"
 version = "0.1.3"
 dependencies = [
  "noyau",
+ "pare_feu",
  "proptest",
  "tempfile",
  "tracing",
@@ -3899,6 +3918,7 @@ dependencies = [
 name = "systeme"
 version = "0.1.3"
 dependencies = [
+ "comptes_locaux",
  "noyau",
  "thiserror 2.0.21",
  "tracing",

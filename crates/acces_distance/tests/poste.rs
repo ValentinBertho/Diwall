@@ -388,3 +388,42 @@ fn deux_analyses_donnent_le_meme_resultat() {
     let p = Poste::nouveau();
     assert_eq!(p.analyser().elements, p.analyser().elements);
 }
+
+#[test]
+fn regle_entrante_du_pare_feu() {
+    let p = Poste::nouveau();
+    let regles =
+        r"SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\FirewallRules";
+    let r = p
+        .registre()
+        .avec_valeur(
+            Ruche::Machine,
+            regles,
+            "{a}",
+            r"v2.33|Action=Allow|Active=TRUE|Dir=In|Protocol=6|App=%ProgramFiles%\RealVNC\vncserver.exe|Name=VNC Server|",
+        )
+        // Sortante ou inactive : ignorées.
+        .avec_valeur(
+            Ruche::Machine,
+            regles,
+            "{b}",
+            r"v2.33|Action=Allow|Active=TRUE|Dir=Out|App=%ProgramFiles%\AnyDesk\AnyDesk.exe|Name=AnyDesk|",
+        );
+    let s = p.analyser_avec(r);
+    let m = par_cle(&s);
+    let vnc = m
+        .values()
+        .find(|e| {
+            e.motifs
+                .iter()
+                .any(|x| x.code == "accesDistanceRegleEntrante")
+        })
+        .unwrap_or_else(|| panic!("aucun outil ouvert en entrée : {m:?}"));
+    assert!(ensemble(vnc, "sources").contains("pareFeu"));
+    assert_eq!(
+        ensemble(vnc, "reglesEntrantes"),
+        BTreeSet::from([r"%ProgramFiles%\RealVNC\vncserver.exe".to_owned()])
+    );
+    let a = element(&m, "anydesk");
+    assert!(!motifs(a).contains(&"accesDistanceRegleEntrante"));
+}

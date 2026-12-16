@@ -43,6 +43,7 @@ pub fn modules() -> Vec<Box<dyn Module>> {
             std::sync::Arc::new(acces_distance::Catalogue::embarque()),
         )),
         Box::new(logiciels::ModuleLogiciels::new(verificateur)),
+        Box::new(comptes_locaux::ModuleComptes::new(systeme::source_comptes())),
         Box::new(reglages::ModuleReglages),
     ]
 }

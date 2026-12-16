@@ -38,6 +38,10 @@ pub enum Destination {
     /// Sécurité Windows > Protection contre les virus et menaces >
     /// Gérer les paramètres (protection en temps réel, exclusions).
     ParametresAntivirus,
+    /// Sécurité Windows > Pare-feu et protection du réseau.
+    PareFeu,
+    /// Paramètres > Comptes > Autres utilisateurs.
+    Comptes,
     /// Paramètres > Réseau et Internet > Proxy.
     Proxy,
     /// Panneau « Connexions réseau » (serveurs DNS de chaque carte).
@@ -69,6 +73,8 @@ impl Destination {
             Self::WindowsUpdate => Cible::Uri("ms-settings:windowsupdate"),
             Self::Proxy => Cible::Uri("ms-settings:network-proxy"),
             Self::ParametresAntivirus => Cible::Uri("windowsdefender://threatsettings"),
+            Self::PareFeu => Cible::Uri("windowsdefender://network"),
+            Self::Comptes => Cible::Uri("ms-settings:otherusers"),
             Self::PlanificateurTaches => Cible::SousWindows(r"System32\taskschd.msc"),
             Self::Services => Cible::SousWindows(r"System32\services.msc"),
             Self::ConnexionsReseau => Cible::SousWindows(r"System32\ncpa.cpl"),
@@ -95,6 +101,7 @@ pub fn destination(e: &Element) -> Option<Destination> {
         Genre::ReglageSysteme => reglage(e.cle.as_str().strip_prefix(PREFIXE_REGLAGE)?),
         Genre::ProgrammeInstalle => Destination::ApplicationsInstallees,
         Genre::Service => Destination::Services,
+        Genre::CompteWindows => Destination::Comptes,
     })
 }
 
@@ -119,6 +126,7 @@ fn reglage(id: &str) -> Destination {
     match id {
         "defender" | "exclusionsDefender" => Destination::ParametresAntivirus,
         "proxy" => Destination::Proxy,
+        "pareFeu" => Destination::PareFeu,
         "dns" => Destination::ConnexionsReseau,
         "hosts" => Destination::DossierHosts,
         "certificatsRacine" => Destination::Certificats,

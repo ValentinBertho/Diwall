@@ -24,6 +24,7 @@ pub mod id {
     pub const HOSTS: &str = "hosts";
     pub const CERTIFICATS: &str = "certificatsRacine";
     pub const NAVIGATEURS: &str = "pagesImposees";
+    pub const PARE_FEU: &str = "pareFeu";
 }
 
 /// Codes propres à ce module (motifs de verdict).
@@ -38,6 +39,7 @@ pub mod code {
     pub const HOSTS_SECURITE: &str = "hostsSecurite";
     pub const CERTIFICAT_AJOUTE: &str = "certificatRacineAjoute";
     pub const PAGE_IMPOSEE: &str = "pageImposee";
+    pub const PARE_FEU_DESACTIVE: &str = "pareFeuDesactive";
 }
 
 /// Noms des attributs.
@@ -62,6 +64,9 @@ pub mod attr {
     pub const PAGE_ACCUEIL: &str = "pageAccueil";
     pub const MOTEUR_RECHERCHE: &str = "moteurRecherche";
     pub const PAGES_DEMARRAGE: &str = "pagesDemarrage";
+    pub const PROFILS_DESACTIVES: &str = "profilsDesactives";
+    pub const PROFILS_PAR_STRATEGIE: &str = "profilsParStrategie";
+    pub const REGLES_ENTRANTES: &str = "reglesEntrantes";
 }
 
 const CONFORME: &str = "conforme";
@@ -603,6 +608,39 @@ fn pages_imposees(l: &mut Lecteur) -> Element {
     conclure(e, lu.get(), false)
 }
 
+/// Pare-feu de Windows : désactivé sur un profil (« À vérifier »), et règles
+/// qui ouvrent le poste en entrée, ajoutées par un logiciel ou l'utilisateur
+/// (suivies : une nouvelle règle apparaît dans Changements, sans alerte).
+fn pare_feu(l: &mut Lecteur, env: &Environnement) -> Element {
+    let etat = pare_feu::etat_profils(l.reg, l.avert);
+    let (regles, regles_lues) = pare_feu::lire_regles(l.reg, l.avert);
+    let codes_de = |p: &[pare_feu::Profil]| -> BTreeSet<String> {
+        p.iter().map(|p| p.code().to_owned()).collect()
+    };
+    let entrantes: BTreeSet<String> = regles
+        .iter()
+        .filter(|r| r.entree_ajoutee(env))
+        .map(|r| r.description(env))
+        .collect();
+    let mut e = element(id::PARE_FEU);
+    if !etat.desactives.is_empty() {
+        e.motifs.push(motif(code::PARE_FEU_DESACTIVE, None));
+    }
+    let mut e = e
+        .attribut_suivi(
+            attr::PROFILS_DESACTIVES,
+            ensemble(codes_de(&etat.desactives)),
+        )
+        .attribut_suivi(attr::REGLES_ENTRANTES, ensemble(entrantes));
+    if !etat.par_strategie.is_empty() {
+        e = e.attribut(
+            attr::PROFILS_PAR_STRATEGIE,
+            ensemble(codes_de(&etat.par_strategie)),
+        );
+    }
+    conclure(e, etat.lu && regles_lues, false)
+}
+
 impl Module for ModuleReglages {
     fn id(&self) -> &'static str {
         ID_MODULE
@@ -617,8 +655,9 @@ impl Module for ModuleReglages {
                 reg: env.registre.as_ref(),
                 avert: &mut avert,
             };
-            let controles: [&dyn Fn(&mut Lecteur) -> Element; 6] = [
+            let controles: [&dyn Fn(&mut Lecteur) -> Element; 7] = [
                 &defender,
+                &|l| pare_feu(l, env),
                 &|l| exclusions(l, env),
                 &proxy,
                 &dns,

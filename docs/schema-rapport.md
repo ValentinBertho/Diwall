@@ -181,6 +181,7 @@ l'export.
 | `utilisateur` | nom de session (`USERNAME`), dernier segment de `%USERPROFILE%` | `‹utilisateur›` |
 | `poste` | `COMPUTERNAME` | `‹poste›` |
 | `profils` | nom affiché des profils de navigateur, nom et adresse du compte connecté au profil | `‹profil 1›`, `‹profil 2›`… |
+| `comptes` | nom des comptes Windows listés (hors comptes intégrés), avec et sans le domaine (`AzureAD\…`) | `‹compte 1›`, `‹compte 2›`… |
 
 - Remplacement dans **toutes** les chaînes (libellés, attributs, sources
   de motif, chemins, notes), sans tenir compte de la casse.

@@ -1,0 +1,17 @@
+[package]
+name = "pare_feu"
+description = "Lecture du pare-feu Windows dans le registre : état par profil et règles (lecture seule)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+noyau.workspace = true
+demarrage.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

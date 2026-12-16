@@ -47,6 +47,10 @@ fn destination_par_genre() {
         destination(&el(Genre::Service, &["x"])),
         Some(Destination::Services)
     );
+    assert_eq!(
+        destination(&el(Genre::CompteWindows, &["1001"])),
+        Some(Destination::Comptes)
+    );
 }
 
 #[test]
@@ -55,6 +59,7 @@ fn reglages_selon_leur_identifiant() {
         ("defender", Destination::ParametresAntivirus),
         ("exclusionsDefender", Destination::ParametresAntivirus),
         ("proxy", Destination::Proxy),
+        ("pareFeu", Destination::PareFeu),
         ("dns", Destination::ConnexionsReseau),
         ("hosts", Destination::DossierHosts),
         ("certificatsRacine", Destination::Certificats),
@@ -106,6 +111,8 @@ fn cibles_fixes_et_confinees() {
         Destination::Services,
         Destination::WindowsUpdate,
         Destination::ParametresAntivirus,
+        Destination::PareFeu,
+        Destination::Comptes,
         Destination::Proxy,
         Destination::ConnexionsReseau,
         Destination::DossierHosts,

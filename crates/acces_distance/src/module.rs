@@ -43,6 +43,7 @@ pub mod attr {
     pub const EDITEUR_DECLARE: &str = "editeurDeclare";
     pub const SERVICES: &str = "services";
     pub const INTEGRE_WINDOWS: &str = "integreWindows";
+    pub const REGLES_ENTRANTES: &str = "reglesEntrantes";
 }
 
 /// Codes de motif (traduits par l'interface : `motif.<code>`).
@@ -52,6 +53,7 @@ pub mod motifs {
     pub const NON_SIGNE: &str = "accesDistanceNonSigne";
     pub const EDITEUR_INATTENDU: &str = "accesDistanceEditeurInattendu";
     pub const DEMARRAGE_AUTO: &str = "accesDistanceDemarrageAuto";
+    pub const REGLE_ENTRANTE: &str = "accesDistanceRegleEntrante";
 }
 
 /// Valeurs de l'attribut `sources` (`code.sources.<valeur>`).
@@ -59,6 +61,7 @@ pub mod sources {
     pub const INSTALLE: &str = "programmeInstalle";
     pub const SERVICE: &str = "service";
     pub const PORTABLE: &str = "portable";
+    pub const PARE_FEU: &str = "pareFeu";
 }
 
 /// Réglages ajustables par les tests.
@@ -148,6 +151,9 @@ pub(crate) struct Detection {
     /// (Téléchargements, Bureau, `%TEMP%`).
     portables: Vec<(PathBuf, bool)>,
     dans_run: bool,
+    /// Règles du pare-feu qui autorisent ses connexions entrantes
+    /// (descriptions sans donnée personnelle).
+    regles_entrantes: BTreeSet<String>,
 }
 
 impl Detection {
@@ -195,6 +201,7 @@ impl Module for ModuleAccesDistance {
         a.programmes_installes();
         a.services();
         a.cles_run();
+        a.pare_feu();
         for (dossier, expose, profondeur) in a.dossiers_fouilles() {
             if ctx.annulation.est_annulee() {
                 return Ok(a.sortie);
@@ -441,6 +448,31 @@ impl Analyse<'_> {
         }
     }
 
+    // ------------------------------------------------------ Pare-feu --
+
+    /// Règles du pare-feu qui autorisent les connexions entrantes vers un
+    /// exécutable du catalogue : l'outil peut alors être joint depuis le
+    /// réseau sans action sur ce PC. Une clé illisible est déjà signalée par
+    /// le module Réglages : pas de second avertissement ici.
+    fn pare_feu(&mut self) {
+        let mut ignores = Vec::new();
+        let (regles, _) = pare_feu::lire_regles(self.env.registre.as_ref(), &mut ignores);
+        for r in regles.iter().filter(|r| r.ouvre_en_entree()) {
+            let Some(programme) = r.programme(self.env) else {
+                continue;
+            };
+            let Some(nom) = nom_fichier(&programme) else {
+                continue;
+            };
+            let Some(outil) = self.catalogue.par_executable(&nom) else {
+                continue;
+            };
+            let id = outil.id.clone();
+            let description = r.description(self.env);
+            self.detection(&id).regles_entrantes.insert(description);
+        }
+    }
+
     // ------------------------------------------------ Bureau à distance --
 
     fn bureau_a_distance(&mut self) {
@@ -545,6 +577,9 @@ pub(crate) fn juger(outil: &Outil, d: &Detection, infos: &[InfoFichier]) -> (Ver
     if d.demarrage_auto() {
         m.push(motif(motifs::DEMARRAGE_AUTO));
     }
+    if !d.regles_entrantes.is_empty() {
+        m.push(motif(motifs::REGLE_ENTRANTE));
+    }
     (Verdict::AVerifier, m)
 }
 
@@ -566,6 +601,9 @@ fn decrire(
     }
     if !d.portables.is_empty() {
         srcs.insert(sources::PORTABLE.to_owned());
+    }
+    if !d.regles_entrantes.is_empty() {
+        srcs.insert(sources::PARE_FEU.to_owned());
     }
     let mut emplacements: BTreeSet<String> =
         fichiers.iter().map(|p| env.chemin_affiche(p)).collect();
@@ -613,6 +651,12 @@ fn decrire(
         e = e.attribut(
             attr::SERVICES,
             Valeur::Ensemble(d.services.iter().map(|s| s.nom.clone()).collect()),
+        );
+    }
+    if !d.regles_entrantes.is_empty() {
+        e = e.attribut(
+            attr::REGLES_ENTRANTES,
+            Valeur::Ensemble(d.regles_entrantes.clone()),
         );
     }
     if outil.integre_windows {

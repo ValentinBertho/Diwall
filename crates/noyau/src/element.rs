@@ -87,6 +87,9 @@ pub enum Genre {
     ProgrammeInstalle,
     /// Service Windows dont le programme est hors du dossier de Windows.
     Service,
+    /// Compte local de Windows, ou membre du groupe Administrateurs venu
+    /// d'ailleurs (domaine, Microsoft Entra).
+    CompteWindows,
 }
 
 impl Genre {
@@ -104,6 +107,7 @@ impl Genre {
             Genre::ReglageSysteme => "reglage",
             Genre::ProgrammeInstalle => "programme",
             Genre::Service => "service",
+            Genre::CompteWindows => "compte",
         }
     }
 }

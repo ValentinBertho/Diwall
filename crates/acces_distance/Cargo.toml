@@ -9,6 +9,7 @@ publish.workspace = true
 [dependencies]
 noyau.workspace = true
 demarrage.workspace = true
+pare_feu.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 

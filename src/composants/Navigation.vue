@@ -16,6 +16,7 @@ const ICONES: Record<IdVue, NomIcone> = {
   demarrage: "demarrage",
   accesDistance: "accesDistance",
   logiciels: "logiciels",
+  comptes: "comptes",
   reglages: "reglages",
   systeme: "systeme",
   autres: "autres",

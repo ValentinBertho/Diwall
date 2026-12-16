@@ -81,6 +81,13 @@ const COLONNES: Record<IdSection | "apercu", Colonne[]> = {
     },
     { id: "version", titre: "colonne.version", valeur: (e) => texteAttribut(e, "version"), mono: true, largeur: "96px" },
   ],
+  comptes: [
+    STATUT,
+    NOM,
+    { id: "administrateur", titre: "attribut.administrateur", valeur: (e) => texteAttribut(e, "administrateur"), largeur: "120px" },
+    { id: "actif", titre: "attribut.compteActif", valeur: (e) => texteAttribut(e, "compteActif"), largeur: "96px" },
+    { id: "origine", titre: "attribut.origine", valeur: (e) => texteAttribut(e, "origine"), largeur: "minmax(110px, 1fr)" },
+  ],
   reglages: [
     STATUT,
     { ...NOM, largeur: "minmax(200px, 1.6fr)" },
