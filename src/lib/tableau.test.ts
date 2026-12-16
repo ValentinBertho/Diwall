@@ -68,6 +68,21 @@ describe("tableau", () => {
     expect(l.map((e) => editeur.valeur(e, l))).toEqual(["Éditeur SA", "Éditeur SA", "Non signé"]);
   });
 
+  it("colonnes des comptes : administrateur, actif, origine traduite", () => {
+    const c = el("compte:500", "compteWindows", null, "Administrateur", "aVerifier", {
+      administrateur: { type: "booleen", valeur: true },
+      compteActif: { type: "booleen", valeur: false },
+      origine: { type: "texte", valeur: "local" },
+    });
+    expect(colonnes("comptes").map((col) => col.valeur(c, [c]))).toEqual([
+      "À vérifier",
+      "Administrateur",
+      "Oui",
+      "Non",
+      "Compte local",
+    ]);
+  });
+
   it("attribut absent ou inconnu : chaîne vide", () => {
     expect(texteAttribut(elements[0]!, "absent")).toBe("");
     expect(texteAttribut({ ...elements[0]!, attributs: { x: { type: "inconnu" } } }, "x")).toBe("");

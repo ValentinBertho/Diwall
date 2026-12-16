@@ -22,6 +22,9 @@ pub struct Identites {
     /// Noms affichés des profils de navigateur (les noms génériques sont
     /// ignorés, voir [`nom_profil_generique`]).
     pub profils: Vec<String>,
+    /// Noms des comptes Windows (hors comptes créés par Windows), et pour un
+    /// compte externe `DOMAINE\nom`, le nom seul.
+    pub comptes: Vec<String>,
 }
 
 /// Longueur en dessous de laquelle une valeur n'est remplacée que comme
@@ -82,6 +85,11 @@ fn remplacements(id: &Identites) -> Vec<Remplacement> {
     for p in id.profils.iter().filter(|p| !nom_profil_generique(p)) {
         n += 1;
         ajouter(p, format!("‹profil {n}›"), "profils");
+    }
+    let mut n = 0;
+    for c in &id.comptes {
+        n += 1;
+        ajouter(c, format!("‹compte {n}›"), "comptes");
     }
     // Les plus longues d'abord : « Jean Dupont » avant « Jean ».
     r.sort_by_key(|x| std::cmp::Reverse(x.valeur.chars().count()));
@@ -249,6 +257,7 @@ mod tests {
                 "Personne 1".into(),
                 "Jean".into(),
             ],
+            comptes: Vec::new(),
         }
     }
 
@@ -296,6 +305,17 @@ mod tests {
         for n in ["Jean", "Travail", "Personne", "Profil perso"] {
             assert!(!nom_profil_generique(n), "{n}");
         }
+    }
+
+    #[test]
+    fn comptes_numerotes() {
+        let i = Identites {
+            comptes: vec!["Martin".into(), "support".into()],
+            ..Identites::default()
+        };
+        let mut v = serde_json::json!(["Martin", "Compte support"]);
+        masquer_valeur(&mut v, &i);
+        assert_eq!(v, serde_json::json!(["‹compte 1›", "Compte ‹compte 2›"]));
     }
 
     #[test]

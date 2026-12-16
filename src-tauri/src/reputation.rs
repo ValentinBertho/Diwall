@@ -58,6 +58,7 @@ pub fn modules_avec(base: &Arc<Base>) -> Vec<Box<dyn Module>> {
             Arc::new(catalogue_acces_distance(base)),
         )),
         Box::new(logiciels::ModuleLogiciels::new(verificateur)),
+        Box::new(comptes_locaux::ModuleComptes::new(systeme::source_comptes())),
         Box::new(reglages::ModuleReglages),
     ]
 }

@@ -8,6 +8,7 @@ publish.workspace = true
 
 [dependencies]
 noyau.workspace = true
+comptes_locaux.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
 
@@ -15,7 +16,9 @@ tracing.workspace = true
 winreg = "0.56"
 windows-sys = { version = "0.101", features = [
   "Win32_Foundation",
+  "Win32_NetworkManagement_NetManagement",
   "Win32_Security",
+  "Win32_Security_Authorization",
   "Win32_Security_Cryptography",
   "Win32_Security_Cryptography_Catalog",
   "Win32_Security_Cryptography_Sip",

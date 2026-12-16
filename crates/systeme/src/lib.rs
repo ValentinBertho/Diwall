@@ -13,6 +13,8 @@
 //! dans les sous-modules `#[cfg(windows)]` qui appellent Win32. Toute la
 //! logique commune (analyse des arguments, chemins) est testable sous Linux.
 
+#[cfg(windows)]
+mod comptes_windows;
 pub mod dossiers;
 pub mod elevation;
 #[cfg(windows)]
@@ -36,6 +38,18 @@ pub fn verificateur_systeme() -> Arc<dyn Verificateur> {
     #[cfg(not(windows))]
     {
         Arc::new(VerificateurMemoire::new())
+    }
+}
+
+/// Source réelle des comptes sous Windows ; ailleurs, aucun compte.
+pub fn source_comptes() -> Arc<dyn comptes_locaux::SourceComptes> {
+    #[cfg(windows)]
+    {
+        Arc::new(comptes_windows::SourceWindows)
+    }
+    #[cfg(not(windows))]
+    {
+        Arc::new(comptes_locaux::SourceMemoire::default())
     }
 }
 

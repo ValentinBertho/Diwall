@@ -106,6 +106,7 @@ fn identites() -> Identites {
         utilisateur: vec!["jdupont".into()],
         poste: vec!["PC-SALON".into()],
         profils: vec!["Jean Dupont".into()],
+        comptes: Vec::new(),
     }
 }
 

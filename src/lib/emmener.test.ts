@@ -12,6 +12,8 @@ const TOUTES: Destination[] = [
   "services",
   "windowsUpdate",
   "parametresAntivirus",
+  "pareFeu",
+  "comptes",
   "proxy",
   "connexionsReseau",
   "dossierHosts",

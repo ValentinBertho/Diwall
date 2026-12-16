@@ -713,6 +713,14 @@ export type Destination =
  */
 "parametresAntivirus" | 
 /**
+ * Sécurité Windows > Pare-feu et protection du réseau.
+ */
+"pareFeu" | 
+/**
+ * Paramètres > Comptes > Autres utilisateurs.
+ */
+"comptes" | 
+/**
  * Paramètres > Réseau et Internet > Proxy.
  */
 "proxy" | 
@@ -848,7 +856,12 @@ export type Genre = "navigateur" | "profilNavigateur" | "extensionChromium" | "e
 /**
  * Service Windows dont le programme est hors du dossier de Windows.
  */
-"service"
+"service" | 
+/**
+ * Compte local de Windows, ou membre du groupe Administrateurs venu
+ * d'ailleurs (domaine, Microsoft Entra).
+ */
+"compteWindows"
 /**
  * Nature de l'action, pour le libellé et le choix des avertissements.
  */

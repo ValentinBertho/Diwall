@@ -91,7 +91,19 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
   temporaire, nom imitant un composant de Windows, programme installé dans
   le dossier temporaire ou Téléchargements.
 
+**Comptes Windows**
+- Comptes de ce PC (actifs ou non, administrateurs ou non) et membres du
+  groupe Administrateurs (comptes Microsoft, de domaine ou d'organisation).
+- Un compte administrateur ajouté apparaît dans **Changements**.
+  « À vérifier » pour : compte Administrateur intégré actif, compte Invité
+  actif, autre compte administrateur actif que celui de la session.
+- Les noms des comptes sont masqués dans le rapport exporté.
+
 **Réglages** (réglages qu'un logiciel indésirable détourne)
+- Pare-feu Windows désactivé sur un profil réseau (domaine, privé,
+  public) ; règles entrantes ajoutées par un programme, suivies dans
+  Changements. Une règle qui ouvre l'entrée d'un logiciel d'accès à
+  distance est aussi relevée dans la section Accès à distance.
 - Windows Defender coupé par stratégie ; exclusions de Defender (une
   exclusion très large — disque entier, Temp, `.exe` — est signalée à part).
 - Serveur proxy ou script de configuration automatique.
@@ -492,6 +504,8 @@ outils/publier-base outil interne : générer la clé, signer, vérifier la base
 crates/acces_distance  outils de prise de contrôle à distance : installés, services, copies portables (VIG-30)
 crates/reglages        réglages modifiés : Defender, proxy, DNS, hosts, certificats racine, pages imposées
 crates/logiciels       programmes installés et services hors du dossier de Windows (cahier, lot 2)
+crates/comptes_locaux  comptes Windows et membres du groupe Administrateurs (cahier, lot 2)
+crates/pare_feu        lecture du pare-feu : profils désactivés, règles autorisées (cahier, lot 2)
 crates/telechargement  mise à jour en ligne de la base : un GET HTTPS, rustls, seul code réseau (VIG-61)
 site                site statique et base publiée, servis par Caddy (VIG-83)
 src-tauri           application Tauri : commandes, événements, journal (VIG-2)

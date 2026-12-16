@@ -66,10 +66,26 @@ pub fn identites(getenv: impl Fn(&str) -> Option<String>, analyse: &Rapport) -> 
         })
         .map(|e| e.libelle.clone())
         .collect();
+    // Comptes Windows : sauf ceux que crée Windows (« Administrateur »,
+    // « Invité »… ne désignent personne, et les masquer défigurerait le
+    // texte). Pour `DOMAINE\nom`, le nom seul est aussi masqué.
+    let mut comptes: Vec<String> = Vec::new();
+    for e in analyse
+        .modules
+        .iter()
+        .flat_map(|m| m.elements.iter())
+        .filter(|e| e.genre == Genre::CompteWindows && !e.attributs.contains_key("compteIntegre"))
+    {
+        comptes.push(e.libelle.clone());
+        if let Some((_, nom)) = e.libelle.split_once('\\') {
+            comptes.push(nom.to_owned());
+        }
+    }
     Identites {
         utilisateur,
         poste,
         profils,
+        comptes,
     }
 }
 
@@ -305,7 +321,21 @@ mod tests {
             modules: vec![ResultatModule {
                 module: "extensions".into(),
                 statut: Statut::Complet,
-                elements: vec![profil("Default", "Jean"), profil("Profile 2", "Profile 2")],
+                elements: vec![
+                    profil("Default", "Jean"),
+                    profil("Profile 2", "Profile 2"),
+                    Element::nouveau(
+                        CleElement::nouvelle(Genre::CompteWindows, &["1002"]),
+                        Genre::CompteWindows,
+                        r"AzureAD\Marie Curie",
+                    ),
+                    Element::nouveau(
+                        CleElement::nouvelle(Genre::CompteWindows, &["500"]),
+                        Genre::CompteWindows,
+                        "Administrateur",
+                    )
+                    .attribut("compteIntegre", "administrateur"),
+                ],
                 avertissements: vec![],
                 duree_ms: 0,
             }],
@@ -322,6 +352,9 @@ mod tests {
         };
         let i = identites(env, &analyse());
         assert_eq!(i.utilisateur, ["jdupont", "jean.dupont"]);
+        // Comptes Windows : nom complet et nom seul, jamais les comptes
+        // créés par Windows.
+        assert_eq!(i.comptes, [r"AzureAD\Marie Curie", "Marie Curie"]);
         assert_eq!(i.poste, ["PC-SALON"]);
         // « Profile 2 » est le nom du dossier : rien de personnel.
         assert_eq!(i.profils, ["Jean"]);

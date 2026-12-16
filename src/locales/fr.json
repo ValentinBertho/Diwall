@@ -33,7 +33,8 @@
     "autres": "Autres",
     "accesDistance": "Accès à distance",
     "logiciels": "Programmes et services",
-    "reglages": "Réglages"
+    "reglages": "Réglages",
+    "comptes": "Comptes Windows"
   },
   "sectionDescription": {
     "extensions": "Extensions des navigateurs Chrome, Edge, Brave et Firefox",
@@ -42,7 +43,8 @@
     "autres": "Autres éléments analysés",
     "accesDistance": "Logiciels permettant de contrôler ce PC à distance",
     "logiciels": "Programmes installés et services Windows hors du dossier de Windows. Un nouveau programme apparaît dans Changements ; il n'est signalé que s'il présente un signe concret",
-    "reglages": "Protection, réseau et navigateurs : réglages qu'un logiciel indésirable modifie pour se protéger ou détourner votre trafic"
+    "reglages": "Protection, réseau et navigateurs : réglages qu'un logiciel indésirable modifie pour se protéger ou détourner votre trafic",
+    "comptes": "Comptes de ce PC et membres du groupe Administrateurs. Un compte administrateur ajouté apparaît dans Changements ; les comptes intégrés Administrateur et Invité sont signalés s'ils sont actifs"
   },
   "apercu": {
     "etatAttention": {
@@ -204,7 +206,8 @@
     "demarrage": "Démarrage et tâches planifiées",
     "reglages": "Réglages modifiés",
     "accesDistance": "Logiciels d'accès à distance",
-    "logiciels": "Programmes et services installés"
+    "logiciels": "Programmes et services installés",
+    "comptes": "Comptes Windows"
   },
   "genre": {
     "navigateur": "Navigateur",
@@ -218,7 +221,8 @@
     "outilAccesDistance": "Accès à distance",
     "reglageSysteme": "Réglage",
     "programmeInstalle": "Programme",
-    "service": "Service"
+    "service": "Service",
+    "compteWindows": "Compte"
   },
   "valeur": {
     "oui": "Oui",
@@ -373,7 +377,15 @@
     "portee": "Installé pour",
     "nomService": "Nom du service",
     "typeDemarrage": "Démarrage",
-    "compte": "Compte d'exécution"
+    "compte": "Compte d'exécution",
+    "administrateur": "Administrateur",
+    "compteActif": "Actif",
+    "compteIntegre": "Compte intégré",
+    "sessionCourante": "Session en cours",
+    "origine": "Origine",
+    "profilsDesactives": "Profils désactivés",
+    "profilsParStrategie": "Profils imposés par une stratégie",
+    "reglesEntrantes": "Règles entrantes ajoutées"
   },
   "code": {
     "etat": {
@@ -464,7 +476,8 @@
     "sources": {
       "programmeInstalle": "Programmes installés",
       "service": "Services",
-      "portable": "Copie sans installation"
+      "portable": "Copie sans installation",
+      "pareFeu": "Règle du pare-feu"
     },
     "constat": {
       "conforme": "Réglage d'origine",
@@ -491,6 +504,27 @@
       "manuel": "Manuel",
       "desactive": "Désactivé",
       "inconnu": "Inconnu"
+    },
+    "compteIntegre": {
+      "administrateur": "Administrateur intégré",
+      "invite": "Invité",
+      "parDefaut": "Compte système par défaut",
+      "wdag": "Compte de Windows Defender Application Guard"
+    },
+    "origine": {
+      "local": "Compte local",
+      "externe": "Compte Microsoft, de domaine ou d'organisation",
+      "groupe": "Groupe"
+    },
+    "profilsDesactives": {
+      "domaine": "Domaine",
+      "prive": "Privé",
+      "public": "Public"
+    },
+    "profilsParStrategie": {
+      "domaine": "Domaine",
+      "prive": "Privé",
+      "public": "Public"
     }
   },
   "resume": {
@@ -548,6 +582,11 @@
       "zero": "aucun service",
       "one": "{n} service",
       "other": "{n} services"
+    },
+    "compteWindows": {
+      "zero": "aucun compte",
+      "one": "{n} compte",
+      "other": "{n} comptes"
     }
   },
   "motif": {
@@ -688,6 +727,28 @@
       "texte": "Programme installé dans le dossier temporaire ou Téléchargements, où un logiciel normal ne s'installe pas",
       "etape1": "Si vous ne l'avez pas installé vous-même, désinstallez-le depuis Paramètres > Applications installées",
       "etape2": "En cas de doute, demandez conseil avant de le lancer"
+    },
+    "pareFeuDesactive": {
+      "texte": "Le pare-feu Windows est désactivé pour au moins un profil réseau : le PC accepte alors les connexions entrantes sans filtrage",
+      "etape1": "Sur un PC d'entreprise, un autre pare-feu peut le remplacer : renseignez-vous avant de changer quoi que ce soit",
+      "etape2": "Sinon, ouvrez Sécurité Windows, puis Pare-feu et protection du réseau, et réactivez le pare-feu sur chaque profil"
+    },
+    "accesDistanceRegleEntrante": {
+      "texte": "Une règle du pare-feu autorise ce logiciel à recevoir des connexions depuis le réseau"
+    },
+    "compteAdministrateurIntegreActif": {
+      "texte": "Le compte Administrateur intégré de Windows est actif. Il est désactivé d'origine et souvent visé par les attaques",
+      "etape1": "Si vous ne l'avez pas activé vous-même, ou s'il ne sert plus, désactivez-le",
+      "etape2": "Ouvrez une invite de commandes en administrateur et tapez : net user Administrateur /active:no (le nom du compte peut différer selon la langue de Windows)"
+    },
+    "compteInviteActif": {
+      "texte": "Le compte Invité est actif : n'importe qui peut ouvrir une session sur ce PC sans mot de passe",
+      "etape1": "Ouvrez une invite de commandes en administrateur et tapez : net user Invité /active:no (le nom du compte peut différer selon la langue de Windows)"
+    },
+    "autreAdministrateur": {
+      "texte": "Ce compte actif a les droits d'administrateur et ce n'est pas celui de la session en cours",
+      "etape1": "Si vous connaissez ce compte (autre membre du foyer, compte de dépannage), tout va bien",
+      "etape2": "Sinon, ouvrez Paramètres, puis Comptes, Autres utilisateurs, et retirez-lui le type de compte Administrateur ou supprimez-le"
     }
   },
   "ecart": {
@@ -970,7 +1031,8 @@
     "dns": "Serveurs DNS",
     "hosts": "Fichier hosts",
     "certificatsRacine": "Certificats racine ajoutés",
-    "pagesImposees": "Page d'accueil et moteur de recherche imposés"
+    "pagesImposees": "Page d'accueil et moteur de recherche imposés",
+    "pareFeu": "Pare-feu Windows"
   },
   "exportRapport": {
     "bouton": "Exporter le rapport",
@@ -1092,6 +1154,18 @@
     "etapesSeulement": {
       "etape1": "Aucun écran Windows ne permet d'agir directement sur cet élément",
       "etape2": "Suivez la marche à suivre indiquée plus haut, ou demandez de l'aide à une personne de confiance"
+    },
+    "pareFeu": {
+      "bouton": "Ouvrir le pare-feu",
+      "etape1": "Menu Démarrer > tapez « Sécurité Windows »",
+      "etape2": "Ouvrez « Pare-feu et protection du réseau »",
+      "etape3": "Pour chaque profil indiqué comme désactivé, cliquez dessus et réactivez le pare-feu"
+    },
+    "comptes": {
+      "bouton": "Ouvrir les comptes",
+      "etape1": "Menu Démarrer > Paramètres > Comptes",
+      "etape2": "Ouvrez « Autres utilisateurs » (ou « Famille et autres utilisateurs »)",
+      "etape3": "Cliquez sur le compte pour changer son type ou le supprimer"
     }
   },
   "reconnus": {

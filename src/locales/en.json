@@ -33,7 +33,8 @@
     "autres": "Other",
     "accesDistance": "Remote access",
     "logiciels": "Programs and services",
-    "reglages": "Settings"
+    "reglages": "Settings",
+    "comptes": "Windows accounts"
   },
   "sectionDescription": {
     "extensions": "Extensions in Chrome, Edge, Brave and Firefox",
@@ -42,7 +43,8 @@
     "autres": "Other scanned items",
     "accesDistance": "Software that lets someone control this PC remotely",
     "logiciels": "Installed programs and Windows services outside the Windows folder. A new program shows up in Changes; it is only flagged when there is a concrete sign",
-    "reglages": "Protection, network and browsers: settings that unwanted software changes to protect itself or divert your traffic"
+    "reglages": "Protection, network and browsers: settings that unwanted software changes to protect itself or divert your traffic",
+    "comptes": "Accounts on this PC and members of the Administrators group. An added administrator account shows up in Changes; the built-in Administrator and Guest accounts are flagged when they are enabled"
   },
   "apercu": {
     "etatAttention": {
@@ -204,7 +206,8 @@
     "demarrage": "Startup and scheduled tasks",
     "reglages": "Modified settings",
     "accesDistance": "Remote access software",
-    "logiciels": "Installed programs and services"
+    "logiciels": "Installed programs and services",
+    "comptes": "Windows accounts"
   },
   "genre": {
     "navigateur": "Browser",
@@ -218,7 +221,8 @@
     "outilAccesDistance": "Remote access",
     "reglageSysteme": "Setting",
     "programmeInstalle": "Program",
-    "service": "Service"
+    "service": "Service",
+    "compteWindows": "Account"
   },
   "valeur": {
     "oui": "Yes",
@@ -373,7 +377,15 @@
     "portee": "Installed for",
     "nomService": "Service name",
     "typeDemarrage": "Startup",
-    "compte": "Runs as"
+    "compte": "Runs as",
+    "administrateur": "Administrator",
+    "compteActif": "Enabled",
+    "compteIntegre": "Built-in account",
+    "sessionCourante": "Current session",
+    "origine": "Origin",
+    "profilsDesactives": "Disabled profiles",
+    "profilsParStrategie": "Profiles set by a policy",
+    "reglesEntrantes": "Added inbound rules"
   },
   "code": {
     "etat": {
@@ -464,7 +476,8 @@
     "sources": {
       "programmeInstalle": "Installed programs",
       "service": "Services",
-      "portable": "Copy run without installing"
+      "portable": "Copy run without installing",
+      "pareFeu": "Firewall rule"
     },
     "constat": {
       "conforme": "Original setting",
@@ -491,6 +504,27 @@
       "manuel": "Manual",
       "desactive": "Disabled",
       "inconnu": "Unknown"
+    },
+    "compteIntegre": {
+      "administrateur": "Built-in Administrator",
+      "invite": "Guest",
+      "parDefaut": "Default system account",
+      "wdag": "Windows Defender Application Guard account"
+    },
+    "origine": {
+      "local": "Local account",
+      "externe": "Microsoft, domain or organization account",
+      "groupe": "Group"
+    },
+    "profilsDesactives": {
+      "domaine": "Domain",
+      "prive": "Private",
+      "public": "Public"
+    },
+    "profilsParStrategie": {
+      "domaine": "Domain",
+      "prive": "Private",
+      "public": "Public"
     }
   },
   "resume": {
@@ -548,6 +582,11 @@
       "zero": "no services",
       "one": "{n} service",
       "other": "{n} services"
+    },
+    "compteWindows": {
+      "zero": "no accounts",
+      "one": "{n} account",
+      "other": "{n} accounts"
     }
   },
   "motif": {
@@ -613,8 +652,8 @@
     },
     "accesDistanceDetecte": {
       "texte": "Software that lets someone control this PC remotely is installed",
-      "etape1": "If you use it, or someone you trust installed it to help you, say so with “I use it”",
-      "etape2": "If you don't recognize it, or a stranger asked you to install it over the phone, choose “I don't recognize it”"
+      "etape1": "If you use it, or someone you trust installed it to help you, say so with \"I use it\"",
+      "etape2": "If you don't recognize it, or a stranger asked you to install it over the phone, choose \"I don't recognize it\""
     },
     "accesDistancePortable": {
       "texte": "Run without installing from Downloads, the Desktop or temporary files, as tech support scammers do"
@@ -649,7 +688,7 @@
     "scriptProxy": {
       "texte": "An automatic configuration script decides where your browsing goes",
       "etape1": "On a work or school PC, this is often normal",
-      "etape2": "Otherwise, open Settings, then Network & Internet, Proxy, and turn off “Use setup script”"
+      "etape2": "Otherwise, open Settings, then Network & Internet, Proxy, and turn off \"Use setup script\""
     },
     "dnsInconnu": {
       "texte": "The PC uses a manually set DNS server that is neither your router nor a known public service: it can send you to fake sites",
@@ -688,6 +727,28 @@
       "texte": "Program installed in the temporary or Downloads folder, where regular software does not install itself",
       "etape1": "If you did not install it yourself, uninstall it from Settings > Installed apps",
       "etape2": "If in doubt, ask for advice before running it"
+    },
+    "pareFeuDesactive": {
+      "texte": "Windows Firewall is turned off for at least one network profile: the PC then accepts inbound connections without filtering",
+      "etape1": "On a work PC, another firewall may replace it: ask before changing anything",
+      "etape2": "Otherwise, open Windows Security, then Firewall & network protection, and turn the firewall back on for each profile"
+    },
+    "accesDistanceRegleEntrante": {
+      "texte": "A firewall rule allows this software to receive connections from the network"
+    },
+    "compteAdministrateurIntegreActif": {
+      "texte": "The built-in Windows Administrator account is enabled. It is disabled by default and often targeted by attacks",
+      "etape1": "If you did not enable it yourself, or it is no longer needed, disable it",
+      "etape2": "Open a command prompt as administrator and type: net user Administrator /active:no (the account name may differ with the Windows language)"
+    },
+    "compteInviteActif": {
+      "texte": "The Guest account is enabled: anyone can sign in to this PC without a password",
+      "etape1": "Open a command prompt as administrator and type: net user Guest /active:no (the account name may differ with the Windows language)"
+    },
+    "autreAdministrateur": {
+      "texte": "This enabled account has administrator rights and is not the one of the current session",
+      "etape1": "If you know this account (another household member, a support account), all is well",
+      "etape2": "Otherwise, open Settings, then Accounts, Other users, and change its account type from Administrator or remove it"
     }
   },
   "ecart": {
@@ -773,12 +834,12 @@
     "erreur": "The browser could not be opened. Follow the steps below",
     "etapes": {
       "chromium": {
-        "1": "On the extensions page, find “{nom}”",
+        "1": "On the extensions page, find \"{nom}\"",
         "2": "Click Remove, then confirm",
         "3": "If the extension comes back or cannot be removed, it is enforced by software or a policy: ask for advice"
       },
       "firefox": {
-        "1": "In Add-ons and themes, open Extensions and find “{nom}”",
+        "1": "In Add-ons and themes, open Extensions and find \"{nom}\"",
         "2": "Click the three dots, then Remove",
         "3": "If you use several Firefox profiles, open the one shown at the top of this pane"
       }
@@ -851,7 +912,7 @@
     "texte": "Diwall will create a Windows scheduled task under your account that starts it once a month, to check what has changed on this PC",
     "sansAdmin": "No administrator rights: the task runs with your account, as if you started Diwall yourself",
     "deplacement": "If you move Diwall.exe, the task is updated the next time you start it",
-    "desactivation": "You can turn it off here at any time; “Erase everything” also removes the task",
+    "desactivation": "You can turn it off here at any time; \"Erase everything\" also removes the task",
     "etatActif": "Reminder on",
     "etatInactif": "Reminder off",
     "indisponible": "Reminder unavailable on this system",
@@ -865,7 +926,7 @@
       "recreee": "The monthly reminder task had been deleted: it has been recreated",
       "deplacee": "Diwall has been moved: the monthly reminder now starts this location",
       "emplacementTemporaire": "Diwall is running from a temporary folder: the monthly reminder still points to the previous location. Copy Diwall.exe to a permanent folder and start it again",
-      "echec": "The monthly reminder could not be checked. Open “Monthly reminder” in the menu to turn it on again"
+      "echec": "The monthly reminder could not be checked. Open \"Monthly reminder\" in the menu to turn it on again"
     }
   },
   "contestation": {
@@ -900,8 +961,8 @@
       "blocage": "Block the extension",
       "annulation": "Undo the action"
     },
-    "intro": "This is exactly what Diwall will write for “{nom}”. Nothing changes until you confirm",
-    "introAnnulation": "This is exactly what Diwall will write to put “{nom}” back as it was before the action",
+    "intro": "This is exactly what Diwall will write for \"{nom}\". Nothing changes until you confirm",
+    "introAnnulation": "This is exactly what Diwall will write to put \"{nom}\" back as it was before the action",
     "legende": "Registry change",
     "cle": "Key",
     "valeur": "Value",
@@ -910,7 +971,7 @@
     "absente": "absent",
     "supprimee": "deleted",
     "avertissement": {
-      "geree": "The browser will show “Managed by your organization” while the block exists",
+      "geree": "The browser will show \"Managed by your organization\" while the block exists",
       "bloquee": "The extension will be disabled in every profile and cannot be reinstalled while the block exists",
       "elevation": "Windows will ask for administrator permission"
     },
@@ -970,7 +1031,8 @@
     "dns": "DNS servers",
     "hosts": "Hosts file",
     "certificatsRacine": "Added root certificates",
-    "pagesImposees": "Enforced home page and search engine"
+    "pagesImposees": "Enforced home page and search engine",
+    "pareFeu": "Windows Firewall"
   },
   "exportRapport": {
     "bouton": "Export report",
@@ -1092,6 +1154,18 @@
     "etapesSeulement": {
       "etape1": "No Windows screen lets you act on this item directly",
       "etape2": "Follow the steps shown above, or ask a trusted person for help"
+    },
+    "pareFeu": {
+      "bouton": "Open the firewall",
+      "etape1": "Start menu > type \"Windows Security\"",
+      "etape2": "Open \"Firewall & network protection\"",
+      "etape3": "For each profile shown as off, click it and turn the firewall back on"
+    },
+    "comptes": {
+      "bouton": "Open accounts",
+      "etape1": "Start menu > Settings > Accounts",
+      "etape2": "Open \"Other users\" (or \"Family & other users\")",
+      "etape3": "Click the account to change its type or remove it"
     }
   },
   "reconnus": {

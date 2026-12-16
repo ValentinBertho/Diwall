@@ -12,6 +12,8 @@ describe("sections", () => {
     expect(sectionDuGenre("programmeInstalle")).toBe("logiciels");
     expect(sectionDuGenre("service")).toBe("logiciels");
     expect(sectionDuModule("logiciels")).toBe("logiciels");
+    expect(sectionDuGenre("compteWindows")).toBe("comptes");
+    expect(sectionDuModule("comptes")).toBe("comptes");
     expect(sectionDuModule("reglages")).toBe("reglages");
     expect(sectionDuModule("accesDistance")).toBe("accesDistance");
     expect(sectionDuGenre("nouveauGenre" as never)).toBe("autres");
@@ -40,6 +42,12 @@ describe("sections", () => {
     expect(resumerSections([], ["reglages", "logiciels", "accesDistance"]).map((s) => s.id)).toEqual([
       "accesDistance",
       "logiciels",
+      "reglages",
+    ]);
+    // Comptes Windows entre Programmes et services et Réglages.
+    expect(resumerSections([], ["reglages", "comptes", "logiciels"]).map((s) => s.id)).toEqual([
+      "logiciels",
+      "comptes",
       "reglages",
     ]);
   });
