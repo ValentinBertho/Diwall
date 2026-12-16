@@ -83,6 +83,10 @@ pub enum Genre {
     /// Defender, proxy, DNS, fichier hosts, certificats racine, page
     /// d'accueil imposée).
     ReglageSysteme,
+    /// Programme déclaré dans les clés `Uninstall` (Applications installées).
+    ProgrammeInstalle,
+    /// Service Windows dont le programme est hors du dossier de Windows.
+    Service,
 }
 
 impl Genre {
@@ -98,6 +102,8 @@ impl Genre {
             Genre::TachePlanifiee => "tache",
             Genre::OutilAccesDistance => "acces",
             Genre::ReglageSysteme => "reglage",
+            Genre::ProgrammeInstalle => "programme",
+            Genre::Service => "service",
         }
     }
 }

@@ -18,7 +18,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use demarrage::ligne_commande::{decouper, developper, est_absolu, nom_fichier, vers_chemin};
+use demarrage::ligne_commande::{chemin_de_service, nom_fichier, vers_chemin};
 use noyau::{
     Avertissement, CleElement, Contexte, Element, Environnement, ErreurModule, EtatSignature,
     Genre, InfoFichier, Module, Motif, Ruche, SortieModule, Valeur, Verdict, Verificateur, codes,
@@ -235,24 +235,6 @@ fn nom_ruche(r: Ruche) -> &'static str {
     }
 }
 
-/// Chemin d'exécutable tiré d'une ligne de commande de service
-/// (`"C:\…\AnyDesk.exe" --service`, `\SystemRoot\…`, `\??\C:\…`).
-pub(crate) fn chemin_de_commande(ligne: &str, env: &Environnement) -> Option<PathBuf> {
-    let ligne = ligne.trim();
-    let ligne = ligne.strip_prefix(r"\??\").unwrap_or(ligne);
-    let ligne = match ligne.get(..12) {
-        Some(debut) if debut.eq_ignore_ascii_case(r"\SystemRoot\") => {
-            format!("%SystemRoot%\\{}", &ligne[12..])
-        }
-        _ => ligne.to_owned(),
-    };
-    let developpee = developper(&ligne, env);
-    let commande = decouper(&developpee, &|p: &Path| p.is_file());
-    let programme = commande.programme.trim();
-    // Un chemin relatif (`System32\drivers\…`) dépend du lanceur : ignoré.
-    est_absolu(programme).then(|| vers_chemin(programme))
-}
-
 impl Analyse<'_> {
     fn avertir(&mut self, code: &str, chemin: Option<String>, detail: impl Into<String>) {
         self.sortie
@@ -349,7 +331,7 @@ impl Analyse<'_> {
                 .valeur_texte(Ruche::Machine, &chemin, "ImagePath")
                 .ok()
                 .flatten()
-                .and_then(|l| chemin_de_commande(&l, self.env));
+                .and_then(|l| chemin_de_service(&l, self.env));
             let automatique = registre
                 .valeur_entier(Ruche::Machine, &chemin, "Start")
                 .ok()

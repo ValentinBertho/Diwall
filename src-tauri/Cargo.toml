@@ -24,6 +24,7 @@ version_windows.workspace = true
 historique = { workspace = true, features = ["specta"] }
 demarrage.workspace = true
 acces_distance.workspace = true
+logiciels.workspace = true
 reglages.workspace = true
 destinations = { workspace = true, features = ["specta"] }
 rapport_export = { workspace = true, features = ["specta"] }

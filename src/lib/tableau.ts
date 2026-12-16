@@ -64,6 +64,23 @@ const COLONNES: Record<IdSection | "apercu", Colonne[]> = {
     },
     { id: "version", titre: "colonne.version", valeur: (e) => texteAttribut(e, "version"), mono: true, largeur: "96px" },
   ],
+  logiciels: [
+    STATUT,
+    NOM,
+    TYPE,
+    {
+      id: "editeur",
+      titre: "colonne.editeur",
+      // Service : éditeur vérifié par la signature, sinon l'état de la
+      // signature. Programme : éditeur déclaré dans le registre.
+      valeur: (e) =>
+        e.genre === "programmeInstalle"
+          ? texteAttribut(e, "editeurDeclare")
+          : texteAttribut(e, "editeur") || texteAttribut(e, "signature"),
+      largeur: "minmax(110px, 1fr)",
+    },
+    { id: "version", titre: "colonne.version", valeur: (e) => texteAttribut(e, "version"), mono: true, largeur: "96px" },
+  ],
   reglages: [
     STATUT,
     { ...NOM, largeur: "minmax(200px, 1.6fr)" },

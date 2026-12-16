@@ -9,6 +9,9 @@ describe("sections", () => {
     expect(sectionDuGenre("versionWindows")).toBe("systeme");
     expect(sectionDuGenre("outilAccesDistance")).toBe("accesDistance");
     expect(sectionDuGenre("reglageSysteme")).toBe("reglages");
+    expect(sectionDuGenre("programmeInstalle")).toBe("logiciels");
+    expect(sectionDuGenre("service")).toBe("logiciels");
+    expect(sectionDuModule("logiciels")).toBe("logiciels");
     expect(sectionDuModule("reglages")).toBe("reglages");
     expect(sectionDuModule("accesDistance")).toBe("accesDistance");
     expect(sectionDuGenre("nouveauGenre" as never)).toBe("autres");
@@ -32,6 +35,12 @@ describe("sections", () => {
       "demarrage",
       "accesDistance",
       "systeme",
+    ]);
+    // Programmes et services entre Accès à distance et Réglages.
+    expect(resumerSections([], ["reglages", "logiciels", "accesDistance"]).map((s) => s.id)).toEqual([
+      "accesDistance",
+      "logiciels",
+      "reglages",
     ]);
   });
 });

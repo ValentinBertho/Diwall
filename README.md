@@ -78,6 +78,19 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
   support » (couper Internet, désinstaller, changer les mots de passe depuis
   un autre appareil, prévenir la banque, cybermalveillance.gouv.fr).
 
+**Programmes et services**
+- Programmes installés, comme dans Paramètres > Applications installées
+  (machine et utilisateur ; composants système et mises à jour écartés) :
+  nom, éditeur déclaré, version, date d'installation.
+- Services Windows dont le programme est hors du dossier de Windows (pour un
+  service hébergé par `svchost`, la DLL chargée) : programme, éditeur
+  vérifié par la signature, type de démarrage, compte d'exécution.
+- Un nouveau programme ou service apparaît dans **Changements** ; il n'est
+  « À vérifier » qu'avec un signe concret : service non signé ou à la
+  signature invalide, lancé depuis les dossiers personnels ou le dossier
+  temporaire, nom imitant un composant de Windows, programme installé dans
+  le dossier temporaire ou Téléchargements.
+
 **Réglages** (réglages qu'un logiciel indésirable détourne)
 - Windows Defender coupé par stratégie ; exclusions de Defender (une
   exclusion très large — disque entier, Temp, `.exe` — est signalée à part).
@@ -101,7 +114,8 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
 
 - **Vue d'ensemble** : une tuile par section, nombre d'éléments à vérifier,
   résumé des changements depuis la dernière analyse.
-- **Sections** (Extensions, Démarrage, Accès à distance, Réglages, Système) :
+- **Sections** (Extensions, Démarrage, Accès à distance, Programmes et
+  services, Réglages, Système) :
   tableau triable et filtrable (statut, navigateur ou emplacement,
   recherche), volet de détail avec la raison du verdict et les étapes.
 - **Changements** : nouveautés, modifications et disparitions depuis
@@ -477,6 +491,7 @@ outils/publier-base outil interne : générer la clé, signer, vérifier la base
 
 crates/acces_distance  outils de prise de contrôle à distance : installés, services, copies portables (VIG-30)
 crates/reglages        réglages modifiés : Defender, proxy, DNS, hosts, certificats racine, pages imposées
+crates/logiciels       programmes installés et services hors du dossier de Windows (cahier, lot 2)
 crates/telechargement  mise à jour en ligne de la base : un GET HTTPS, rustls, seul code réseau (VIG-61)
 site                site statique et base publiée, servis par Caddy (VIG-83)
 src-tauri           application Tauri : commandes, événements, journal (VIG-2)

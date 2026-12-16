@@ -63,7 +63,7 @@ const changements = computed(() => changementsDe(props.element.cle, props.ecart)
 const proprietes = computed(() => attributsOrdonnes(props.element).map(([nom, v]) => ({ nom, texte: texteValeur(v, nom) })));
 
 /** Valeurs techniques (chemins, identifiants, commandes) en police mono. */
-const TECHNIQUES = new Set(["id", "chemin", "commande", "cible", "programme", "arguments", "cheminTache", "hotesDeclares", "hotesAccordes", "hotesOptionnels", "permissions", "permissionsOptionnelles", "version", "build", "urlMiseAJour", "dossier", "dossierProfil", "emplacements", "services"]);
+const TECHNIQUES = new Set(["id", "chemin", "commande", "cible", "programme", "arguments", "cheminTache", "hotesDeclares", "hotesAccordes", "hotesOptionnels", "permissions", "permissionsOptionnelles", "version", "build", "urlMiseAJour", "dossier", "dossierProfil", "emplacements", "services", "nomService"]);
 
 const copie = ref<string | null>(null);
 async function copier(nom: string, texte: string) {

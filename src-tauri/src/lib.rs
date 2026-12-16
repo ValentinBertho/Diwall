@@ -39,9 +39,10 @@ pub fn modules() -> Vec<Box<dyn Module>> {
         Box::new(demarrage::ModuleDemarrage::new(verificateur.clone())),
         // Catalogue embarqué en attendant la base de réputation (VIG-60).
         Box::new(acces_distance::ModuleAccesDistance::new(
-            verificateur,
+            verificateur.clone(),
             std::sync::Arc::new(acces_distance::Catalogue::embarque()),
         )),
+        Box::new(logiciels::ModuleLogiciels::new(verificateur)),
         Box::new(reglages::ModuleReglages),
     ]
 }

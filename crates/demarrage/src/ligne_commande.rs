@@ -150,6 +150,24 @@ pub fn decouper(ligne: &str, existe: &dyn Fn(&Path) -> bool) -> Commande {
     couper(espaces.first().copied().unwrap_or(ligne.len()))
 }
 
+/// Chemin d'exécutable tiré d'une ligne de commande de service
+/// (`"C:\…\AnyDesk.exe" --service`, `\SystemRoot\…`, `\??\C:\…`).
+pub fn chemin_de_service(ligne: &str, env: &Environnement) -> Option<PathBuf> {
+    let ligne = ligne.trim();
+    let ligne = ligne.strip_prefix(r"\??\").unwrap_or(ligne);
+    let ligne = match ligne.get(..12) {
+        Some(debut) if debut.eq_ignore_ascii_case(r"\SystemRoot\") => {
+            format!("%SystemRoot%\\{}", &ligne[12..])
+        }
+        _ => ligne.to_owned(),
+    };
+    let developpee = developper(&ligne, env);
+    let commande = decouper(&developpee, &|p: &Path| p.is_file());
+    let programme = commande.programme.trim();
+    // Un chemin relatif (`System32\drivers\…`) dépend du lanceur : ignoré.
+    est_absolu(programme).then(|| vers_chemin(programme))
+}
+
 /// Découpe des arguments à la manière de `CommandLineToArgvW` (simplifiée :
 /// guillemets, `\"` échappé).
 pub fn arguments(texte: &str) -> Vec<String> {

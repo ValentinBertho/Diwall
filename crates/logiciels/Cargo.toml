@@ -1,0 +1,18 @@
+[package]
+name = "logiciels"
+description = "Module Programmes et services : programmes installés et services Windows hors du dossier de Windows (lecture seule)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+noyau.workspace = true
+demarrage.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

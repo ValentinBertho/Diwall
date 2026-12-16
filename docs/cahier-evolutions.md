@@ -290,14 +290,33 @@ l'utilisateur déplace lui-même.
   l'analyse suivante et est reprise dans le rapport exporté (`comparaison`,
   `epinglee`).
 
-### Écarts et points à trancher (propositions)
-
-- **Nouveauté ≠ « À vérifier » (lot 2).** Signaler « À vérifier » chaque
+- **D6 (16/12/2026) — nouveauté ≠ « À vérifier », découpage du lot 2.**
+  Proposition retenue : un élément nouveau apparaît dans Changements
+  (« Nouveau ») et ne devient « À vérifier » qu'avec un signe concret (non
+  signé, emplacement suspect, administrateur ajouté…). Signaler chaque
   programme, service ou compte nouveau produirait une alerte à chaque
-  installation normale (contraire au principe 4). Proposition : un élément
-  nouveau apparaît dans Changements (« Nouveau ») et ne devient « À
-  vérifier » qu'avec un signe (non signé, emplacement suspect,
-  administrateur ajouté…). C'est le modèle actuel de l'application.
+  installation normale (principe 4). Le lot 2 est livré en sous-lots, une
+  PR chacun : 2.1 programmes installés et services ; 2.2 comptes Windows et
+  pare-feu ; 2.3 navigateurs (notifications, moteur de recherche et page
+  d'accueil, stratégies « Géré par votre organisation ») ; 2.4 raccourcis
+  détournés et Téléchargements ; 2.5 signatures perdues ou expirées et
+  éditeur d'extension changé.
+
+  *2.1, programmes et services.* Programmes : clés `Uninstall` (machine 64
+  et 32 bits, utilisateur), sans les composants système ni les mises à
+  jour, comme Paramètres > Applications installées ; l'éditeur est suivi,
+  pas la version (sinon chaque mise à jour remplirait Changements) ;
+  « À vérifier » seulement s'il est installé dans le dossier temporaire ou
+  Téléchargements, « Non évalué » sinon (rien n'est vérifié). Services :
+  services Win32 dont le programme (ou la DLL d'un service `svchost`) est
+  hors du dossier de Windows ; un composant de Windows n'est pas listé, et
+  créer un service demande déjà les droits administrateur. « À vérifier »
+  si le programme n'est pas signé ou si sa signature est invalide, ou selon
+  les règles du démarrage (dossier personnel ou temporaire, imitation d'un
+  nom de Windows) ; « OK » s'il est signé. Les applications du Store (MSIX)
+  ne sont pas lues. Tout est lisible sans droits administrateur.
+
+### Écarts et points à trancher (propositions)
 - **Référentiel commun (3.4).** Toute personne pouvant écrire dans le
   dossier partagé pourrait « autoriser » un outil d'accès à distance sur
   tout le parc. Proposition : afficher sur chaque poste l'origine et la date

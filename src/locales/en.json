@@ -32,6 +32,7 @@
     "systeme": "System",
     "autres": "Other",
     "accesDistance": "Remote access",
+    "logiciels": "Programs and services",
     "reglages": "Settings"
   },
   "sectionDescription": {
@@ -40,6 +41,7 @@
     "systeme": "Windows version and end of support",
     "autres": "Other scanned items",
     "accesDistance": "Software that lets someone control this PC remotely",
+    "logiciels": "Installed programs and Windows services outside the Windows folder. A new program shows up in Changes; it is only flagged when there is a concrete sign",
     "reglages": "Protection, network and browsers: settings that unwanted software changes to protect itself or divert your traffic"
   },
   "apercu": {
@@ -201,7 +203,8 @@
     "versionWindows": "Windows version",
     "demarrage": "Startup and scheduled tasks",
     "reglages": "Modified settings",
-    "accesDistance": "Remote access software"
+    "accesDistance": "Remote access software",
+    "logiciels": "Installed programs and services"
   },
   "genre": {
     "navigateur": "Browser",
@@ -213,7 +216,9 @@
     "entreeDemarrage": "Startup",
     "tachePlanifiee": "Task",
     "outilAccesDistance": "Remote access",
-    "reglageSysteme": "Setting"
+    "reglageSysteme": "Setting",
+    "programmeInstalle": "Program",
+    "service": "Service"
   },
   "valeur": {
     "oui": "Yes",
@@ -363,7 +368,12 @@
     "certificats": "Certificates",
     "pageAccueil": "Enforced home page",
     "moteurRecherche": "Enforced search engine",
-    "pagesDemarrage": "Pages opened at startup"
+    "pagesDemarrage": "Pages opened at startup",
+    "dateInstallation": "Installed on",
+    "portee": "Installed for",
+    "nomService": "Service name",
+    "typeDemarrage": "Startup",
+    "compte": "Runs as"
   },
   "code": {
     "etat": {
@@ -470,6 +480,17 @@
       "telechargements": "Download scanning",
       "scripts": "Script scanning",
       "protectionCloud": "Block at first sight"
+    },
+    "portee": {
+      "machine": "All users",
+      "utilisateur": "This user"
+    },
+    "typeDemarrage": {
+      "automatique": "Automatic",
+      "automatiqueDiffere": "Automatic (delayed)",
+      "manuel": "Manual",
+      "desactive": "Disabled",
+      "inconnu": "Unknown"
     }
   },
   "resume": {
@@ -517,6 +538,16 @@
       "zero": "no settings",
       "one": "{n} setting checked",
       "other": "{n} settings checked"
+    },
+    "programmeInstalle": {
+      "zero": "no installed programs",
+      "one": "{n} installed program",
+      "other": "{n} installed programs"
+    },
+    "service": {
+      "zero": "no services",
+      "one": "{n} service",
+      "other": "{n} services"
     }
   },
   "motif": {
@@ -642,6 +673,21 @@
       "texte": "A computer rule enforces a browser's home page, search engine or startup pages, and prevents you from changing them",
       "etape1": "On a work or school PC, this is normal: ask your IT department",
       "etape2": "On a personal PC, this is the mark of a browser hijacker: have the PC scanned by a cleaning tool such as AdwCleaner"
+    },
+    "serviceNonSigne": {
+      "texte": "This service's program is not signed: there is no way to tell who published it",
+      "etape1": "If you recognize neither the service nor its publisher, do not delete it yourself: write down its name and ask for advice",
+      "etape2": "Open the Services console to read its description and status"
+    },
+    "serviceSignatureInvalide": {
+      "texte": "The signature of this service's program is invalid: the file may have been modified after it was published",
+      "etape1": "Run a full scan with your antivirus",
+      "etape2": "If the problem persists, reinstall the software from its publisher's website or ask for advice"
+    },
+    "programmeDossierExpose": {
+      "texte": "Program installed in the temporary or Downloads folder, where regular software does not install itself",
+      "etape1": "If you did not install it yourself, uninstall it from Settings > Installed apps",
+      "etape2": "If in doubt, ask for advice before running it"
     }
   },
   "ecart": {
