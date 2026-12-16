@@ -30,14 +30,16 @@
     "demarrage": "Démarrage",
     "systeme": "Système",
     "autres": "Autres",
-    "accesDistance": "Accès à distance"
+    "accesDistance": "Accès à distance",
+    "reglages": "Réglages"
   },
   "sectionDescription": {
     "extensions": "Extensions des navigateurs Chrome, Edge, Brave et Firefox",
     "demarrage": "Programmes lancés à l'ouverture de session et tâches planifiées",
     "systeme": "Version de Windows et fin du support",
     "autres": "Autres éléments analysés",
-    "accesDistance": "Logiciels permettant de contrôler ce PC à distance"
+    "accesDistance": "Logiciels permettant de contrôler ce PC à distance",
+    "reglages": "Protection, réseau et navigateurs : réglages qu'un logiciel indésirable modifie pour se protéger ou détourner votre trafic"
   },
   "apercu": {
     "etatAttention": {
@@ -100,7 +102,8 @@
     "build": "Build",
     "support": "Mises à jour de sécurité",
     "finSupport": "Fin du support",
-    "categorie": "Catégorie"
+    "categorie": "Catégorie",
+    "constat": "Constat"
   },
   "liste": {
     "recherche": "Rechercher",
@@ -195,7 +198,9 @@
   "module": {
     "extensions": "Extensions de navigateur",
     "versionWindows": "Version de Windows",
-    "demarrage": "Démarrage et tâches planifiées"
+    "demarrage": "Démarrage et tâches planifiées",
+    "reglages": "Réglages modifiés",
+    "accesDistance": "Logiciels d'accès à distance"
   },
   "genre": {
     "navigateur": "Navigateur",
@@ -206,7 +211,8 @@
     "emplacementDemarrage": "Emplacement",
     "entreeDemarrage": "Démarrage",
     "tachePlanifiee": "Tâche",
-    "outilAccesDistance": "Accès à distance"
+    "outilAccesDistance": "Accès à distance",
+    "reglageSysteme": "Réglage"
   },
   "valeur": {
     "oui": "Oui",
@@ -326,7 +332,26 @@
     "emplacements": "Emplacements",
     "demarrageAuto": "Démarre avec Windows",
     "services": "Services",
-    "integreWindows": "Intégré à Windows"
+    "integreWindows": "Intégré à Windows",
+    "constat": "Constat",
+    "desactivations": "Protections coupées",
+    "cheminsExclus": "Dossiers et fichiers exclus",
+    "extensionsExclues": "Types de fichiers exclus",
+    "processusExclus": "Programmes exclus",
+    "proxyActif": "Proxy activé",
+    "serveurProxy": "Serveur proxy",
+    "scriptProxy": "Script de configuration automatique",
+    "serveursDns": "Serveurs DNS saisis à la main",
+    "serveursDnsInconnus": "Serveurs DNS inconnus",
+    "redirections": "Redirections vers Internet",
+    "redirectionsLocales": "Redirections vers le réseau local",
+    "sitesSecurite": "Sites de sécurité bloqués ou redirigés",
+    "entreesBlocage": "Sites bloqués",
+    "entreesNonAffichees": "Entrées non affichées",
+    "certificats": "Certificats",
+    "pageAccueil": "Page d'accueil imposée",
+    "moteurRecherche": "Moteur de recherche imposé",
+    "pagesDemarrage": "Pages ouvertes au démarrage"
   },
   "code": {
     "etat": {
@@ -418,6 +443,21 @@
       "programmeInstalle": "Programmes installés",
       "service": "Services",
       "portable": "Copie sans installation"
+    },
+    "constat": {
+      "conforme": "Réglage d'origine",
+      "modifie": "Modifié",
+      "nonLu": "Non lu"
+    },
+    "desactivations": {
+      "antiSpyware": "Windows Defender entier",
+      "antivirus": "Antivirus",
+      "tempsReel": "Protection en temps réel",
+      "comportement": "Surveillance du comportement",
+      "accesFichiers": "Analyse à l'ouverture des fichiers",
+      "telechargements": "Analyse des téléchargements",
+      "scripts": "Analyse des scripts",
+      "protectionCloud": "Blocage dès la première détection"
     }
   },
   "resume": {
@@ -460,6 +500,11 @@
       "zero": "aucun outil d'accès à distance",
       "one": "{n} outil d'accès à distance",
       "other": "{n} outils d'accès à distance"
+    },
+    "reglageSysteme": {
+      "zero": "aucun réglage",
+      "one": "{n} réglage vérifié",
+      "other": "{n} réglages vérifiés"
     }
   },
   "motif": {
@@ -539,6 +584,52 @@
     },
     "accesDistanceDemarrageAuto": {
       "texte": "Il démarre avec Windows : il reste joignable même quand vous ne l'avez pas ouvert"
+    },
+    "defenderDesactive": {
+      "texte": "Une règle de l'ordinateur coupe tout ou partie de la protection de Windows Defender, une technique fréquente des logiciels malveillants",
+      "etape1": "Sur un PC d'entreprise ou d'école, posez la question à votre service informatique",
+      "etape2": "Sur un PC personnel, ouvrez Sécurité Windows, puis Protection contre les virus et menaces : si la protection est indiquée comme gérée par votre organisation alors que ce n'est pas le cas, faites analyser le PC par un antivirus à jour"
+    },
+    "exclusionsDefender": {
+      "texte": "Des dossiers, types de fichiers ou programmes sont exclus de l'analyse de Windows Defender : ce qui s'y trouve n'est jamais vérifié",
+      "etape1": "Si vous ou un logiciel que vous connaissez (outil de développement, jeu, sauvegarde) les avez ajoutés, vous pouvez les garder",
+      "etape2": "Sinon, retirez-les dans Sécurité Windows, puis Protection contre les virus et menaces, Gérer les paramètres, Exclusions"
+    },
+    "exclusionLarge": {
+      "texte": "Exclusion très large : elle soustrait à l'analyse un disque entier, un dossier où arrivent les téléchargements ou tous les programmes d'un même type"
+    },
+    "proxyActif": {
+      "texte": "Votre navigation passe par un serveur intermédiaire (proxy), qui peut voir et modifier les sites que vous visitez",
+      "etape1": "Sur un PC d'entreprise ou d'école, c'est souvent normal",
+      "etape2": "Sinon, ouvrez Paramètres, puis Réseau et Internet, Proxy, et désactivez le serveur proxy que vous ne reconnaissez pas"
+    },
+    "scriptProxy": {
+      "texte": "Un script de configuration automatique choisit par où passe votre navigation",
+      "etape1": "Sur un PC d'entreprise ou d'école, c'est souvent normal",
+      "etape2": "Sinon, ouvrez Paramètres, puis Réseau et Internet, Proxy, et désactivez « Utiliser un script d'installation »"
+    },
+    "dnsInconnu": {
+      "texte": "Le PC utilise un serveur DNS saisi à la main qui n'est ni celui de votre box ni un service public connu : il peut vous envoyer vers de faux sites",
+      "etape1": "Si vous l'avez choisi vous-même (filtrage familial, VPN), vous pouvez le garder",
+      "etape2": "Sinon, ouvrez Paramètres, puis Réseau et Internet, les propriétés de votre connexion, et remettez l'attribution des serveurs DNS sur Automatique"
+    },
+    "hostsRedirection": {
+      "texte": "Le fichier hosts envoie un site vers une autre adresse sur Internet : vous pouvez arriver sur une copie frauduleuse sans le voir",
+      "etape1": "Si vous ne l'avez pas modifié vous-même, faites analyser le PC par un antivirus à jour, qui remet ce fichier en état"
+    },
+    "hostsSecurite": {
+      "texte": "Le fichier hosts bloque ou détourne un site de sécurité (Windows Update, éditeur d'antivirus), ce que font les logiciels malveillants pour empêcher leur suppression",
+      "etape1": "Faites analyser le PC par un antivirus à jour, depuis une clé USB si l'installation est bloquée"
+    },
+    "certificatRacineAjoute": {
+      "texte": "Un certificat racine a été ajouté : il permet à son propriétaire de lire et modifier vos connexions chiffrées, banque comprise",
+      "etape1": "Certains antivirus, outils d'entreprise ou de développement en ajoutent un : si vous reconnaissez son nom, vous pouvez le garder",
+      "etape2": "Sinon, demandez conseil avant de le retirer (outil certmgr.msc de Windows)"
+    },
+    "pageImposee": {
+      "texte": "Une règle de l'ordinateur impose la page d'accueil, le moteur de recherche ou les pages ouvertes au démarrage d'un navigateur, et vous empêche de les changer",
+      "etape1": "Sur un PC d'entreprise ou d'école, c'est normal : posez la question à votre service informatique",
+      "etape2": "Sur un PC personnel, c'est la marque d'un pirate de navigateur : faites analyser le PC par un outil de nettoyage comme AdwCleaner"
     }
   },
   "ecart": {
@@ -813,5 +904,14 @@
       "annulee": "Mise à jour annulée",
       "miseAJourEnCours": "Une mise à jour est déjà en cours"
     }
+  },
+  "reglage": {
+    "defender": "Protection Windows Defender",
+    "exclusionsDefender": "Exclusions de Windows Defender",
+    "proxy": "Serveur proxy",
+    "dns": "Serveurs DNS",
+    "hosts": "Fichier hosts",
+    "certificatsRacine": "Certificats racine ajoutés",
+    "pagesImposees": "Page d'accueil et moteur de recherche imposés"
   }
 }

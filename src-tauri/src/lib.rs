@@ -42,6 +42,7 @@ pub fn modules() -> Vec<Box<dyn Module>> {
             verificateur,
             std::sync::Arc::new(acces_distance::Catalogue::embarque()),
         )),
+        Box::new(reglages::ModuleReglages),
     ]
 }
 

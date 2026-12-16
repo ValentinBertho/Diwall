@@ -31,6 +31,23 @@ impl Registre for RegistreWindows {
         Ok(Some(noms))
     }
 
+    fn noms_valeurs(
+        &self,
+        ruche: Ruche,
+        chemin: &str,
+    ) -> Result<Option<Vec<String>>, ErreurRegistre> {
+        let Some(cle) = ouvrir(ruche, chemin)? else {
+            return Ok(None);
+        };
+        let mut noms: Vec<String> = cle
+            .enum_values()
+            .filter_map(Result::ok)
+            .map(|(nom, _)| nom)
+            .collect();
+        noms.sort();
+        Ok(Some(noms))
+    }
+
     fn valeur_entier(
         &self,
         ruche: Ruche,

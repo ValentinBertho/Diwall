@@ -64,6 +64,11 @@ const COLONNES: Record<IdSection | "apercu", Colonne[]> = {
     },
     { id: "version", titre: "colonne.version", valeur: (e) => texteAttribut(e, "version"), mono: true, largeur: "96px" },
   ],
+  reglages: [
+    STATUT,
+    { ...NOM, largeur: "minmax(200px, 1.6fr)" },
+    { id: "constat", titre: "colonne.constat", valeur: (e) => texteAttribut(e, "constat"), largeur: "minmax(130px, 1fr)" },
+  ],
   systeme: [
     STATUT,
     NOM,

@@ -496,7 +496,48 @@ Questions :
   sans journal individuel). Cela donne un ordre de grandeur des
   utilisateurs actifs qui ont activé la mise à jour, pas de rétention à
   30/90 jours : les cibles de la spec §10 sont à reformuler en conséquence.
-- **`module.accesDistance`** : la ligne du module d'accès à distance dans
+- **`module.accesDistance`** : *résolu avec le module Réglages* (traduction ajoutée). Texte d'origine : la ligne du module d'accès à distance dans
   « Détails de l'analyse » affiche la clé brute (traduction
   `module.accesDistance` absente, constat antérieur à ce chantier, visible
   sur la capture `mise-a-jour-base-*`).
+
+## Réglages modifiés (hors spec), 16/12/2026
+
+Module ajouté à la suite de l'analyse fonctionnelle : il n'a pas de clé
+`VIG-…`. Sept contrôles en lecture seule, un élément chacun (genre
+`reglageSysteme`, section « Réglages »). Points à confirmer sur un vrai
+Windows avant de s'y fier :
+
+- **Certificats racine d'origine.** La liste des empreintes que Windows
+  place lui-même dans `HKLM\…\SystemCertificates\ROOT` (et quelques
+  autorités publiques qui s'y retrouvent parfois) est tenue de mémoire dans
+  `crates/reglages/src/certificats.rs`. Une empreinte manquante donne un
+  faux « À vérifier » ; à relever sur plusieurs postes neufs (Windows 10 et
+  11, plusieurs fabricants) puis à déplacer dans la base de réputation pour
+  la tenir à jour sans nouvelle version.
+- **Exclusions de Windows Defender.** Depuis Windows 10 1909 environ, la
+  clé `Exclusions` n'est lisible qu'en administrateur : sans élévation,
+  l'élément est « non évalué » avec un avertissement. Faut-il le signaler
+  autrement (ex. proposer l'élévation depuis cet élément) ?
+- **État de Defender hors stratégies.** Seules les stratégies
+  (`SOFTWARE\Policies\Microsoft\Windows Defender`) sont lues : un antivirus
+  tiers met Defender en veille légitimement, et les valeurs locales sont
+  protégées par la protection anti-falsification. Lire l'état réel
+  demanderait WMI (`MSFT_MpComputerStatus`), plus lourd.
+- **Résolveurs DNS connus.** Liste embarquée (Google, Cloudflare, Quad9,
+  OpenDNS, AdGuard, DNS0.eu, FDN). Les adresses privées (box, VPN
+  d'entreprise) ne sont jamais signalées. Candidate, elle aussi, à la base
+  de réputation.
+- **Fichier `hosts`.** Les blocages (vers `0.0.0.0` ou la boucle locale)
+  sont acceptés, sauf s'ils visent un site de sécurité (Windows Update,
+  éditeurs d'antivirus) ; les redirections vers une adresse publique sont
+  « À vérifier ». Les listes de blocage de télémétrie Microsoft ne sont pas
+  signalées (domaines distincts de ceux des mises à jour).
+- **Pages imposées.** Les extensions imposées par stratégie restent
+  signalées par le module Extensions ; ce module ne lit que la page
+  d'accueil, la nouvelle page, le moteur de recherche et les pages de
+  démarrage (Chrome, Edge, Brave, Firefox). Opera et Vivaldi ne sont pas
+  couverts.
+- **Aucune action de correction.** Rétablir un réglage serait une écriture
+  système hors de la liste fermée de `crates/ecriture` : le module guide
+  l'utilisateur (étapes dans le volet) sans rien modifier.

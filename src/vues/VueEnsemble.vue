@@ -38,7 +38,7 @@ const etat = computed<{ classe: string; icone: NomIcone; titre: string }>(() => 
   return { classe: "neutre", icone: "bouclier", titre: t("apercu.etatNonEvalue") };
 });
 
-const ICONES: Record<string, NomIcone> = { extensions: "extension", demarrage: "demarrage", accesDistance: "accesDistance", systeme: "systeme", autres: "autres" };
+const ICONES: Record<string, NomIcone> = { extensions: "extension", demarrage: "demarrage", accesDistance: "accesDistance", reglages: "reglages", systeme: "systeme", autres: "autres" };
 </script>
 
 <template>

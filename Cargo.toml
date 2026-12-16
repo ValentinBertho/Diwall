@@ -14,6 +14,7 @@ members = [
   "crates/rappel",
   "crates/ecriture",
   "crates/telechargement",
+  "crates/reglages",
   "src-tauri",
 ]
 
@@ -28,6 +29,7 @@ noyau = { path = "crates/noyau" }
 systeme = { path = "crates/systeme" }
 extensions = { path = "crates/extensions" }
 version_windows = { path = "crates/version_windows" }
+reglages = { path = "crates/reglages" }
 store = { path = "crates/store" }
 historique = { path = "crates/historique" }
 demarrage = { path = "crates/demarrage" }

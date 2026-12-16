@@ -57,6 +57,7 @@ pub fn modules_avec(base: &Arc<Base>) -> Vec<Box<dyn Module>> {
             verificateur,
             Arc::new(catalogue_acces_distance(base)),
         )),
+        Box::new(reglages::ModuleReglages),
     ]
 }
 

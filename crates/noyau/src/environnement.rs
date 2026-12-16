@@ -99,6 +99,19 @@ pub trait Registre: Send + Sync {
     ) -> Result<Option<Vec<String>>, ErreurRegistre> {
         Ok(None)
     }
+
+    /// Noms de toutes les valeurs d'une clé, quel que soit leur type, triés
+    /// (ex. les exclusions de Windows Defender, des `REG_DWORD` dont seul le
+    /// nom compte). `Ok(None)` si la clé n'existe pas.
+    ///
+    /// Méthode par défaut (`Ok(None)`), comme [`Registre::sous_cles`].
+    fn noms_valeurs(
+        &self,
+        _ruche: Ruche,
+        _chemin: &str,
+    ) -> Result<Option<Vec<String>>, ErreurRegistre> {
+        Ok(None)
+    }
 }
 
 /// Registre en mémoire pour les tests (et registre vide hors Windows).
@@ -226,6 +239,29 @@ impl Registre for RegistreMemoire {
             }
         }
         Ok(existe.then(|| noms.into_iter().collect()))
+    }
+
+    fn noms_valeurs(
+        &self,
+        ruche: Ruche,
+        chemin: &str,
+    ) -> Result<Option<Vec<String>>, ErreurRegistre> {
+        let base = chemin.to_ascii_lowercase();
+        if self.illisibles.contains(&(ruche, base.clone())) {
+            return Err(ErreurRegistre::Illisible(chemin.to_owned()));
+        }
+        let Some(textes) = self.cles.get(&(ruche, base.clone())) else {
+            return Ok(None);
+        };
+        // Les noms des entiers et binaires sont rangés en minuscules.
+        let mut noms: std::collections::BTreeSet<String> =
+            textes.iter().map(|(n, _)| n.clone()).collect();
+        for (r, c, n) in self.entiers.keys().chain(self.binaires.keys()) {
+            if *r == ruche && *c == base {
+                noms.insert(n.clone());
+            }
+        }
+        Ok(Some(noms.into_iter().collect()))
     }
 }
 
