@@ -20,6 +20,8 @@ const props = defineProps<{
   occupe?: boolean;
   /** Change après chaque action : recharge la liste des actions. */
   versionActions: number;
+  /** Nombre d'analyses conservées (cahier 1.4). */
+  conservation: number;
 }>();
 defineEmits<{
   naviguer: [vue: IdVue];
@@ -27,6 +29,7 @@ defineEmits<{
   retirerApprobation: [cle: string];
   revue: [revue: Revue];
   resultat: [r: ResultatAnalyse];
+  conservation: [n: number];
 }>();
 
 const contenu = ref<HTMLElement | null>(null);
@@ -75,7 +78,10 @@ async function fermer() {
         :elements="elements"
         :historique="historique"
         :selection="selection"
+        :conservation="conservation"
         @selectionner="selectionner"
+        @resultat="$emit('resultat', $event)"
+        @conservation="$emit('conservation', $event)"
       />
       <VueReconnus
         v-else-if="vue === 'reconnus'"

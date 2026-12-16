@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// Changements depuis l'analyse précédente : nouveautés et modifications
+// Changements depuis l'analyse précédente, ou une autre analyse conservée
+// choisie (cahier 1.4) : nouveautés et modifications
 // (les plus graves en tête), éléments supprimés, modules non comparés.
 import { computed, ref } from "vue";
 import type { Element, ResultatAnalyse, Resume } from "../bindings";
@@ -10,9 +11,16 @@ import DialogueExport from "../composants/DialogueExport.vue";
 import Icone from "../composants/icones/Icone.vue";
 import ListeChangements from "../composants/ListeChangements.vue";
 import ResumeChangements from "../composants/ResumeChangements.vue";
+import SelecteurReference from "../composants/SelecteurReference.vue";
 
-const props = defineProps<{ resultat: ResultatAnalyse; elements: Element[]; historique: Resume | null; selection: string | null }>();
-defineEmits<{ selectionner: [e: Element] }>();
+const props = defineProps<{
+  resultat: ResultatAnalyse;
+  elements: Element[];
+  historique: Resume | null;
+  selection: string | null;
+  conservation: number;
+}>();
+defineEmits<{ selectionner: [e: Element]; resultat: [r: ResultatAnalyse]; conservation: [n: number] }>();
 
 const dialogueExport = ref(false);
 const ecart = computed(() => (props.resultat.suivi.type === "ecart" ? props.resultat.suivi.ecart : null));
@@ -31,6 +39,13 @@ const partis = computed(() => (ecart.value ? disparus(ecart.value) : []));
         {{ t("changements.compare", { date: dateCourte(ecart.precedentUnixMs), quand: ilYa(ecart.precedentUnixMs, ecart.actuelUnixMs) }) }}
         <template v-if="historique"> · {{ t("changements.historique", { n: historique.nombreAnalyses }) }}</template>
       </p>
+      <SelecteurReference
+        :resultat="resultat"
+        :reference="ecart?.precedentUnixMs ?? null"
+        :conservation="conservation"
+        @resultat="$emit('resultat', $event)"
+        @conservation="$emit('conservation', $event)"
+      />
     </header>
 
     <template v-if="ecart">

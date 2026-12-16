@@ -99,6 +99,53 @@ async retirerApprobation(cle: CleElement) : Promise<Result<ResultatAnalyse, Erre
 }
 },
 /**
+ * Analyses conservées, de la plus récente à la plus ancienne, avec leur
+ * épingle éventuelle.
+ */
+async analysesConservees() : Promise<Result<AnalyseConservee[], ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("analyses_conservees") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Compare la dernière analyse à celle commencée à `date_unix_ms` ; le
+ * résultat (onglet Changements, rapport exporté) en tient compte jusqu'à
+ * la prochaine analyse.
+ */
+async comparerAvec(dateUnixMs: number) : Promise<Result<ResultatAnalyse, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("comparer_avec", { dateUnixMs }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Épingle (ou renomme) une analyse conservée.
+ */
+async epinglerAnalyse(dateUnixMs: number, libelle: string) : Promise<Result<AnalyseConservee[], ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("epingler_analyse", { dateUnixMs, libelle }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Retire l'épingle d'une analyse.
+ */
+async desepinglerAnalyse(dateUnixMs: number) : Promise<Result<AnalyseConservee[], ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("desepingler_analyse", { dateUnixMs }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * Liste des éléments reconnus (cahier 1.3).
  */
 async listerReconnus() : Promise<Result<ReconnuVue[], ErreurCommande>> {
@@ -326,6 +373,18 @@ export type Action = { versionFormat: number; id: string; dateUnixMs: number; et
  * Date de l'annulation, le cas échéant.
  */
 annuleeUnixMs: number | null; plan: Plan }
+/**
+ * Une analyse conservée, telle qu'on la liste (sans la relire).
+ */
+export type AnalyseConservee = { 
+/**
+ * Début de l'analyse ; sert d'identifiant.
+ */
+dateUnixMs: number; 
+/**
+ * Libellé si l'analyse est épinglée comme référence.
+ */
+epingle: string | null }
 export type Application = { nom: string; version: string }
 /**
  * Problème non bloquant rencontré pendant l'analyse.
@@ -566,7 +625,23 @@ export type CodeErreur = "analyseEnCours" |
 /**
  * Liste importée d'une version plus récente de Diwall.
  */
-"importPlusRecent" | "interne"
+"importPlusRecent" | 
+/**
+ * Analyse conservée introuvable ou illisible (cahier 1.4).
+ */
+"analyseIntrouvable" | 
+/**
+ * Libellé d'épingle vide, trop long ou invalide.
+ */
+"libelleInvalide" | 
+/**
+ * Nombre maximal d'analyses épinglées atteint.
+ */
+"tropDEpingles" | 
+/**
+ * Fichier des épingles illisible ou d'une version plus récente.
+ */
+"epinglesIndisponibles" | "interne"
 export type Comparaison = { referenceUnixMs: number; 
 /**
  * Analyse épinglée comme référence (1.4) ; `None` sinon.
@@ -903,7 +978,12 @@ analyseAuLancement: boolean;
  * **Désactivé par défaut** : Diwall ne contacte aucun serveur tant que
  * l'utilisateur ne l'a pas choisi (ADR 0003).
  */
-verifierBaseAuLancement: boolean }
+verifierBaseAuLancement: boolean; 
+/**
+ * Nombre d'analyses conservées (cahier 1.4), borné de 5 à 100 par
+ * `historique`. 24 par défaut (spec HIS-03).
+ */
+conservation: number }
 /**
  * Avancement de l'analyse, module par module.
  */

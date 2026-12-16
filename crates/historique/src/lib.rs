@@ -13,15 +13,17 @@
 //!   récent que l'application n'est ni lu, ni réécrit, ni purgé ;
 //! - un fichier illisible n'est jamais effacé : il est renommé
 //!   `<nom>.illisible-<horodatage>` et un [`Avis`] le signale ;
-//! - au-delà de [`Reglages::conservation`] analyses (24 par défaut, HIS-03),
-//!   les plus anciennes sont supprimées après l'enregistrement de la
-//!   nouvelle.
+//! - au-delà de [`Reglages::conservation`] analyses (24 par défaut, HIS-03,
+//!   réglable de 5 à 100, cahier 1.4), les plus anciennes sont supprimées
+//!   après l'enregistrement de la nouvelle ; une analyse **épinglée**
+//!   ([`epingles`]) n'est jamais purgée et ne compte pas dans ce nombre.
 //!
 //! Ce qu'elle ne fait PAS : aucune analyse, aucun accès hors du dossier de
 //! données (crate `store`), aucune dépendance à Tauri.
 
 pub mod approbations;
 pub mod ecart;
+pub mod epingles;
 
 use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -55,6 +57,21 @@ impl Default for Reglages {
             taille_max: 32 * 1024 * 1024,
         }
     }
+}
+
+/// Bornes de la conservation réglable (cahier 1.4).
+pub const CONSERVATION_MIN: usize = 5;
+pub const CONSERVATION_MAX: usize = 100;
+
+/// Une analyse conservée, telle qu'on la liste (sans la relire).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
+#[serde(rename_all = "camelCase")]
+pub struct AnalyseConservee {
+    /// Début de l'analyse ; sert d'identifiant.
+    pub date_unix_ms: f64,
+    /// Libellé si l'analyse est épinglée comme référence.
+    pub epingle: Option<String>,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -161,6 +178,52 @@ impl Historique {
         }
     }
 
+    /// Même historique, avec une autre conservation (bornée).
+    pub fn avec_conservation(mut self, n: usize) -> Self {
+        self.reglages.conservation = n.clamp(CONSERVATION_MIN, CONSERVATION_MAX);
+        self
+    }
+
+    /// Analyses conservées, de la plus récente à la plus ancienne, avec
+    /// leur épingle éventuelle. Ne relit pas les analyses.
+    pub fn analyses(&self) -> Result<(Vec<AnalyseConservee>, Vec<Avis>), ErreurHistorique> {
+        let (epingles, avis) = self.epingles()?;
+        let liste = self
+            .noms()?
+            .iter()
+            .filter_map(|n| horodatage(n))
+            .map(|t| AnalyseConservee {
+                date_unix_ms: t as f64,
+                epingle: epingles
+                    .iter()
+                    .find(|e| e.date_unix_ms == t)
+                    .map(|e| e.libelle.clone()),
+            })
+            .collect();
+        Ok((liste, avis))
+    }
+
+    /// Relit l'analyse commencée à `date_unix_ms` (identifiant donné par
+    /// [`Historique::analyses`]). `None` si elle n'existe plus ou n'est pas
+    /// lisible (l'avis le dit).
+    pub fn lire_analyse(
+        &self,
+        date_unix_ms: u64,
+    ) -> Result<(Option<Rapport>, Vec<Avis>), ErreurHistorique> {
+        let Some(nom) = self
+            .noms()?
+            .into_iter()
+            .find(|n| horodatage(n) == Some(date_unix_ms))
+        else {
+            return Ok((None, Vec::new()));
+        };
+        Ok(match self.lire(&nom)? {
+            Lecture::Ok(r) => (Some(*r), Vec::new()),
+            Lecture::Ignore(a) => (None, vec![a]),
+            Lecture::Absent => (None, Vec::new()),
+        })
+    }
+
     /// Noms des fichiers d'analyse, du plus récent au plus ancien.
     fn noms(&self) -> Result<Vec<String>, ErreurHistorique> {
         let mut noms: Vec<(u64, String)> = self
@@ -239,7 +302,7 @@ impl Historique {
     pub fn effacer(&self) -> Result<(), ErreurHistorique> {
         let d = dossier()?;
         for nom in self.store.lister(&d)? {
-            if nom.starts_with(PREFIXE) {
+            if nom.starts_with(PREFIXE) || nom.starts_with(epingles::FICHIER) {
                 self.store.supprimer(&d.joindre(&nom)?)?;
             }
         }
@@ -303,9 +366,20 @@ impl Historique {
     fn purger(&self) -> Result<Vec<Avis>, ErreurHistorique> {
         let garder = self.reglages.conservation.max(1);
         let d = dossier()?;
-        let mut avis = Vec::new();
+        let lues = self.lire_epingles()?;
+        let mut avis = lues.avis;
+        // Épingles illisibles : purge suspendue plutôt que risquer de
+        // supprimer une référence.
+        let Some(epingles) = lues.epingles else {
+            tracing::warn!("épingles indisponibles : purge suspendue");
+            return Ok(avis);
+        };
+        let epinglee = |nom: &str| {
+            horodatage(nom).is_some_and(|t| epingles.iter().any(|e| e.date_unix_ms == t))
+        };
         let mut supprimes = 0usize;
-        for nom in self.noms()?.into_iter().skip(garder) {
+        let candidats: Vec<String> = self.noms()?.into_iter().filter(|n| !epinglee(n)).collect();
+        for nom in candidats.into_iter().skip(garder) {
             match self.lire(&nom)? {
                 Lecture::Ok(_) => {
                     self.store.supprimer(&d.joindre(&nom)?)?;

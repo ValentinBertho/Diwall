@@ -153,6 +153,8 @@ pub struct Entree<'a> {
     /// Reprendre les notes des éléments reconnus (cahier 1.3). Masquées
     /// comme le reste si `masquer`.
     pub inclure_notes: bool,
+    /// Libellé de l'épingle si l'analyse de référence est épinglée (1.4).
+    pub epingle_reference: Option<String>,
 }
 
 /// Éléments qui en regroupent d'autres : ils donnent le « où », ils ne
@@ -259,7 +261,10 @@ pub fn construire(e: Entree<'_>) -> Result<RapportExport, ErreurRapport> {
         analyse: e.analyse.clone(),
         comparaison: e.ecart.map(|ecart| Comparaison {
             reference_unix_ms: ecart.precedent_unix_ms,
-            epinglee: None,
+            epinglee: e
+                .epingle_reference
+                .clone()
+                .map(|libelle| Epinglee { libelle }),
             ecart: ecart.clone(),
         }),
         acceptes,

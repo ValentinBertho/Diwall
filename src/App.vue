@@ -116,6 +116,12 @@ async function basculerAnalyseAuLancement() {
   await enregistrerPreferences({ ...etat.value.preferences, analyseAuLancement: !etat.value.preferences.analyseAuLancement });
 }
 
+/** Cahier 1.4 : appliquée à l'enregistrement de la prochaine analyse. */
+async function changerConservation(n: number) {
+  if (!etat.value) return;
+  await enregistrerPreferences({ ...etat.value.preferences, conservation: n });
+}
+
 async function basculerBaseAuLancement() {
   if (!etat.value) return;
   await enregistrerPreferences({
@@ -238,10 +244,12 @@ onUnmounted(() => clearInterval(minuteur));
           :historique="etat?.historique ?? null"
           :occupe="occupe"
           :version-actions="versionActions"
+          :conservation="etat?.preferences.conservation ?? 24"
           @naviguer="vue = $event"
           @approuver="changerApprobation($event, true)"
           @retirer-approbation="changerApprobation($event, false)"
           @resultat="resultat = localiserReglages($event)"
+          @conservation="changerConservation"
           @revue="revue = $event"
         />
       </div>

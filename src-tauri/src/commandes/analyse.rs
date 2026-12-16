@@ -92,7 +92,16 @@ pub async fn analyser(
     }
 
     let app_fil = app.clone();
-    let historique = etat.historique.clone();
+    // Conservation choisie par l'utilisateur (cahier 1.4).
+    let conservation = etat
+        .travail
+        .as_ref()
+        .map(|t| t.preferences().conservation)
+        .unwrap_or(24);
+    let historique = etat
+        .historique
+        .clone()
+        .map(|h| h.avec_conservation(conservation as usize));
     let dossier_donnees = etat.dossier_donnees.clone();
     let travail = etat.travail.clone();
     let approbations = etat.approbations.clone();

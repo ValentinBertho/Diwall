@@ -279,6 +279,17 @@ l'utilisateur déplace lui-même.
   appliqué, et une clé déjà connue prend l'empreinte importée en gardant
   la note locale si l'import n'en a pas.
 
+- **D5 (16/12/2026) — comparaison avec n'importe quelle analyse (1.4).**
+  Nombre d'analyses conservées réglable de 5 à 100, **24 par défaut** et
+  non 20 : la spec d'origine (HIS-03) en demande au moins 24, et passer à
+  20 supprimerait des analyses chez les utilisateurs actuels. Une analyse
+  épinglée n'est jamais purgée et ne compte pas dans ce nombre ; si le
+  fichier des épingles est illisible, la purge est suspendue. La
+  comparaison par défaut reste l'analyse précédente ; une analyse épinglée
+  apparaît en tête du sélecteur. La référence choisie vaut jusqu'à
+  l'analyse suivante et est reprise dans le rapport exporté (`comparaison`,
+  `epinglee`).
+
 ### Écarts et points à trancher (propositions)
 
 - **Nouveauté ≠ « À vérifier » (lot 2).** Signaler « À vérifier » chaque

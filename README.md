@@ -104,7 +104,12 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
   tableau triable et filtrable (statut, navigateur ou emplacement,
   recherche), volet de détail avec la raison du verdict et les étapes.
 - **Changements** : nouveautés, modifications et disparitions depuis
-  l'analyse précédente, les plus importantes d'abord.
+  l'analyse précédente, les plus importantes d'abord. Un sélecteur permet
+  de comparer à n'importe quelle analyse conservée ; une analyse peut être
+  épinglée comme référence (« après réinstallation »), elle n'est alors
+  jamais supprimée. Le nombre d'analyses conservées se règle au même
+  endroit (24 par défaut, de 5 à 100).
+- **Éléments reconnus** : voir ci-dessous.
 - **Actions** : les modifications faites par Diwall à votre demande, avec
   leur annulation.
 - **Détails de l'analyse** : durée, modules, avertissements (fichier ou clé
@@ -165,7 +170,8 @@ est activée. Une base dont la signature est invalide est refusée. Détail :
 
 Sous `%LOCALAPPDATA%\Diwall\` : le journal technique (`journal\diwall.log`,
 1 Mo maximum, sans donnée personnelle), l'historique des analyses
-(`historique\scan-<horodatage>.json`, les 24 dernières, voir
+(`historique\scan-<horodatage>.json`, les 24 dernières par défaut, plus
+les analyses épinglées listées dans `historique\epingles.json`, voir
 `docs/adr/0002-historique.md`), les préférences (`preferences.json`), les
 retraits d'extension demandés (`retraits.json`), les éléments que vous avez
 reconnus (`approbations.json`), l'identifiant de secours du poste

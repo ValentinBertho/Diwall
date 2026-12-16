@@ -270,7 +270,11 @@
     "noteTropLongue": "The note must not exceed 500 characters",
     "nonApprouve": "This item is no longer recognized",
     "importRefuse": "This file is not a Diwall list of recognized items",
-    "importPlusRecent": "This list was created by a more recent version of Diwall"
+    "importPlusRecent": "This list was created by a more recent version of Diwall",
+    "analyseIntrouvable": "This analysis is no longer kept or cannot be read",
+    "libelleInvalide": "The name must be between 1 and 60 characters",
+    "tropDEpingles": "At most ten analyses can be pinned",
+    "epinglesIndisponibles": "The list of pinned references is unreadable: nothing was changed"
   },
   "elevation": {
     "lien": "Test administrator access",
@@ -1093,5 +1097,18 @@
       "confirmer": "Import",
       "annuler": "Cancel"
     }
+  },
+  "reference": {
+    "comparerA": "Compare with",
+    "precedente": "Previous analysis ({date})",
+    "epinglee": "Pinned reference: {libelle}",
+    "epingler": "Pin as reference",
+    "desepingler": "Unpin",
+    "libelle": "Reference name",
+    "exemple": "For example: after reinstall",
+    "enregistrer": "Pin",
+    "annuler": "Cancel",
+    "conservation": "Analyses kept",
+    "aide": "A pinned analysis is never deleted and does not count towards the number of analyses kept. A new setting applies from the next analysis"
   }
 }
