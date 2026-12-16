@@ -49,6 +49,9 @@ pub struct Etat {
     /// Plan montré à l'utilisateur, en attente de sa confirmation. Un seul
     /// à la fois : une nouvelle revue remplace la précédente.
     pub plan_en_attente: Mutex<Option<PlanEnAttente>>,
+    /// Rapport préparé (déjà masqué) en attente d'enregistrement : ce qui
+    /// est écrit est exactement ce qui a servi à rendre l'aperçu.
+    pub rapport_prepare: Mutex<Option<(u32, rapport_export::RapportExport)>>,
     pub prochain_jeton: AtomicU32,
     /// Rappel mensuel (VIG-70) : planificateur réel sous Windows, factice
     /// ailleurs ou sans dossier de données.
@@ -84,6 +87,7 @@ impl Etat {
             journal: dossier_donnees.clone().map(Journal::new),
             registre_ecriture: ecriture::registre_ecriture_systeme(),
             plan_en_attente: Mutex::new(None),
+            rapport_prepare: Mutex::new(None),
             prochain_jeton: AtomicU32::new(1),
             dossier_donnees,
             analyse_en_cours: Mutex::new(None),

@@ -262,7 +262,9 @@
     "delai": "The server did not respond in time",
     "certificat": "The server certificate was rejected",
     "baseRefusee": "The file received was rejected",
-    "annulee": "Operation cancelled"
+    "annulee": "Operation cancelled",
+    "rapportRefuse": "The report could not be created",
+    "enregistrementEchoue": "The file could not be saved to this location"
   },
   "elevation": {
     "lien": "Test administrator access",
@@ -913,5 +915,48 @@
     "hosts": "Hosts file",
     "certificatsRacine": "Added root certificates",
     "pagesImposees": "Enforced home page and search engine"
+  },
+  "exportRapport": {
+    "bouton": "Export report",
+    "titre": "Export report",
+    "texte": "Diwall creates an HTML page that opens in any browser, to send to the person helping you. It contains the summary, the items to check, the changes and the analysis data",
+    "masquer": "Hide the user name and the PC name",
+    "masquerAide": "They are replaced by ‹utilisateur› and ‹poste› throughout the report. Extension, program and address names stay visible",
+    "enregistrer": "Save",
+    "fermer": "Close",
+    "annuler": "Cancel",
+    "enCours": "Preparing the report",
+    "fait": "Report saved: {nom}",
+    "annule": "Save cancelled, no file created",
+    "page": {
+      "titre": "Diwall report",
+      "posteId": "Computer {id}",
+      "analyse": "Analysis of",
+      "genere": "Report created on",
+      "application": "Application",
+      "base": "Reputation database",
+      "revision": "revision {n} of {date}",
+      "masque": "The user name and the PC name have been hidden",
+      "resume": "Summary",
+      "nbChangements": "Changes",
+      "modulesEchec": {
+        "one": "{n} part of the analysis could not complete",
+        "other": "{n} parts of the analysis could not complete"
+      },
+      "avertissements": {
+        "one": "{n} read warning (details in the attached data)",
+        "other": "{n} read warnings (details in the attached data)"
+      },
+      "reconnus": {
+        "one": "{n} item recognized by the user, not listed below",
+        "other": "{n} items recognized by the user, not listed below"
+      },
+      "aExaminer": "Items to examine",
+      "changements": "Changes",
+      "reference": "Compared with the analysis of {date}",
+      "sansComparaison": "First analysis: no comparison yet",
+      "pied": "Analysis run locally by Diwall, without sending any data. This file was created and shared by the user",
+      "nonSigne": "This report is not signed: it may have been modified after it was created"
+    }
   }
 }

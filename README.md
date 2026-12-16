@@ -120,6 +120,13 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
 - **Désactiver un programme au démarrage** ou **bloquer une extension** :
   seules écritures sur le système, toujours revues puis annulables (détail
   ci-dessous).
+- **Exporter le rapport** (Vue d'ensemble ou Changements) : une page HTML
+  lisible dans n'importe quel navigateur, imprimable en PDF, à envoyer à la
+  personne qui aide. Le nom d'utilisateur et le nom du PC sont masqués par
+  défaut. La page ne contient aucun script et embarque les données de
+  l'analyse au format décrit dans
+  [`docs/schema-rapport.md`](docs/schema-rapport.md). Diwall n'envoie rien :
+  le fichier est enregistré là où l'utilisateur le choisit.
 - **Signaler une erreur de verdict** : formulaire public pré-rempli, relu
   avant ouverture, sans donnée personnelle
   ([`docs/contestation.md`](docs/contestation.md)).
@@ -127,7 +134,8 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
   Defender) et l'action « Bloquer » demandent l'élévation.
 - **Rappel mensuel**, **analyse au lancement**, **mise à jour de la base au
   lancement** : préférences du menu « … ».
-- **Tout effacer** : historique, approbations, rappel et sa tâche planifiée.
+- **Tout effacer** : historique, approbations, rappel et sa tâche planifiée,
+  identifiant de secours du poste.
 
 ### Base de réputation
 
@@ -145,13 +153,15 @@ Sous `%LOCALAPPDATA%\Diwall\` : le journal technique (`journal\diwall.log`,
 (`historique\scan-<horodatage>.json`, les 24 dernières, voir
 `docs/adr/0002-historique.md`), les préférences (`preferences.json`), les
 retraits d'extension demandés (`retraits.json`), les éléments que vous avez
-reconnus (`approbations.json`), les sauvegardes des actions sur le système
+reconnus (`approbations.json`), l'identifiant de secours du poste
+(`poste.txt`, seulement si `MachineGuid` est illisible), les sauvegardes des actions sur le système
 (`sauvegardes\action-<id>.json`) et les données de la WebView. Un fichier
 illisible est mis de côté (`….illisible-<horodatage>`), jamais effacé.
 « Tout effacer… », dans le menu de la barre d'outils, supprime l'historique
 et les approbations, mais garde les sauvegardes (sans elles, les actions ne
 pourraient plus être annulées). « Tout effacer » supprime aussi
-`rappel.json` et la tâche de rappel mensuel. Rien à côté de l'exe, rien dans les profils de navigateur. Le
+`rappel.json`, `poste.txt` et la tâche de rappel mensuel. Les rapports
+exportés sont écrits là où vous les enregistrez. Rien à côté de l'exe, rien dans les profils de navigateur. Le
 registre n'est modifié que par les actions que vous confirmez (ci-dessous).
 La seule autre trace hors de ce dossier est la tâche planifiée du rappel
 mensuel, si vous l'activez.
@@ -434,6 +444,7 @@ crates/noyau        éléments normalisés, interface des modules, orchestrateur
 crates/systeme      registre en lecture, dossiers connus, élévation à la demande (VIG-4)
 crates/ecriture     seules écritures hors du dossier de données : liste fermée de clés, plans, revue, écart, sauvegarde, annulation (VIG-23, VIG-15)
 crates/store        E/S confinées au dossier de données, écriture atomique
+crates/rapport_export  rapport partageable : structure, masquage, page HTML sans script, relecture (cahier 1.1)
 crates/historique   historique des analyses (JSON), écarts, approbations (VIG-50, VIG-51, VIG-53)
 crates/extensions   navigateurs, profils, extensions Chromium (VIG-10, VIG-11)
 crates/demarrage    clés Run/RunOnce, dossiers Démarrage, tâches planifiées, règles de suspicion (VIG-20 à 22)

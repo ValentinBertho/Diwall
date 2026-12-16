@@ -8,4 +8,5 @@ pub mod elevation;
 pub mod liens;
 pub mod preferences;
 pub mod rappel;
+pub mod rapport;
 pub mod retrait;

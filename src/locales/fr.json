@@ -262,7 +262,9 @@
     "delai": "Le serveur n'a pas répondu à temps",
     "certificat": "Le certificat du serveur a été refusé",
     "baseRefusee": "Le fichier reçu a été refusé",
-    "annulee": "Opération annulée"
+    "annulee": "Opération annulée",
+    "rapportRefuse": "Le rapport n'a pas pu être créé",
+    "enregistrementEchoue": "Le fichier n'a pas pu être enregistré à cet emplacement"
   },
   "elevation": {
     "lien": "Tester l'accès administrateur",
@@ -913,5 +915,48 @@
     "hosts": "Fichier hosts",
     "certificatsRacine": "Certificats racine ajoutés",
     "pagesImposees": "Page d'accueil et moteur de recherche imposés"
+  },
+  "exportRapport": {
+    "bouton": "Exporter le rapport",
+    "titre": "Exporter le rapport",
+    "texte": "Diwall crée une page HTML lisible dans n'importe quel navigateur, à envoyer à la personne qui vous aide. Elle contient le résumé, les éléments à vérifier, les changements et les données de l'analyse",
+    "masquer": "Masquer le nom d'utilisateur et le nom du PC",
+    "masquerAide": "Ils sont remplacés par ‹utilisateur› et ‹poste› partout dans le rapport. Les noms d'extensions, de programmes et d'adresses restent visibles",
+    "enregistrer": "Enregistrer",
+    "fermer": "Fermer",
+    "annuler": "Annuler",
+    "enCours": "Préparation du rapport",
+    "fait": "Rapport enregistré : {nom}",
+    "annule": "Enregistrement annulé, aucun fichier créé",
+    "page": {
+      "titre": "Rapport Diwall",
+      "posteId": "Poste {id}",
+      "analyse": "Analyse du",
+      "genere": "Rapport créé le",
+      "application": "Application",
+      "base": "Base de réputation",
+      "revision": "révision {n} du {date}",
+      "masque": "Le nom d'utilisateur et le nom du PC ont été masqués",
+      "resume": "Résumé",
+      "nbChangements": "Changements",
+      "modulesEchec": {
+        "one": "{n} partie de l'analyse n'a pas pu aboutir",
+        "other": "{n} parties de l'analyse n'ont pas pu aboutir"
+      },
+      "avertissements": {
+        "one": "{n} avertissement de lecture (détail dans les données jointes)",
+        "other": "{n} avertissements de lecture (détail dans les données jointes)"
+      },
+      "reconnus": {
+        "one": "{n} élément reconnu par l'utilisateur, non repris ci-dessous",
+        "other": "{n} éléments reconnus par l'utilisateur, non repris ci-dessous"
+      },
+      "aExaminer": "Éléments à examiner",
+      "changements": "Changements",
+      "reference": "Par rapport à l'analyse du {date}",
+      "sansComparaison": "Première analyse : pas encore de comparaison",
+      "pied": "Analyse faite localement par Diwall, sans envoi de données. Ce fichier a été créé et transmis par l'utilisateur",
+      "nonSigne": "Ce rapport n'est pas signé : il peut avoir été modifié après sa création"
+    }
   }
 }
