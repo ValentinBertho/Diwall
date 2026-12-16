@@ -37,6 +37,37 @@ async ouvrirPageExtensions(cle: string) : Promise<Result<RetraitLance, ErreurCom
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Destination proposée pour un élément (`None` pour un conteneur).
+ */
+async destinationDe(cle: string) : Promise<Result<Destination | null, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("destination_de", { cle }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async ouvrirDestination(cle: string) : Promise<Result<Destination, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ouvrir_destination", { cle }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Relit le seul module de l'élément et dit ce qui a changé. Partage le
+ * verrou de l'analyse : impossible pendant une analyse complète.
+ */
+async verifierElement(cle: string) : Promise<Result<VerificationElement, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("verifier_element", { cle }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async definirPreferences(preferences: Preferences) : Promise<Result<null, ErreurCommande>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("definir_preferences", { preferences }) };
@@ -454,17 +485,102 @@ export type CodeErreur = "analyseEnCours" |
 /**
  * Le fichier choisi n'a pas pu être écrit.
  */
-"enregistrementEchoue" | "interne"
+"enregistrementEchoue" | 
+/**
+ * L'écran Windows n'a pas pu être ouvert (le front affiche alors le
+ * chemin pas à pas).
+ */
+"ouvertureImpossible" | "interne"
 export type Comparaison = { referenceUnixMs: number; 
 /**
  * Analyse épinglée comme référence (1.4) ; `None` sinon.
  */
 epinglee: Epinglee | null; ecart: Ecart }
 /**
+ * Résultat de la vérification ciblée.
+ */
+export type Constat = 
+/**
+ * L'élément n'est plus trouvé.
+ */
+"retire" | 
+/**
+ * Toujours présent, mais jugé OK désormais (réglage rétabli…).
+ */
+"resolu" | 
+/**
+ * Toujours présent et toujours signalé, mais quelque chose a changé
+ * (extension désactivée, autre valeur…).
+ */
+"modifie" | 
+/**
+ * Rien n'a changé.
+ */
+"toujoursPresent" | 
+/**
+ * Le module n'a pas pu être relu : on ne conclut pas.
+ */
+"nonVerifiable"
+/**
  * Ce que l'utilisateur voit avant l'ouverture (« Voici ce qui sera
  * transmis ») et l'URL correspondante.
  */
 export type Contestation = { champs: ChampContestation[]; url: string }
+/**
+ * Écran à ouvrir. Le front en tire le libellé du bouton et les étapes
+ * (`emmener.<destination>.etapeN`), affichées dans tous les cas : elles
+ * servent aussi de chemin pas à pas si l'ouverture échoue.
+ */
+export type Destination = 
+/**
+ * Page des extensions du navigateur (flux de retrait existant).
+ */
+"pageExtensions" | 
+/**
+ * Paramètres > Applications > Démarrage.
+ */
+"applicationsDemarrage" | 
+/**
+ * Planificateur de tâches.
+ */
+"planificateurTaches" | 
+/**
+ * Paramètres > Applications > Applications installées.
+ */
+"applicationsInstallees" | 
+/**
+ * Console Services.
+ */
+"services" | 
+/**
+ * Paramètres > Windows Update.
+ */
+"windowsUpdate" | 
+/**
+ * Sécurité Windows > Protection contre les virus et menaces >
+ * Gérer les paramètres (protection en temps réel, exclusions).
+ */
+"parametresAntivirus" | 
+/**
+ * Paramètres > Réseau et Internet > Proxy.
+ */
+"proxy" | 
+/**
+ * Panneau « Connexions réseau » (serveurs DNS de chaque carte).
+ */
+"connexionsReseau" | 
+/**
+ * Dossier qui contient le fichier hosts.
+ */
+"dossierHosts" | 
+/**
+ * Gestionnaire de certificats de l'utilisateur.
+ */
+"certificats" | 
+/**
+ * Aucun écran ne s'ouvre directement : étapes seulement.
+ */
+"etapesSeulement"
 /**
  * Différence sur un attribut suivi. Pour un ensemble, `ajouts` et `retraits`
  * détaillent ce qui a été gagné ou perdu (ex. permissions gagnées, EXT-07).
@@ -878,6 +994,11 @@ export type ValeurRegistre =
  * verdict (VIG-13) n'existe pas : voir `docs/questions-ouvertes.md`.
  */
 export type Verdict = "ok" | "aVerifier" | "aRetirer" | "nonEvalue"
+export type VerificationElement = { cle: string; constat: Constat; 
+/**
+ * L'élément tel qu'il vient d'être relu, s'il est encore présent.
+ */
+element: Element | null }
 /**
  * Résultat de la vérification des retraits demandés après une analyse.
  */

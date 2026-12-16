@@ -259,6 +259,16 @@ l'utilisateur déplace lui-même.
   quatre décisions de son §8 ; export implémenté (1.1). Pas d'aperçu dans
   l'application : l'utilisateur ouvre le fichier enregistré.
 
+- **D3 (16/12/2026) — « M'y emmener » (1.2).** Les écrans ouverts sont une
+  liste fermée (crate `destinations`) ; « Démarrage » ouvre Paramètres >
+  Applications > Démarrage (le Gestionnaire des tâches n'a pas d'option
+  documentée pour ouvrir son onglet Démarrage, il est cité dans les étapes).
+  Les pages imposées par stratégie et les copies portables d'outils d'accès
+  à distance n'ont pas d'écran : étapes seulement. La vérification relit le
+  seul module de l'élément, sans l'enregistrer dans l'historique ; la liste
+  affichée est mise à jour à l'analyse suivante. Un élément absent n'est
+  déclaré « retiré » que si le module a été relu sans avertissement.
+
 ### Écarts et points à trancher (propositions)
 
 - **Nouveauté ≠ « À vérifier » (lot 2).** Signaler « À vérifier » chaque

@@ -66,6 +66,9 @@ pub enum CodeErreur {
     RapportRefuse,
     /// Le fichier choisi n'a pas pu être écrit.
     EnregistrementEchoue,
+    /// L'écran Windows n'a pas pu être ouvert (le front affiche alors le
+    /// chemin pas à pas).
+    OuvertureImpossible,
     Interne,
 }
 
