@@ -20,6 +20,7 @@ members = [
   "crates/logiciels",
   "crates/pare_feu",
   "crates/comptes_locaux",
+  "crates/fichiers_bureau",
   "src-tauri",
 ]
 
@@ -40,6 +41,7 @@ destinations = { path = "crates/destinations" }
 logiciels = { path = "crates/logiciels" }
 pare_feu = { path = "crates/pare_feu" }
 comptes_locaux = { path = "crates/comptes_locaux" }
+fichiers_bureau = { path = "crates/fichiers_bureau" }
 store = { path = "crates/store" }
 historique = { path = "crates/historique" }
 demarrage = { path = "crates/demarrage" }

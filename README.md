@@ -71,6 +71,20 @@ secondes, peut être annulée, et ne modifie rien.
   fichier `user.js` de Firefox force la page d'accueil ou le moteur vers un
   site.
 
+**Raccourcis de navigateur** (Bureau, menu Démarrer, barre des tâches)
+- Raccourcis qui lancent un navigateur, avec leur cible et leurs arguments,
+  suivis dans Changements.
+- « À vérifier » pour : adresse de site ajoutée à la cible, option qui
+  charge une extension, change le proxy ou ouvre le pilotage à distance
+  (`--load-extension`, `--proxy-server`, `--remote-debugging-port`…),
+  raccourci au nom d'un navigateur qui lance un script.
+
+**Téléchargements**
+- Fichiers `.exe` et `.msi` des 30 derniers jours du dossier
+  Téléchargements (même déplacé vers OneDrive) : éditeur vérifié par la
+  signature, date. L'adresse d'origine du fichier n'est pas lue.
+- « À vérifier » pour un programme non signé ou à la signature invalide.
+
 **Démarrage** (clés `Run` et `RunOnce` de l'utilisateur et de la machine,
 dossiers Démarrage, tâches planifiées hors Microsoft)
 - Commande lancée, fichier réel derrière les raccourcis et les
@@ -517,6 +531,7 @@ outils/publier-base outil interne : générer la clé, signer, vérifier la base
 crates/acces_distance  outils de prise de contrôle à distance : installés, services, copies portables (VIG-30)
 crates/reglages        réglages modifiés : Defender, proxy, DNS, hosts, certificats racine, pages imposées
 crates/logiciels       programmes installés et services hors du dossier de Windows (cahier, lot 2)
+crates/fichiers_bureau raccourcis de navigateur détournés, exécutables récents de Téléchargements (cahier, lot 2)
 crates/comptes_locaux  comptes Windows et membres du groupe Administrateurs (cahier, lot 2)
 crates/pare_feu        lecture du pare-feu : profils désactivés, règles autorisées (cahier, lot 2)
 crates/telechargement  mise à jour en ligne de la base : un GET HTTPS, rustls, seul code réseau (VIG-61)

@@ -742,6 +742,14 @@ export type Destination =
  */
 "certificats" | 
 /**
+ * Propriétés du raccourci (clic droit) : étapes seulement.
+ */
+"proprietesRaccourci" | 
+/**
+ * Dossier Téléchargements : étapes seulement.
+ */
+"dossierTelechargements" | 
+/**
  * Aucun écran ne s'ouvre directement : étapes seulement.
  */
 "etapesSeulement"
@@ -871,7 +879,16 @@ export type Genre = "navigateur" | "profilNavigateur" | "extensionChromium" | "e
  * Réglages d'un profil de navigateur : page d'accueil, pages au
  * démarrage, moteur de recherche, sites autorisés à notifier.
  */
-"reglagesNavigateur"
+"reglagesNavigateur" | 
+/**
+ * Raccourci (Bureau, menu Démarrer, barre des tâches) qui lance un
+ * navigateur ou en porte le nom.
+ */
+"raccourciNavigateur" | 
+/**
+ * Exécutable (`.exe`, `.msi`) récent du dossier Téléchargements.
+ */
+"fichierTelecharge"
 /**
  * Nature de l'action, pour le libellé et le choix des avertissements.
  */

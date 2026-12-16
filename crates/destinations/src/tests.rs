@@ -55,6 +55,14 @@ fn destination_par_genre() {
         destination(&el(Genre::ReglagesNavigateur, &["chrome", "Default"])),
         Some(Destination::ParametresNavigateur)
     );
+    assert_eq!(
+        destination(&el(Genre::RaccourciNavigateur, &["bureau", "chrome.lnk"])),
+        Some(Destination::ProprietesRaccourci)
+    );
+    assert_eq!(
+        destination(&el(Genre::FichierTelecharge, &["setup.exe"])),
+        Some(Destination::DossierTelechargements)
+    );
 }
 
 #[test]
@@ -119,6 +127,8 @@ fn cibles_fixes_et_confinees() {
         Destination::Comptes,
         Destination::Proxy,
         Destination::ParametresNavigateur,
+        Destination::ProprietesRaccourci,
+        Destination::DossierTelechargements,
         Destination::ConnexionsReseau,
         Destination::DossierHosts,
         Destination::Certificats,
@@ -130,6 +140,8 @@ fn cibles_fixes_et_confinees() {
                 d,
                 Destination::PageExtensions
                     | Destination::ParametresNavigateur
+                    | Destination::ProprietesRaccourci
+                    | Destination::DossierTelechargements
                     | Destination::EtapesSeulement
             )),
             Some(Cible::Uri(u)) => assert!(

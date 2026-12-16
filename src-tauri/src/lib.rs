@@ -42,8 +42,10 @@ pub fn modules() -> Vec<Box<dyn Module>> {
             verificateur.clone(),
             std::sync::Arc::new(acces_distance::Catalogue::embarque()),
         )),
-        Box::new(logiciels::ModuleLogiciels::new(verificateur)),
+        Box::new(logiciels::ModuleLogiciels::new(verificateur.clone())),
         Box::new(comptes_locaux::ModuleComptes::new(systeme::source_comptes())),
+        Box::new(fichiers_bureau::ModuleRaccourcis),
+        Box::new(fichiers_bureau::ModuleTelechargements::new(verificateur)),
         Box::new(reglages::ModuleReglages),
     ]
 }

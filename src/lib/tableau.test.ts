@@ -100,6 +100,19 @@ describe("tableau", () => {
     ]);
   });
 
+  it("colonnes des raccourcis et des téléchargements", () => {
+    const r = el("raccourci:bureau/chrome.lnk", "raccourciNavigateur", null, "Chrome", "aVerifier", {
+      emplacementRaccourci: { type: "texte", valeur: "bureau" },
+      arguments: { type: "texte", valeur: "https://pub.exemple/" },
+    });
+    expect(colonnes("raccourcis").map((c) => c.valeur(r, [r]))).toEqual(["À vérifier", "Chrome", "Bureau", "", "https://pub.exemple/"]);
+    const f = el("telecharge:a.exe", "fichierTelecharge", null, "a.exe", "aVerifier", {
+      signature: { type: "texte", valeur: "nonSigne" },
+      dateFichier: { type: "texte", valeur: "2026-12-16" },
+    });
+    expect(colonnes("telechargements").map((c) => c.valeur(f, [f]))).toEqual(["À vérifier", "a.exe", "Non signé", "2026-12-16"]);
+  });
+
   it("attribut absent ou inconnu : chaîne vide", () => {
     expect(texteAttribut(elements[0]!, "absent")).toBe("");
     expect(texteAttribut({ ...elements[0]!, attributs: { x: { type: "inconnu" } } }, "x")).toBe("");
