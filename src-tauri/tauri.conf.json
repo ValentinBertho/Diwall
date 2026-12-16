@@ -19,7 +19,7 @@
   "bundle": {
     "active": false,
     "publisher": "Diwall",
-    "copyright": "© 2026 Diwall. Tous droits réservés.",
+    "copyright": "© 2026 Les auteurs de Diwall. Licence GPL-3.0-or-later.",
     "category": "Utility",
     "shortDescription": "Diwall — analyse locale de la sécurité du PC",
     "icon": [
