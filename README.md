@@ -26,6 +26,7 @@ suivant ; « Tout effacer » la supprime.
 - Règles techniques : [`CLAUDE.md`](CLAUDE.md), choix de pile : [`docs/adr/0001-stack.md`](docs/adr/0001-stack.md)
 - Suivi des critères d'acceptation : [`docs/suivi-criteres.md`](docs/suivi-criteres.md)
 - Écarts et questions : [`docs/questions-ouvertes.md`](docs/questions-ouvertes.md)
+- Évolutions prévues : [`docs/cahier-evolutions.md`](docs/cahier-evolutions.md), schéma du rapport partageable : [`docs/schema-rapport.md`](docs/schema-rapport.md)
 
 ## Fonctionnel
 
