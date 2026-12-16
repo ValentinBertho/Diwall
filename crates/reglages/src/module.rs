@@ -25,6 +25,7 @@ pub mod id {
     pub const CERTIFICATS: &str = "certificatsRacine";
     pub const NAVIGATEURS: &str = "pagesImposees";
     pub const PARE_FEU: &str = "pareFeu";
+    pub const STRATEGIES_NAVIGATEURS: &str = "strategiesNavigateurs";
 }
 
 /// Codes propres à ce module (motifs de verdict).
@@ -40,6 +41,7 @@ pub mod code {
     pub const CERTIFICAT_AJOUTE: &str = "certificatRacineAjoute";
     pub const PAGE_IMPOSEE: &str = "pageImposee";
     pub const PARE_FEU_DESACTIVE: &str = "pareFeuDesactive";
+    pub const STRATEGIES_NAVIGATEURS: &str = "strategiesNavigateurs";
 }
 
 /// Noms des attributs.
@@ -67,6 +69,11 @@ pub mod attr {
     pub const PROFILS_DESACTIVES: &str = "profilsDesactives";
     pub const PROFILS_PAR_STRATEGIE: &str = "profilsParStrategie";
     pub const REGLES_ENTRANTES: &str = "reglesEntrantes";
+    /// « Navigateur : nom de la stratégie », sans sa valeur.
+    pub const STRATEGIES: &str = "strategies";
+    /// Gestion du poste par une organisation (`code.gestionPoste.*`) ;
+    /// ensemble vide = PC personnel.
+    pub const GESTION_POSTE: &str = "gestionPoste";
 }
 
 const CONFORME: &str = "conforme";
@@ -641,6 +648,82 @@ fn pare_feu(l: &mut Lecteur, env: &Environnement) -> Element {
     conclure(e, etat.lu && regles_lues, false)
 }
 
+/// Le poste est-il géré par une organisation ? Codes : `domaine` (stratégies
+/// de groupe d'un domaine appliquées), `entra` (joint à Microsoft Entra),
+/// `mdm` (inscrit à une gestion des appareils, Intune ou autre).
+fn gestion_poste(l: &mut Lecteur) -> (BTreeSet<String>, bool) {
+    let mut gestion = BTreeSet::new();
+    let mut lu = true;
+    match l.texte(
+        Ruche::Machine,
+        r"SOFTWARE\Microsoft\Windows\CurrentVersion\Group Policy\State\Machine",
+        "Distinguished-Name",
+    ) {
+        Some(Some(_)) => {
+            gestion.insert("domaine".to_owned());
+        }
+        Some(None) => {}
+        None => lu = false,
+    }
+    match l.sous_cles(
+        Ruche::Machine,
+        r"SYSTEM\CurrentControlSet\Control\CloudDomainJoin\JoinInfo",
+    ) {
+        Some(s) if !s.is_empty() => {
+            gestion.insert("entra".to_owned());
+        }
+        Some(_) => {}
+        None => lu = false,
+    }
+    let inscriptions = r"SOFTWARE\Microsoft\Enrollments";
+    match l.sous_cles(Ruche::Machine, inscriptions) {
+        Some(s) => {
+            for sous in s {
+                let cle = format!(r"{inscriptions}\{sous}");
+                if let Some(Some(_)) = l.texte(Ruche::Machine, &cle, "ProviderID") {
+                    gestion.insert("mdm".to_owned());
+                }
+            }
+        }
+        None => lu = false,
+    }
+    (gestion, lu)
+}
+
+/// Stratégies de navigateur (« Géré par votre organisation ») : noms des
+/// réglages imposés dans le registre. Sur un PC qu'aucune organisation ne
+/// gère, c'est la marque d'un logiciel qui verrouille le navigateur.
+fn strategies_navigateurs(l: &mut Lecteur) -> Element {
+    let mut lu = true;
+    let mut strategies = BTreeSet::new();
+    let cles = NAVIGATEURS_CHROMIUM
+        .iter()
+        .copied()
+        .chain([("Firefox", STRATEGIES_FIREFOX)]);
+    for (nav, cle) in cles {
+        for ruche in [Ruche::Machine, Ruche::Utilisateur] {
+            match (l.noms(ruche, cle), l.sous_cles(ruche, cle)) {
+                (Some(noms), Some(sous)) => strategies.extend(
+                    noms.into_iter()
+                        .chain(sous)
+                        .filter(|n| !n.is_empty())
+                        .map(|n| format!("{nav} : {n}")),
+                ),
+                _ => lu = false,
+            }
+        }
+    }
+    let (gestion, gestion_lue) = gestion_poste(l);
+    let mut e = element(id::STRATEGIES_NAVIGATEURS);
+    if !strategies.is_empty() && gestion.is_empty() && gestion_lue {
+        e.motifs.push(motif(code::STRATEGIES_NAVIGATEURS, None));
+    }
+    let e = e
+        .attribut_suivi(attr::STRATEGIES, ensemble(strategies))
+        .attribut(attr::GESTION_POSTE, ensemble(gestion));
+    conclure(e, lu && gestion_lue, false)
+}
+
 impl Module for ModuleReglages {
     fn id(&self) -> &'static str {
         ID_MODULE
@@ -655,7 +738,7 @@ impl Module for ModuleReglages {
                 reg: env.registre.as_ref(),
                 avert: &mut avert,
             };
-            let controles: [&dyn Fn(&mut Lecteur) -> Element; 7] = [
+            let controles: [&dyn Fn(&mut Lecteur) -> Element; 8] = [
                 &defender,
                 &|l| pare_feu(l, env),
                 &|l| exclusions(l, env),
@@ -663,6 +746,7 @@ impl Module for ModuleReglages {
                 &dns,
                 &certificats,
                 &pages_imposees,
+                &strategies_navigateurs,
             ];
             for controle in controles {
                 if ctx.annulation.est_annulee() {

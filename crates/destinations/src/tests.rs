@@ -51,6 +51,10 @@ fn destination_par_genre() {
         destination(&el(Genre::CompteWindows, &["1001"])),
         Some(Destination::Comptes)
     );
+    assert_eq!(
+        destination(&el(Genre::ReglagesNavigateur, &["chrome", "Default"])),
+        Some(Destination::ParametresNavigateur)
+    );
 }
 
 #[test]
@@ -114,6 +118,7 @@ fn cibles_fixes_et_confinees() {
         Destination::PareFeu,
         Destination::Comptes,
         Destination::Proxy,
+        Destination::ParametresNavigateur,
         Destination::ConnexionsReseau,
         Destination::DossierHosts,
         Destination::Certificats,
@@ -123,7 +128,9 @@ fn cibles_fixes_et_confinees() {
         match d.cible() {
             None => assert!(matches!(
                 d,
-                Destination::PageExtensions | Destination::EtapesSeulement
+                Destination::PageExtensions
+                    | Destination::ParametresNavigateur
+                    | Destination::EtapesSeulement
             )),
             Some(Cible::Uri(u)) => assert!(
                 u.starts_with("ms-settings:") || u.starts_with("windowsdefender://"),

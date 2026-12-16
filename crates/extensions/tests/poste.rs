@@ -954,3 +954,112 @@ fn via_l_orchestrateur_statut_partiel_et_resultat_deterministe() {
     assert_eq!(r1.modules[0].elements, r2.modules[0].elements);
     assert_eq!(r1.modules[0].avertissements, r2.modules[0].avertissements);
 }
+
+// ------------------------------------------------------- lot 2.3 (profils) --
+
+fn ecrire(chemin: &Path, contenu: &str) {
+    std::fs::write(chemin, contenu).unwrap_or_else(|e| panic!("écriture {chemin:?} : {e}"));
+}
+
+#[test]
+fn reglages_du_profil_chromium_et_extension_qui_impose() {
+    let poste = Poste::nouveau();
+    let profil = poste
+        .racine
+        .join("LocalAppData/Google/Chrome/User Data/Profile 1");
+    let prefs = serde_json::json!({
+        "homepage": "https://pirate.exemple/?uid=42",
+        "homepage_is_newtabpage": false,
+        "session": {"restore_on_startup": 4, "startup_urls": ["https://pirate.exemple/start"]},
+        "default_search_provider_data": {"template_url_data": {
+            "short_name": "Recherche Plus", "url": "https://rp.exemple/s?q={searchTerms}"
+        }},
+        "profile": {"content_settings": {"exceptions": {"notifications": {
+            "https://alertes.exemple:443,*": {"setting": 1}
+        }}}},
+        "extensions": {"settings": {A: {
+            "location": 1,
+            "preferences": {"homepage": "https://pirate.exemple/"}
+        }}}
+    });
+    ecrire(&profil.join("Preferences"), &prefs.to_string());
+    let r = Resultat::depuis(analyser(poste.env(registre()), Annulation::new()));
+
+    let el = r.el("navigation:chrome/Profile 1");
+    assert_eq!(el.genre, Genre::ReglagesNavigateur);
+    assert_eq!(
+        el.parent.as_ref().map(|p| p.as_str()),
+        Some("profil:chrome/Profile 1")
+    );
+    assert_eq!(
+        el.valeur("pageAccueil"),
+        Some(&txt("https://pirate.exemple/"))
+    );
+    assert_eq!(el.valeur("ouvertureDemarrage"), Some(&txt("pages")));
+    assert_eq!(
+        el.valeur("pagesDemarrage"),
+        Some(&ens(&["https://pirate.exemple/start"]))
+    );
+    assert_eq!(
+        el.valeur("moteurRecherche"),
+        Some(&txt("Recherche Plus (rp.exemple)"))
+    );
+    assert_eq!(
+        el.valeur("sitesNotifications"),
+        Some(&ens(&["https://alertes.exemple"]))
+    );
+    assert_eq!(el.valeur("reglagesImposes"), Some(&ens(&["pageAccueil"])));
+    assert_eq!(el.verdict, Verdict::AVerifier);
+    assert_eq!(el.motifs[0].code, "reglageImposeParExtension");
+    for a in [
+        "pageAccueil",
+        "moteurRecherche",
+        "sitesNotifications",
+        "imposePar",
+    ] {
+        assert!(el.attributs_suivis.contains(a), "{a} doit être suivi");
+    }
+
+    // Profil d'origine : OK, rien d'imposé.
+    let defaut = r.el("navigation:edge/Default");
+    assert_eq!(defaut.verdict, Verdict::Ok);
+    assert_eq!(defaut.valeur("pageAccueil"), Some(&txt("nouvelOnglet")));
+    assert_eq!(defaut.valeur("moteurRecherche"), Some(&txt("parDefaut")));
+}
+
+#[test]
+fn reglages_du_profil_firefox() {
+    let poste = Poste::nouveau();
+    let profil = poste
+        .racine
+        .join("AppData/Mozilla/Firefox/Profiles/abcd1234.default-release");
+    ecrire(
+        &profil.join("prefs.js"),
+        "user_pref(\"browser.startup.homepage\", \"https://pirate.exemple/?x=1\");\nuser_pref(\"browser.urlbar.placeholderName\", \"Pirate\");\n",
+    );
+    ecrire(
+        &profil.join("user.js"),
+        "user_pref(\"browser.startup.homepage\", \"https://pirate.exemple/\");\n",
+    );
+    ecrire(
+        &profil.join("extension-settings.json"),
+        r#"{"default_search": {"Pirate": {"precedenceList": [{"id": "bloqueur@exemple.org", "enabled": true}]}}}"#,
+    );
+    let r = Resultat::depuis(analyser(poste.env(registre()), Annulation::new()));
+    let el = r.el("navigation:firefox/abcd1234.default-release");
+    assert_eq!(
+        el.valeur("pageAccueil"),
+        Some(&txt("https://pirate.exemple/"))
+    );
+    assert_eq!(el.valeur("moteurRecherche"), Some(&txt("Pirate")));
+    assert_eq!(el.valeur("userJs"), Some(&ens(&["pageAccueil"])));
+    assert_eq!(
+        el.valeur("reglagesImposes"),
+        Some(&ens(&["moteurRecherche"]))
+    );
+    // Notifications de Firefox non lues : attribut absent, pas « vide ».
+    assert_eq!(el.valeur("sitesNotifications"), None);
+    let codes: Vec<_> = el.motifs.iter().map(|m| m.code.as_str()).collect();
+    assert_eq!(codes, ["reglageImposeUserJs", "reglageImposeParExtension"]);
+    assert_eq!(el.verdict, Verdict::AVerifier);
+}

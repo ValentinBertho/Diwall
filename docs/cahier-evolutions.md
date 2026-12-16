@@ -333,6 +333,27 @@ l'utilisateur déplace lui-même.
   plus une règle entrante dont le programme est un outil du catalogue.
   Aucune API COM du pare-feu : le registre suffit et reste testable.
 
+  *2.3, navigateurs.* Un élément « réglages du profil » par profil, rangé
+  sous le profil : page d'accueil, ouverture au démarrage, pages au
+  démarrage, moteur de recherche, sites autorisés à notifier, tous suivis
+  (un changement va dans Changements, D6). Chromium : `Preferences` et
+  `Secure Preferences` (déjà lus pour les extensions, une seule lecture).
+  « À vérifier » si une extension active impose un réglage
+  (`chrome_settings_overrides`, `chrome_url_overrides.newtab`, préférences
+  contrôlées) ou, sous Firefox, si `extension-settings.json` en désigne une
+  ou si `user.js` force la page ou le moteur vers un site web (un `user.js`
+  de durcissement — page vide — n'est pas signalé). Adresses sans requête
+  ni fragment. Écart : les notifications de Firefox (`permissions.sqlite`)
+  et son moteur exact (`search.json.mozlz4`) ne sont pas lus, pour ne pas
+  embarquer SQLite ni LZ4 ; le moteur affiché vient de
+  `browser.urlbar.placeholderName`. Le signal « site connu pour les
+  fausses alertes » attend une liste de sites dans la base de réputation.
+  Stratégies « Géré par votre organisation » : contrôle de Réglages qui
+  liste les noms des stratégies (Chrome, Edge, Brave, Firefox ; HKLM et
+  HKCU), jamais leurs valeurs ; « À vérifier » seulement si le poste n'est
+  ni joint à un domaine (stratégies de groupe appliquées), ni à Microsoft
+  Entra, ni inscrit à une gestion des appareils.
+
 ### Écarts et points à trancher (propositions)
 - **Référentiel commun (3.4).** Toute personne pouvant écrire dans le
   dossier partagé pourrait « autoriser » un outil d'accès à distance sur
@@ -351,7 +372,9 @@ l'utilisateur déplace lui-même.
   `MachineGuid` par hachage, jamais du nom du PC.
 - **Lecture de SQLite (lot 2).** Les notifications de Firefox et le moteur
   de recherche de Chrome sont dans des bases SQLite : `rusqlite` (embarqué,
-  environ 1 Mo) serait nécessaire, dans la limite de 20 Mo.
+  environ 1 Mo) serait nécessaire, dans la limite de 20 Mo. Lot 2.3 : le
+  moteur de Chrome est lu dans `Secure Preferences`, sans SQLite ; reste
+  à trancher pour les notifications de Firefox.
 - **Retrait du store (lot 2, extensions).** Dépend d'un critère fiable de
   retrait, en cours d'étude (diagnostic des titres de page de la collecte
   hebdomadaire).

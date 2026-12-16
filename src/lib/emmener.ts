@@ -10,9 +10,10 @@ export function afficherEmmener(e: Element, approuve: boolean): boolean {
 }
 
 /** Un écran s'ouvre-t-il depuis ce bloc ? Les pages d'extensions passent
- * par le retrait guidé, au-dessus. */
+ * par le retrait guidé, au-dessus ; Windows n'ouvre pas les paramètres d'un
+ * navigateur. */
 export function ouvrable(d: Destination): boolean {
-  return d !== "pageExtensions" && d !== "etapesSeulement";
+  return d !== "pageExtensions" && d !== "parametresNavigateur" && d !== "etapesSeulement";
 }
 
 /** Chemin pas à pas vers l'écran (`emmener.<d>.etapeN`). */

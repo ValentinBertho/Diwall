@@ -688,6 +688,11 @@ export type Destination =
  */
 "pageExtensions" | 
 /**
+ * Paramètres du navigateur (page d'accueil, moteur, notifications) :
+ * Windows ne sait pas les ouvrir, étapes seulement.
+ */
+"parametresNavigateur" | 
+/**
  * Paramètres > Applications > Démarrage.
  */
 "applicationsDemarrage" | 
@@ -861,7 +866,12 @@ export type Genre = "navigateur" | "profilNavigateur" | "extensionChromium" | "e
  * Compte local de Windows, ou membre du groupe Administrateurs venu
  * d'ailleurs (domaine, Microsoft Entra).
  */
-"compteWindows"
+"compteWindows" | 
+/**
+ * Réglages d'un profil de navigateur : page d'accueil, pages au
+ * démarrage, moteur de recherche, sites autorisés à notifier.
+ */
+"reglagesNavigateur"
 /**
  * Nature de l'action, pour le libellé et le choix des avertissements.
  */

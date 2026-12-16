@@ -6,6 +6,7 @@ import { existe } from "./i18n";
 
 const TOUTES: Destination[] = [
   "pageExtensions",
+  "parametresNavigateur",
   "applicationsDemarrage",
   "planificateurTaches",
   "applicationsInstallees",
@@ -37,6 +38,7 @@ describe("M'y emmener", () => {
     }
     expect(ouvrable("pageExtensions")).toBe(false);
     expect(ouvrable("etapesSeulement")).toBe(false);
+    expect(ouvrable("parametresNavigateur")).toBe(false);
     expect(etapesDestination("pageExtensions")).toEqual([]);
   });
 

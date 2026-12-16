@@ -34,7 +34,8 @@
     "accesDistance": "Accès à distance",
     "logiciels": "Programmes et services",
     "reglages": "Réglages",
-    "comptes": "Comptes Windows"
+    "comptes": "Comptes Windows",
+    "navigateurs": "Réglages des navigateurs"
   },
   "sectionDescription": {
     "extensions": "Extensions des navigateurs Chrome, Edge, Brave et Firefox",
@@ -44,7 +45,8 @@
     "accesDistance": "Logiciels permettant de contrôler ce PC à distance",
     "logiciels": "Programmes installés et services Windows hors du dossier de Windows. Un nouveau programme apparaît dans Changements ; il n'est signalé que s'il présente un signe concret",
     "reglages": "Protection, réseau et navigateurs : réglages qu'un logiciel indésirable modifie pour se protéger ou détourner votre trafic",
-    "comptes": "Comptes de ce PC et membres du groupe Administrateurs. Un compte administrateur ajouté apparaît dans Changements ; les comptes intégrés Administrateur et Invité sont signalés s'ils sont actifs"
+    "comptes": "Comptes de ce PC et membres du groupe Administrateurs. Un compte administrateur ajouté apparaît dans Changements ; les comptes intégrés Administrateur et Invité sont signalés s'ils sont actifs",
+    "navigateurs": "Page d'accueil, moteur de recherche, pages ouvertes au démarrage et sites autorisés à envoyer des notifications, par profil. Un changement apparaît dans Changements ; un réglage imposé par une extension est signalé"
   },
   "apercu": {
     "etatAttention": {
@@ -108,7 +110,9 @@
     "support": "Mises à jour de sécurité",
     "finSupport": "Fin du support",
     "categorie": "Catégorie",
-    "constat": "Constat"
+    "constat": "Constat",
+    "profil": "Profil",
+    "navigateur": "Navigateur"
   },
   "liste": {
     "recherche": "Rechercher",
@@ -222,7 +226,8 @@
     "reglageSysteme": "Réglage",
     "programmeInstalle": "Programme",
     "service": "Service",
-    "compteWindows": "Compte"
+    "compteWindows": "Compte",
+    "reglagesNavigateur": "Réglages du profil"
   },
   "valeur": {
     "oui": "Oui",
@@ -370,8 +375,8 @@
     "entreesBlocage": "Sites bloqués",
     "entreesNonAffichees": "Entrées non affichées",
     "certificats": "Certificats",
-    "pageAccueil": "Page d'accueil imposée",
-    "moteurRecherche": "Moteur de recherche imposé",
+    "pageAccueil": "Page d'accueil",
+    "moteurRecherche": "Moteur de recherche",
     "pagesDemarrage": "Pages ouvertes au démarrage",
     "dateInstallation": "Installé le",
     "portee": "Installé pour",
@@ -385,7 +390,14 @@
     "origine": "Origine",
     "profilsDesactives": "Profils désactivés",
     "profilsParStrategie": "Profils imposés par une stratégie",
-    "reglesEntrantes": "Règles entrantes ajoutées"
+    "reglesEntrantes": "Règles entrantes ajoutées",
+    "ouvertureDemarrage": "Au démarrage",
+    "sitesNotifications": "Sites autorisés à envoyer des notifications",
+    "reglagesImposes": "Réglages imposés par une extension",
+    "imposePar": "Extensions qui les imposent",
+    "userJs": "Réglages fixés par un fichier user.js",
+    "strategies": "Stratégies imposées",
+    "gestionPoste": "PC géré par une organisation"
   },
   "code": {
     "etat": {
@@ -525,6 +537,36 @@
       "domaine": "Domaine",
       "prive": "Privé",
       "public": "Public"
+    },
+    "pageAccueil": {
+      "nouvelOnglet": "Page Nouvel onglet"
+    },
+    "moteurRecherche": {
+      "parDefaut": "Moteur d'origine du navigateur"
+    },
+    "ouvertureDemarrage": {
+      "nouvelOnglet": "Page Nouvel onglet",
+      "reprendre": "Reprendre là où vous vous étiez arrêté",
+      "pages": "Pages choisies",
+      "accueil": "Page d'accueil",
+      "pageVide": "Page vide"
+    },
+    "reglagesImposes": {
+      "pageAccueil": "Page d'accueil",
+      "moteurRecherche": "Moteur de recherche",
+      "pagesDemarrage": "Pages ouvertes au démarrage",
+      "nouvelOnglet": "Page Nouvel onglet"
+    },
+    "userJs": {
+      "pageAccueil": "Page d'accueil",
+      "moteurRecherche": "Moteur de recherche",
+      "pagesDemarrage": "Pages ouvertes au démarrage",
+      "nouvelOnglet": "Page Nouvel onglet"
+    },
+    "gestionPoste": {
+      "domaine": "Domaine d'entreprise",
+      "entra": "Microsoft Entra",
+      "mdm": "Gestion des appareils (Intune ou autre)"
     }
   },
   "resume": {
@@ -587,6 +629,11 @@
       "zero": "aucun compte",
       "one": "{n} compte",
       "other": "{n} comptes"
+    },
+    "reglagesNavigateur": {
+      "zero": "aucun profil",
+      "one": "{n} profil",
+      "other": "{n} profils"
     }
   },
   "motif": {
@@ -749,6 +796,21 @@
       "texte": "Ce compte actif a les droits d'administrateur et ce n'est pas celui de la session en cours",
       "etape1": "Si vous connaissez ce compte (autre membre du foyer, compte de dépannage), tout va bien",
       "etape2": "Sinon, ouvrez Paramètres, puis Comptes, Autres utilisateurs, et retirez-lui le type de compte Administrateur ou supprimez-le"
+    },
+    "reglageImposeParExtension": {
+      "texte": "Une extension impose la page d'accueil, le moteur de recherche, les pages au démarrage ou la page Nouvel onglet. Les pirates de navigateur procèdent ainsi",
+      "etape1": "Si vous avez installé cette extension pour cela (moteur de recherche que vous avez choisi, page Nouvel onglet personnalisée), tout va bien",
+      "etape2": "Sinon, retirez l'extension depuis la section Extensions, puis remettez vos réglages dans les paramètres du navigateur"
+    },
+    "reglageImposeUserJs": {
+      "texte": "Un fichier user.js du profil Firefox force la page d'accueil ou le moteur de recherche vers un site : il réécrit ces réglages à chaque lancement",
+      "etape1": "Si vous n'avez pas créé ce fichier vous-même, fermez Firefox, ouvrez le dossier du profil (about:profiles) et supprimez ou renommez user.js",
+      "etape2": "Faites ensuite analyser le PC par un outil de nettoyage comme AdwCleaner"
+    },
+    "strategiesNavigateurs": {
+      "texte": "Des règles d'entreprise s'appliquent à un navigateur alors que ce PC n'est géré par aucune organisation. Le navigateur affiche « Géré par votre organisation » et certains réglages ne peuvent plus être changés",
+      "etape1": "Certains antivirus ou logiciels de contrôle parental en installent : si vous en utilisez un, c'est sans doute lui",
+      "etape2": "Sinon, c'est la marque d'un logiciel indésirable : faites analyser le PC par un outil de nettoyage comme AdwCleaner, puis vérifiez la page chrome://policy (ou edge://policy)"
     }
   },
   "ecart": {
@@ -1032,7 +1094,8 @@
     "hosts": "Fichier hosts",
     "certificatsRacine": "Certificats racine ajoutés",
     "pagesImposees": "Page d'accueil et moteur de recherche imposés",
-    "pareFeu": "Pare-feu Windows"
+    "pareFeu": "Pare-feu Windows",
+    "strategiesNavigateurs": "Navigateurs gérés par une organisation"
   },
   "exportRapport": {
     "bouton": "Exporter le rapport",
@@ -1166,6 +1229,11 @@
       "etape1": "Menu Démarrer > Paramètres > Comptes",
       "etape2": "Ouvrez « Autres utilisateurs » (ou « Famille et autres utilisateurs »)",
       "etape3": "Cliquez sur le compte pour changer son type ou le supprimer"
+    },
+    "parametresNavigateur": {
+      "etape1": "Ouvrez le navigateur concerné, menu ⋮, … ou ≡ > Paramètres",
+      "etape2": "Page d'accueil et pages au démarrage : rubrique « Au démarrage » ; moteur : rubrique « Moteur de recherche »",
+      "etape3": "Notifications : Confidentialité et sécurité > Paramètres des sites > Notifications"
     }
   },
   "reconnus": {

@@ -83,6 +83,23 @@ describe("tableau", () => {
     ]);
   });
 
+  it("colonnes des réglages de navigateur : navigateur parent, valeurs codées traduites", () => {
+    const nav = el("navigateur:chrome", "navigateur", null, "Chrome", "nonEvalue", {});
+    const profil = el("profil:chrome/Default", "profilNavigateur", "navigateur:chrome", "Personne 1", "nonEvalue", {});
+    const r = el("navigation:chrome/Default", "reglagesNavigateur", "profil:chrome/Default", "Personne 1", "ok", {
+      pageAccueil: { type: "texte", valeur: "nouvelOnglet" },
+      moteurRecherche: { type: "texte", valeur: "Qwant (www.qwant.com)" },
+    });
+    const l = [nav, profil, r];
+    expect(colonnes("navigateurs").map((c) => c.valeur(r, l))).toEqual([
+      "OK",
+      "Personne 1",
+      "Chrome",
+      "Page Nouvel onglet",
+      "Qwant (www.qwant.com)",
+    ]);
+  });
+
   it("attribut absent ou inconnu : chaîne vide", () => {
     expect(texteAttribut(elements[0]!, "absent")).toBe("");
     expect(texteAttribut({ ...elements[0]!, attributs: { x: { type: "inconnu" } } }, "x")).toBe("");

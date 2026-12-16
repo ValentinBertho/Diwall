@@ -25,6 +25,9 @@ use serde::{Deserialize, Serialize};
 pub enum Destination {
     /// Page des extensions du navigateur (flux de retrait existant).
     PageExtensions,
+    /// Paramètres du navigateur (page d'accueil, moteur, notifications) :
+    /// Windows ne sait pas les ouvrir, étapes seulement.
+    ParametresNavigateur,
     /// Paramètres > Applications > Démarrage.
     ApplicationsDemarrage,
     /// Planificateur de tâches.
@@ -67,7 +70,9 @@ pub enum Cible {
 impl Destination {
     pub fn cible(self) -> Option<Cible> {
         Some(match self {
-            Self::PageExtensions | Self::EtapesSeulement => return None,
+            Self::PageExtensions | Self::ParametresNavigateur | Self::EtapesSeulement => {
+                return None;
+            }
             Self::ApplicationsDemarrage => Cible::Uri("ms-settings:startupapps"),
             Self::ApplicationsInstallees => Cible::Uri("ms-settings:appsfeatures"),
             Self::WindowsUpdate => Cible::Uri("ms-settings:windowsupdate"),
@@ -102,6 +107,7 @@ pub fn destination(e: &Element) -> Option<Destination> {
         Genre::ProgrammeInstalle => Destination::ApplicationsInstallees,
         Genre::Service => Destination::Services,
         Genre::CompteWindows => Destination::Comptes,
+        Genre::ReglagesNavigateur => Destination::ParametresNavigateur,
     })
 }
 
