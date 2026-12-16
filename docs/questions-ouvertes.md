@@ -61,10 +61,12 @@ trancher. La spec n'est pas modifiée ; ce fichier fait le lien.
 - **Tests sur données réelles** : `CLAUDE.md` §11 autorise des tests
   `#[ignore]` sur données réelles ; la consigne de session l'interdit. Aucun
   n'a été écrit. À rediscuter pour mesurer le scan sur un vrai poste.
-- **Navigateurs hors liste** : Chrome Beta/Dev/Canary, Edge Beta/Dev/Canary,
-  Firefox installé depuis le Microsoft Store (profils sous
-  `%LOCALAPPDATA%\Packages\Mozilla.Firefox_*\LocalCache\Roaming\…`), Opera et
-  Vivaldi ne sont pas encore détectés.
+- **Navigateurs hors liste** : traité (v0.1.4). Chrome et Edge
+  Beta/Dev/Canary, Brave Beta/Nightly, Vivaldi, Opera, Opera GX et Firefox
+  du Microsoft Store sont analysés ; leur page des extensions n'est pas
+  ouverte par Diwall (exe non identifiable avec certitude), « installé »
+  est inconnu. Chemins à confirmer sur de vrais postes, en particulier
+  Opera (profil à la racine de `Opera Stable` ou sous-dossier `Default`).
 - **Préférences protégées** : Chrome peut déplacer l'état des extensions entre
   `Preferences` et `Secure Preferences` selon la version ; on lit les deux et
   on fusionne (Secure Preferences prioritaire). À valider sur de vrais postes.

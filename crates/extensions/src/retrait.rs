@@ -97,8 +97,10 @@ impl CibleRetrait {
 /// évite une redirection).
 fn schema_page(def: &DefinitionNavigateur) -> &'static str {
     match def.id {
-        "edge" => "edge",
-        "brave" => "brave",
+        "edge" | "edge-beta" | "edge-dev" | "edge-canary" => "edge",
+        "brave" | "brave-beta" | "brave-nightly" => "brave",
+        "vivaldi" => "vivaldi",
+        "opera" | "opera-gx" => "opera",
         _ => "chrome",
     }
 }
@@ -201,13 +203,14 @@ pub fn chemin_exe(def: &DefinitionNavigateur, env: &Environnement) -> Option<Pat
             r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\App Paths",
         ),
     ];
+    let exe = def.exe?;
     bases.iter().find_map(|(ruche, base)| {
         let valeur = env
             .registre
-            .valeur_texte(*ruche, &format!(r"{base}\{}", def.exe), "")
+            .valeur_texte(*ruche, &format!(r"{base}\{exe}"), "")
             .ok()
             .flatten()?;
-        exe_acceptable(&valeur, def.exe)
+        exe_acceptable(&valeur, exe)
     })
 }
 

@@ -23,15 +23,28 @@ describe("retrait", () => {
       el("profil:opera/Default", "profilNavigateur", "navigateur:opera"),
     ];
     const ext = el("ext.chromium:edge/Default/abc", "extensionChromium", "profil:edge/Default");
-    expect(navigateurDe(ext, elements)).toBe("edge");
-    expect(navigateurDe(el("x", "extensionChromium", "profil:opera/Default"), elements)).toBeNull();
+    expect(navigateurDe(ext, elements)).toEqual({ id: "edge", nom: "x", famille: "chromium", ouvrable: "edge" });
+    // Opera est analysé, mais Diwall n'ouvre pas sa page des extensions.
+    expect(navigateurDe(el("x", "extensionChromium", "profil:opera/Default"), elements)).toEqual({
+      id: "opera",
+      nom: "x",
+      famille: "chromium",
+      ouvrable: null,
+    });
     expect(navigateurDe(el("x", "extensionChromium", "absent"), elements)).toBeNull();
     expect(navigateurDe(elements[0], elements)).toBeNull();
   });
 
   it("étapes par famille", () => {
-    expect(clesEtapes("edge")[0]).toBe("retrait.etapes.chromium.1");
-    expect(clesEtapes("firefox")).toHaveLength(3);
+    const nav = (id: string, famille: "chromium" | "firefox", ouvrable: "edge" | "firefox" | null) => ({ id, nom: id, famille, ouvrable });
+    expect(clesEtapes(nav("edge", "chromium", "edge"))[0]).toBe("retrait.etapes.chromium.1");
+    expect(clesEtapes(nav("firefox", "firefox", "firefox"))).toHaveLength(3);
+    expect(clesEtapes(nav("firefox-store", "firefox", null))).toEqual([
+      "retrait.etapes.firefox.ouvrir",
+      "retrait.etapes.firefox.1",
+      "retrait.etapes.firefox.2",
+      "retrait.etapes.firefox.3",
+    ]);
   });
 
   it("demandes en attente et vérification", () => {

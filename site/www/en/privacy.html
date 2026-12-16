@@ -37,33 +37,47 @@
 <h2>What Diwall reads</h2>
 <p>To answer « What changed on my PC, and is it normal? », Diwall reads, without modifying anything:</p>
 <ul>
-<li>the installed browsers (Chrome, Edge, Brave, Firefox), their profiles and the extensions of those profiles (name, version, permissions, source, state);</li>
-<li>programs launched at startup, scheduled tasks and services;</li>
+<li>the browsers (Chrome, Edge, Brave, Firefox, their test versions, Vivaldi, Opera), their profiles, the extensions of those profiles (name, version, permissions, source, state) and a few profile settings (home page, search engine, sites allowed to show notifications);</li>
+<li>programs launched at startup, scheduled tasks, installed programs and services;</li>
+<li>remote access tools present on the PC;</li>
+<li>the PC's Windows accounts and the members of the Administrators group;</li>
+<li>the state of the firewall, antivirus, proxy, DNS, hosts file, root certificates and browser policies;</li>
+<li>browser shortcuts (Desktop, Start menu, taskbar) and recent programs in the Downloads folder (name and signature, never where they were downloaded from);</li>
 <li>the Windows version and its support status.</li>
 </ul>
 <p>It reads <strong>neither</strong> your browsing history, <strong>nor</strong> your passwords, <strong>nor</strong> your cookies, <strong>nor</strong> the content of your documents.</p>
 <h2>What Diwall records, and where</h2>
-<p>Everything is recorded on your PC, in your Windows profile, under <code>%LOCALAPPDATA%\Diwall\</code> (nothing next to the exe, nothing in the registry, nothing in browser profiles):</p>
+<p>Everything is recorded on your PC, in your Windows profile, under <code>%LOCALAPPDATA%\Diwall\</code> (nothing next to the exe, nothing in browser profiles; the registry is only changed by actions you confirm, see below). In portable mode (a <code>diwall.portable</code> file next to the exe), the same content is written to the USB drive, in <code>data\postes\&lt;PC identifier&gt;\</code>, and nothing in your profile:</p>
 <div class="defile"><table>
 <thead><tr><th scope="col">Item</th><th scope="col">Location</th><th scope="col">Content</th><th scope="col">Retention</th></tr></thead>
 <tbody>
-<tr><td>Scan history</td><td><code>historique\scan-&lt;date&gt;.json</code></td><td>the list of items found (names, versions, locations, verdicts)</td><td>the last 24 scans; older ones are deleted automatically</td></tr>
+<tr><td>Scan history</td><td><code>historique\scan-&lt;date&gt;.json</code></td><td>the list of items found (names, versions, locations, verdicts)</td><td>the last 24 scans by default, plus those you pin; older ones are deleted automatically</td></tr>
 <tr><td>Preferences</td><td><code>preferences.json</code></td><td>for example « scan at startup », « update the database at startup »</td><td>until erased</td></tr>
 <tr><td>Downloaded reputation database</td><td><code>reputation\base.json</code></td><td>the latest signed database, if you updated it (no data about you)</td><td>until the next update or until the folder is deleted</td></tr>
 <tr><td>Requested removals</td><td><code>retraits.json</code></td><td>the extensions you asked to remove, to check at the next scan that they are gone</td><td>until the removal is confirmed</td></tr>
-<tr><td>Approved items</td><td>under <code>%LOCALAPPDATA%\Diwall\</code></td><td>the items you marked as normal</td><td>until erased</td></tr>
+<tr><td>Scan reminder</td><td><code>rappel.json</code></td><td>if you turned it on, its frequency and the location of Diwall.exe used by the task</td><td>until turned off or erased</td></tr>
+<tr><td>PC name</td><td><code>poste-libelle.json</code></td><td>the name you gave the PC, if any</td><td>until erased</td></tr>
+<tr><td>Fleet mode</td><td><code>parc.json</code></td><td>the chosen reports folder, whether reports are dropped there, the fingerprint of the confirmed shared baseline</td><td>until erased</td></tr>
+<tr><td>Recognised items</td><td><code>approbations.json</code></td><td>the items you marked as normal, with your notes</td><td>until erased</td></tr>
+<tr><td>Action backups</td><td><code>sauvegardes\action-&lt;id&gt;.json</code></td><td>for each confirmed action (disable at startup, block an extension): the registry value before and after, and the item's name</td><td>kept, even by « Erase everything », so the action can be undone</td></tr>
 <tr><td>Technical log</td><td><code>journal\diwall.log</code></td><td>steps and durations, for support; no personal data</td><td>1 MB at most, continuously replaced</td></tr>
 <tr><td>Interface data</td><td><code>webview\</code></td><td>cache of the Windows display engine (WebView2)</td><td>until erased</td></tr>
 </tbody>
 </table></div>
-<p>The locations found may contain your Windows user name (for example <code>C:\Users\&lt;name&gt;\…</code>); they stay on your PC.</p>
+<p>The locations found may contain your Windows user name (for example <code>C:\Users\&lt;name&gt;\…</code>); they stay on your PC. A report you export is saved where you choose, with the user name and PC name hidden by default.</p>
 <h2>Erasing your data</h2>
 <ul>
-<li>In the application: « … » menu, then « Tout effacer » (Erase everything).</li>
+<li>In the application: « … » menu, then « Erase everything » (also deletes the scan reminder task, if you had turned it on).</li>
 <li>By hand: close Diwall, then delete the <code>%LOCALAPPDATA%\Diwall</code> folder (paste it into the File Explorer address bar). Deleting the exe is then enough to remove Diwall: it does not install.</li>
 </ul>
 <h2>Actions on your PC</h2>
-<p>Diwall changes nothing on its own. The only visible effect is the one you trigger: for example « Open the extensions page » opens your browser on its extension management page; you are the one who removes the extension.</p>
+<p>Diwall changes nothing on its own. The only effects are the ones you trigger: « Open the extensions page » opens your browser on its extension management page (you are the one who removes the extension); « Disable at startup » and « Block this extension » write a registry value, after showing you exactly which one and getting your confirmation. Both actions can be undone from the « Actions » view and send nothing over the Internet.</p>
+<p><strong>Scan reminder</strong> (off by default, not available in portable mode): if you turn it on, Diwall creates a Windows scheduled task in your name, <code>\Diwall\Diwall – rappel d'analyse</code>, which starts Diwall once a month or once a week. It stays on your PC, runs without administrator rights and contacts no server. It is deleted when you turn the reminder off or use « Erase everything »; you can also delete it in the Windows Task Scheduler.</p>
+<h2>Fleet mode</h2>
+<p>If you choose a reports folder and turn on « Drop the report in this folder after each scan », Diwall writes this PC's report there after each scan (<code>diwall-poste-&lt;identifier&gt;.json</code>, replaced each time). User name, profiles and accounts are hidden by default; your notes are never included. The folder is the one you chose (network, OneDrive…): Diwall contacts no server, and the people with access to the folder are the ones who see the reports. Diwall's home screen says so as long as reports are being dropped. A shared baseline (<code>diwall-referentiel.json</code>) is only written to the folder if you click « Publish my recognised items ».</p>
+<p>Opening a report you received copies nothing: the file is read, then displayed.</p>
+<h2>Reporting an error</h2>
+<p>If a finding seems wrong to you, « Report an error… » opens a pre-filled GitHub form in your browser. Before opening it, Diwall shows you exactly what it contains: item type, public identifier (the extension's store ID or the tool's), reason codes, database revision and Diwall version. No name, no path, no profile name. Diwall sends nothing itself: you submit the form, with your GitHub account, and its content is then visible to people with access to the repository.</p>
 <h2>Reputation database update</h2>
 <p>The reputation database (flagged extensions, remote access tools, Windows lifecycle) ships inside the exe. You can update it <strong>on request</strong>: « Update the reputation database » button in the scan details, or the « Update the database at startup » option in the « … » menu, <strong>off by default</strong>.</p>
 <ul>

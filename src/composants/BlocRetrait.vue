@@ -17,14 +17,33 @@ const { demandes, ajouter } = useRetraits();
 
 const navigateur = computed(() => navigateurDe(props.element, props.elements));
 const demande = computed(() => demandeDe(props.element.cle, demandes.value));
-const etat = ref<"repos" | "ouvert" | "introuvable" | "erreur">("repos");
+const etat = ref<"repos" | "ouvert" | "introuvable" | "erreur" | "note">("repos");
 const enCours = ref(false);
 watch(
   () => props.element.cle,
   () => (etat.value = "repos"),
 );
 
-const etapes = computed(() => (navigateur.value ? clesEtapes(navigateur.value).map((c) => t(c, { nom: props.element.libelle })) : []));
+const etapes = computed(() => {
+  const nav = navigateur.value;
+  return nav ? clesEtapes(nav).map((c) => t(c, { nom: props.element.libelle, navigateur: nav.nom })) : [];
+});
+
+function demander() {
+  ajouter({
+    cle: props.element.cle,
+    libelle: props.element.libelle,
+    lieu: localisation(props.element, props.elements),
+    demandeUnixMs: Date.now(),
+  });
+}
+
+/** Navigateur que Diwall ne lance pas : on note seulement la demande, pour
+ * vérifier à l'analyse suivante. */
+function noter() {
+  demander();
+  etat.value = "note";
+}
 
 async function retirer() {
   enCours.value = true;
@@ -32,14 +51,7 @@ async function retirer() {
   enCours.value = false;
   if (r.status === "ok") etat.value = "ouvert";
   else etat.value = r.error.code === "navigateurIntrouvable" ? "introuvable" : "erreur";
-  if (r.status === "ok" || r.error.code === "navigateurIntrouvable") {
-    ajouter({
-      cle: props.element.cle,
-      libelle: props.element.libelle,
-      lieu: localisation(props.element, props.elements),
-      demandeUnixMs: Date.now(),
-    });
-  }
+  if (r.status === "ok" || r.error.code === "navigateurIntrouvable") demander();
 }
 </script>
 
@@ -50,13 +62,18 @@ async function retirer() {
       <Icone nom="info" />
       <span>{{ t("retrait.rappel", { quand: dateHeure(demande.demandeUnixMs) }) }}</span>
     </p>
-    <button type="button" :disabled="enCours" @click="retirer">
+    <button v-if="navigateur.ouvrable" type="button" :disabled="enCours" @click="retirer">
       <Icone nom="externe" />
-      {{ t(`retrait.ouvrir.${navigateur}`) }}
+      {{ t(`retrait.ouvrir.${navigateur.ouvrable}`) }}
+    </button>
+    <button v-else type="button" :disabled="etat === 'note'" @click="noter">
+      <Icone nom="ok" />
+      {{ t("retrait.noter") }}
     </button>
     <p v-if="etat === 'ouvert'" class="petit secondaire" role="status">{{ t("retrait.ouvert") }}</p>
     <p v-else-if="etat === 'introuvable'" class="petit secondaire" role="status">{{ t("retrait.introuvable") }}</p>
     <p v-else-if="etat === 'erreur'" class="petit secondaire" role="status">{{ t("retrait.erreur") }}</p>
+    <p v-else-if="etat === 'note'" class="petit secondaire" role="status">{{ t("retrait.note") }}</p>
     <ol class="etapes">
       <li v-for="(e, i) in etapes" :key="i">{{ e }}</li>
     </ol>

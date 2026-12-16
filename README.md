@@ -53,7 +53,9 @@ secondes, peut être annulée, et ne modifie rien.
 
 ### Ce qui est analysé
 
-**Extensions de navigateur** (Chrome, Edge, Brave, Firefox, tous les profils)
+**Extensions de navigateur** (Chrome, Edge, Brave, Firefox, tous les profils ;
+aussi les versions Beta, Dev et Canary de Chrome et d'Edge, Brave Beta et
+Nightly, Vivaldi, Opera, Opera GX et Firefox du Microsoft Store)
 - Identifiant, version, provenance (boutique officielle, installation
   manuelle, imposée par stratégie), état (activée ou non), permissions et
   sites accessibles, traduits en phrases (« Peut lire et modifier tous les
@@ -318,7 +320,10 @@ lancement ».
 Le volet de détail d'une extension propose « Ouvrir la page des extensions » :
 Diwall lance le navigateur concerné sur sa page de gestion (bon profil pour
 Chrome, Edge et Brave ; `about:addons` pour Firefox) et affiche les étapes.
-L'analyse suivante confirme que l'extension a disparu.
+Pour les autres navigateurs, Diwall ne lance rien (une version Beta partage
+l'exe de la version stable, qui ouvrirait le mauvais navigateur) : il
+affiche les étapes et note la demande. L'analyse suivante confirme que
+l'extension a disparu.
 
 ### Confidentialité
 

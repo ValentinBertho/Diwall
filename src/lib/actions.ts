@@ -27,7 +27,8 @@ export function desactivationEleve(e: Element): boolean {
 /** « Bloquer cette extension » : Chrome, Edge et Brave (pas Firefox). */
 export function blocable(e: Element, elements: Element[]): boolean {
   const nav = navigateurDe(e, elements);
-  return e.genre === "extensionChromium" && (nav === "chrome" || nav === "edge" || nav === "brave");
+  const id = nav?.ouvrable;
+  return e.genre === "extensionChromium" && (id === "chrome" || id === "edge" || id === "brave");
 }
 
 /** Une action peut-elle être annulée depuis la liste ? */

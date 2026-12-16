@@ -58,6 +58,7 @@ pub struct ExtensionInventoriee {
 const URLS_STORES: &[&str] = &[
     "https://clients2.google.com/service/update2/crx",
     "https://edge.microsoft.com/extensionwebstorebase/v1/crx",
+    "https://extension-updates.opera.com/api/omaha/update/",
 ];
 
 fn source(reglage: Option<&Reglage>, url_maj: Option<&str>, imposee: bool) -> Source {
