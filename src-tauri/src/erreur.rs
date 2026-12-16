@@ -77,6 +77,14 @@ pub enum CodeErreur {
     ImportRefuse,
     /// Liste importée d'une version plus récente de Diwall.
     ImportPlusRecent,
+    /// Analyse conservée introuvable ou illisible (cahier 1.4).
+    AnalyseIntrouvable,
+    /// Libellé d'épingle vide, trop long ou invalide.
+    LibelleInvalide,
+    /// Nombre maximal d'analyses épinglées atteint.
+    TropDEpingles,
+    /// Fichier des épingles illisible ou d'une version plus récente.
+    EpinglesIndisponibles,
     Interne,
 }
 

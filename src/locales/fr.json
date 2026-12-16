@@ -270,7 +270,11 @@
     "noteTropLongue": "La note ne doit pas dépasser 500 caractères",
     "nonApprouve": "Cet élément n'est plus reconnu",
     "importRefuse": "Ce fichier n'est pas une liste d'éléments reconnus de Diwall",
-    "importPlusRecent": "Cette liste a été créée par une version plus récente de Diwall"
+    "importPlusRecent": "Cette liste a été créée par une version plus récente de Diwall",
+    "analyseIntrouvable": "Cette analyse n'est plus conservée ou ne peut pas être lue",
+    "libelleInvalide": "Le nom doit faire entre 1 et 60 caractères",
+    "tropDEpingles": "Dix analyses au plus peuvent être épinglées",
+    "epinglesIndisponibles": "La liste des références épinglées est illisible : rien n'a été modifié"
   },
   "elevation": {
     "lien": "Tester l'accès administrateur",
@@ -1093,5 +1097,18 @@
       "confirmer": "Importer",
       "annuler": "Annuler"
     }
+  },
+  "reference": {
+    "comparerA": "Comparer à",
+    "precedente": "Analyse précédente ({date})",
+    "epinglee": "Référence épinglée : {libelle}",
+    "epingler": "Épingler comme référence",
+    "desepingler": "Retirer l'épingle",
+    "libelle": "Nom de la référence",
+    "exemple": "Par exemple : après réinstallation",
+    "enregistrer": "Épingler",
+    "annuler": "Annuler",
+    "conservation": "Analyses conservées",
+    "aide": "Une analyse épinglée n'est jamais supprimée et ne compte pas dans le nombre d'analyses conservées. Un nouveau réglage s'applique à la prochaine analyse"
   }
 }

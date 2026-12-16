@@ -6,6 +6,7 @@ pub mod contestation;
 pub mod destinations;
 pub mod donnees;
 pub mod elevation;
+pub mod historique;
 pub mod liens;
 pub mod preferences;
 pub mod rappel;

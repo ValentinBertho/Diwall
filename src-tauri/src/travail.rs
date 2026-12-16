@@ -28,6 +28,9 @@ pub struct Preferences {
     /// **Désactivé par défaut** : Diwall ne contacte aucun serveur tant que
     /// l'utilisateur ne l'a pas choisi (ADR 0003).
     pub verifier_base_au_lancement: bool,
+    /// Nombre d'analyses conservées (cahier 1.4), borné de 5 à 100 par
+    /// `historique`. 24 par défaut (spec HIS-03).
+    pub conservation: u32,
 }
 
 impl Default for Preferences {
@@ -35,6 +38,7 @@ impl Default for Preferences {
         Self {
             analyse_au_lancement: true,
             verifier_base_au_lancement: false,
+            conservation: 24,
         }
     }
 }
@@ -176,11 +180,13 @@ mod tests {
         t.definir_preferences(&Preferences {
             analyse_au_lancement: false,
             verifier_base_au_lancement: true,
+            conservation: 50,
         })
         .unwrap();
         let relues = Travail::new(tmp.path()).preferences();
         assert!(!relues.analyse_au_lancement);
         assert!(relues.verifier_base_au_lancement);
+        assert_eq!(relues.conservation, 50);
     }
 
     #[test]

@@ -145,6 +145,14 @@ pub fn preparer_rapport(
         Suivi::Ecart { ecart } => Some(ecart),
         _ => None,
     };
+    let epingle_reference = match (ecart, &etat.historique) {
+        (Some(e), Some(h)) => h.epingles().ok().and_then(|(l, _)| {
+            l.into_iter()
+                .find(|p| p.date_unix_ms as f64 == e.precedent_unix_ms)
+                .map(|p| p.libelle)
+        }),
+        _ => None,
+    };
     let ids = identites(|n| std::env::var(n).ok(), &resultat.rapport);
     let registre = systeme::registre_systeme();
     let rapport = rapport_export::construire(Entree {
@@ -167,6 +175,7 @@ pub fn preparer_rapport(
         masquer: masquer.then_some(&ids),
         nom_poste: std::env::var("COMPUTERNAME").ok(),
         inclure_notes,
+        epingle_reference,
     })
     .map_err(|e| interne(e.to_string()))?;
     let jeton = etat.prochain_jeton.fetch_add(1, Ordering::Relaxed);
