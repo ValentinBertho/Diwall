@@ -23,7 +23,8 @@
     "navigation": "Navigation",
     "apercu": "Overview",
     "changements": "Changes",
-    "actions": "Actions"
+    "actions": "Actions",
+    "reconnus": "Recognized items"
   },
   "section": {
     "extensions": "Extensions",
@@ -265,7 +266,11 @@
     "annulee": "Operation cancelled",
     "rapportRefuse": "The report could not be created",
     "enregistrementEchoue": "The file could not be saved to this location",
-    "ouvertureImpossible": "The Windows screen could not be opened"
+    "ouvertureImpossible": "The Windows screen could not be opened",
+    "noteTropLongue": "The note must not exceed 500 characters",
+    "nonApprouve": "This item is no longer recognized",
+    "importRefuse": "This file is not a Diwall list of recognized items",
+    "importPlusRecent": "This list was created by a more recent version of Diwall"
   },
   "elevation": {
     "lien": "Test administrator access",
@@ -948,17 +953,17 @@
         "one": "{n} read warning (details in the attached data)",
         "other": "{n} read warnings (details in the attached data)"
       },
-      "reconnus": {
-        "one": "{n} item recognized by the user, not listed below",
-        "other": "{n} items recognized by the user, not listed below"
-      },
       "aExaminer": "Items to examine",
       "changements": "Changes",
       "reference": "Compared with the analysis of {date}",
       "sansComparaison": "First analysis: no comparison yet",
       "pied": "Analysis run locally by Diwall, without sending any data. This file was created and shared by the user",
-      "nonSigne": "This report is not signed: it may have been modified after it was created"
-    }
+      "nonSigne": "This report is not signed: it may have been modified after it was created",
+      "reconnusTitre": "Recognized items",
+      "reconnusAide": "Recognized by the user and unchanged since: they are not listed in the items to examine"
+    },
+    "notes": "Include my notes",
+    "notesAide": "Notes on recognized items appear in the report, hidden like the rest if the box above is checked"
   },
   "emmener": {
     "titre": "Take me there",
@@ -1037,6 +1042,56 @@
     "etapesSeulement": {
       "etape1": "No Windows screen lets you act on this item directly",
       "etape2": "Follow the steps shown above, or ask a trusted person for help"
+    }
+  },
+  "reconnus": {
+    "titre": "Recognized items",
+    "description": "Items you have recognized no longer count as \"To check\" as long as they do not change. Cancel a recognition to have an item flagged again",
+    "aucun": "No recognized item. In the details of an item to check, choose \"I recognize this item\"",
+    "aucunResultat": "No item matches the search",
+    "rechercher": "Search",
+    "depuis": "recognized on {date}",
+    "annuler": "Cancel",
+    "exporter": "Export list",
+    "importer": "Import a list",
+    "exporte": "List saved: {nom}",
+    "importe": "List imported",
+    "modifieAide": "This item has changed since you recognized it: it is flagged again. Recognize it again from its details if the change is expected",
+    "note": "Note",
+    "notePlaceholder": "For example: installed by me for the internet box",
+    "enregistrerNote": "Save note",
+    "noteEnregistree": "Note saved",
+    "etat": {
+      "enVigueur": "Recognized",
+      "modifie": "Changed",
+      "absent": "Not in the last analysis",
+      "sansAnalyse": "No analysis"
+    },
+    "import": {
+      "titre": "Import a list of recognized items",
+      "texte": "Here is what the file contains. Nothing is changed until you confirm",
+      "nouvelles": {
+        "zero": "No new item",
+        "one": "{n} new item",
+        "other": "{n} new items"
+      },
+      "misesAJour": {
+        "zero": "No item updated",
+        "one": "{n} item updated",
+        "other": "{n} items updated"
+      },
+      "identiques": {
+        "zero": "No item already identical",
+        "one": "{n} item already identical",
+        "other": "{n} items already identical"
+      },
+      "ignorees": {
+        "one": "{n} unreadable entry ignored",
+        "other": "{n} unreadable entries ignored"
+      },
+      "garantie": "An imported item only counts as recognized on this PC if it is identical there (same version, same publisher…) and to check. An item to remove is always flagged",
+      "confirmer": "Import",
+      "annuler": "Cancel"
     }
   }
 }

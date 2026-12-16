@@ -69,6 +69,14 @@ pub enum CodeErreur {
     /// L'écran Windows n'a pas pu être ouvert (le front affiche alors le
     /// chemin pas à pas).
     OuvertureImpossible,
+    /// Note trop longue (500 caractères au plus).
+    NoteTropLongue,
+    /// Note sur un élément qui n'est pas reconnu.
+    NonApprouve,
+    /// Fichier importé refusé (pas une liste Diwall, trop grand, illisible).
+    ImportRefuse,
+    /// Liste importée d'une version plus récente de Diwall.
+    ImportPlusRecent,
     Interne,
 }
 

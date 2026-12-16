@@ -61,9 +61,11 @@ describe("page du rapport", () => {
   });
 
   it("exclut conteneurs, éléments OK et éléments reconnus", () => {
-    const r = rapport(elements, { acceptes: [{ cle: "e:2", empreinte: "x", dateUnixMs: 0, note: null }] });
+    const r = rapport(elements, { acceptes: [{ cle: "e:2", empreinte: "x", dateUnixMs: 0, note: "pour la <box>" }] });
     expect(elementsDuRapport(r).map((e) => e.cle)).toEqual(["e:1", "r:1"]);
-    expect(rendreRapportHtml(r)).toContain("1 élément reconnu");
+    const page = rendreRapportHtml(r);
+    expect(page).toContain("Éléments reconnus (1)");
+    expect(page).toContain("pour la &lt;box&gt;");
   });
 
   it("liste les changements quand une comparaison existe", () => {

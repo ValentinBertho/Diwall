@@ -241,6 +241,7 @@ onUnmounted(() => clearInterval(minuteur));
           @naviguer="vue = $event"
           @approuver="changerApprobation($event, true)"
           @retirer-approbation="changerApprobation($event, false)"
+          @resultat="resultat = localiserReglages($event)"
           @revue="revue = $event"
         />
       </div>

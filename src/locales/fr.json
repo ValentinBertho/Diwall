@@ -23,7 +23,8 @@
     "navigation": "Navigation",
     "apercu": "Vue d'ensemble",
     "changements": "Changements",
-    "actions": "Actions"
+    "actions": "Actions",
+    "reconnus": "Éléments reconnus"
   },
   "section": {
     "extensions": "Extensions",
@@ -265,7 +266,11 @@
     "annulee": "Opération annulée",
     "rapportRefuse": "Le rapport n'a pas pu être créé",
     "enregistrementEchoue": "Le fichier n'a pas pu être enregistré à cet emplacement",
-    "ouvertureImpossible": "L'écran Windows n'a pas pu être ouvert"
+    "ouvertureImpossible": "L'écran Windows n'a pas pu être ouvert",
+    "noteTropLongue": "La note ne doit pas dépasser 500 caractères",
+    "nonApprouve": "Cet élément n'est plus reconnu",
+    "importRefuse": "Ce fichier n'est pas une liste d'éléments reconnus de Diwall",
+    "importPlusRecent": "Cette liste a été créée par une version plus récente de Diwall"
   },
   "elevation": {
     "lien": "Tester l'accès administrateur",
@@ -948,17 +953,17 @@
         "one": "{n} avertissement de lecture (détail dans les données jointes)",
         "other": "{n} avertissements de lecture (détail dans les données jointes)"
       },
-      "reconnus": {
-        "one": "{n} élément reconnu par l'utilisateur, non repris ci-dessous",
-        "other": "{n} éléments reconnus par l'utilisateur, non repris ci-dessous"
-      },
       "aExaminer": "Éléments à examiner",
       "changements": "Changements",
       "reference": "Par rapport à l'analyse du {date}",
       "sansComparaison": "Première analyse : pas encore de comparaison",
       "pied": "Analyse faite localement par Diwall, sans envoi de données. Ce fichier a été créé et transmis par l'utilisateur",
-      "nonSigne": "Ce rapport n'est pas signé : il peut avoir été modifié après sa création"
-    }
+      "nonSigne": "Ce rapport n'est pas signé : il peut avoir été modifié après sa création",
+      "reconnusTitre": "Éléments reconnus",
+      "reconnusAide": "Reconnus par l'utilisateur et inchangés depuis : ils ne figurent pas dans les éléments à examiner"
+    },
+    "notes": "Inclure mes notes",
+    "notesAide": "Les notes des éléments reconnus figurent dans le rapport, masquées comme le reste si la case ci-dessus est cochée"
   },
   "emmener": {
     "titre": "M'y emmener",
@@ -1037,6 +1042,56 @@
     "etapesSeulement": {
       "etape1": "Aucun écran Windows ne permet d'agir directement sur cet élément",
       "etape2": "Suivez la marche à suivre indiquée plus haut, ou demandez de l'aide à une personne de confiance"
+    }
+  },
+  "reconnus": {
+    "titre": "Éléments reconnus",
+    "description": "Les éléments que vous avez reconnus ne comptent plus dans « À vérifier » tant qu'ils ne changent pas. Annulez une reconnaissance pour qu'un élément soit de nouveau signalé",
+    "aucun": "Aucun élément reconnu. Dans le détail d'un élément à vérifier, choisissez « Je reconnais cet élément »",
+    "aucunResultat": "Aucun élément ne correspond à la recherche",
+    "rechercher": "Rechercher",
+    "depuis": "reconnu le {date}",
+    "annuler": "Annuler",
+    "exporter": "Exporter la liste",
+    "importer": "Importer une liste",
+    "exporte": "Liste enregistrée : {nom}",
+    "importe": "Liste importée",
+    "modifieAide": "Cet élément a changé depuis que vous l'avez reconnu : il est de nouveau signalé. Reconnaissez-le à nouveau depuis son détail si le changement est normal",
+    "note": "Note",
+    "notePlaceholder": "Par exemple : installé par moi pour la box",
+    "enregistrerNote": "Enregistrer la note",
+    "noteEnregistree": "Note enregistrée",
+    "etat": {
+      "enVigueur": "Reconnu",
+      "modifie": "A changé",
+      "absent": "Absent de la dernière analyse",
+      "sansAnalyse": "Pas d'analyse"
+    },
+    "import": {
+      "titre": "Importer une liste d'éléments reconnus",
+      "texte": "Voici ce que contient le fichier. Rien n'est modifié tant que vous n'avez pas confirmé",
+      "nouvelles": {
+        "zero": "Aucun nouvel élément",
+        "one": "{n} nouvel élément",
+        "other": "{n} nouveaux éléments"
+      },
+      "misesAJour": {
+        "zero": "Aucun élément mis à jour",
+        "one": "{n} élément mis à jour",
+        "other": "{n} éléments mis à jour"
+      },
+      "identiques": {
+        "zero": "Aucun élément déjà identique",
+        "one": "{n} élément déjà identique",
+        "other": "{n} éléments déjà identiques"
+      },
+      "ignorees": {
+        "one": "{n} entrée illisible ignorée",
+        "other": "{n} entrées illisibles ignorées"
+      },
+      "garantie": "Un élément importé ne compte comme reconnu sur ce PC que s'il y est identique (même version, même éditeur…) et à vérifier. Un élément à retirer reste toujours signalé",
+      "confirmer": "Importer",
+      "annuler": "Annuler"
     }
   }
 }

@@ -29,19 +29,61 @@ use store::{CheminRelatif, ErreurStore, Store};
 
 use crate::{Avis, ErreurHistorique, maintenant_ms};
 
+pub mod echange;
+
 /// Fichier, à la racine du dossier de données.
 pub const FICHIER: &str = "approbations.json";
 /// Format du fichier.
 pub const VERSION_FORMAT: u32 = 1;
 const TAILLE_MAX: u64 = 4 * 1024 * 1024;
 
+/// Longueur maximale d'une note, en caractères.
+pub const NOTE_MAX: usize = 500;
+/// Longueur maximale d'un libellé conservé, en caractères.
+const LIBELLE_MAX: usize = 300;
+
 /// Une approbation enregistrée.
+///
+/// `libelle`, `genre` et `note` (cahier 1.3) sont facultatifs : un fichier
+/// écrit par une version précédente reste lisible. Le genre est gardé sous
+/// forme de texte pour qu'un genre inconnu (version plus récente) ne rende
+/// pas tout le fichier illisible.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Approbation {
     pub cle: CleElement,
     pub empreinte: String,
     pub date_unix_ms: u64,
+    /// Libellé de l'élément au moment de l'approbation, pour la liste.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub libelle: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub genre: Option<String>,
+    /// Note libre de l'utilisateur.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+}
+
+/// Note normalisée : espaces de bord retirés, vide = pas de note.
+pub fn normaliser_note(note: Option<&str>) -> Result<Option<String>, ErreurApprobation> {
+    let Some(n) = note.map(str::trim).filter(|n| !n.is_empty()) else {
+        return Ok(None);
+    };
+    if n.chars().count() > NOTE_MAX {
+        return Err(ErreurApprobation::NoteTropLongue);
+    }
+    Ok(Some(n.to_owned()))
+}
+
+fn tronquer(s: &str, max: usize) -> String {
+    s.chars().take(max).collect()
+}
+
+fn texte_genre(genre: noyau::Genre) -> Option<String> {
+    match serde_json::to_value(genre) {
+        Ok(serde_json::Value::String(g)) => Some(g),
+        _ => None,
+    }
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -68,6 +110,10 @@ pub enum ErreurApprobation {
     NonApprouvable,
     #[error("fichier d'approbations d'un format plus récent")]
     FormatPlusRecent,
+    #[error("note trop longue")]
+    NoteTropLongue,
+    #[error("élément non reconnu")]
+    NonApprouve,
     #[error(transparent)]
     Historique(#[from] ErreurHistorique),
 }
@@ -221,6 +267,22 @@ impl Approbations {
         Ok(avis)
     }
 
+    /// Comme `modifier`, mais n'écrit que si `f` renvoie `true`.
+    fn modifier_si(
+        &self,
+        f: impl FnOnce(&mut Vec<Approbation>) -> bool,
+    ) -> Result<Vec<Avis>, ErreurApprobation> {
+        let mut avis = Vec::new();
+        let mut liste = match self.lire(&mut avis)? {
+            Lecture::Ok(l) => l,
+            Lecture::PlusRecent(_) => return Err(ErreurApprobation::FormatPlusRecent),
+        };
+        if f(&mut liste) {
+            self.ecrire(liste)?;
+        }
+        Ok(avis)
+    }
+
     /// Approuve l'élément `cle` tel qu'il figure dans `rapport`.
     pub fn approuver(
         &self,
@@ -234,16 +296,60 @@ impl Approbations {
         if element.verdict != Verdict::AVerifier {
             return Err(ErreurApprobation::NonApprouvable);
         }
-        let nouvelle = Approbation {
+        let mut nouvelle = Approbation {
             cle: cle.clone(),
             empreinte: empreinte(element),
             date_unix_ms: u64::try_from(maintenant_ms()).unwrap_or(u64::MAX),
+            libelle: Some(tronquer(&element.libelle, LIBELLE_MAX)),
+            genre: texte_genre(element.genre),
+            note: None,
         };
         self.modifier(|l| {
+            // Une nouvelle approbation du même élément garde sa note.
+            if let Some(ancienne) = l.iter().find(|a| &a.cle == cle) {
+                nouvelle.note = ancienne.note.clone();
+            }
             l.retain(|a| &a.cle != cle);
             l.push(nouvelle);
             l.sort_by(|a, b| a.cle.cmp(&b.cle));
         })
+    }
+
+    /// Définit (ou efface, avec `None` ou un texte vide) la note d'un
+    /// élément reconnu.
+    pub fn definir_note(
+        &self,
+        cle: &CleElement,
+        note: Option<&str>,
+    ) -> Result<Vec<Avis>, ErreurApprobation> {
+        let note = normaliser_note(note)?;
+        let mut trouve = false;
+        let avis = self.modifier_si(|l| {
+            if let Some(a) = l.iter_mut().find(|a| &a.cle == cle) {
+                a.note = note;
+                trouve = true;
+            }
+            trouve
+        })?;
+        if trouve {
+            Ok(avis)
+        } else {
+            Err(ErreurApprobation::NonApprouve)
+        }
+    }
+
+    /// Fusionne une liste importée (cahier 1.3) et renvoie le bilan.
+    pub fn importer(
+        &self,
+        importees: Vec<Approbation>,
+    ) -> Result<(echange::Bilan, Vec<Avis>), ErreurApprobation> {
+        let mut bilan = echange::Bilan::default();
+        let avis = self.modifier(|l| {
+            let (fusion, b) = echange::fusionner(std::mem::take(l), importees);
+            *l = fusion;
+            bilan = b;
+        })?;
+        Ok((bilan, avis))
     }
 
     /// Retire l'approbation de `cle` (sans effet si elle n'existe pas).
@@ -403,5 +509,64 @@ mod tests {
             .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
             .collect();
         assert_eq!(noms, ["autre.json"]);
+    }
+
+    #[test]
+    fn notes_libelle_et_ancien_format() {
+        let d = tempfile::tempdir().unwrap();
+        let ap = Approbations::new(d.path());
+        let r = rapport(vec![element("a", "1", Verdict::AVerifier)]);
+        let a = r.modules[0].elements[0].cle.clone();
+        assert!(matches!(
+            ap.definir_note(&a, Some("x")),
+            Err(ErreurApprobation::NonApprouve)
+        ));
+        ap.approuver(&r, &a).unwrap();
+        ap.definir_note(&a, Some("  installé pour la box  "))
+            .unwrap();
+        let (l, _) = ap.lister().unwrap();
+        assert_eq!(l[0].note.as_deref(), Some("installé pour la box"));
+        assert_eq!(l[0].libelle.as_deref(), Some("a"));
+        assert_eq!(l[0].genre.as_deref(), Some("outilAccesDistance"));
+        // Nouvelle approbation : la note est gardée.
+        ap.approuver(&r, &a).unwrap();
+        assert_eq!(
+            ap.lister().unwrap().0[0].note.as_deref(),
+            Some("installé pour la box")
+        );
+        // Texte vide : note effacée ; trop longue : refus.
+        ap.definir_note(&a, Some("   ")).unwrap();
+        assert_eq!(ap.lister().unwrap().0[0].note, None);
+        let longue = "é".repeat(NOTE_MAX + 1);
+        assert!(matches!(
+            ap.definir_note(&a, Some(&longue)),
+            Err(ErreurApprobation::NoteTropLongue)
+        ));
+
+        // Fichier d'une version précédente, sans libellé ni note.
+        std::fs::write(
+            d.path().join(FICHIER),
+            br#"{"versionFormat":1,"approbations":[{"cle":"acces:x","empreinte":"0123456789abcdef","dateUnixMs":5}]}"#,
+        )
+        .unwrap();
+        let (l, avis) = ap.lister().unwrap();
+        assert!(avis.is_empty());
+        assert_eq!(l.len(), 1);
+        assert_eq!(l[0].libelle, None);
+    }
+
+    #[test]
+    fn importer_fusionne_dans_le_fichier() {
+        let d = tempfile::tempdir().unwrap();
+        let ap = Approbations::new(d.path());
+        let r = rapport(vec![element("a", "1", Verdict::AVerifier)]);
+        ap.approuver(&r, &r.modules[0].elements[0].cle).unwrap();
+        let exporte = echange::exporter(&ap.lister().unwrap().0, 0).unwrap();
+        let autre = tempfile::tempdir().unwrap();
+        let ap2 = Approbations::new(autre.path());
+        let lu = echange::lire(&exporte).unwrap();
+        let (bilan, _) = ap2.importer(lu.elements).unwrap();
+        assert_eq!(bilan.nouvelles, 1);
+        assert_eq!(approuves(&r, &ap2.lister().unwrap().0).len(), 1);
     }
 }

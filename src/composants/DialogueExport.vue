@@ -13,6 +13,7 @@ const emit = defineEmits<{ fermer: [] }>();
 
 const dialogue = ref<HTMLDialogElement | null>(null);
 const masquer = ref(true);
+const inclureNotes = ref(true);
 const enCours = ref(false);
 const resultat = ref<{ type: "fait"; nom: string } | { type: "annule" } | { type: "erreur"; texte: string } | null>(null);
 
@@ -22,7 +23,7 @@ async function enregistrer(): Promise<void> {
   enCours.value = true;
   resultat.value = null;
   try {
-    const prep = await commands.preparerRapport(masquer.value, langueCourante());
+    const prep = await commands.preparerRapport(masquer.value, inclureNotes.value, langueCourante());
     if (prep.status === "error") {
       resultat.value = { type: "erreur", texte: t(`erreur.${prep.error.code}`) };
       return;
@@ -46,6 +47,13 @@ async function enregistrer(): Promise<void> {
       <span>
         {{ t("exportRapport.masquer") }}
         <span class="aide">{{ t("exportRapport.masquerAide") }}</span>
+      </span>
+    </label>
+    <label class="case">
+      <input v-model="inclureNotes" type="checkbox" :disabled="enCours" />
+      <span>
+        {{ t("exportRapport.notes") }}
+        <span class="aide">{{ t("exportRapport.notesAide") }}</span>
       </span>
     </label>
     <p v-if="enCours" role="status">{{ t("exportRapport.enCours") }}</p>

@@ -113,7 +113,13 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
 ### Ce que l'utilisateur peut faire
 
 - **Reconnaître un élément** (« Je reconnais cet élément ») : il ne compte
-  plus dans les éléments à vérifier, et redevient visible s'il change.
+  plus dans les éléments à vérifier, et redevient visible s'il change. Une
+  note libre peut l'accompagner (« installé par moi pour la box »). La vue
+  **Éléments reconnus** liste ces éléments, avec leur note et leur état
+  (reconnu, a changé, absent de la dernière analyse), permet d'annuler une
+  reconnaissance, et d'**exporter ou importer la liste en JSON**. Un import
+  est montré avant d'être appliqué, et ne peut masquer qu'un élément à
+  vérifier identique sur ce PC, jamais un élément à retirer.
 - **Retirer une extension** : Diwall ouvre la page des extensions du bon
   navigateur et du bon profil, affiche les étapes, et l'analyse suivante
   confirme la disparition.
@@ -134,7 +140,8 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
   défaut. La page ne contient aucun script et embarque les données de
   l'analyse au format décrit dans
   [`docs/schema-rapport.md`](docs/schema-rapport.md). Diwall n'envoie rien :
-  le fichier est enregistré là où l'utilisateur le choisit.
+  le fichier est enregistré là où l'utilisateur le choisit. Les notes des
+  éléments reconnus y figurent si « Inclure mes notes » est coché.
 - **Signaler une erreur de verdict** : formulaire public pré-rempli, relu
   avant ouverture, sans donnée personnelle
   ([`docs/contestation.md`](docs/contestation.md)).

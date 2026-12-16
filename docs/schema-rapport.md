@@ -230,8 +230,8 @@ Un rapport est traité comme une donnée hostile :
    caractères de l'identifiant du poste.
 2. Les avertissements de lecture restent dans le JSON ; le HTML n'en montre
    que le nombre.
-3. « Inclure mes notes » : sans objet tant que les notes (1.3) n'existent
-   pas ; `note` vaut `null`. La case sera ajoutée avec le lot 1.3.
+3. « Inclure mes notes » : case cochée par défaut (lot 1.3) ; décochée,
+   `note` vaut `null`. Les notes sont masquées comme le reste.
 4. Pas d'enveloppe JSON seule avant le lot 3 : le HTML embarque déjà le JSON
    complet, et la lecture accepte les deux formes.
 

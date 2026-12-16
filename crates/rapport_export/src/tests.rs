@@ -135,6 +135,7 @@ fn entree<'a>(
         genere_le_unix_ms: 1_797_416_520_000.0,
         masquer,
         nom_poste: Some("PC-SALON".into()),
+        inclure_notes: true,
     }
 }
 
@@ -144,11 +145,17 @@ fn approbations() -> (Vec<CleElement>, Vec<Approbation>) {
         cle: cle(Genre::ExtensionChromium, "ancienne"),
         empreinte: "e2".into(),
         date_unix_ms: 1,
+        libelle: None,
+        genre: None,
+        note: None,
     };
     let valable = Approbation {
         cle: anydesk.clone(),
         empreinte: "e1".into(),
         date_unix_ms: 1_797_000_000_000,
+        libelle: Some("AnyDesk".into()),
+        genre: Some("outilAccesDistance".into()),
+        note: Some("installé par jdupont pour l'assistance".into()),
     };
     (vec![anydesk], vec![valable, perimee])
 }
@@ -290,4 +297,21 @@ proptest::proptest! {
         let _ = lire(&s);
         let _ = lire(&format!(r#"<script type="application/json" id="diwall-rapport">{s}</script>"#));
     }
+}
+
+#[test]
+fn notes_incluses_masquees_ou_exclues() {
+    let a = analyse();
+    let (approuves, liste) = approbations();
+    let ids = identites();
+    let r = construire(entree(&a, None, &approuves, &liste, Some(&ids)))
+        .unwrap_or_else(|e| panic!("{e}"));
+    let note = r.acceptes[0].note.clone().unwrap_or_default();
+    assert!(note.contains("‹utilisateur›"), "{note}");
+    assert!(!note.contains("jdupont"));
+
+    let mut sans = entree(&a, None, &approuves, &liste, None);
+    sans.inclure_notes = false;
+    let r = construire(sans).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(r.acceptes[0].note, None);
 }

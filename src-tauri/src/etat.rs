@@ -52,6 +52,8 @@ pub struct Etat {
     /// Rapport préparé (déjà masqué) en attente d'enregistrement : ce qui
     /// est écrit est exactement ce qui a servi à rendre l'aperçu.
     pub rapport_prepare: Mutex<Option<(u32, rapport_export::RapportExport)>>,
+    /// Import d'éléments reconnus en attente de confirmation (cahier 1.3).
+    pub import_prepare: Mutex<Option<(u32, Vec<historique::approbations::Approbation>)>>,
     pub prochain_jeton: AtomicU32,
     /// Rappel mensuel (VIG-70) : planificateur réel sous Windows, factice
     /// ailleurs ou sans dossier de données.
@@ -88,6 +90,7 @@ impl Etat {
             registre_ecriture: ecriture::registre_ecriture_systeme(),
             plan_en_attente: Mutex::new(None),
             rapport_prepare: Mutex::new(None),
+            import_prepare: Mutex::new(None),
             prochain_jeton: AtomicU32::new(1),
             dossier_donnees,
             analyse_en_cours: Mutex::new(None),

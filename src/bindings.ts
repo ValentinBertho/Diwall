@@ -98,6 +98,61 @@ async retirerApprobation(cle: CleElement) : Promise<Result<ResultatAnalyse, Erre
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Liste des éléments reconnus (cahier 1.3).
+ */
+async listerReconnus() : Promise<Result<ReconnuVue[], ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("lister_reconnus") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Note libre d'un élément reconnu ; `None` ou texte vide l'efface.
+ */
+async definirNote(cle: CleElement, note: string | null) : Promise<Result<null, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("definir_note", { cle, note }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Exporte la liste là où l'utilisateur le choisit. `Ok(None)` : annulé.
+ */
+async exporterReconnus() : Promise<Result<string | null, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("exporter_reconnus") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Lit le fichier choisi et prépare la revue. `Ok(None)` : annulé.
+ */
+async preparerImportReconnus() : Promise<Result<ImportPrepare | null, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("preparer_import_reconnus") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Applique l'import revu par l'utilisateur.
+ */
+async appliquerImportReconnus(jeton: number) : Promise<Result<ImportApplique, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("appliquer_import_reconnus", { jeton }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async toutEffacer() : Promise<Result<null, ErreurCommande>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("tout_effacer") };
@@ -220,11 +275,12 @@ async annulerMiseAJourBase() : Promise<void> {
     await TAURI_INVOKE("annuler_mise_a_jour_base");
 },
 /**
- * Prépare le rapport de la dernière analyse, masqué si `masquer`.
+ * Prépare le rapport de la dernière analyse, masqué si `masquer`, avec
+ * les notes des éléments reconnus si `inclure_notes`.
  */
-async preparerRapport(masquer: boolean, langue: string) : Promise<Result<RapportPrepare, ErreurCommande>> {
+async preparerRapport(masquer: boolean, inclureNotes: boolean, langue: string) : Promise<Result<RapportPrepare, ErreurCommande>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("preparer_rapport", { masquer, langue }) };
+    return { status: "ok", data: await TAURI_INVOKE("preparer_rapport", { masquer, inclureNotes, langue }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -320,6 +376,10 @@ export type AvisRappel =
  */
 "echec"
 export type BaseRapport = { revision: number; publieLe: string; origine: string }
+/**
+ * Bilan d'une fusion.
+ */
+export type Bilan = { nouvelles: number; misesAJour: number; identiques: number }
 /**
  * Champs du formulaire, dans l'ordre d'affichage ; les noms sont les `id`
  * du modèle d'issue (pré-remplissage par paramètre d'URL).
@@ -490,7 +550,23 @@ export type CodeErreur = "analyseEnCours" |
  * L'écran Windows n'a pas pu être ouvert (le front affiche alors le
  * chemin pas à pas).
  */
-"ouvertureImpossible" | "interne"
+"ouvertureImpossible" | 
+/**
+ * Note trop longue (500 caractères au plus).
+ */
+"noteTropLongue" | 
+/**
+ * Note sur un élément qui n'est pas reconnu.
+ */
+"nonApprouve" | 
+/**
+ * Fichier importé refusé (pas une liste Diwall, trop grand, illisible).
+ */
+"importRefuse" | 
+/**
+ * Liste importée d'une version plus récente de Diwall.
+ */
+"importPlusRecent" | "interne"
 export type Comparaison = { referenceUnixMs: number; 
 /**
  * Analyse épinglée comme référence (1.4) ; `None` sinon.
@@ -638,6 +714,27 @@ retraitsDemandes: RetraitDemande[];
  */
 rappel: RappelVue }
 /**
+ * Où en est un élément reconnu par rapport à la dernière analyse.
+ */
+export type EtatReconnu = 
+/**
+ * Présent et inchangé : il ne compte pas dans « À vérifier ».
+ */
+"enVigueur" | 
+/**
+ * Présent mais changé (ou désormais jugé autrement) : il est de
+ * nouveau signalé.
+ */
+"modifie" | 
+/**
+ * Absent de la dernière analyse.
+ */
+"absent" | 
+/**
+ * Aucune analyse dans cette session.
+ */
+"sansAnalyse"
+/**
  * Nature d'un élément. Énumération fermée : l'interface traduit chaque valeur.
  */
 export type Genre = "navigateur" | "profilNavigateur" | "extensionChromium" | "extensionFirefox" | 
@@ -681,6 +778,23 @@ export type GenreAction =
  * VIG-15 : bloquer une extension par la stratégie du navigateur.
  */
 "bloquerExtension"
+export type ImportApplique = { bilan: Bilan; 
+/**
+ * Dernier résultat, approbations recalculées ; `None` sans analyse.
+ */
+resultat: ResultatAnalyse | null }
+/**
+ * Ce que l'import ajouterait, montré avant confirmation.
+ */
+export type ImportPrepare = { jeton: number; bilan: Bilan; 
+/**
+ * Entrées du fichier refusées (format inattendu).
+ */
+ignorees: number; 
+/**
+ * Entrées valides du fichier, pour la revue.
+ */
+elements: ReconnuVue[] }
 /**
  * Base utilisée pour une analyse, telle qu'affichée dans « Détails de
  * l'analyse ».
@@ -843,6 +957,12 @@ export type RapportPrepare = { jeton: number; rapport: RapportExport;
  * Nom de fichier proposé dans « Enregistrer sous ».
  */
 nomFichier: string }
+export type ReconnuVue = { cle: CleElement; 
+/**
+ * Libellé actuel si l'élément est dans la dernière analyse, sinon celui
+ * gardé lors de l'approbation.
+ */
+libelle: string | null; genre: Genre | null; dateUnixMs: number; note: string | null; etat: EtatReconnu }
 export type ResultatAnalyse = { rapport: Rapport; suivi: Suivi; avis: Avis[]; 
 /**
  * Base de réputation utilisée (révision, date, origine).
