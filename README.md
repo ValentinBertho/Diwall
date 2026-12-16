@@ -7,8 +7,10 @@ sans installation ni droits administrateur**. Il répond à une question :
 État : jalon **M0 (socle)** et début du **module Extensions**. L'exe liste les
 navigateurs (Chrome, Edge, Brave, Firefox), tous leurs profils et leurs
 extensions (Chromium et Firefox), les programmes lancés au démarrage, la
-version de Windows et les logiciels d'accès à distance (AnyDesk,
-TeamViewer…). Il ne modifie rien sans votre accord et ne fait aucun appel
+version de Windows, les logiciels d'accès à distance (AnyDesk,
+TeamViewer…) et les réglages souvent détournés (protection et exclusions de
+Windows Defender, proxy, DNS, fichier `hosts`, certificats racine ajoutés,
+page d'accueil imposée). Il ne modifie rien sans votre accord et ne fait aucun appel
 réseau, sauf à votre demande : la mise à jour de la base de réputation (un
 `GET` HTTPS, désactivé par défaut), le lien vers cybermalveillance.gouv.fr du
 guide « arnaque au faux support » et « Signaler une erreur » (formulaire
@@ -337,6 +339,7 @@ crates/rappel       rappel mensuel : tâche planifiée de l'utilisateur, répara
 outils/publier-base outil interne : générer la clé, signer, vérifier la base (VIG-62)
 
 crates/acces_distance  outils de prise de contrôle à distance : installés, services, copies portables (VIG-30)
+crates/reglages        réglages modifiés : Defender, proxy, DNS, hosts, certificats racine, pages imposées
 crates/telechargement  mise à jour en ligne de la base : un GET HTTPS, rustls, seul code réseau (VIG-61)
 site                site statique et base publiée, servis par Caddy (VIG-83)
 src-tauri           application Tauri : commandes, événements, journal (VIG-2)

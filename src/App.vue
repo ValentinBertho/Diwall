@@ -10,6 +10,7 @@ import { aSignaler, demandesRestantes } from "./lib/retrait";
 import { analyseDemandeeParRappel, messagesRappel } from "./lib/rappel";
 import { CLE_APPROUVES, appliquerApprobations, effacerPreferences } from "./lib/approbations";
 import { nouveautes } from "./lib/ecart";
+import { localiserReglages } from "./lib/reglages";
 import { depuis, duree } from "./lib/format";
 import { t } from "./lib/i18n";
 import { resumerSections, type IdVue } from "./lib/sections";
@@ -81,7 +82,7 @@ const etatAnalyse = computed(() => {
 
 async function recharger() {
   etat.value = await commands.etat();
-  resultat.value = etat.value.dernierResultat;
+  resultat.value = etat.value.dernierResultat && localiserReglages(etat.value.dernierResultat);
   retraits.definir(etat.value.retraitsDemandes);
   if (etat.value.analyseEnCours) ecran.value = "analyse";
   else ecran.value = resultat.value ? "resultat" : "accueil";
@@ -139,7 +140,7 @@ async function analyser(garderVue = false) {
   ecran.value = "analyse";
   const r = await commands.analyser();
   if (r.status === "ok") {
-    resultat.value = r.data;
+    resultat.value = localiserReglages(r.data);
     retraits.definir(demandesRestantes(retraits.demandes.value, r.data.retraits));
     bandeauRetraits.value = aSignaler(r.data.retraits);
     maintenant.value = Date.now();
@@ -156,7 +157,7 @@ async function changerApprobation(cle: string, approuver: boolean) {
   occupe.value = true;
   const r = approuver ? await commands.approuver(cle) : await commands.retirerApprobation(cle);
   occupe.value = false;
-  if (r.status === "ok") resultat.value = r.data;
+  if (r.status === "ok") resultat.value = localiserReglages(r.data);
   else erreur.value = t(`erreur.${r.error.code}`);
 }
 

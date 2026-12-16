@@ -8,6 +8,8 @@ describe("sections", () => {
     expect(sectionDuGenre("tachePlanifiee")).toBe("demarrage");
     expect(sectionDuGenre("versionWindows")).toBe("systeme");
     expect(sectionDuGenre("outilAccesDistance")).toBe("accesDistance");
+    expect(sectionDuGenre("reglageSysteme")).toBe("reglages");
+    expect(sectionDuModule("reglages")).toBe("reglages");
     expect(sectionDuModule("accesDistance")).toBe("accesDistance");
     expect(sectionDuGenre("nouveauGenre" as never)).toBe("autres");
     expect(sectionDuModule("demarrage")).toBe("demarrage");

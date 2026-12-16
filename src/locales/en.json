@@ -30,14 +30,16 @@
     "demarrage": "Startup",
     "systeme": "System",
     "autres": "Other",
-    "accesDistance": "Remote access"
+    "accesDistance": "Remote access",
+    "reglages": "Settings"
   },
   "sectionDescription": {
     "extensions": "Extensions in Chrome, Edge, Brave and Firefox",
     "demarrage": "Programs started at sign-in and scheduled tasks",
     "systeme": "Windows version and end of support",
     "autres": "Other scanned items",
-    "accesDistance": "Software that lets someone control this PC remotely"
+    "accesDistance": "Software that lets someone control this PC remotely",
+    "reglages": "Protection, network and browsers: settings that unwanted software changes to protect itself or divert your traffic"
   },
   "apercu": {
     "etatAttention": {
@@ -100,7 +102,8 @@
     "build": "Build",
     "support": "Security updates",
     "finSupport": "End of support",
-    "categorie": "Category"
+    "categorie": "Category",
+    "constat": "Finding"
   },
   "liste": {
     "recherche": "Search",
@@ -195,7 +198,9 @@
   "module": {
     "extensions": "Browser extensions",
     "versionWindows": "Windows version",
-    "demarrage": "Startup and scheduled tasks"
+    "demarrage": "Startup and scheduled tasks",
+    "reglages": "Modified settings",
+    "accesDistance": "Remote access software"
   },
   "genre": {
     "navigateur": "Browser",
@@ -206,7 +211,8 @@
     "emplacementDemarrage": "Location",
     "entreeDemarrage": "Startup",
     "tachePlanifiee": "Task",
-    "outilAccesDistance": "Remote access"
+    "outilAccesDistance": "Remote access",
+    "reglageSysteme": "Setting"
   },
   "valeur": {
     "oui": "Yes",
@@ -326,7 +332,26 @@
     "emplacements": "Locations",
     "demarrageAuto": "Starts with Windows",
     "services": "Services",
-    "integreWindows": "Built into Windows"
+    "integreWindows": "Built into Windows",
+    "constat": "Finding",
+    "desactivations": "Disabled protections",
+    "cheminsExclus": "Excluded folders and files",
+    "extensionsExclues": "Excluded file types",
+    "processusExclus": "Excluded programs",
+    "proxyActif": "Proxy enabled",
+    "serveurProxy": "Proxy server",
+    "scriptProxy": "Automatic configuration script",
+    "serveursDns": "Manually set DNS servers",
+    "serveursDnsInconnus": "Unknown DNS servers",
+    "redirections": "Redirections to the Internet",
+    "redirectionsLocales": "Redirections to the local network",
+    "sitesSecurite": "Blocked or redirected security sites",
+    "entreesBlocage": "Blocked sites",
+    "entreesNonAffichees": "Entries not shown",
+    "certificats": "Certificates",
+    "pageAccueil": "Enforced home page",
+    "moteurRecherche": "Enforced search engine",
+    "pagesDemarrage": "Pages opened at startup"
   },
   "code": {
     "etat": {
@@ -418,6 +443,21 @@
       "programmeInstalle": "Installed programs",
       "service": "Services",
       "portable": "Copy run without installing"
+    },
+    "constat": {
+      "conforme": "Original setting",
+      "modifie": "Modified",
+      "nonLu": "Not read"
+    },
+    "desactivations": {
+      "antiSpyware": "All of Windows Defender",
+      "antivirus": "Antivirus",
+      "tempsReel": "Real-time protection",
+      "comportement": "Behavior monitoring",
+      "accesFichiers": "Scan when files are opened",
+      "telechargements": "Download scanning",
+      "scripts": "Script scanning",
+      "protectionCloud": "Block at first sight"
     }
   },
   "resume": {
@@ -460,6 +500,11 @@
       "zero": "no remote access tools",
       "one": "{n} remote access tool",
       "other": "{n} remote access tools"
+    },
+    "reglageSysteme": {
+      "zero": "no settings",
+      "one": "{n} setting checked",
+      "other": "{n} settings checked"
     }
   },
   "motif": {
@@ -539,6 +584,52 @@
     },
     "accesDistanceDemarrageAuto": {
       "texte": "It starts with Windows: it stays reachable even when you haven't opened it"
+    },
+    "defenderDesactive": {
+      "texte": "A computer rule turns off all or part of Windows Defender protection, a common technique of malicious software",
+      "etape1": "On a work or school PC, ask your IT department",
+      "etape2": "On a personal PC, open Windows Security, then Virus & threat protection: if protection is shown as managed by your organization when it is not, have the PC scanned by an up-to-date antivirus"
+    },
+    "exclusionsDefender": {
+      "texte": "Folders, file types or programs are excluded from Windows Defender scans: whatever they contain is never checked",
+      "etape1": "If you or software you know (development tool, game, backup) added them, you can keep them",
+      "etape2": "Otherwise, remove them in Windows Security, then Virus & threat protection, Manage settings, Exclusions"
+    },
+    "exclusionLarge": {
+      "texte": "Very broad exclusion: it removes a whole drive, a folder where downloads arrive, or every program of one type from scanning"
+    },
+    "proxyActif": {
+      "texte": "Your browsing goes through an intermediate server (proxy), which can see and alter the sites you visit",
+      "etape1": "On a work or school PC, this is often normal",
+      "etape2": "Otherwise, open Settings, then Network & Internet, Proxy, and turn off the proxy server you do not recognize"
+    },
+    "scriptProxy": {
+      "texte": "An automatic configuration script decides where your browsing goes",
+      "etape1": "On a work or school PC, this is often normal",
+      "etape2": "Otherwise, open Settings, then Network & Internet, Proxy, and turn off “Use setup script”"
+    },
+    "dnsInconnu": {
+      "texte": "The PC uses a manually set DNS server that is neither your router nor a known public service: it can send you to fake sites",
+      "etape1": "If you chose it yourself (parental filtering, VPN), you can keep it",
+      "etape2": "Otherwise, open Settings, then Network & Internet, your connection properties, and set DNS server assignment back to Automatic"
+    },
+    "hostsRedirection": {
+      "texte": "The hosts file sends a site to another Internet address: you may land on a fraudulent copy without noticing",
+      "etape1": "If you did not change it yourself, have the PC scanned by an up-to-date antivirus, which restores this file"
+    },
+    "hostsSecurite": {
+      "texte": "The hosts file blocks or diverts a security site (Windows Update, antivirus vendor), which malicious software does to prevent its removal",
+      "etape1": "Have the PC scanned by an up-to-date antivirus, from a USB drive if installation is blocked"
+    },
+    "certificatRacineAjoute": {
+      "texte": "A root certificate was added: it lets its owner read and alter your encrypted connections, banking included",
+      "etape1": "Some antivirus, corporate or development tools add one: if you recognize its name, you can keep it",
+      "etape2": "Otherwise, ask for advice before removing it (Windows certmgr.msc tool)"
+    },
+    "pageImposee": {
+      "texte": "A computer rule enforces a browser's home page, search engine or startup pages, and prevents you from changing them",
+      "etape1": "On a work or school PC, this is normal: ask your IT department",
+      "etape2": "On a personal PC, this is the mark of a browser hijacker: have the PC scanned by a cleaning tool such as AdwCleaner"
     }
   },
   "ecart": {
@@ -813,5 +904,14 @@
       "annulee": "Update cancelled",
       "miseAJourEnCours": "An update is already running"
     }
+  },
+  "reglage": {
+    "defender": "Windows Defender protection",
+    "exclusionsDefender": "Windows Defender exclusions",
+    "proxy": "Proxy server",
+    "dns": "DNS servers",
+    "hosts": "Hosts file",
+    "certificatsRacine": "Added root certificates",
+    "pagesImposees": "Enforced home page and search engine"
   }
 }

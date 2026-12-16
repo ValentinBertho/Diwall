@@ -79,6 +79,10 @@ pub enum Genre {
     /// Logiciel permettant de prendre le contrôle du PC à distance
     /// (AnyDesk, TeamViewer…), installé, service ou exécutable portable.
     OutilAccesDistance,
+    /// Réglage du système qui change sa protection ou son trafic (Windows
+    /// Defender, proxy, DNS, fichier hosts, certificats racine, page
+    /// d'accueil imposée).
+    ReglageSysteme,
 }
 
 impl Genre {
@@ -93,6 +97,7 @@ impl Genre {
             Genre::EntreeDemarrage => "demarrage",
             Genre::TachePlanifiee => "tache",
             Genre::OutilAccesDistance => "acces",
+            Genre::ReglageSysteme => "reglage",
         }
     }
 }

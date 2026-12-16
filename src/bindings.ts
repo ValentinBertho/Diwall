@@ -500,7 +500,13 @@ export type Genre = "navigateur" | "profilNavigateur" | "extensionChromium" | "e
  * Logiciel permettant de prendre le contrôle du PC à distance
  * (AnyDesk, TeamViewer…), installé, service ou exécutable portable.
  */
-"outilAccesDistance"
+"outilAccesDistance" | 
+/**
+ * Réglage du système qui change sa protection ou son trafic (Windows
+ * Defender, proxy, DNS, fichier hosts, certificats racine, page
+ * d'accueil imposée).
+ */
+"reglageSysteme"
 /**
  * Nature de l'action, pour le libellé et le choix des avertissements.
  */
