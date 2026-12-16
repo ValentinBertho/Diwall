@@ -45,7 +45,10 @@ donne un verdict par élément :
 
 La première analyse sert de référence. Les suivantes montrent **ce qui a
 changé** : nouveau, modifié (attribut suivi qui change, ex. une extension qui
-gagne une permission) ou disparu. L'analyse est locale, dure quelques
+gagne une permission) ou disparu. Deux changements sont en plus « À
+vérifier » tant qu'ils durent : un programme signé qui ne l'est plus (ou
+dont la signature est devenue invalide), et un éditeur ou un auteur
+d'extension qui change. L'analyse est locale, dure quelques
 secondes, peut être annulée, et ne modifie rien.
 
 ### Ce qui est analysé

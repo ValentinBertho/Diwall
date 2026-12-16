@@ -50,6 +50,9 @@ pub mod attr {
     pub const SIGNATURE: &str = "signature";
     /// Accès effectif à tous les sites (informatif, calculé par le verdict).
     pub const ACCES_TOUS_SITES: &str = "accesTousSites";
+    /// Auteur déclaré (manifest Chromium, `creator` Firefox), suivi : un
+    /// changement d'auteur peut trahir la revente de l'extension (lot 2.5).
+    pub const AUTEUR: &str = "auteur";
     // Réglages du profil (cahier, lot 2.3).
     pub const PAGE_ACCUEIL: &str = "pageAccueil";
     pub const OUVERTURE_DEMARRAGE: &str = "ouvertureDemarrage";
@@ -202,6 +205,7 @@ fn element_extension(
     .attribut_suivi(attr::HOTES_ACCORDES, ensemble(&e.hotes_accordes))
     .attribut_suivi(attr::ETAT, etat)
     .attribut_suivi(attr::SOURCE, e.source.code())
+    .attribut_suivi(attr::AUTEUR, texte(&e.auteur))
     // Informatifs.
     .attribut(
         attr::VERSION_MANIFEST,
@@ -259,6 +263,7 @@ fn element_extension_firefox(
     .attribut_suivi(attr::HOTES_ACCORDES, ensemble(&e.hotes_accordes))
     .attribut_suivi(attr::ETAT, code_etat(e.etat))
     .attribut_suivi(attr::SOURCE, e.source.code())
+    .attribut_suivi(attr::AUTEUR, texte(&e.auteur))
     .attribut(
         attr::VERSION_MANIFEST,
         e.manifest_version
@@ -322,9 +327,12 @@ fn element_reglages(
     if let Some(sites) = &r.notifications {
         e = e.attribut_suivi(attr::SITES_NOTIFICATIONS, sites.clone());
     }
+    // Toujours présent (vide compris) : l'apparition d'un `user.js` est un
+    // changement, et l'écart ne compare que les attributs suivis des deux
+    // côtés.
+    let codes: BTreeSet<String> = r.user_js.iter().map(|c| (*c).to_owned()).collect();
+    e = e.attribut_suivi(attr::USER_JS, codes);
     if !r.user_js.is_empty() {
-        let codes: BTreeSet<String> = r.user_js.iter().map(|c| (*c).to_owned()).collect();
-        e = e.attribut_suivi(attr::USER_JS, codes);
         e.motifs.push(Motif {
             code: motifs::USER_JS.to_owned(),
             source: Some("user.js".to_owned()),

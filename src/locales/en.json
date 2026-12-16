@@ -865,6 +865,16 @@
       "texte": "The signature of this downloaded program is invalid: it may have been modified after publication",
       "etape1": "Do not open it and delete it",
       "etape2": "For well-known software, download it again from the publisher's official website"
+    },
+    "signaturePerdue": {
+      "texte": "This program was signed in a previous scan and is no longer, or its signature became invalid: the file may have been replaced or modified",
+      "etape1": "A failed update or an expired certificate can explain it: reinstall the software from the publisher's official website",
+      "etape2": "If the problem persists or you do not know this program, have the PC scanned by your antivirus"
+    },
+    "editeurChange": {
+      "texte": "The publisher or author changed since a previous scan. An extension sold to another publisher may start collecting data or showing ads",
+      "etape1": "Check on the extension's (or software's) page who publishes it now",
+      "etape2": "If you no longer trust it, remove it; otherwise, mark it as known"
     }
   },
   "ecart": {

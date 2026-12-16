@@ -91,6 +91,8 @@ pub struct ExtensionFirefox {
     /// Chemin tel qu'écrit par Firefox (XPI ou dossier).
     pub chemin: Option<String>,
     pub url_mise_a_jour: Option<String>,
+    /// `defaultLocale.creator` : auteur déclaré.
+    pub auteur: Option<String>,
 }
 
 /// Résultat de l'analyse d'un `extensions.json`.
@@ -281,6 +283,7 @@ pub fn analyser(v: &Value, imposees: &BTreeSet<String>) -> Result<Analyse, Strin
             // Un chemin relatif n'a pas de sens ici (source non fiable).
             chemin: texte(addon, "path").filter(|c| est_absolu(c)),
             url_mise_a_jour: texte(addon, "updateURL"),
+            auteur: addon.get("defaultLocale").and_then(|d| texte(d, "creator")),
             id,
         });
     }

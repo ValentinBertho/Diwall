@@ -151,7 +151,12 @@ pub async fn verifier_element(
         .modules
         .first()
         .is_some_and(|m| m.statut == Statut::Complet);
-    let apres = trouver(&rapport, &cle).map(|(e, _)| e);
+    let apres = trouver(&rapport, &cle).map(|(mut e, _)| {
+        // Signature perdue, éditeur changé : reportés depuis l'élément
+        // signalé tant que la situation dure.
+        historique::evolution::evoluer_element(&avant, &mut e);
+        e
+    });
     let constat = destinations::constater(&avant, apres.as_ref(), complet);
     tracing::info!(?constat, "vérification ciblée");
     Ok(VerificationElement {
