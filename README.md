@@ -4,13 +4,11 @@ Outil de sécurité grand public pour Windows, livré en **un seul exe portable,
 sans installation ni droits administrateur**. Il répond à une question :
 « Qu'est-ce qui a changé sur mon PC, et est-ce que c'est normal ? »
 
-État : jalon **M0 (socle)** et début du **module Extensions**. L'exe liste les
-navigateurs (Chrome, Edge, Brave, Firefox), tous leurs profils et leurs
-extensions (Chromium et Firefox), les programmes lancés au démarrage, la
-version de Windows, les logiciels d'accès à distance (AnyDesk,
-TeamViewer…) et les réglages souvent détournés (protection et exclusions de
-Windows Defender, proxy, DNS, fichier `hosts`, certificats racine ajoutés,
-page d'accueil imposée). Il ne modifie rien sans votre accord et ne fait aucun appel
+État : **bêta 0.1** (téléchargement : dépôt public
+[Diwall-releases](https://github.com/ValentinBertho/Diwall-releases)). L'exe
+analyse les extensions de navigateur, les programmes au démarrage, les
+logiciels d'accès à distance, les réglages souvent détournés et la version
+de Windows : voir [Fonctionnel](#fonctionnel). Il ne modifie rien sans votre accord et ne fait aucun appel
 réseau, sauf à votre demande : la mise à jour de la base de réputation (un
 `GET` HTTPS, désactivé par défaut), le lien vers cybermalveillance.gouv.fr du
 guide « arnaque au faux support » et « Signaler une erreur » (formulaire
@@ -29,27 +27,115 @@ suivant ; « Tout effacer » la supprime.
 - Suivi des critères d'acceptation : [`docs/suivi-criteres.md`](docs/suivi-criteres.md)
 - Écarts et questions : [`docs/questions-ouvertes.md`](docs/questions-ouvertes.md)
 
-## Construire l'exe (Windows)
+## Fonctionnel
 
-Prérequis : [Rust](https://rustup.rs) (la version est fixée par
-`rust-toolchain.toml`), Node 22+, Build Tools Visual Studio (MSVC) et le
-runtime WebView2 (présent sur Windows 10 à jour et Windows 11).
+### Le principe
 
-```bash
-npm ci
-```
+Diwall fait l'inventaire de ce qui peut agir sur le PC sans qu'on le voie, et
+donne un verdict par élément :
 
-```bash
-npm run tauri build -- --no-bundle
-```
+| Verdict | Sens |
+|---|---|
+| **OK** | rien à signaler |
+| **À vérifier** | un signe mérite un coup d'œil ; la raison et la marche à suivre sont affichées |
+| **À retirer** | élément reconnu comme dangereux (aujourd'hui : extension signalée malveillante par la base de réputation) |
+| **Non évalué** | Diwall n'a pas pu conclure (fichier illisible, droits insuffisants…) |
 
-L'exe est produit dans `target\release\diwall.exe`. C'est le seul fichier à
-distribuer : le front est embarqué et le loader WebView2 est lié en statique
-(cible MSVC).
+La première analyse sert de référence. Les suivantes montrent **ce qui a
+changé** : nouveau, modifié (attribut suivi qui change, ex. une extension qui
+gagne une permission) ou disparu. L'analyse est locale, dure quelques
+secondes, peut être annulée, et ne modifie rien.
 
-L'exe n'est pas encore signé : Windows SmartScreen peut afficher « Windows a
-protégé votre ordinateur ». Cliquer sur « Informations complémentaires » puis
-« Exécuter quand même ».
+### Ce qui est analysé
+
+**Extensions de navigateur** (Chrome, Edge, Brave, Firefox, tous les profils)
+- Identifiant, version, provenance (boutique officielle, installation
+  manuelle, imposée par stratégie), état (activée ou non), permissions et
+  sites accessibles, traduits en phrases (« Peut lire et modifier tous les
+  sites que vous visitez »…).
+- « À retirer » si la base de réputation la signale malveillante ;
+  « À vérifier » si elle est signalée risquée, si elle vient d'ailleurs que
+  la boutique avec un accès à tous les sites ou une permission sensible
+  (proxy, dialogue avec un programme du PC…), ou si une stratégie l'impose
+  avec un accès à tous les sites.
+
+**Démarrage** (clés `Run` et `RunOnce` de l'utilisateur et de la machine,
+dossiers Démarrage, tâches planifiées hors Microsoft)
+- Commande lancée, fichier réel derrière les raccourcis et les
+  interpréteurs, éditeur vérifié par la signature, état activé ou désactivé
+  (comme le Gestionnaire des tâches), déclencheurs des tâches.
+- « À vérifier » pour : programme non signé dans les dossiers personnels,
+  lancement depuis le dossier temporaire, script lancé par PowerShell,
+  Windows Script Host ou mshta, nom imitant un composant de Windows.
+
+**Accès à distance** (AnyDesk, TeamViewer et une douzaine d'autres)
+- Détectés installés, en service ou en copie portable (Téléchargements,
+  Bureau, Temp), avec signature et démarrage automatique.
+- Toujours « À vérifier » : l'utilisateur répond « Je l'utilise » ou « Je ne
+  le reconnais pas ». La seconde réponse ouvre le guide « arnaque au faux
+  support » (couper Internet, désinstaller, changer les mots de passe depuis
+  un autre appareil, prévenir la banque, cybermalveillance.gouv.fr).
+
+**Réglages** (réglages qu'un logiciel indésirable détourne)
+- Windows Defender coupé par stratégie ; exclusions de Defender (une
+  exclusion très large — disque entier, Temp, `.exe` — est signalée à part).
+- Serveur proxy ou script de configuration automatique.
+- Serveurs DNS saisis à la main, hors box et résolveurs publics connus.
+- Fichier `hosts` : redirections vers Internet, sites de sécurité bloqués
+  (les listes anti-publicité sont acceptées).
+- Certificats racine ajoutés (inspection des connexions chiffrées).
+- Page d'accueil, moteur de recherche ou pages de démarrage imposés aux
+  navigateurs.
+- Chaque contrôle donne une ligne : « Réglage d'origine », « Modifié » ou
+  « Non lu ».
+
+**Version de Windows**
+- Édition, version, build et date de fin des mises à jour de sécurité.
+  « À vérifier » à 90 jours, à 30 jours et après l'échéance ; pour
+  Windows 10 après octobre 2025, guide pour vérifier les mises à jour
+  étendues (ESU), que Diwall ne sait pas détecter.
+
+### Les écrans
+
+- **Vue d'ensemble** : une tuile par section, nombre d'éléments à vérifier,
+  résumé des changements depuis la dernière analyse.
+- **Sections** (Extensions, Démarrage, Accès à distance, Réglages, Système) :
+  tableau triable et filtrable (statut, navigateur ou emplacement,
+  recherche), volet de détail avec la raison du verdict et les étapes.
+- **Changements** : nouveautés, modifications et disparitions depuis
+  l'analyse précédente, les plus importantes d'abord.
+- **Actions** : les modifications faites par Diwall à votre demande, avec
+  leur annulation.
+- **Détails de l'analyse** : durée, modules, avertissements (fichier ou clé
+  illisible), révision de la base de réputation et bouton de mise à jour.
+
+### Ce que l'utilisateur peut faire
+
+- **Reconnaître un élément** (« Je reconnais cet élément ») : il ne compte
+  plus dans les éléments à vérifier, et redevient visible s'il change.
+- **Retirer une extension** : Diwall ouvre la page des extensions du bon
+  navigateur et du bon profil, affiche les étapes, et l'analyse suivante
+  confirme la disparition.
+- **Désactiver un programme au démarrage** ou **bloquer une extension** :
+  seules écritures sur le système, toujours revues puis annulables (détail
+  ci-dessous).
+- **Signaler une erreur de verdict** : formulaire public pré-rempli, relu
+  avant ouverture, sans donnée personnelle
+  ([`docs/contestation.md`](docs/contestation.md)).
+- **Tester l'accès administrateur** : certaines lectures (exclusions de
+  Defender) et l'action « Bloquer » demandent l'élévation.
+- **Rappel mensuel**, **analyse au lancement**, **mise à jour de la base au
+  lancement** : préférences du menu « … ».
+- **Tout effacer** : historique, approbations, rappel et sa tâche planifiée.
+
+### Base de réputation
+
+Liste signée (Ed25519) d'extensions signalées, de logiciels d'accès à
+distance et des dates de fin de support de Windows. Une copie est embarquée
+dans l'exe ; la mise à jour (un `GET` HTTPS sur le site de Diwall, sans
+aucune donnée du PC) est faite sur demande ou au lancement si la préférence
+est activée. Une base dont la signature est invalide est refusée. Détail :
+[Base de réputation](#base-de-réputation).
 
 ### Ce que l'exe écrit
 
@@ -63,14 +149,8 @@ reconnus (`approbations.json`), les sauvegardes des actions sur le système
 illisible est mis de côté (`….illisible-<horodatage>`), jamais effacé.
 « Tout effacer… », dans le menu de la barre d'outils, supprime l'historique
 et les approbations, mais garde les sauvegardes (sans elles, les actions ne
-pourraient plus être annulées).
-
-`docs/adr/0002-historique.md`), les éléments que vous avez reconnus
-(`approbations.json`) et les données de la WebView. « Tout effacer… », dans
-le menu de la barre d'outils, supprime l'historique, les approbations, `rappel.json` et la tâche de rappel mensuel. Une analyse
-illisible est mise de côté (`….illisible-<horodatage>`), jamais effacée.
-Les sauvegardes des actions (`sauvegardes\`) sont conservées pour pouvoir
-les annuler. Rien à côté de l'exe, rien dans les profils de navigateur. Le
+pourraient plus être annulées). « Tout effacer » supprime aussi
+`rappel.json` et la tâche de rappel mensuel. Rien à côté de l'exe, rien dans les profils de navigateur. Le
 registre n'est modifié que par les actions que vous confirmez (ci-dessous).
 La seule autre trace hors de ce dossier est la tâche planifiée du rappel
 mensuel, si vous l'activez.
@@ -122,6 +202,28 @@ résumée dans l'application (lien « Confidentialité ») et publiée sur le
 site. Seule connexion possible, à votre demande : la mise à jour de la
 base de réputation (bouton dans « Détails de l'analyse », ou « Mettre à
 jour la base au lancement » dans le menu « … », désactivé par défaut).
+
+## Construire l'exe (Windows)
+
+Prérequis : [Rust](https://rustup.rs) (la version est fixée par
+`rust-toolchain.toml`), Node 22+, Build Tools Visual Studio (MSVC) et le
+runtime WebView2 (présent sur Windows 10 à jour et Windows 11).
+
+```bash
+npm ci
+```
+
+```bash
+npm run tauri build -- --no-bundle
+```
+
+L'exe est produit dans `target\release\diwall.exe`. C'est le seul fichier à
+distribuer : le front est embarqué et le loader WebView2 est lié en statique
+(cible MSVC).
+
+L'exe n'est pas encore signé : Windows SmartScreen peut afficher « Windows a
+protégé votre ordinateur ». Cliquer sur « Informations complémentaires » puis
+« Exécuter quand même ».
 
 ## Publier une version
 
