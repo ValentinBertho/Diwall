@@ -25,6 +25,9 @@ pub struct Manifest {
     pub permissions_optionnelles: BTreeSet<String>,
     pub hotes_optionnels: BTreeSet<String>,
     pub url_mise_a_jour: Option<String>,
+    /// Champ `author` quand c'est un texte (un objet ne porte qu'une
+    /// adresse électronique, qu'on ne garde pas).
+    pub auteur: Option<String>,
 }
 
 /// Motif d'URL (hôte) plutôt que nom de permission d'API ?
@@ -67,6 +70,7 @@ pub fn analyser(v: &Value) -> Manifest {
         manifest_version: v.get("manifest_version").and_then(Value::as_i64),
         default_locale: texte(v, "default_locale"),
         url_mise_a_jour: texte(v, "update_url"),
+        auteur: texte(v, "author"),
         ..Manifest::default()
     };
     repartir(v.get("permissions"), &mut m.permissions, &mut m.hotes);
@@ -98,6 +102,21 @@ pub fn analyser(v: &Value) -> Manifest {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn auteur_texte_seulement() {
+        assert_eq!(
+            analyser(&json!({"author": " Éditeur SA "}))
+                .auteur
+                .as_deref(),
+            Some("Éditeur SA")
+        );
+        // Objet : seulement une adresse électronique, non conservée.
+        assert_eq!(
+            analyser(&json!({"author": {"email": "a@b.fr"}})).auteur,
+            None
+        );
+    }
 
     #[test]
     fn mv3() {

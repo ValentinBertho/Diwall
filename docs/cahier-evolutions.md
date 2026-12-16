@@ -371,6 +371,20 @@ l'utilisateur déplace lui-même.
   « M'y emmener » donne les étapes (propriétés du raccourci, dossier
   Téléchargements) sans ouvrir d'écran.
 
+  *2.5, signatures et éditeurs.* Règles appliquées en comparant à
+  l'analyse précédente, avant l'enregistrement (`historique::evolution`) :
+  attribut `signature` passé de signé (`valide`, `signee`, `mozilla`) à
+  `nonSigne`, `invalide` ou `absente` → motif `signaturePerdue` ; attribut
+  `editeur` (signataire) ou `auteur` (nouvel attribut suivi des
+  extensions : `author` du manifest Chromium, `creator` de Firefox) changé
+  → `editeurChange`. Le motif est reporté tant que la situation dure, et
+  aussi à la vérification ciblée ; reconnaître l'élément le fait taire. Une
+  signature « expirée » n'est pas distinguée : sans horodatage elle devient
+  invalide, ce qui déclenche la même règle. Le retrait du store reste en
+  attente d'un critère fiable (voir plus bas). Correctif de l'écart : un
+  attribut absent d'un côté où il n'était pas suivi (ajouté ou retiré par
+  une mise à jour de Diwall) n'est plus compté comme une modification.
+
 ### Écarts et points à trancher (propositions)
 - **Référentiel commun (3.4).** Toute personne pouvant écrire dans le
   dossier partagé pourrait « autoriser » un outil d'accès à distance sur

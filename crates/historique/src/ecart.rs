@@ -215,11 +215,19 @@ fn nouveau_changement(
     }
 }
 
+/// Attributs suivis d'un côté au moins. Un attribut absent d'un côté où il
+/// n'était pas suivi vient d'une mise à jour de Diwall (attribut ajouté ou
+/// retiré), pas d'un changement du poste : il est ignoré, sinon chaque
+/// élément apparaîtrait « modifié » à la première analyse qui suit.
 fn diff_attributs(avant: &Element, apres: &Element) -> Vec<DiffAttribut> {
+    let nouveau_dans_diwall = |e: &Element, nom: &String| {
+        !e.attributs_suivis.contains(nom) && !e.attributs.contains_key(nom)
+    };
     let suivis: BTreeSet<&String> = avant
         .attributs_suivis
         .iter()
         .chain(apres.attributs_suivis.iter())
+        .filter(|nom| !nouveau_dans_diwall(avant, nom) && !nouveau_dans_diwall(apres, nom))
         .collect();
     suivis
         .into_iter()
@@ -440,5 +448,18 @@ mod tests {
         let v = Element::nouveau(cle.clone(), Genre::Navigateur, "Chrome").attribut("x", "1");
         let n = Element::nouveau(cle, Genre::Navigateur, "Chrome").attribut_suivi("x", "2");
         assert_eq!(diff_attributs(&v, &n).len(), 1);
+    }
+
+    #[test]
+    fn attribut_ajoute_par_une_mise_a_jour_ignore() {
+        let cle = CleElement::nouvelle(Genre::ExtensionChromium, &["c", "p", "a"]);
+        let v = Element::nouveau(cle.clone(), Genre::ExtensionChromium, "A")
+            .attribut_suivi("version", "1");
+        let n = Element::nouveau(cle, Genre::ExtensionChromium, "A")
+            .attribut_suivi("version", "1")
+            .attribut_suivi("auteur", "Éditeur");
+        assert!(diff_attributs(&v, &n).is_empty());
+        // Et dans l'autre sens : attribut retiré.
+        assert!(diff_attributs(&n, &v).is_empty());
     }
 }

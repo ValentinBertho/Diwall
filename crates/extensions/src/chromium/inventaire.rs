@@ -50,6 +50,8 @@ pub struct ExtensionInventoriee {
     /// Réglages du navigateur que l'extension impose (codes de
     /// `reglages_profil::reglage`), vide si elle est désactivée.
     pub impose: BTreeSet<&'static str>,
+    /// Auteur déclaré par le manifest.
+    pub auteur: Option<String>,
 }
 
 /// Mises à jour servies par les boutiques officielles.
@@ -316,6 +318,7 @@ pub fn inventorier_avec(
             url_mise_a_jour,
             acces_sites_restreint: reglage.as_ref().and_then(|r| r.acces_sites_restreint),
             impose,
+            auteur: m.as_ref().and_then(|m| m.auteur.clone()),
         });
     }
     res

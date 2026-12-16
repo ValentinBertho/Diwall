@@ -24,6 +24,7 @@
 pub mod approbations;
 pub mod ecart;
 pub mod epingles;
+pub mod evolution;
 
 use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -325,7 +326,30 @@ impl Historique {
     /// Enregistre `rapport`, le compare à l'analyse précédente lisible, puis
     /// purge au-delà de la conservation.
     pub fn enregistrer_et_comparer(&self, rapport: &Rapport) -> Result<Bilan, ErreurHistorique> {
-        let (precedent, mut avis) = self.derniere()?;
+        let (precedent, avis) = self.derniere()?;
+        self.conclure(precedent, avis, rapport)
+    }
+
+    /// Comme [`Self::enregistrer_et_comparer`], après avoir ajouté au
+    /// rapport les signes tirés de l'analyse précédente
+    /// ([`evolution::appliquer`]) : ils sont enregistrés avec lui.
+    pub fn evoluer_enregistrer_et_comparer(
+        &self,
+        rapport: &mut Rapport,
+    ) -> Result<Bilan, ErreurHistorique> {
+        let (precedent, avis) = self.derniere()?;
+        if let Some(p) = &precedent {
+            evolution::appliquer(p, rapport);
+        }
+        self.conclure(precedent, avis, rapport)
+    }
+
+    fn conclure(
+        &self,
+        precedent: Option<Rapport>,
+        mut avis: Vec<Avis>,
+        rapport: &Rapport,
+    ) -> Result<Bilan, ErreurHistorique> {
         self.enregistrer(rapport)?;
         avis.extend(self.purger()?);
         let comparaison = match precedent {

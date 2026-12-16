@@ -92,7 +92,7 @@ impl ResultatAnalyse {
 pub fn suivre(
     historique: Option<&Historique>,
     approbations: Option<&Approbations>,
-    rapport: Rapport,
+    mut rapport: Rapport,
     reputation: InfoBase,
 ) -> ResultatAnalyse {
     let annulee = rapport.modules.iter().any(|m| m.statut == Statut::Annule);
@@ -104,7 +104,7 @@ pub fn suivre(
             },
             Vec::new(),
         ),
-        Some(h) => match h.enregistrer_et_comparer(&rapport) {
+        Some(h) => match h.evoluer_enregistrer_et_comparer(&mut rapport) {
             Ok(b) => (
                 match b.comparaison {
                     Comparaison::PremiereAnalyse => Suivi::PremiereAnalyse,
@@ -205,6 +205,39 @@ mod tests {
         assert_eq!(r2.approuves, vec![cle]);
         let r3 = suivre(Some(&h), Some(&a), avec(3.0, "2"), info());
         assert!(r3.approuves.is_empty());
+    }
+
+    #[test]
+    fn signature_perdue_relevee_et_enregistree() {
+        use noyau::{Element, Genre, Verdict};
+        let tmp = tempfile::tempdir().unwrap();
+        let h = Historique::new(tmp.path(), Reglages::default());
+        let avec = |t: f64, signature: &str| {
+            let mut r = rapport(t, Statut::Complet);
+            let mut e = Element::nouveau(
+                CleElement::nouvelle(Genre::Service, &["agent"]),
+                Genre::Service,
+                "Agent",
+            )
+            .attribut_suivi("signature", signature);
+            e.verdict = Verdict::Ok;
+            r.modules[0].elements.push(e);
+            r
+        };
+        suivre(Some(&h), None, avec(1.0, "valide"), info());
+        let r2 = suivre(Some(&h), None, avec(2.0, "nonSigne"), info());
+        let e = &r2.rapport.modules[0].elements[0];
+        assert_eq!(e.verdict, Verdict::AVerifier);
+        assert_eq!(
+            e.motifs[0].code,
+            historique::evolution::motifs::SIGNATURE_PERDUE
+        );
+        // Enregistré avec son motif : l'analyse suivante le garde.
+        let r3 = suivre(Some(&h), None, avec(3.0, "nonSigne"), info());
+        assert_eq!(
+            r3.rapport.modules[0].elements[0].verdict,
+            Verdict::AVerifier
+        );
     }
 
     #[test]

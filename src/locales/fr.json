@@ -865,6 +865,16 @@
       "texte": "La signature de ce programme téléchargé est invalide : il a pu être modifié après sa publication",
       "etape1": "Ne l'ouvrez pas et supprimez-le",
       "etape2": "Pour un logiciel connu, retéléchargez-le depuis le site officiel de l'éditeur"
+    },
+    "signaturePerdue": {
+      "texte": "Ce programme était signé lors d'une analyse précédente et ne l'est plus, ou sa signature est devenue invalide : le fichier a pu être remplacé ou modifié",
+      "etape1": "Une mise à jour ratée ou un certificat expiré peut l'expliquer : réinstallez le logiciel depuis le site officiel de l'éditeur",
+      "etape2": "Si le problème persiste ou si vous ne connaissez pas ce programme, faites analyser le PC par votre antivirus"
+    },
+    "editeurChange": {
+      "texte": "L'éditeur ou l'auteur a changé depuis une analyse précédente. Une extension revendue à un autre éditeur peut se mettre à collecter des données ou à afficher de la publicité",
+      "etape1": "Vérifiez sur la page de l'extension (ou du logiciel) qui la publie désormais",
+      "etape2": "Si vous n'avez plus confiance, retirez-la ; sinon, marquez-la comme reconnue"
     }
   },
   "ecart": {
