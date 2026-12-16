@@ -5,18 +5,20 @@
 import type { Element, Genre } from "../bindings";
 import { estConteneur } from "./rapport";
 
-export type IdSection = "extensions" | "navigateurs" | "demarrage" | "accesDistance" | "logiciels" | "comptes" | "reglages" | "systeme" | "autres";
+export type IdSection = "extensions" | "navigateurs" | "raccourcis" | "telechargements" | "demarrage" | "accesDistance" | "logiciels" | "comptes" | "reglages" | "systeme" | "autres";
 /** Vues de la barre latérale : vue d'ensemble, sections, changements,
  * éléments reconnus (cahier 1.3), actions faites sur le système (VIG-23,
  * VIG-15). */
 export type IdVue = "apercu" | IdSection | "changements" | "reconnus" | "actions";
 
-export const ORDRE_SECTIONS: IdSection[] = ["extensions", "navigateurs", "demarrage", "accesDistance", "logiciels", "comptes", "reglages", "systeme", "autres"];
+export const ORDRE_SECTIONS: IdSection[] = ["extensions", "navigateurs", "raccourcis", "demarrage", "accesDistance", "logiciels", "telechargements", "comptes", "reglages", "systeme", "autres"];
 
 const PAR_GENRE: Partial<Record<Genre, IdSection>> = {
   extensionChromium: "extensions",
   extensionFirefox: "extensions",
   reglagesNavigateur: "navigateurs",
+  raccourciNavigateur: "raccourcis",
+  fichierTelecharge: "telechargements",
   entreeDemarrage: "demarrage",
   tachePlanifiee: "demarrage",
   outilAccesDistance: "accesDistance",
@@ -33,6 +35,8 @@ const PAR_MODULE: Record<string, IdSection> = {
   accesDistance: "accesDistance",
   logiciels: "logiciels",
   comptes: "comptes",
+  raccourcis: "raccourcis",
+  telechargements: "telechargements",
   reglages: "reglages",
   versionWindows: "systeme",
 };

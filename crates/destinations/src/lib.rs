@@ -53,6 +53,10 @@ pub enum Destination {
     DossierHosts,
     /// Gestionnaire de certificats de l'utilisateur.
     Certificats,
+    /// Propriétés du raccourci (clic droit) : étapes seulement.
+    ProprietesRaccourci,
+    /// Dossier Téléchargements : étapes seulement.
+    DossierTelechargements,
     /// Aucun écran ne s'ouvre directement : étapes seulement.
     EtapesSeulement,
 }
@@ -70,7 +74,11 @@ pub enum Cible {
 impl Destination {
     pub fn cible(self) -> Option<Cible> {
         Some(match self {
-            Self::PageExtensions | Self::ParametresNavigateur | Self::EtapesSeulement => {
+            Self::PageExtensions
+            | Self::ParametresNavigateur
+            | Self::ProprietesRaccourci
+            | Self::DossierTelechargements
+            | Self::EtapesSeulement => {
                 return None;
             }
             Self::ApplicationsDemarrage => Cible::Uri("ms-settings:startupapps"),
@@ -108,6 +116,8 @@ pub fn destination(e: &Element) -> Option<Destination> {
         Genre::Service => Destination::Services,
         Genre::CompteWindows => Destination::Comptes,
         Genre::ReglagesNavigateur => Destination::ParametresNavigateur,
+        Genre::RaccourciNavigateur => Destination::ProprietesRaccourci,
+        Genre::FichierTelecharge => Destination::DossierTelechargements,
     })
 }
 

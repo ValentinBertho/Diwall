@@ -52,6 +52,24 @@ const COLONNES: Record<IdSection | "apercu", Colonne[]> = {
     { id: "accueil", titre: "attribut.pageAccueil", valeur: (e) => texteAttribut(e, "pageAccueil"), largeur: "minmax(140px, 1.2fr)" },
     { id: "moteur", titre: "attribut.moteurRecherche", valeur: (e) => texteAttribut(e, "moteurRecherche"), largeur: "minmax(120px, 1fr)" },
   ],
+  raccourcis: [
+    STATUT,
+    NOM,
+    { id: "emplacement", titre: "colonne.emplacement", valeur: (e) => texteAttribut(e, "emplacementRaccourci"), largeur: "minmax(110px, 0.8fr)" },
+    { id: "cible", titre: "attribut.cible", valeur: (e) => texteAttribut(e, "cible"), largeur: "minmax(150px, 1.4fr)" },
+    { id: "arguments", titre: "attribut.arguments", valeur: (e) => texteAttribut(e, "arguments"), mono: true, largeur: "minmax(120px, 1fr)" },
+  ],
+  telechargements: [
+    STATUT,
+    NOM,
+    {
+      id: "editeur",
+      titre: "colonne.editeur",
+      valeur: (e) => texteAttribut(e, "editeur") || texteAttribut(e, "signature"),
+      largeur: "minmax(120px, 1fr)",
+    },
+    { id: "date", titre: "attribut.dateFichier", valeur: (e) => texteAttribut(e, "dateFichier"), mono: true, largeur: "110px" },
+  ],
   demarrage: [
     STATUT,
     NOM,

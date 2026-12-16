@@ -26,6 +26,7 @@ demarrage.workspace = true
 acces_distance.workspace = true
 logiciels.workspace = true
 comptes_locaux.workspace = true
+fichiers_bureau.workspace = true
 reglages.workspace = true
 destinations = { workspace = true, features = ["specta"] }
 rapport_export = { workspace = true, features = ["specta"] }

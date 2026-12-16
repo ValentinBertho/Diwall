@@ -1,0 +1,19 @@
+[package]
+name = "fichiers_bureau"
+description = "Modules Raccourcis et Téléchargements : raccourcis de navigateur détournés, exécutables récents du dossier Téléchargements (lecture seule)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+noyau.workspace = true
+demarrage.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

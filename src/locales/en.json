@@ -35,7 +35,9 @@
     "logiciels": "Programs and services",
     "reglages": "Settings",
     "comptes": "Windows accounts",
-    "navigateurs": "Browser settings"
+    "navigateurs": "Browser settings",
+    "raccourcis": "Browser shortcuts",
+    "telechargements": "Downloads"
   },
   "sectionDescription": {
     "extensions": "Extensions in Chrome, Edge, Brave and Firefox",
@@ -46,7 +48,9 @@
     "logiciels": "Installed programs and Windows services outside the Windows folder. A new program shows up in Changes; it is only flagged when there is a concrete sign",
     "reglages": "Protection, network and browsers: settings that unwanted software changes to protect itself or divert your traffic",
     "comptes": "Accounts on this PC and members of the Administrators group. An added administrator account shows up in Changes; the built-in Administrator and Guest accounts are flagged when they are enabled",
-    "navigateurs": "Home page, search engine, startup pages and sites allowed to send notifications, per profile. A change shows up in Changes; a setting enforced by an extension is flagged"
+    "navigateurs": "Home page, search engine, startup pages and sites allowed to send notifications, per profile. A change shows up in Changes; a setting enforced by an extension is flagged",
+    "raccourcis": "Desktop, Start menu and taskbar shortcuts that launch a browser. An address or option added to the target is flagged",
+    "telechargements": ".exe and .msi files from the last 30 days in the Downloads folder. An unsigned program is flagged"
   },
   "apercu": {
     "etatAttention": {
@@ -211,7 +215,9 @@
     "reglages": "Modified settings",
     "accesDistance": "Remote access software",
     "logiciels": "Installed programs and services",
-    "comptes": "Windows accounts"
+    "comptes": "Windows accounts",
+    "raccourcis": "Browser shortcuts",
+    "telechargements": "Downloads"
   },
   "genre": {
     "navigateur": "Browser",
@@ -227,7 +233,9 @@
     "programmeInstalle": "Program",
     "service": "Service",
     "compteWindows": "Account",
-    "reglagesNavigateur": "Profile settings"
+    "reglagesNavigateur": "Profile settings",
+    "raccourciNavigateur": "Shortcut",
+    "fichierTelecharge": "Downloaded file"
   },
   "valeur": {
     "oui": "Yes",
@@ -397,7 +405,10 @@
     "imposePar": "Extensions enforcing them",
     "userJs": "Settings forced by a user.js file",
     "strategies": "Enforced policies",
-    "gestionPoste": "PC managed by an organization"
+    "gestionPoste": "PC managed by an organization",
+    "emplacementRaccourci": "Location",
+    "dateFichier": "Date",
+    "tailleKo": "Size (KiB)"
   },
   "code": {
     "etat": {
@@ -567,6 +578,13 @@
       "domaine": "Company domain",
       "entra": "Microsoft Entra",
       "mdm": "Device management (Intune or other)"
+    },
+    "emplacementRaccourci": {
+      "bureau": "Desktop",
+      "bureauCommun": "Desktop (all users)",
+      "menuDemarrer": "Start menu",
+      "menuDemarrerCommun": "Start menu (all users)",
+      "barreDesTaches": "Taskbar"
     }
   },
   "resume": {
@@ -634,6 +652,16 @@
       "zero": "no profiles",
       "one": "{n} profile",
       "other": "{n} profiles"
+    },
+    "raccourciNavigateur": {
+      "zero": "no shortcuts",
+      "one": "{n} shortcut",
+      "other": "{n} shortcuts"
+    },
+    "fichierTelecharge": {
+      "zero": "no files",
+      "one": "{n} file",
+      "other": "{n} files"
     }
   },
   "motif": {
@@ -811,6 +839,32 @@
       "texte": "Company rules apply to a browser although no organization manages this PC. The browser shows \"Managed by your organization\" and some settings can no longer be changed",
       "etape1": "Some antivirus or parental control software install them: if you use one, it is probably the cause",
       "etape2": "Otherwise, it is the sign of unwanted software: have the PC scanned by a cleaning tool such as AdwCleaner, then check the chrome://policy (or edge://policy) page"
+    },
+    "raccourciAdresse": {
+      "texte": "A website address was added to the shortcut: it opens every time the browser starts, whatever its settings",
+      "etape1": "Right-click the shortcut > Properties, Shortcut tab",
+      "etape2": "In \"Target\", delete everything after the program name (…\\chrome.exe\" for example), then confirm",
+      "etape3": "Or delete the shortcut and create it again from the Start menu"
+    },
+    "raccourciOption": {
+      "texte": "The shortcut starts the browser with an option that loads an extension, changes the proxy or lets another program control it",
+      "etape1": "If you did not add it yourself (web development, for example), remove this option from the shortcut target (right-click > Properties)",
+      "etape2": "Then have the PC scanned by a cleaning tool such as AdwCleaner"
+    },
+    "raccourciScript": {
+      "texte": "This shortcut has a browser's name but runs a script or a command prompt",
+      "etape1": "Stop using this shortcut: delete it and create the browser one again from the Start menu",
+      "etape2": "Have the PC scanned by a cleaning tool such as AdwCleaner"
+    },
+    "telechargementNonSigne": {
+      "texte": "This downloaded program is not signed: nothing guarantees who published it",
+      "etape1": "If you no longer know where it came from, or if someone asked you to install it over the phone, do not open it and delete it",
+      "etape2": "For well-known software, download it again from the publisher's official website"
+    },
+    "telechargementSignatureInvalide": {
+      "texte": "The signature of this downloaded program is invalid: it may have been modified after publication",
+      "etape1": "Do not open it and delete it",
+      "etape2": "For well-known software, download it again from the publisher's official website"
     }
   },
   "ecart": {
@@ -1234,6 +1288,15 @@
       "etape1": "Open the browser concerned, menu ⋮, … or ≡ > Settings",
       "etape2": "Home page and startup pages: \"On startup\" section; engine: \"Search engine\" section",
       "etape3": "Notifications: Privacy and security > Site settings > Notifications"
+    },
+    "proprietesRaccourci": {
+      "etape1": "Right-click the shortcut (Desktop, Start menu or taskbar), then Properties",
+      "etape2": "Shortcut tab: check the \"Target\" field"
+    },
+    "dossierTelechargements": {
+      "etape1": "Open File Explorer (Windows + E keys)",
+      "etape2": "Click \"Downloads\" in the left pane",
+      "etape3": "Right-click the file > Delete"
     }
   },
   "reconnus": {

@@ -7,6 +7,8 @@ import { existe } from "./i18n";
 const TOUTES: Destination[] = [
   "pageExtensions",
   "parametresNavigateur",
+  "proprietesRaccourci",
+  "dossierTelechargements",
   "applicationsDemarrage",
   "planificateurTaches",
   "applicationsInstallees",

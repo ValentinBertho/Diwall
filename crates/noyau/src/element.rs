@@ -93,6 +93,11 @@ pub enum Genre {
     /// Réglages d'un profil de navigateur : page d'accueil, pages au
     /// démarrage, moteur de recherche, sites autorisés à notifier.
     ReglagesNavigateur,
+    /// Raccourci (Bureau, menu Démarrer, barre des tâches) qui lance un
+    /// navigateur ou en porte le nom.
+    RaccourciNavigateur,
+    /// Exécutable (`.exe`, `.msi`) récent du dossier Téléchargements.
+    FichierTelecharge,
 }
 
 impl Genre {
@@ -112,6 +117,8 @@ impl Genre {
             Genre::Service => "service",
             Genre::CompteWindows => "compte",
             Genre::ReglagesNavigateur => "navigation",
+            Genre::RaccourciNavigateur => "raccourci",
+            Genre::FichierTelecharge => "telecharge",
         }
     }
 }

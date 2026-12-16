@@ -14,6 +14,9 @@ describe("sections", () => {
     expect(sectionDuModule("logiciels")).toBe("logiciels");
     expect(sectionDuGenre("compteWindows")).toBe("comptes");
     expect(sectionDuGenre("reglagesNavigateur")).toBe("navigateurs");
+    expect(sectionDuGenre("raccourciNavigateur")).toBe("raccourcis");
+    expect(sectionDuGenre("fichierTelecharge")).toBe("telechargements");
+    expect(sectionDuModule("telechargements")).toBe("telechargements");
     expect(sectionDuModule("comptes")).toBe("comptes");
     expect(sectionDuModule("reglages")).toBe("reglages");
     expect(sectionDuModule("accesDistance")).toBe("accesDistance");

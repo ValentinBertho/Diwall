@@ -354,6 +354,23 @@ l'utilisateur déplace lui-même.
   ni joint à un domaine (stratégies de groupe appliquées), ni à Microsoft
   Entra, ni inscrit à une gestion des appareils.
 
+  *2.4, raccourcis et Téléchargements.* Crate `fichiers_bureau`, deux
+  modules. Raccourcis : `.lnk` du Bureau (utilisateur, déplacé ou non, et
+  public), du menu Démarrer (utilisateur et commun, trois niveaux) et de la
+  barre des tâches, lus avec le parseur de `demarrage`. Seuls ceux qui
+  lancent un navigateur, ou en portent le nom, sont listés ; cible et
+  arguments suivis. « À vérifier » : adresse dans les arguments, option
+  dangereuse (`--load-extension`, `--proxy-server`,
+  `--remote-debugging-port`…), raccourci au nom d'un navigateur qui lance
+  un script ou une invite de commandes. Arguments affichés sans requête
+  d'adresse. Téléchargements : `.exe` et `.msi` du dossier lui-même, de
+  moins de 30 jours (réglable), signature et éditeur suivis ; « À
+  vérifier » si non signé ou signature invalide, « OK » si signé, « Non
+  évalué » si la signature n'a pas pu être lue. Le flux `Zone.Identifier`
+  (adresse d'origine) n'est pas lu : il révèle l'historique de navigation.
+  « M'y emmener » donne les étapes (propriétés du raccourci, dossier
+  Téléchargements) sans ouvrir d'écran.
+
 ### Écarts et points à trancher (propositions)
 - **Référentiel commun (3.4).** Toute personne pouvant écrire dans le
   dossier partagé pourrait « autoriser » un outil d'accès à distance sur

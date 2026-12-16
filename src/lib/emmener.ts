@@ -13,7 +13,7 @@ export function afficherEmmener(e: Element, approuve: boolean): boolean {
  * par le retrait guidé, au-dessus ; Windows n'ouvre pas les paramètres d'un
  * navigateur. */
 export function ouvrable(d: Destination): boolean {
-  return d !== "pageExtensions" && d !== "parametresNavigateur" && d !== "etapesSeulement";
+  return !["pageExtensions", "parametresNavigateur", "proprietesRaccourci", "dossierTelechargements", "etapesSeulement"].includes(d);
 }
 
 /** Chemin pas à pas vers l'écran (`emmener.<d>.etapeN`). */

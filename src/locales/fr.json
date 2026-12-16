@@ -35,7 +35,9 @@
     "logiciels": "Programmes et services",
     "reglages": "Réglages",
     "comptes": "Comptes Windows",
-    "navigateurs": "Réglages des navigateurs"
+    "navigateurs": "Réglages des navigateurs",
+    "raccourcis": "Raccourcis de navigateur",
+    "telechargements": "Téléchargements"
   },
   "sectionDescription": {
     "extensions": "Extensions des navigateurs Chrome, Edge, Brave et Firefox",
@@ -46,7 +48,9 @@
     "logiciels": "Programmes installés et services Windows hors du dossier de Windows. Un nouveau programme apparaît dans Changements ; il n'est signalé que s'il présente un signe concret",
     "reglages": "Protection, réseau et navigateurs : réglages qu'un logiciel indésirable modifie pour se protéger ou détourner votre trafic",
     "comptes": "Comptes de ce PC et membres du groupe Administrateurs. Un compte administrateur ajouté apparaît dans Changements ; les comptes intégrés Administrateur et Invité sont signalés s'ils sont actifs",
-    "navigateurs": "Page d'accueil, moteur de recherche, pages ouvertes au démarrage et sites autorisés à envoyer des notifications, par profil. Un changement apparaît dans Changements ; un réglage imposé par une extension est signalé"
+    "navigateurs": "Page d'accueil, moteur de recherche, pages ouvertes au démarrage et sites autorisés à envoyer des notifications, par profil. Un changement apparaît dans Changements ; un réglage imposé par une extension est signalé",
+    "raccourcis": "Raccourcis du Bureau, du menu Démarrer et de la barre des tâches qui lancent un navigateur. Une adresse ou une option ajoutée à la cible est signalée",
+    "telechargements": "Fichiers .exe et .msi du dossier Téléchargements des 30 derniers jours. Un programme non signé est signalé"
   },
   "apercu": {
     "etatAttention": {
@@ -211,7 +215,9 @@
     "reglages": "Réglages modifiés",
     "accesDistance": "Logiciels d'accès à distance",
     "logiciels": "Programmes et services installés",
-    "comptes": "Comptes Windows"
+    "comptes": "Comptes Windows",
+    "raccourcis": "Raccourcis de navigateur",
+    "telechargements": "Téléchargements"
   },
   "genre": {
     "navigateur": "Navigateur",
@@ -227,7 +233,9 @@
     "programmeInstalle": "Programme",
     "service": "Service",
     "compteWindows": "Compte",
-    "reglagesNavigateur": "Réglages du profil"
+    "reglagesNavigateur": "Réglages du profil",
+    "raccourciNavigateur": "Raccourci",
+    "fichierTelecharge": "Fichier téléchargé"
   },
   "valeur": {
     "oui": "Oui",
@@ -397,7 +405,10 @@
     "imposePar": "Extensions qui les imposent",
     "userJs": "Réglages fixés par un fichier user.js",
     "strategies": "Stratégies imposées",
-    "gestionPoste": "PC géré par une organisation"
+    "gestionPoste": "PC géré par une organisation",
+    "emplacementRaccourci": "Emplacement",
+    "dateFichier": "Date",
+    "tailleKo": "Taille (Kio)"
   },
   "code": {
     "etat": {
@@ -567,6 +578,13 @@
       "domaine": "Domaine d'entreprise",
       "entra": "Microsoft Entra",
       "mdm": "Gestion des appareils (Intune ou autre)"
+    },
+    "emplacementRaccourci": {
+      "bureau": "Bureau",
+      "bureauCommun": "Bureau (tous les utilisateurs)",
+      "menuDemarrer": "Menu Démarrer",
+      "menuDemarrerCommun": "Menu Démarrer (tous les utilisateurs)",
+      "barreDesTaches": "Barre des tâches"
     }
   },
   "resume": {
@@ -634,6 +652,16 @@
       "zero": "aucun profil",
       "one": "{n} profil",
       "other": "{n} profils"
+    },
+    "raccourciNavigateur": {
+      "zero": "aucun raccourci",
+      "one": "{n} raccourci",
+      "other": "{n} raccourcis"
+    },
+    "fichierTelecharge": {
+      "zero": "aucun fichier",
+      "one": "{n} fichier",
+      "other": "{n} fichiers"
     }
   },
   "motif": {
@@ -811,6 +839,32 @@
       "texte": "Des règles d'entreprise s'appliquent à un navigateur alors que ce PC n'est géré par aucune organisation. Le navigateur affiche « Géré par votre organisation » et certains réglages ne peuvent plus être changés",
       "etape1": "Certains antivirus ou logiciels de contrôle parental en installent : si vous en utilisez un, c'est sans doute lui",
       "etape2": "Sinon, c'est la marque d'un logiciel indésirable : faites analyser le PC par un outil de nettoyage comme AdwCleaner, puis vérifiez la page chrome://policy (ou edge://policy)"
+    },
+    "raccourciAdresse": {
+      "texte": "Une adresse de site a été ajoutée au raccourci : elle s'ouvre à chaque lancement du navigateur, quels que soient ses réglages",
+      "etape1": "Clic droit sur le raccourci > Propriétés, onglet Raccourci",
+      "etape2": "Dans « Cible », effacez tout ce qui suit le nom du programme (…\\chrome.exe\" par exemple), puis validez",
+      "etape3": "Ou supprimez le raccourci et recréez-le depuis le menu Démarrer"
+    },
+    "raccourciOption": {
+      "texte": "Le raccourci lance le navigateur avec une option qui charge une extension, change le proxy ou permet à un autre programme de le piloter",
+      "etape1": "Si vous ne l'avez pas ajoutée vous-même (développement web, par exemple), retirez cette option de la cible du raccourci (clic droit > Propriétés)",
+      "etape2": "Faites ensuite analyser le PC par un outil de nettoyage comme AdwCleaner"
+    },
+    "raccourciScript": {
+      "texte": "Ce raccourci porte le nom d'un navigateur mais lance un script ou une invite de commandes",
+      "etape1": "N'ouvrez plus ce raccourci : supprimez-le et recréez celui du navigateur depuis le menu Démarrer",
+      "etape2": "Faites analyser le PC par un outil de nettoyage comme AdwCleaner"
+    },
+    "telechargementNonSigne": {
+      "texte": "Ce programme téléchargé n'est pas signé : rien ne garantit qui l'a publié",
+      "etape1": "Si vous ne savez plus d'où il vient, ou si quelqu'un vous a demandé de l'installer au téléphone, ne l'ouvrez pas et supprimez-le",
+      "etape2": "Pour un logiciel connu, retéléchargez-le depuis le site officiel de l'éditeur"
+    },
+    "telechargementSignatureInvalide": {
+      "texte": "La signature de ce programme téléchargé est invalide : il a pu être modifié après sa publication",
+      "etape1": "Ne l'ouvrez pas et supprimez-le",
+      "etape2": "Pour un logiciel connu, retéléchargez-le depuis le site officiel de l'éditeur"
     }
   },
   "ecart": {
@@ -1234,6 +1288,15 @@
       "etape1": "Ouvrez le navigateur concerné, menu ⋮, … ou ≡ > Paramètres",
       "etape2": "Page d'accueil et pages au démarrage : rubrique « Au démarrage » ; moteur : rubrique « Moteur de recherche »",
       "etape3": "Notifications : Confidentialité et sécurité > Paramètres des sites > Notifications"
+    },
+    "proprietesRaccourci": {
+      "etape1": "Faites un clic droit sur le raccourci (Bureau, menu Démarrer ou barre des tâches), puis Propriétés",
+      "etape2": "Onglet Raccourci : vérifiez le champ « Cible »"
+    },
+    "dossierTelechargements": {
+      "etape1": "Ouvrez l'Explorateur de fichiers (touches Windows + E)",
+      "etape2": "Cliquez sur « Téléchargements » dans la colonne de gauche",
+      "etape3": "Clic droit sur le fichier > Supprimer"
     }
   },
   "reconnus": {
