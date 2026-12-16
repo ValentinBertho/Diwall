@@ -1,0 +1,291 @@
+# Diwall – Cahier des charges des évolutions
+
+16 déc. 2026 · @Valentin
+
+> Document fourni par le porteur du projet, versionné tel quel. Les
+> décisions prises depuis sa rédaction et les écarts relevés sont tenus en
+> fin de document (« Décisions et écarts »), sans réécrire le texte
+> d'origine, à l'exception du principe 2, reformulé par décision du
+> 16/12/2026 (texte d'origine conservé en note).
+
+## Contexte et principes
+
+Diwall (v0.1.1 bêta) est une application Windows portable qui inventorie ce
+qui a changé sur le PC depuis la dernière analyse et donne un verdict par
+élément : OK, À vérifier ou À retirer. Ces évolutions renforcent l'usage par
+un aidant ou un référent informatique, sans changer la nature de l'outil.
+
+Principes non négociables, à respecter dans chaque fonctionnalité :
+
+1. **Local d'abord** : aucune donnée ne quitte le PC sans une action
+   explicite de l'utilisateur (export, dépôt dans un dossier qu'il choisit).
+2. **Rien sans revue explicite, tout est annulable** : Diwall ne modifie
+   rien de lui-même. Il explique et ouvre le bon écran Windows ; les rares
+   actions qu'il sait faire (désactiver au démarrage, bloquer une extension)
+   montrent exactement ce qui sera écrit, attendent la confirmation et
+   s'annulent depuis la vue Actions.
+   *Texte d'origine : « Lecture seule : Diwall ne modifie, ne supprime et ne
+   désactive rien. Il explique et ouvre le bon écran Windows ;
+   l'utilisateur agit. » Reformulé (décision D1).*
+3. **Pas d'installation, pas de service** : un seul .exe, aucun service ni
+   processus résident. Toute tâche planifiée est créée uniquement à la
+   demande de l'utilisateur et se retire en un clic.
+4. **Pas un antivirus** : pas de score alarmiste, pas de « nettoyage », pas
+   de vente incitative.
+5. Chaque verdict cite sa source et reste contestable.
+6. **Lisible par un non-technicien** : chaque élément signalé a une
+   explication en une phrase et une marche à suivre.
+
+## Lots et priorités
+
+Les lots se livrent dans l'ordre. Chaque lot doit laisser l'application
+utilisable et publiable.
+
+| Lot | Contenu | Objectif |
+|---|---|---|
+| 1 | Rapport partageable, bouton « M'y emmener » avec vérification, éléments acceptés et notes, comparaison avec n'importe quelle analyse | Rendre Diwall utile à l'aidant dès maintenant |
+| 2 | Nouveaux contrôles : comptes Windows, services, programmes installés, pare-feu, notifications et moteur de recherche des navigateurs, politiques « Géré par votre organisation », raccourcis détournés | Couvrir les scénarios d'arnaque courants |
+| 3 | Mode portable sur clé USB, ouverture d'un rapport externe, vue parc multi-postes, outils d'accès à distance autorisés, rappel optionnel | Préparer les offres aidant, TPE et prestataire |
+
+## Lot 1 : fonctionnalités prioritaires
+
+### 1.1 Rapport partageable
+
+- Bouton « Exporter le rapport » sur la Vue d'ensemble et l'écran
+  Changements.
+- Formats : HTML autonome (un seul fichier, sans ressource externe) et PDF.
+- Contenu : nom du PC, date de l'analyse, éléments à vérifier, changements
+  depuis l'analyse choisie, explication et marche à suivre par élément.
+- Option « Masquer le nom d'utilisateur et le nom du PC », cochée par
+  défaut.
+- L'utilisateur choisit l'emplacement d'enregistrement. Aucun envoi
+  automatique.
+- Le fichier contient aussi les données brutes en JSON, pour qu'un autre
+  Diwall puisse le réouvrir (lot 3).
+
+### 1.2 Bouton « M'y emmener » et vérification
+
+- Pour chaque élément à vérifier ou à retirer, un bouton ouvre l'écran
+  Windows ou navigateur concerné :
+  - extension : page des extensions du bon navigateur et du bon profil ;
+  - démarrage : Gestionnaire des tâches > Démarrage, ou Planificateur de
+    tâches ;
+  - programme : Paramètres > Applications ;
+  - réglage de sécurité : la page Windows Sécurité correspondante.
+- Après l'action, un bouton « J'ai fait la manipulation » relance une
+  analyse ciblée sur cet élément et affiche : retiré, toujours présent ou
+  modifié.
+- Si l'écran ne peut pas être ouvert directement, afficher le chemin pas à
+  pas.
+
+### 1.3 Éléments acceptés et notes
+
+- Action « Je connais cet élément » : l'élément passe en OK et ne remonte
+  plus, sauf s'il change (version, éditeur, permissions, chemin).
+- Champ de note libre par élément (ex. « installé par moi pour la box »).
+- Liste des éléments acceptés consultable, avec possibilité d'annuler.
+- Export et import de cette liste en JSON.
+
+### 1.4 Comparaison avec n'importe quelle analyse
+
+- Sur l'écran Changements, un sélecteur permet de comparer à n'importe
+  quelle analyse conservée, pas seulement la précédente.
+- Nombre d'analyses conservées réglable (par défaut : 20).
+- Une analyse peut être épinglée comme référence (ex. « après
+  réinstallation »).
+
+## Lot 2 : détection étendue
+
+Chaque nouveau contrôle s'intègre au modèle existant : catégorie, statut,
+emplacement, détail, explication, marche à suivre et prise en compte dans
+les changements.
+
+| Contrôle | Ce qu'on relève | Signalé « À vérifier » quand… |
+|---|---|---|
+| Comptes Windows | Comptes locaux, membres du groupe Administrateurs | Un compte ou un administrateur apparaît |
+| Services | Services non Microsoft, éditeur, signature | Un service apparaît, ou son binaire n'est pas signé |
+| Programmes installés | Nom, éditeur, date d'installation | Un programme apparaît depuis la dernière analyse |
+| Téléchargements | Fichiers .exe et .msi récents du dossier Téléchargements, éditeur, signature | Un exécutable non signé apparaît |
+| Pare-feu Windows | État par profil, règles entrantes ajoutées | Pare-feu désactivé, ou règle entrante pour un outil d'accès à distance |
+| Notifications des navigateurs | Sites autorisés à envoyer des notifications | Un site apparaît, ou un site connu pour les fausses alertes |
+| Moteur de recherche et page d'accueil | Valeur par navigateur et par profil | La valeur change |
+| Politiques de navigateur | Clés de politiques imposées (registre) | Une politique apparaît sur un PC non géré par une organisation |
+| Raccourcis de navigateur | Cible et arguments des raccourcis du Bureau, du menu Démarrer et de la barre des tâches | Un argument ou une URL est ajouté |
+| Signature des programmes | Signature des éléments déjà suivis | Un programme signé auparavant ne l'est plus, ou sa signature a expiré |
+| Extensions | Éditeur, présence sur le store | L'éditeur change, ou l'extension a été retirée du store (selon la base de réputation) |
+
+Les contrôles qui demandent des droits administrateur affichent « Non
+vérifié (droits insuffisants) » au lieu d'échouer.
+
+## Lot 3 : mode aidant et mode parc
+
+Le même moteur sert la famille, la TPE et le prestataire. Seules la
+consolidation des rapports et leur présentation changent. Aucun serveur
+Diwall n'est utilisé : les rapports transitent par des fichiers que
+l'utilisateur déplace lui-même.
+
+### 3.1 Mode portable (clé USB)
+
+- Si un fichier `diwall.portable` est présent à côté de l'exe, les données
+  sont stockées dans un dossier `data/` à côté de l'exe, et non dans
+  `%LOCALAPPDATA%`.
+- Un sous-dossier par PC, identifié par un identifiant local stable et un
+  nom modifiable.
+- À l'ouverture, Diwall reconnaît le PC et compare avec ses analyses
+  précédentes stockées sur la clé.
+
+### 3.2 Ouvrir un rapport externe
+
+- Menu « Ouvrir un rapport » : charge un rapport exporté (lot 1.1) et
+  l'affiche dans l'interface en lecture seule, avec un bandeau « Rapport du
+  PC X, analysé le… ».
+- Glisser-déposer du fichier accepté.
+
+### 3.3 Vue parc
+
+- L'utilisateur choisit un dossier de rapports (local, réseau, OneDrive,
+  SharePoint synchronisé).
+- Option sur chaque poste : « Déposer le rapport dans ce dossier après
+  chaque analyse ».
+- La vue parc liste les postes : nom, date de la dernière analyse, nombre
+  d'éléments à vérifier, alerte si aucune analyse depuis plus de 30 jours.
+- Clic sur un poste : ouverture de son rapport (3.2).
+- Export d'un rapport de synthèse mensuel en PDF, lisible par un dirigeant
+  non technicien.
+
+### 3.4 Référentiel commun
+
+- Fichier JSON de référentiel partagé (dans le dossier de rapports) :
+  éléments acceptés pour tous les postes et outils d'accès à distance
+  autorisés.
+- Un outil d'accès à distance absent du référentiel reste « À vérifier ».
+
+### 3.5 Rappel optionnel
+
+- Réglage « Me rappeler d'analyser ce PC » : mensuel ou hebdomadaire.
+- Crée une tâche planifiée Windows qui ouvre Diwall. Aucun processus
+  résident.
+- Désactiver le réglage supprime la tâche. La tâche est visible et nommée
+  clairement (« Diwall – rappel d'analyse »).
+
+### 3.6 Transparence pour le salarié
+
+- En mode parc, l'écran d'accueil du poste indique ce qui est relevé et où
+  le rapport est déposé.
+- Aucun historique de navigation, contenu de fichier ou mot de passe n'est
+  relevé.
+
+## Exigences techniques
+
+- **Stack** : conserver la stack actuelle (exe unique basé sur WebView2).
+  Pas de nouveau framework sans justification écrite.
+- **Cible** : Windows 10 22H2 et Windows 11, x64. Fonctionne sans droits
+  administrateur ; les contrôles qui en demandent sont marqués « Non
+  vérifié ».
+- **Réseau** : aucune connexion sortante, sauf la mise à jour de la base de
+  réputation et la vérification de version, toutes deux déclenchées par un
+  clic.
+- **Données** : stockage dans `%LOCALAPPDATA%\Diwall` (ou `data/` en mode
+  portable). Format versionné avec migration automatique depuis la v0.1.
+  Bouton « Tout effacer » conservé.
+- **Rapports** : schéma JSON documenté et versionné (`schemaVersion`), car
+  il est partagé entre postes.
+- **Performance** : analyse complète en moins de 5 secondes sur un PC
+  courant ; taille de l'exe sous 20 Mo.
+- **Langues** : français et anglais pour tous les nouveaux textes, via les
+  fichiers de traduction existants.
+- **Accessibilité** : navigation au clavier, contraste suffisant, libellés
+  lisibles par un lecteur d'écran, taille de texte agrandissable.
+- **Signature** : prévoir l'étape de signature de code dans le pipeline de
+  build, et publier l'empreinte SHA-256 de chaque version comme
+  aujourd'hui.
+
+## Hors périmètre
+
+- Suppression, désactivation ou modification automatique d'un élément.
+- Agent, service Windows ou processus résident.
+- Serveur, compte utilisateur ou tableau de bord en ligne Diwall.
+- Télémétrie, statistiques d'usage, rapports de plantage automatiques.
+- Détection de malwares par signature ou analyse comportementale.
+- Prise en main à distance, déploiement de logiciels, gestion des
+  correctifs.
+- Version macOS ou Linux.
+
+## Critères d'acceptation et consignes pour l'IA de dev
+
+### Pour chaque fonctionnalité
+
+- [ ] Elle respecte les six principes de la première section ; en cas de
+  doute, s'arrêter et poser la question.
+- [ ] Tests unitaires sur la collecte et sur le calcul des changements
+  (nouveau, modifié, disparu).
+- [ ] Fonctionne avec et sans droits administrateur.
+- [ ] Textes en français et en anglais, avec explication et marche à suivre
+  pour chaque nouvel élément signalé.
+- [ ] Une analyse créée en v0.1 s'ouvre et se compare toujours
+  correctement.
+- [ ] Aucune requête réseau nouvelle (vérifiable dans le code et à
+  l'exécution).
+- [ ] Notes de version mises à jour.
+
+### Consignes de travail
+
+1. Travailler lot par lot, fonctionnalité par fonctionnalité, avec un commit
+   par fonctionnalité.
+2. Avant de coder, lire le code existant et réutiliser le modèle de
+   données, les composants d'interface et le système de traduction en
+   place.
+3. Proposer le schéma JSON du rapport (1.1) avant de l'implémenter, car les
+   lots 3.2 à 3.4 en dépendent.
+4. Ne pas ajouter de dépendance qui fait des appels réseau ou qui augmente
+   fortement la taille de l'exe.
+5. Signaler toute fonctionnalité impossible à réaliser sans droits
+   administrateur ou sans service, plutôt que de contourner le principe.
+
+---
+
+## Décisions et écarts
+
+### Décisions
+
+- **D1 (16/12/2026) — principe 2 reformulé.** Les actions déjà livrées
+  (désactiver au démarrage, bloquer une extension : revue, confirmation,
+  sauvegarde, annulation) sont conservées. Le principe devient « Rien sans
+  revue explicite, tout est annulable ». La ligne « Suppression,
+  désactivation ou modification automatique » du hors périmètre reste
+  vraie : rien n'est automatique.
+- **D2 (16/12/2026) — schéma du rapport.** Proposition rédigée dans
+  [`schema-rapport.md`](schema-rapport.md), à valider avant toute
+  implémentation du 1.1.
+
+### Écarts et points à trancher (propositions)
+
+- **Nouveauté ≠ « À vérifier » (lot 2).** Signaler « À vérifier » chaque
+  programme, service ou compte nouveau produirait une alerte à chaque
+  installation normale (contraire au principe 4). Proposition : un élément
+  nouveau apparaît dans Changements (« Nouveau ») et ne devient « À
+  vérifier » qu'avec un signe (non signé, emplacement suspect,
+  administrateur ajouté…). C'est le modèle actuel de l'application.
+- **Référentiel commun (3.4).** Toute personne pouvant écrire dans le
+  dossier partagé pourrait « autoriser » un outil d'accès à distance sur
+  tout le parc. Proposition : afficher sur chaque poste l'origine et la date
+  du référentiel, demander une confirmation locale de son empreinte, et ne
+  jamais faire passer en OK un élément « À retirer ».
+- **Mode parc et salariés (3.3, 3.6).** Relever les postes des salariés
+  impose une information préalable (RGPD) : fournir un texte d'information
+  type avec la documentation du mode parc.
+- **PDF (1.1).** Tauri ne génère pas de PDF ; une bibliothèque PDF
+  alourdirait l'exe. Proposition : le PDF s'obtient en imprimant le rapport
+  HTML (imprimante « Microsoft Print to PDF »), avec une feuille de style
+  d'impression soignée.
+- **Mode portable (3.1).** Écart assumé à `CLAUDE.md` §4 (dossier de données
+  résolu par l'application) ; l'identifiant du poste est dérivé de
+  `MachineGuid` par hachage, jamais du nom du PC.
+- **Lecture de SQLite (lot 2).** Les notifications de Firefox et le moteur
+  de recherche de Chrome sont dans des bases SQLite : `rusqlite` (embarqué,
+  environ 1 Mo) serait nécessaire, dans la limite de 20 Mo.
+- **Retrait du store (lot 2, extensions).** Dépend d'un critère fiable de
+  retrait, en cours d'étude (diagnostic des titres de page de la collecte
+  hebdomadaire).
+- **Vérification de version.** Nouvelle requête réseau (sur clic) vers le
+  site de Diwall, à rapprocher de la mise à jour automatique de l'exe.

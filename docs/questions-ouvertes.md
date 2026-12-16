@@ -541,3 +541,14 @@ Windows avant de s'y fier :
 - **Aucune action de correction.** Rétablir un réglage serait une écriture
   système hors de la liste fermée de `crates/ecriture` : le module guide
   l'utilisateur (étapes dans le volet) sans rien modifier.
+
+## Cahier des évolutions, 16/12/2026
+
+Le cahier des charges des évolutions (lots 1 à 3) est versionné dans
+[`cahier-evolutions.md`](cahier-evolutions.md). Ses décisions et écarts y
+sont tenus en fin de document : principe 2 reformulé (« Rien sans revue
+explicite, tout est annulable », décision D1), nouveauté signalée dans
+Changements plutôt qu'en « À vérifier », sécurité du référentiel commun,
+information des salariés en mode parc, PDF par impression du HTML, mode
+portable. Le schéma du rapport partageable est proposé dans
+[`schema-rapport.md`](schema-rapport.md), avec ses questions ouvertes (§8).
