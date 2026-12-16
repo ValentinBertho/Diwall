@@ -85,6 +85,17 @@ pub enum CodeErreur {
     TropDEpingles,
     /// Fichier des épingles illisible ou d'une version plus récente.
     EpinglesIndisponibles,
+    /// Rapport ouvert refusé : pas un rapport Diwall, trop grand ou
+    /// invalide (cahier 3.2).
+    RapportIllisible,
+    /// Rapport créé par une version plus récente de Diwall.
+    RapportPlusRecent,
+    /// Dossier de rapports du parc absent, introuvable ou non accessible
+    /// en écriture (3.3).
+    DossierParcIndisponible,
+    /// Référentiel commun absent, illisible ou d'une version plus récente
+    /// (3.4).
+    ReferentielIllisible,
     Interne,
 }
 

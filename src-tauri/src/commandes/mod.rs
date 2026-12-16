@@ -8,6 +8,7 @@ pub mod donnees;
 pub mod elevation;
 pub mod historique;
 pub mod liens;
+pub mod parc;
 pub mod preferences;
 pub mod rappel;
 pub mod rapport;

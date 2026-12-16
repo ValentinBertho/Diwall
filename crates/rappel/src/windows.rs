@@ -10,9 +10,9 @@ use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use crate::NOM_TACHE;
 use crate::planificateur::{ErreurRappel, Planificateur};
 use crate::tache::DefinitionTache;
+use crate::{ANCIEN_NOM_TACHE, NOM_TACHE};
 
 /// Pas de fenêtre de console qui clignote.
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
@@ -49,13 +49,34 @@ impl PlanificateurWindows {
             .map_err(|e| ErreurRappel::Planificateur(e.kind().to_string()))?;
         Ok(statut.code().unwrap_or(-1))
     }
+
+    fn existe_nommee(&self, nom: &str) -> Result<bool, ErreurRappel> {
+        // Code 0 : trouvée ; 1 : introuvable (schtasks ne distingue pas
+        // davantage sans analyser une sortie localisée).
+        Ok(self.executer(&["/Query".as_ref(), "/TN".as_ref(), nom.as_ref()])? == 0)
+    }
+
+    fn supprimer_nommee(&self, nom: &str) -> Result<(), ErreurRappel> {
+        if !self.existe_nommee(nom)? {
+            return Ok(());
+        }
+        let code = self.executer(&[
+            "/Delete".as_ref(),
+            "/TN".as_ref(),
+            nom.as_ref(),
+            "/F".as_ref(),
+        ])?;
+        if code == 0 {
+            Ok(())
+        } else {
+            Err(ErreurRappel::Planificateur(format!("code {code}")))
+        }
+    }
 }
 
 impl Planificateur for PlanificateurWindows {
     fn existe(&self) -> Result<bool, ErreurRappel> {
-        // Code 0 : trouvée ; 1 : introuvable (schtasks ne distingue pas
-        // davantage sans analyser une sortie localisée).
-        Ok(self.executer(&["/Query".as_ref(), "/TN".as_ref(), NOM_TACHE.as_ref()])? == 0)
+        self.existe_nommee(NOM_TACHE)
     }
 
     fn creer(&self, definition: &DefinitionTache) -> Result<(), ErreurRappel> {
@@ -82,6 +103,10 @@ impl Planificateur for PlanificateurWindows {
         ])?;
         // Le fichier temporaire est supprimé à la sortie de portée.
         if code == 0 {
+            // Rappel créé avant le lot 3.5 sous l'ancien nom : retiré, pour
+            // ne jamais en laisser deux. Un échec ici n'annule pas la
+            // création : `supprimer` réessaie les deux noms.
+            let _ = self.supprimer_nommee(ANCIEN_NOM_TACHE);
             Ok(())
         } else {
             Err(ErreurRappel::Planificateur(format!("code {code}")))
@@ -89,19 +114,7 @@ impl Planificateur for PlanificateurWindows {
     }
 
     fn supprimer(&self) -> Result<(), ErreurRappel> {
-        if !self.existe()? {
-            return Ok(());
-        }
-        let code = self.executer(&[
-            "/Delete".as_ref(),
-            "/TN".as_ref(),
-            NOM_TACHE.as_ref(),
-            "/F".as_ref(),
-        ])?;
-        if code == 0 {
-            Ok(())
-        } else {
-            Err(ErreurRappel::Planificateur(format!("code {code}")))
-        }
+        self.supprimer_nommee(NOM_TACHE)?;
+        self.supprimer_nommee(ANCIEN_NOM_TACHE)
     }
 }

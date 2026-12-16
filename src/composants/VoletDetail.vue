@@ -8,7 +8,7 @@
 // Non modal : Échap le ferme, le parent rend le focus.
 import { computed, inject, ref, watch } from "vue";
 import { commands, type Ecart, type Element, type Revue } from "../bindings";
-import { CLE_APPROUVES } from "../lib/approbations";
+import { CLE_APPROUVES, CLE_LECTURE_SEULE, CLE_REFERENTIEL } from "../lib/approbations";
 import { contestable } from "../lib/contestation";
 import { changementsDe, texteDiff } from "../lib/ecart";
 import { attributsOrdonnes, libelleAttribut, motifsAffiches, texteValeur } from "../lib/elements";
@@ -29,6 +29,12 @@ const emit = defineEmits<{ fermer: []; approuver: [cle: string]; retirerApprobat
 
 const approuves = inject(CLE_APPROUVES, null);
 const approuve = computed(() => approuves?.value.has(props.element.cle) ?? false);
+const referentiel = inject(CLE_REFERENTIEL, null);
+/** Accepté par le référentiel commun (3.4) : ne se retire pas d'ici. */
+const parReferentiel = computed(() => referentiel?.value.has(props.element.cle) ?? false);
+const lectureSeuleRef = inject(CLE_LECTURE_SEULE, null);
+/** Rapport ouvert (3.2) : rien ne vise ce PC. */
+const lectureSeule = computed(() => lectureSeuleRef?.value ?? false);
 const accesDistance = computed(() => props.element.genre === "outilAccesDistance");
 /** Seul un élément « À vérifier » se reconnaît (un approuvé est affiché `ok`). */
 const reconnaissable = computed(() => props.element.verdict === "aVerifier");
@@ -39,14 +45,14 @@ watch(
   approuve,
   async (oui) => {
     note.value = null;
-    if (!oui) return;
+    if (!oui || lectureSeule.value || parReferentiel.value) return;
     const r = await commands.listerReconnus();
     if (r.status === "ok") note.value = r.data.find((x) => x.cle === props.element.cle)?.note ?? null;
   },
   { immediate: true },
 );
 const contestation = ref(false);
-const peutContester = computed(() => contestable(props.element));
+const peutContester = computed(() => !lectureSeule.value && contestable(props.element));
 const ETAPES_GUIDE = [1, 2, 3, 4, 5, 6];
 
 async function ouvrirCybermalveillance() {
@@ -54,7 +60,7 @@ async function ouvrirCybermalveillance() {
   await commands.ouvrirLien("cybermalveillance");
 }
 
-const emmener = computed(() => afficherEmmener(props.element, approuve.value));
+const emmener = computed(() => !lectureSeule.value && afficherEmmener(props.element, approuve.value));
 const estExtension = computed(() => props.element.genre === "extensionChromium" || props.element.genre === "extensionFirefox");
 const capacites = computed(() => phrasesCapacites(props.element));
 const motifs = computed(() => motifsAffiches(props.element));
@@ -109,12 +115,18 @@ async function copier(nom: string, texte: string) {
       </section>
       <DialogueContestation v-if="contestation" :cle="element.cle" @fermer="contestation = false" />
 
-      <section v-if="approuve" class="bloc approuve" role="status">
+      <section v-if="approuve && lectureSeule" class="bloc approuve" role="status">
+        <p><Icone nom="ok" />{{ t("approbation.approuveSurLePoste") }}</p>
+      </section>
+      <section v-else-if="approuve && parReferentiel" class="bloc approuve" role="status">
+        <p><Icone nom="ok" />{{ t("approbation.parReferentiel") }}</p>
+      </section>
+      <section v-else-if="approuve" class="bloc approuve" role="status">
         <p><Icone nom="ok" />{{ t("approbation.approuve") }}</p>
         <button type="button" :disabled="occupe" @click="emit('retirerApprobation', element.cle)">{{ t("approbation.retirer") }}</button>
         <ChampNote :cle="element.cle" :note="note" @enregistree="note = $event" />
       </section>
-      <section v-else-if="reconnaissable" class="bloc">
+      <section v-else-if="reconnaissable && !lectureSeule" class="bloc">
         <h3>{{ t("approbation.actions") }}</h3>
         <div class="actions">
           <template v-if="accesDistance">
@@ -155,11 +167,11 @@ async function copier(nom: string, texte: string) {
       </section>
 
       <BlocEmmener v-if="emmener && !estExtension" :element="element" :occupe="occupe" />
-      <BlocActions v-if="!estExtension" :element="element" :elements="elements" :occupe="occupe" @revue="emit('revue', $event)" />
+      <BlocActions v-if="!estExtension && !lectureSeule" :element="element" :elements="elements" :occupe="occupe" @revue="emit('revue', $event)" />
 
-      <BlocRetrait v-if="estExtension" :element="element" :elements="elements" />
+      <BlocRetrait v-if="estExtension && !lectureSeule" :element="element" :elements="elements" />
       <BlocEmmener v-if="emmener && estExtension" :element="element" :occupe="occupe" />
-      <BlocActions v-if="estExtension" :element="element" :elements="elements" :occupe="occupe" @revue="emit('revue', $event)" />
+      <BlocActions v-if="estExtension && !lectureSeule" :element="element" :elements="elements" :occupe="occupe" @revue="emit('revue', $event)" />
 
       <section v-if="ecart" class="bloc">
         <h3>{{ t("detail.changements") }}</h3>

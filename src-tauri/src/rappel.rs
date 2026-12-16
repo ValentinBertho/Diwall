@@ -8,7 +8,7 @@ use rappel::{Date, ErreurRappel, Planificateur, Raison, Verification};
 use serde::Serialize;
 
 use crate::erreur::{CodeErreur, ErreurCommande};
-use crate::travail::{EtatRappel, Travail};
+use crate::travail::{EtatRappel, FrequenceRappel, Travail, VERSION_TACHE_RAPPEL};
 
 /// Avis affiché une fois à l'utilisateur, gardé dans l'état (getter) car il
 /// peut survenir avant que le front n'écoute.
@@ -31,8 +31,12 @@ pub enum AvisRappel {
 #[serde(rename_all = "camelCase")]
 pub struct RappelVue {
     pub actif: bool,
-    /// Faux hors Windows ou sans dossier de données.
+    pub frequence: FrequenceRappel,
+    /// Faux hors Windows, sans dossier de données ou en mode portable.
     pub disponible: bool,
+    /// Indisponible parce que Diwall tourne depuis une clé (3.1) : une
+    /// tâche vers une clé débranchée échouerait.
+    pub portable: bool,
     /// Diwall a été lancé par la tâche (`--rappel`).
     pub lance_par_rappel: bool,
     pub avis: Option<AvisRappel>,
@@ -66,6 +70,7 @@ pub fn changer(
     p: &dyn Planificateur,
     travail: &Travail,
     actif: bool,
+    frequence: FrequenceRappel,
     l: &Lancement<'_>,
 ) -> Result<(), ErreurCommande> {
     let interne = |e: String| ErreurCommande::new(CodeErreur::Interne, e);
@@ -78,20 +83,22 @@ pub fn changer(
                 "exe lancé depuis un dossier temporaire",
             ));
         }
-        let cible = rappel::activer(p, l.exe, l.aujourd_hui).map_err(erreur)?;
+        let cible = rappel::activer(p, l.exe, l.aujourd_hui, frequence.into()).map_err(erreur)?;
         travail
             .definir_rappel(&EtatRappel {
                 actif: true,
                 cible: Some(cible),
+                frequence,
+                version_tache: VERSION_TACHE_RAPPEL,
             })
             .map_err(interne)?;
-        tracing::info!("rappel mensuel activé");
+        tracing::info!(?frequence, "rappel activé");
     } else {
         rappel::desactiver(p).map_err(erreur)?;
         travail
             .definir_rappel(&EtatRappel::default())
             .map_err(interne)?;
-        tracing::info!("rappel mensuel désactivé");
+        tracing::info!("rappel désactivé");
     }
     Ok(())
 }
@@ -110,12 +117,40 @@ pub fn au_lancement(
         tracing::warn!("rappel : exe lancé depuis un dossier temporaire, tâche inchangée");
         return Some(AvisRappel::EmplacementTemporaire);
     }
-    match rappel::verifier(p, l.exe, etat.cible.as_deref(), l.aujourd_hui) {
+    // Tâche créée avant le lot 3.5 : recréée sous le nouveau nom (l'ancienne
+    // est supprimée par le planificateur), sans avis : rien n'a changé pour
+    // l'utilisateur.
+    if etat.version_tache < VERSION_TACHE_RAPPEL {
+        return match rappel::activer(p, l.exe, l.aujourd_hui, etat.frequence.into()) {
+            Ok(cible) => {
+                if let Err(e) = travail.definir_rappel(&EtatRappel {
+                    cible: Some(cible),
+                    version_tache: VERSION_TACHE_RAPPEL,
+                    ..etat
+                }) {
+                    tracing::warn!(erreur = %e, "rappel : mémorisation impossible");
+                }
+                tracing::info!("rappel : tâche recréée sous son nouveau nom");
+                None
+            }
+            Err(e) => {
+                tracing::warn!(erreur = %e, "rappel : migration impossible");
+                Some(AvisRappel::Echec)
+            }
+        };
+    }
+    match rappel::verifier(
+        p,
+        l.exe,
+        etat.cible.as_deref(),
+        l.aujourd_hui,
+        etat.frequence.into(),
+    ) {
         Ok((v, cible)) => {
             if etat.cible.as_deref() != Some(cible.as_str())
                 && let Err(e) = travail.definir_rappel(&EtatRappel {
-                    actif: true,
                     cible: Some(cible),
+                    ..etat.clone()
                 })
             {
                 tracing::warn!(erreur = %e, "rappel : mémorisation impossible");
@@ -187,11 +222,25 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let t = Travail::new(tmp.path());
         let p = PlanificateurMemoire::default();
-        changer(&p, &t, true, &lancement(r"C:\D\Diwall.exe")).unwrap();
+        changer(
+            &p,
+            &t,
+            true,
+            FrequenceRappel::Mensuelle,
+            &lancement(r"C:\D\Diwall.exe"),
+        )
+        .unwrap();
         assert!(t.rappel().actif);
         assert_eq!(t.rappel().cible.as_deref(), Some(r"C:\D\Diwall.exe"));
         assert_eq!(au_lancement(&p, &t, &lancement(r"C:\D\Diwall.exe")), None);
-        changer(&p, &t, false, &lancement(r"C:\D\Diwall.exe")).unwrap();
+        changer(
+            &p,
+            &t,
+            false,
+            FrequenceRappel::Mensuelle,
+            &lancement(r"C:\D\Diwall.exe"),
+        )
+        .unwrap();
         assert!(p.actuelle().is_none());
         assert!(!t.rappel().actif);
     }
@@ -201,7 +250,14 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let t = Travail::new(tmp.path());
         let p = PlanificateurMemoire::default();
-        changer(&p, &t, true, &lancement(r"C:\D\Diwall.exe")).unwrap();
+        changer(
+            &p,
+            &t,
+            true,
+            FrequenceRappel::Mensuelle,
+            &lancement(r"C:\D\Diwall.exe"),
+        )
+        .unwrap();
         let ailleurs = lancement(r"E:\Cle\Diwall.exe");
         assert_eq!(au_lancement(&p, &t, &ailleurs), Some(AvisRappel::Deplacee));
         assert_eq!(t.rappel().cible.as_deref(), Some(r"E:\Cle\Diwall.exe"));
@@ -219,12 +275,19 @@ mod tests {
         let t = Travail::new(tmp.path());
         let p = PlanificateurMemoire::default();
         let temp = lancement(r"C:\Users\x\AppData\Local\Temp\Temp1_Diwall.zip\Diwall.exe");
-        let e = changer(&p, &t, true, &temp).unwrap_err();
+        let e = changer(&p, &t, true, FrequenceRappel::Mensuelle, &temp).unwrap_err();
         assert_eq!(e.code, CodeErreur::EmplacementTemporaire);
         assert!(p.actuelle().is_none());
         // Activé depuis un emplacement durable, relancé depuis %TEMP% :
         // la tâche n'est pas redirigée vers le dossier temporaire.
-        changer(&p, &t, true, &lancement(r"C:\D\Diwall.exe")).unwrap();
+        changer(
+            &p,
+            &t,
+            true,
+            FrequenceRappel::Mensuelle,
+            &lancement(r"C:\D\Diwall.exe"),
+        )
+        .unwrap();
         assert_eq!(
             au_lancement(&p, &t, &temp),
             Some(AvisRappel::EmplacementTemporaire)
@@ -242,6 +305,8 @@ mod tests {
         t.definir_rappel(&EtatRappel {
             actif: true,
             cible: Some(r"C:\D\Diwall.exe".into()),
+            version_tache: VERSION_TACHE_RAPPEL,
+            ..Default::default()
         })
         .unwrap();
         let p = PlanificateurMemoire {
@@ -256,11 +321,62 @@ mod tests {
     }
 
     #[test]
+    fn hebdomadaire_memorise() {
+        let tmp = tempfile::tempdir().unwrap();
+        let t = Travail::new(tmp.path());
+        let p = PlanificateurMemoire::default();
+        changer(
+            &p,
+            &t,
+            true,
+            FrequenceRappel::Hebdomadaire,
+            &lancement(r"C:\D\Diwall.exe"),
+        )
+        .unwrap();
+        assert_eq!(t.rappel().frequence, FrequenceRappel::Hebdomadaire);
+        assert_eq!(
+            p.actuelle().unwrap().frequence,
+            rappel::Frequence::Hebdomadaire
+        );
+        // L'exe déplacé : la tâche recréée garde la fréquence.
+        au_lancement(&p, &t, &lancement(r"E:\Diwall.exe"));
+        assert_eq!(
+            p.actuelle().unwrap().frequence,
+            rappel::Frequence::Hebdomadaire
+        );
+    }
+
+    #[test]
+    fn tache_d_avant_le_lot_3_5_recreee_sans_avis() {
+        let tmp = tempfile::tempdir().unwrap();
+        let t = Travail::new(tmp.path());
+        // rappel.json de la v0.1.3 : ni fréquence ni version.
+        std::fs::write(
+            tmp.path().join("rappel.json"),
+            br#"{"actif":true,"cible":"C:\\D\\Diwall.exe"}"#,
+        )
+        .unwrap();
+        let p = PlanificateurMemoire::default();
+        assert_eq!(au_lancement(&p, &t, &lancement(r"C:\D\Diwall.exe")), None);
+        assert!(p.actuelle().is_some());
+        assert_eq!(t.rappel().version_tache, VERSION_TACHE_RAPPEL);
+        assert_eq!(t.rappel().frequence, FrequenceRappel::Mensuelle);
+        assert_eq!(au_lancement(&p, &t, &lancement(r"C:\D\Diwall.exe")), None);
+    }
+
+    #[test]
     fn tout_effacer_supprime_la_tache() {
         let tmp = tempfile::tempdir().unwrap();
         let t = Travail::new(tmp.path());
         let p = PlanificateurMemoire::default();
-        changer(&p, &t, true, &lancement(r"C:\D\Diwall.exe")).unwrap();
+        changer(
+            &p,
+            &t,
+            true,
+            FrequenceRappel::Mensuelle,
+            &lancement(r"C:\D\Diwall.exe"),
+        )
+        .unwrap();
         effacer(&p, Some(&t)).unwrap();
         assert!(p.actuelle().is_none());
         assert!(!t.rappel().actif);

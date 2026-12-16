@@ -109,14 +109,14 @@ button.lien {
 button.lien:hover:not(:disabled) { background: none; text-decoration: underline; }
 
 input, select { font: inherit; color: var(--texte); }
-input[type="search"], select {
+input[type="search"], input[type="text"], select {
   height: 32px;
   background: var(--surface);
   border: 1px solid var(--bordure-forte);
   border-radius: var(--rayon);
   padding: 0 10px;
 }
-input[type="search"]:focus, select:focus { border-color: var(--accent); outline: none; box-shadow: inset 0 -1px 0 var(--accent); }
+input[type="search"]:focus, input[type="text"]:focus, select:focus { border-color: var(--accent); outline: none; box-shadow: inset 0 -1px 0 var(--accent); }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 

@@ -155,6 +155,9 @@ pub struct Entree<'a> {
     pub inclure_notes: bool,
     /// Libellé de l'épingle si l'analyse de référence est épinglée (1.4).
     pub epingle_reference: Option<String>,
+    /// Nom donné au poste par l'aidant (3.1), repris même masqué : il a
+    /// été choisi pour être partagé.
+    pub libelle: Option<String>,
 }
 
 /// Éléments qui en regroupent d'autres : ils donnent le « où », ils ne
@@ -254,7 +257,7 @@ pub fn construire(e: Entree<'_>) -> Result<RapportExport, ErreurRapport> {
             } else {
                 e.nom_poste
             },
-            libelle: None,
+            libelle: e.libelle,
         },
         base: e.base,
         resume: resumer(e.analyse, e.ecart, e.approuves),
@@ -281,8 +284,8 @@ pub fn json(rapport: &RapportExport) -> Result<String, ErreurRapport> {
 }
 
 /// Nom de fichier proposé : `diwall-<poste>-<AAAA-MM-JJ>.html`, où
-/// `<poste>` est le nom du PC s'il figure dans le rapport, sinon les huit
-/// premiers caractères de l'identifiant. Seuls les caractères sûrs pour un
+/// `<poste>` est le libellé du poste, sinon le nom du PC s'il figure dans le
+/// rapport, sinon les huit premiers caractères de l'identifiant. Seuls les caractères sûrs pour un
 /// nom de fichier Windows sont gardés.
 pub fn nom_fichier(rapport: &RapportExport) -> String {
     let poste = rapport

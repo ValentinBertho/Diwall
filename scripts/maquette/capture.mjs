@@ -76,7 +76,7 @@ const PLANS = [
   } },
   { nom: "rappel", scenario: "resultat", apres: async (p) => {
     await p.getByRole("button", { name: "Plus d'options" }).click();
-    await p.getByRole("menuitem", { name: /Rappel mensuel/ }).click();
+    await p.getByRole("menuitem", { name: /Rappel d'analyse/ }).click();
     await p.waitForSelector("dialog[open]");
   } },
   { nom: "rappel-mensuel", scenario: "mensuel" },
@@ -110,6 +110,22 @@ const PLANS = [
     await p.getByRole("button", { name: "Plus d'options" }).click();
     await p.waitForSelector(".menu");
   } },
+  { nom: "parc", scenario: "parc", apres: async (p) => {
+    await p.getByRole("button", { name: "Plus d'options" }).click();
+    await p.getByRole("menuitem", { name: /Vue parc/ }).click();
+    await p.waitForSelector(".postes");
+  } },
+  { nom: "rapport-ouvert", scenario: "resultat", apres: async (p) => {
+    await p.getByRole("button", { name: "Plus d'options" }).click();
+    await p.getByRole("menuitem", { name: /Ouvrir un rapport/ }).click();
+    await p.waitForSelector(".bandeau");
+  } },
+  { nom: "poste-portable", scenario: "portable", apres: async (p) => {
+    await p.getByRole("button", { name: "Plus d'options" }).click();
+    await p.getByRole("menuitem", { name: /Nom de ce poste/ }).click();
+    await p.waitForSelector("dialog[open]");
+  } },
+  { nom: "transparence", scenario: "transparence" },
   { nom: "aucun-probleme", scenario: "rien" },
   { nom: "premiere-analyse", scenario: "premiere" },
 ];

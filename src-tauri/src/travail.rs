@@ -14,6 +14,10 @@ use store::{CheminRelatif, Store};
 const FICHIER_PREFERENCES: &str = "preferences.json";
 const FICHIER_RETRAITS: &str = "retraits.json";
 const FICHIER_RAPPEL: &str = "rappel.json";
+const FICHIER_LIBELLE: &str = "poste-libelle.json";
+const FICHIER_PARC: &str = "parc.json";
+/// Longueur maximale du nom donné au poste (3.1).
+pub const LIBELLE_MAX: usize = 60;
 const TAILLE_MAX: u64 = 1024 * 1024;
 
 /// Préférences de comportement (persistées côté Rust : ce ne sont pas des
@@ -50,7 +54,30 @@ struct FichierRetraits {
     demandes: Vec<RetraitDemande>,
 }
 
-/// Rappel mensuel (VIG-70). Fichier distinct des préférences : il n'est
+/// Fréquence du rappel (cahier 3.5).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub enum FrequenceRappel {
+    #[default]
+    Mensuelle,
+    Hebdomadaire,
+}
+
+impl From<FrequenceRappel> for rappel::Frequence {
+    fn from(f: FrequenceRappel) -> Self {
+        match f {
+            FrequenceRappel::Mensuelle => Self::Mensuelle,
+            FrequenceRappel::Hebdomadaire => Self::Hebdomadaire,
+        }
+    }
+}
+
+/// Version de la tâche créée : 2 depuis le lot 3.5 (nouveau nom). Une
+/// tâche de version antérieure est recréée sous le nouveau nom au
+/// lancement suivant.
+pub const VERSION_TACHE_RAPPEL: u32 = 2;
+
+/// Rappel (VIG-70, cahier 3.5). Fichier distinct des préférences : il n'est
 /// modifié que par les commandes du rappel, jamais par `definir_preferences`
 /// (qui réécrit les préférences telles que le front les connaît).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -61,6 +88,60 @@ pub struct EtatRappel {
     /// Exe visé par la tâche lors de sa dernière création : sert à
     /// détecter un exe portable déplacé.
     pub cible: Option<String>,
+    /// Mensuelle par défaut (seule fréquence avant le lot 3.5).
+    pub frequence: FrequenceRappel,
+    /// [`VERSION_TACHE_RAPPEL`] de la tâche créée ; 0 si créée avant le
+    /// lot 3.5.
+    pub version_tache: u32,
+}
+
+/// Nom donné au poste par l'aidant (cahier 3.1), repris dans les rapports
+/// (`poste.libelle`) et la vue parc.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct LibellePoste {
+    pub libelle: Option<String>,
+}
+
+/// Normalise un nom de poste saisi : espaces retirés, vide → `None`.
+/// Refusé s'il dépasse [`LIBELLE_MAX`] caractères ou contient un caractère
+/// de contrôle.
+pub fn normaliser_libelle(saisie: Option<&str>) -> Result<Option<String>, String> {
+    let Some(t) = saisie.map(str::trim).filter(|t| !t.is_empty()) else {
+        return Ok(None);
+    };
+    if t.chars().count() > LIBELLE_MAX || t.chars().any(char::is_control) {
+        return Err("nom de poste invalide".into());
+    }
+    Ok(Some(t.to_owned()))
+}
+
+/// Mode parc (cahier 3.3, 3.4) : dossier de rapports partagé et choix du
+/// poste. Fichier distinct des préférences pour la même raison que le
+/// rappel : modifié seulement par ses commandes.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct ReglagesParc {
+    /// Dossier de rapports choisi avec la boîte de dialogue de Windows.
+    pub dossier: Option<String>,
+    /// Déposer le rapport dans ce dossier après chaque analyse.
+    pub deposer: bool,
+    /// Masquer les noms (utilisateur, profils, comptes) du rapport déposé ;
+    /// activé par défaut comme à l'export.
+    pub masquer: bool,
+    /// Empreinte SHA-256 du référentiel commun confirmé sur ce poste (3.4).
+    pub referentiel_confirme: Option<String>,
+}
+
+impl Default for ReglagesParc {
+    fn default() -> Self {
+        Self {
+            dossier: None,
+            deposer: false,
+            masquer: true,
+            referentiel_confirme: None,
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -142,6 +223,34 @@ impl Travail {
         Ok(())
     }
 
+    pub fn libelle_poste(&self) -> Option<String> {
+        self.lire::<LibellePoste>(FICHIER_LIBELLE).libelle
+    }
+
+    pub fn definir_libelle_poste(&self, libelle: Option<String>) -> Result<(), String> {
+        self.ecrire(FICHIER_LIBELLE, &LibellePoste { libelle })
+    }
+
+    pub fn parc(&self) -> ReglagesParc {
+        self.lire(FICHIER_PARC)
+    }
+
+    pub fn definir_parc(&self, r: &ReglagesParc) -> Result<(), String> {
+        self.ecrire(FICHIER_PARC, r)
+    }
+
+    /// « Tout effacer » : oublie le nom du poste et les réglages du parc
+    /// (les rapports déjà déposés restent dans le dossier partagé).
+    pub fn effacer_poste_et_parc(&self) -> Result<(), String> {
+        for nom in [FICHIER_LIBELLE, FICHIER_PARC] {
+            let chemin = CheminRelatif::new(nom).map_err(|e| e.to_string())?;
+            if self.store.existe(&chemin) {
+                self.store.supprimer(&chemin).map_err(|e| e.to_string())?;
+            }
+        }
+        Ok(())
+    }
+
     pub fn retraits(&self) -> Vec<RetraitDemande> {
         self.lire::<FichierRetraits>(FICHIER_RETRAITS).demandes
     }
@@ -212,12 +321,47 @@ mod tests {
         let r = EtatRappel {
             actif: true,
             cible: Some(r"C:\Outils\Diwall.exe".into()),
+            ..Default::default()
         };
         t.definir_rappel(&r).unwrap();
         assert_eq!(Travail::new(tmp.path()).rappel(), r);
         t.effacer_rappel().unwrap();
         assert_eq!(t.rappel(), EtatRappel::default());
         t.effacer_rappel().unwrap();
+    }
+
+    #[test]
+    fn libelle_normalise() {
+        assert_eq!(normaliser_libelle(None), Ok(None));
+        assert_eq!(normaliser_libelle(Some("  ")), Ok(None));
+        assert_eq!(
+            normaliser_libelle(Some(" PC de Mamie ")),
+            Ok(Some("PC de Mamie".into()))
+        );
+        assert!(normaliser_libelle(Some("a\nb")).is_err());
+        assert!(normaliser_libelle(Some(&"x".repeat(61))).is_err());
+        assert!(normaliser_libelle(Some(&"é".repeat(60))).is_ok());
+    }
+
+    #[test]
+    fn poste_et_parc_persistes_puis_effaces() {
+        let tmp = tempfile::tempdir().unwrap();
+        let t = Travail::new(tmp.path());
+        assert_eq!(t.libelle_poste(), None);
+        assert!(t.parc().masquer);
+        t.definir_libelle_poste(Some("Accueil".into())).unwrap();
+        let parc = ReglagesParc {
+            dossier: Some(r"\\serveur\rapports".into()),
+            deposer: true,
+            ..Default::default()
+        };
+        t.definir_parc(&parc).unwrap();
+        let relu = Travail::new(tmp.path());
+        assert_eq!(relu.libelle_poste().as_deref(), Some("Accueil"));
+        assert_eq!(relu.parc(), parc);
+        relu.effacer_poste_et_parc().unwrap();
+        assert_eq!(t.libelle_poste(), None);
+        assert_eq!(t.parc(), ReglagesParc::default());
     }
 
     #[test]

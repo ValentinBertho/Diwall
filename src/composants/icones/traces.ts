@@ -44,6 +44,8 @@ export const TRACES = {
   cle: ["M7 12.8a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2Z", "M10.4 9.2h6.1v2.3", "M14 9.2v2"],
   externe: ["M11.5 3.5h5v5", "M16.5 3.5 9.5 10.5", "M14.5 11.5v4a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h4"],
   document: ["M5.5 3h6l3 3v11h-9z", "M11.5 3v3h3", "M7.8 10h4.4", "M7.8 13h4.4"],
+  dossier: ["M3 5.5h5l1.5 1.8H17v8.7H3z"],
+  parc: ["M2.5 4h9v6.5h-9z", "M5 13h4", "M7 10.5V13", "M13.5 7.5h4V14h-4z", "M14.8 16h1.4"],
 } as const;
 
 export type NomIcone = keyof typeof TRACES;

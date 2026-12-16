@@ -17,7 +17,7 @@ use tauri_plugin_dialog::DialogExt;
 
 use crate::erreur::{CodeErreur, ErreurCommande};
 use crate::etat::Etat;
-use crate::suivi::Suivi;
+use crate::suivi::{ResultatAnalyse, Suivi};
 
 /// Clé où Windows range l'identifiant de la machine.
 const CLE_CRYPTOGRAPHIE: &str = r"SOFTWARE\Microsoft\Cryptography";
@@ -127,10 +127,90 @@ pub fn identifiant_poste(registre: &dyn Registre, dossier: Option<&Path>) -> Str
     nouveau
 }
 
-fn maintenant_ms() -> f64 {
+pub fn maintenant_ms() -> f64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0.0, |d| d.as_millis() as f64)
+}
+
+/// Ce qu'il faut, en plus du résultat, pour construire un rapport :
+/// extrait de l'état pour servir aussi hors d'une commande (dépôt parc
+/// après l'analyse, dans un fil séparé).
+#[derive(Clone)]
+pub struct SourcesRapport {
+    pub approbations: Option<historique::approbations::Approbations>,
+    pub historique: Option<historique::Historique>,
+    pub poste_id: String,
+    pub libelle: Option<String>,
+    pub version: String,
+}
+
+impl SourcesRapport {
+    pub fn depuis(etat: &Etat, version: String) -> Self {
+        Self {
+            approbations: etat.approbations.clone(),
+            historique: etat.historique.clone(),
+            poste_id: etat.poste.id.clone(),
+            libelle: etat.travail.as_ref().and_then(|t| t.libelle_poste()),
+            version,
+        }
+    }
+}
+
+/// Construit le rapport d'un résultat, masqué si `masquer`, avec les
+/// notes des éléments reconnus si `inclure_notes`.
+pub fn construire(
+    sources: &SourcesRapport,
+    resultat: &ResultatAnalyse,
+    masquer: bool,
+    inclure_notes: bool,
+    langue: &str,
+) -> Result<RapportExport, ErreurCommande> {
+    let langue = if langue == "en" { "en" } else { "fr" }.to_owned();
+    let approbations = match &sources.approbations {
+        Some(a) => a.lister().map(|(l, _)| l).unwrap_or_default(),
+        None => Vec::new(),
+    };
+    let ecart = match &resultat.suivi {
+        Suivi::Ecart { ecart } => Some(ecart),
+        _ => None,
+    };
+    let epingle_reference = match (ecart, &sources.historique) {
+        (Some(e), Some(h)) => h.epingles().ok().and_then(|(l, _)| {
+            l.into_iter()
+                .find(|p| p.date_unix_ms as f64 == e.precedent_unix_ms)
+                .map(|p| p.libelle)
+        }),
+        _ => None,
+    };
+    let ids = identites(|n| std::env::var(n).ok(), &resultat.rapport);
+    // Le résumé compte comme l'interface : reconnus localement ou par le
+    // référentiel commun (3.4).
+    let approuves = resultat.tous_approuves();
+    rapport_export::construire(Entree {
+        analyse: &resultat.rapport,
+        ecart,
+        approuves: &approuves,
+        approbations: &approbations,
+        base: BaseRapport {
+            revision: resultat.reputation.revision,
+            publie_le: resultat.reputation.publie_le.clone(),
+            origine: resultat.reputation.origine.clone(),
+        },
+        application: Application {
+            nom: "Diwall".to_owned(),
+            version: sources.version.clone(),
+        },
+        langue,
+        poste_id: sources.poste_id.clone(),
+        genere_le_unix_ms: maintenant_ms(),
+        masquer: masquer.then_some(&ids),
+        nom_poste: std::env::var("COMPUTERNAME").ok(),
+        inclure_notes,
+        epingle_reference,
+        libelle: sources.libelle.clone(),
+    })
+    .map_err(|e| interne(e.to_string()))
 }
 
 /// Prépare le rapport de la dernière analyse, masqué si `masquer`, avec
@@ -144,7 +224,6 @@ pub fn preparer_rapport(
     app: AppHandle,
     etat: State<'_, Etat>,
 ) -> Result<RapportPrepare, ErreurCommande> {
-    let langue = if langue == "en" { "en" } else { "fr" }.to_owned();
     let resultat = etat
         .dernier_resultat
         .lock()
@@ -153,47 +232,8 @@ pub fn preparer_rapport(
         .ok_or_else(|| {
             ErreurCommande::new(CodeErreur::AucuneAnalyse, "aucune analyse en mémoire")
         })?;
-    let approbations = match &etat.approbations {
-        Some(a) => a.lister().map(|(l, _)| l).unwrap_or_default(),
-        None => Vec::new(),
-    };
-    let ecart = match &resultat.suivi {
-        Suivi::Ecart { ecart } => Some(ecart),
-        _ => None,
-    };
-    let epingle_reference = match (ecart, &etat.historique) {
-        (Some(e), Some(h)) => h.epingles().ok().and_then(|(l, _)| {
-            l.into_iter()
-                .find(|p| p.date_unix_ms as f64 == e.precedent_unix_ms)
-                .map(|p| p.libelle)
-        }),
-        _ => None,
-    };
-    let ids = identites(|n| std::env::var(n).ok(), &resultat.rapport);
-    let registre = systeme::registre_systeme();
-    let rapport = rapport_export::construire(Entree {
-        analyse: &resultat.rapport,
-        ecart,
-        approuves: &resultat.approuves,
-        approbations: &approbations,
-        base: BaseRapport {
-            revision: resultat.reputation.revision,
-            publie_le: resultat.reputation.publie_le.clone(),
-            origine: resultat.reputation.origine.clone(),
-        },
-        application: Application {
-            nom: "Diwall".to_owned(),
-            version: app.package_info().version.to_string(),
-        },
-        langue,
-        poste_id: identifiant_poste(registre.as_ref(), etat.dossier_donnees.as_deref()),
-        genere_le_unix_ms: maintenant_ms(),
-        masquer: masquer.then_some(&ids),
-        nom_poste: std::env::var("COMPUTERNAME").ok(),
-        inclure_notes,
-        epingle_reference,
-    })
-    .map_err(|e| interne(e.to_string()))?;
+    let sources = SourcesRapport::depuis(&etat, app.package_info().version.to_string());
+    let rapport = construire(&sources, &resultat, masquer, inclure_notes, &langue)?;
     let jeton = etat.prochain_jeton.fetch_add(1, Ordering::Relaxed);
     let nom_fichier = rapport_export::nom_fichier(&rapport);
     *etat

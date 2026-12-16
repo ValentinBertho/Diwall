@@ -39,6 +39,25 @@ impl Date {
         }
     }
 
+    /// Jours depuis le 1970-01-01 (algorithme de H. Hinnant,
+    /// `days_from_civil`).
+    pub fn jours(&self) -> i64 {
+        let a = self.annee - i64::from(self.mois <= 2);
+        let ere = a.div_euclid(400);
+        let ade = a.rem_euclid(400);
+        let m = i64::from(self.mois);
+        let mp = if m > 2 { m - 3 } else { m + 9 };
+        let jda = (153 * mp + 2) / 5 + i64::from(self.jour) - 1;
+        let jde = ade * 365 + ade / 4 - ade / 100 + jda;
+        ere * 146_097 + jde - 719_468
+    }
+
+    /// Jour de la semaine, 0 = lundi … 6 = dimanche.
+    pub fn jour_semaine(&self) -> u32 {
+        // Le 1970-01-01 était un jeudi (3).
+        u32::try_from((self.jours() + 3).rem_euclid(7)).unwrap_or(0)
+    }
+
     /// `AAAA-MM-JJ`.
     pub fn iso(&self) -> String {
         format!("{:04}-{:02}-{:02}", self.annee, self.mois, self.jour)
@@ -55,5 +74,20 @@ mod tests {
         assert_eq!(Date::depuis_jours(11_016).iso(), "2000-02-29");
         assert_eq!(Date::depuis_jours(20_433).iso(), "2025-12-11");
         assert_eq!(Date::depuis_jours(-1).iso(), "1969-12-31");
+    }
+
+    #[test]
+    fn aller_retour_et_jour_de_semaine() {
+        for j in [-1, 0, 11_016, 20_433, 20_803] {
+            assert_eq!(Date::depuis_jours(j).jours(), j);
+        }
+        // 2026-12-16 est un mercredi.
+        let d = Date {
+            annee: 2026,
+            mois: 12,
+            jour: 16,
+        };
+        assert_eq!(d.jour_semaine(), 2);
+        assert_eq!(Date::depuis_jours(0).jour_semaine(), 3);
     }
 }

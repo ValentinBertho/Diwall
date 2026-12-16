@@ -21,7 +21,24 @@ use crate::rappel::{AvisRappel, RappelVue};
 use crate::suivi::ResultatAnalyse;
 use crate::travail::Travail;
 
+/// Identité du poste, résolue au lancement.
+#[derive(Debug, Clone, Default)]
+pub struct Poste {
+    /// 16 caractères hexa (schéma du rapport §4.2).
+    pub id: String,
+    /// `Some(data\)` en mode portable (3.1).
+    pub portable: Option<PathBuf>,
+    /// `%LOCALAPPDATA%\Diwall`, où vit l'identifiant de secours.
+    pub dossier_local: Option<PathBuf>,
+}
+
 pub struct Etat {
+    pub poste: Poste,
+    /// Dernier dépôt dans le dossier du parc (3.3), cette session.
+    pub dernier_depot: Mutex<Option<crate::parc::DepotVue>>,
+    /// Fichier déposé sur la fenêtre (glisser-déposer, 3.2), en attente
+    /// d'ouverture : le chemin ne passe jamais par le front.
+    pub fichier_depose: Mutex<Option<PathBuf>>,
     /// `Some` pendant une analyse : permet de l'annuler et d'en refuser une
     /// seconde.
     pub analyse_en_cours: Mutex<Option<Annulation>>,
@@ -82,6 +99,9 @@ impl Etat {
         rappel: ContexteRappel,
     ) -> Self {
         Self {
+            poste: Poste::default(),
+            dernier_depot: Mutex::new(None),
+            fichier_depose: Mutex::new(None),
             planificateur: rappel.planificateur,
             rappel_disponible: rappel.disponible,
             lance_par_rappel: rappel.lance_par_rappel,
@@ -105,9 +125,16 @@ impl Etat {
 
 impl Etat {
     pub fn rappel_vue(&self) -> RappelVue {
+        let r = self
+            .travail
+            .as_ref()
+            .map(|t| t.rappel())
+            .unwrap_or_default();
         RappelVue {
-            actif: self.travail.as_ref().is_some_and(|t| t.rappel().actif),
+            actif: r.actif,
+            frequence: r.frequence,
             disponible: self.rappel_disponible,
+            portable: self.poste.portable.is_some(),
             lance_par_rappel: self.lance_par_rappel,
             avis: self.avis_rappel.lock().ok().and_then(|a| *a),
         }

@@ -44,8 +44,11 @@ pub fn tout_effacer(etat: State<'_, Etat>) -> Result<(), ErreurCommande> {
     if let Ok(mut dernier) = etat.dernier_resultat.lock() {
         *dernier = None;
     }
-    if let Some(d) = &etat.dossier_donnees {
+    if let Some(d) = &etat.poste.dossier_local {
         crate::commandes::rapport::effacer_identifiant_poste(d).map_err(|e| interne(&e))?;
+    }
+    if let Some(t) = &etat.travail {
+        t.effacer_poste_et_parc().map_err(|e| interne(&e))?;
     }
     if let Ok(mut prepare) = etat.rapport_prepare.lock() {
         *prepare = None;

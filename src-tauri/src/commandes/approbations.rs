@@ -443,6 +443,7 @@ mod tests {
             },
             retraits: Default::default(),
             approuves: vec![cle("vigueur")],
+            approuves_referentiel: vec![],
         };
         let liste = vec![
             ap(&cle("absent"), "Absent"),

@@ -1,13 +1,15 @@
 <script setup lang="ts">
 // Aucune analyse encore : ce que Diwall examine, ce qu'il s'interdit, et
-// le bouton pour lancer la première analyse.
+// le bouton pour lancer la première analyse. En mode parc, ce qui est
+// relevé et où le rapport est déposé (cahier 3.6).
 import { computed } from "vue";
+import type { ParcVue } from "../bindings";
 import { t } from "../lib/i18n";
 import { ORDRE_SECTIONS, sectionDuModule } from "../lib/sections";
 import Icone from "../composants/icones/Icone.vue";
 import type { NomIcone } from "../composants/icones/traces";
 
-const props = defineProps<{ modules: string[] }>();
+const props = defineProps<{ modules: string[]; parc?: ParcVue | null }>();
 defineEmits<{ analyser: [] }>();
 
 const sections = computed(() => {
@@ -29,6 +31,13 @@ const garanties = ["garantie1", "garantie2", "garantie3"];
           <Icone nom="actualiser" />{{ t("accueil.analyser") }}
         </button>
       </div>
+    </section>
+
+    <section v-if="parc?.deposer && parc.dossier" class="surface carte transparence" aria-labelledby="titre-transparence">
+      <h2 id="titre-transparence"><Icone nom="parc" />{{ t("transparence.titre") }}</h2>
+      <p>{{ t("transparence.dossier", { dossier: parc.dossier }) }}</p>
+      <p>{{ t("transparence.releve") }}</p>
+      <p>{{ t("transparence.jamais") }}</p>
     </section>
 
     <div class="colonnes">
@@ -71,4 +80,7 @@ li + li { border-top: 1px solid var(--bordure); }
 .ico { color: var(--accent); }
 .ok { color: var(--succes); margin-top: 2px; }
 .nom { font-weight: 600; }
+.transparence { display: grid; gap: 6px; }
+.transparence h2 { display: flex; gap: 8px; align-items: center; margin-bottom: 0; }
+.transparence p { overflow-wrap: anywhere; }
 </style>

@@ -44,6 +44,9 @@ pub struct ResultatAnalyse {
     /// Éléments « À vérifier » que l'utilisateur a reconnus et qui n'ont pas
     /// changé depuis (VIG-53) : ils ne comptent plus dans « À vérifier ».
     pub approuves: Vec<CleElement>,
+    /// Éléments « À vérifier » acceptés par le référentiel commun confirmé
+    /// sur ce poste (cahier 3.4) ; ils ne se retirent pas d'ici.
+    pub approuves_referentiel: Vec<CleElement>,
 }
 
 /// Vérifie les retraits demandés sur ce rapport et ne garde que ceux qui
@@ -66,6 +69,22 @@ pub fn verifier_retraits(travail: Option<&Travail>, rapport: &Rapport) -> Verifi
 }
 
 impl ResultatAnalyse {
+    /// Recalcule `approuves_referentiel` (vide sans référentiel confirmé).
+    pub fn appliquer_referentiel(&mut self, r: Option<&parc::referentiel::Referentiel>) {
+        self.approuves_referentiel = r
+            .map(|r| parc::referentiel::approuves(&self.rapport, r))
+            .unwrap_or_default();
+    }
+
+    /// Clés reconnues localement ou par le référentiel commun.
+    pub fn tous_approuves(&self) -> Vec<CleElement> {
+        let mut cles = self.approuves.clone();
+        cles.extend(self.approuves_referentiel.iter().cloned());
+        cles.sort();
+        cles.dedup();
+        cles
+    }
+
     /// Recalcule `approuves` d'après le fichier ; ses avis s'ajoutent.
     pub fn appliquer_approbations(&mut self, approbations: Option<&Approbations>) {
         let Some(a) = approbations else {
@@ -130,6 +149,7 @@ pub fn suivre(
         reputation,
         retraits: VerificationRetraits::default(),
         approuves: Vec::new(),
+        approuves_referentiel: Vec::new(),
     };
     resultat.appliquer_approbations(approbations);
     resultat

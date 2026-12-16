@@ -4,7 +4,9 @@
     "promesse": "What changed on my PC, and is it normal?",
     "version": "Version {v}",
     "local": "Local analysis, no data leaves this PC",
-    "lectureSeule": "No change without your consent"
+    "lectureSeule": "No change without your consent",
+    "portable": "Portable mode",
+    "depot": "Report dropped in the fleet folder after each scan"
   },
   "barre": {
     "analyser": "Scan",
@@ -15,9 +17,12 @@
     "elevation": "Test administrator access",
     "analyseAuLancement": "Scan at startup",
     "toutEffacer": "Erase everything",
-    "rappel": "Monthly reminder",
+    "rappel": "Scan reminder",
     "baseAuLancement": "Update the database at startup",
-    "baseAuLancementAide": "Downloads the signed reputation database each time Diwall opens. No data from this PC is sent"
+    "baseAuLancementAide": "Downloads the signed reputation database each time Diwall opens. No data from this PC is sent",
+    "ouvrirRapport": "Open a report",
+    "parc": "Fleet view",
+    "poste": "Name of this PC"
   },
   "vue": {
     "navigation": "Navigation",
@@ -269,7 +274,7 @@
     "nonApprouvable": "Only an item to check can be recognized",
     "formatPlusRecent": "This data was saved by a newer version of Diwall",
     "donneesIndisponibles": "Diwall's data folder cannot be found",
-    "rappelIndisponible": "The monthly reminder is only available on Windows",
+    "rappelIndisponible": "The reminder is only available on Windows, outside portable mode",
     "planificateur": "Windows Task Scheduler refused the operation",
     "emplacementTemporaire": "Diwall is running from a temporary folder (opened archive). Copy Diwall.exe to a permanent folder, such as Documents, then try again",
     "nonContestable": "This finding cannot be disputed from Diwall",
@@ -296,7 +301,11 @@
     "analyseIntrouvable": "This analysis is no longer kept or cannot be read",
     "libelleInvalide": "The name must be between 1 and 60 characters",
     "tropDEpingles": "At most ten analyses can be pinned",
-    "epinglesIndisponibles": "The list of pinned references is unreadable: nothing was changed"
+    "epinglesIndisponibles": "The list of pinned references is unreadable: nothing was changed",
+    "rapportIllisible": "This file is not a valid Diwall report",
+    "rapportPlusRecent": "Report created by a newer version of Diwall: update Diwall to open it",
+    "dossierParcIndisponible": "The reports folder cannot be found or reached",
+    "referentielIllisible": "The shared baseline is missing or unreadable"
   },
   "elevation": {
     "lien": "Test administrator access",
@@ -1010,7 +1019,9 @@
     "inconnu": "I don't recognize it",
     "approuve": "You recognized this item. It no longer counts as an item to check and will come back if it changes",
     "retirer": "Remove approval",
-    "actions": "Your call"
+    "actions": "Your call",
+    "approuveSurLePoste": "Recognised on the original PC",
+    "parReferentiel": "Accepted by the shared fleet baseline. To remove it, change the baseline"
   },
   "guide": {
     "titre": "You may have been the victim of a tech support scam",
@@ -1034,26 +1045,36 @@
     "sauvegardes": "Backups of actions made on the system are kept, so they can always be undone"
   },
   "rappel": {
-    "titre": "Monthly reminder",
-    "texte": "Diwall will create a Windows scheduled task under your account that starts it once a month, to check what has changed on this PC",
+    "titre": "Scan reminder",
+    "texte": "Diwall will create a Windows scheduled task under your account, \"Diwall – rappel d'analyse\", that starts it every month or every week, to check what has changed on this PC",
     "sansAdmin": "No administrator rights: the task runs with your account, as if you started Diwall yourself",
     "deplacement": "If you move Diwall.exe, the task is updated the next time you start it",
     "desactivation": "You can turn it off here at any time; \"Erase everything\" also removes the task",
-    "etatActif": "Reminder on",
+    "etatActif": {
+      "mensuelle": "Monthly reminder on",
+      "hebdomadaire": "Weekly reminder on"
+    },
     "etatInactif": "Reminder off",
     "indisponible": "Reminder unavailable on this system",
     "activer": "Turn on reminder",
     "desactiver": "Turn off reminder",
     "fermer": "Close",
     "bandeau": {
-      "mensuel": "Monthly scan: here is what has changed since your last scan"
+      "mensuel": "Reminder scan: here is what has changed since your last scan"
     },
     "avis": {
-      "recreee": "The monthly reminder task had been deleted: it has been recreated",
-      "deplacee": "Diwall has been moved: the monthly reminder now starts this location",
-      "emplacementTemporaire": "Diwall is running from a temporary folder: the monthly reminder still points to the previous location. Copy Diwall.exe to a permanent folder and start it again",
-      "echec": "The monthly reminder could not be checked. Open \"Monthly reminder\" in the menu to turn it on again"
-    }
+      "recreee": "The reminder task had been deleted: it has been recreated",
+      "deplacee": "Diwall has been moved: the reminder now starts this location",
+      "emplacementTemporaire": "Diwall is running from a temporary folder: the reminder still points to the previous location. Copy Diwall.exe to a permanent folder and start it again",
+      "echec": "The reminder could not be checked. Open \"Scan reminder\" in the menu to turn it on again"
+    },
+    "indisponiblePortable": "Reminder unavailable in portable mode: the task would fail as soon as the drive is unplugged",
+    "frequence": "Frequency",
+    "frequences": {
+      "mensuelle": "Every month",
+      "hebdomadaire": "Every week"
+    },
+    "modifier": "Change frequency"
   },
   "contestation": {
     "lien": "Report a mistake",
@@ -1371,5 +1392,96 @@
     "annuler": "Cancel",
     "conservation": "Analyses kept",
     "aide": "A pinned analysis is never deleted and does not count towards the number of analyses kept. A new setting applies from the next analysis"
+  },
+  "parc": {
+    "posteId": "PC {id}",
+    "alerte": "no scan for more than {n} days",
+    "aucunPoste": "No reports in this folder yet",
+    "synthese": {
+      "titre": "Fleet summary, {date}",
+      "intro": "Security status of each PC from its latest Diwall report",
+      "resume": "At a glance",
+      "liste": "PCs",
+      "postes": "PCs",
+      "sansAlerte": "without alerts",
+      "anciens": "not scanned for {n} days",
+      "etatRetirer": "{n} item(s) to remove: deal with them first",
+      "etatVerifier": "{n} item(s) to check",
+      "etatOk": "Nothing to report",
+      "derniere": "Last scanned on {date}",
+      "pied": "Summary produced by Diwall from the reports each PC dropped. Diwall changes nothing on the PCs",
+      "bouton": "Save summary"
+    },
+    "titre": "Fleet view",
+    "intro": "Gather the reports of several PCs in a folder you choose (network folder, OneDrive, synced SharePoint). No server: reports are plain files",
+    "dossierTitre": "Reports folder",
+    "aucunDossier": "No folder chosen",
+    "dossierAide": "Diwall only writes this PC's report there and, if you ask, the shared baseline. It deletes nothing there",
+    "choisirDossier": "Choose folder",
+    "changerDossier": "Change folder",
+    "oublierDossier": "Stop using this folder",
+    "posteTitre": "This PC",
+    "deposer": "Drop the report in this folder after each scan",
+    "masquer": "Hide the user name, profiles and accounts in the dropped report",
+    "depotReussi": "Report dropped on {date}",
+    "depotEchoue": "The drop on {date} failed: check that the folder is reachable",
+    "postesTitre": "PCs",
+    "actualiser": "Refresh",
+    "chargement": "Reading reports…",
+    "colPoste": "PC",
+    "colDerniere": "Last scan",
+    "colOuvrir": "Open report",
+    "ouvrir": "Open",
+    "conflit": "duplicate",
+    "conflitAide": "Several PCs share this identifier: they were probably cloned from the same image. The most recent report is shown",
+    "illisibles": "{n} unreadable Diwall file(s) skipped",
+    "plusRecents": "{n} report(s) created by a newer version of Diwall",
+    "ignores": "{n} file(s) not read: too many files in the folder",
+    "syntheseEnregistree": "Summary saved ({fichier}). Open it in your browser and print it to PDF"
+  },
+  "rapportOuvert": {
+    "titre": "Report from PC {poste}, scanned on {date}",
+    "lectureSeule": "Read-only: nothing here concerns this PC",
+    "nonSigne": "Unsigned report: its content may have been altered",
+    "fermer": "Back to this PC",
+    "deposer": "Drop the file to open it"
+  },
+  "poste": {
+    "titre": "Name of this PC",
+    "texte": "This name replaces the PC name in reports and the fleet view. It is kept even when names are hidden: choose a name without personal data",
+    "libelle": "PC name",
+    "identifiant": "PC identifier: {id}",
+    "portableTitre": "Portable mode",
+    "portableTexte": "Diwall is running from a drive: this PC's scans are stored on the drive, in a folder named after its identifier. Nothing is written to the Windows profile, except the fallback identifier if Windows does not provide one",
+    "portableAide": "Portable mode: put an empty file named diwall.portable next to Diwall.exe on a USB drive to keep each PC's scans on it",
+    "enregistrer": "Save"
+  },
+  "transparence": {
+    "releve": "What the report contains: browser extensions, startup programs, remote access tools, installed programs, services, Windows accounts, firewall and security settings, with Diwall's verdict",
+    "jamais": "Never collected: browsing history, file contents, passwords",
+    "information": "On an employee's PC, inform them before turning on the drop (template notice in the fleet mode documentation)",
+    "titre": "This PC is part of a fleet",
+    "dossier": "After each scan, its report is dropped in: {dossier}"
+  },
+  "referentiel": {
+    "titre": "Shared baseline",
+    "aide": "Shared list of accepted items and authorised remote access tools for all PCs. It only applies on a PC once confirmed on that PC",
+    "absent": "No baseline in this folder",
+    "illisible": "The folder's baseline cannot be read: it is not applied",
+    "plusRecent": "The baseline was created by a newer version of Diwall: it is not applied",
+    "aConfirmer": "A baseline is present. Check its content before applying it on this PC",
+    "modifie": "The baseline has changed since you confirmed it: it is no longer applied until you review it",
+    "confirme": "Applied on this PC",
+    "creeLe": "Created on",
+    "empreinte": "Fingerprint",
+    "outils": "Authorised remote access tools ({n})",
+    "acceptes": "Accepted items ({n})",
+    "garantie": "An item \"To remove\" is never accepted, and an item changed since it was accepted becomes \"To check\" again",
+    "confirmer": "Apply on this PC",
+    "ignorer": "Stop applying it",
+    "publier": "Publish my recognised items",
+    "publierTexte": "The folder's baseline will be replaced with this PC's recognised items (without notes). Each PC will have to confirm it again",
+    "publierConfirmer": "Replace baseline",
+    "annuler": "Cancel"
   }
 }

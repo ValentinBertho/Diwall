@@ -1,18 +1,26 @@
-//! Rappel mensuel (VIG-70) : activation à la demande de l'utilisateur.
+//! Rappel (VIG-70, cahier 3.5) : activation à la demande de l'utilisateur.
 
 use tauri::State;
 
 use crate::erreur::{CodeErreur, ErreurCommande};
 use crate::etat::Etat;
 use crate::rappel::{Lancement, RappelVue, changer};
+use crate::travail::FrequenceRappel;
 
 /// Active ou désactive le rappel, puis renvoie son nouvel état.
 #[tauri::command]
 #[specta::specta]
 pub async fn definir_rappel(
     actif: bool,
+    frequence: FrequenceRappel,
     etat: State<'_, Etat>,
 ) -> Result<RappelVue, ErreurCommande> {
+    if !etat.rappel_disponible {
+        return Err(ErreurCommande::new(
+            CodeErreur::RappelIndisponible,
+            "rappel indisponible",
+        ));
+    }
     let travail = etat.travail.clone().ok_or_else(|| {
         ErreurCommande::new(
             CodeErreur::DonneesIndisponibles,
@@ -29,6 +37,7 @@ pub async fn definir_rappel(
             planificateur.as_ref(),
             &travail,
             actif,
+            frequence,
             &Lancement {
                 exe: &exe,
                 dossier_temp: temp.as_deref(),

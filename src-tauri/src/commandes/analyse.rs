@@ -28,8 +28,12 @@ pub struct EtatApp {
     pub preferences: Preferences,
     /// Retraits d'extension demandés, pas encore confirmés (VIG-14).
     pub retraits_demandes: Vec<RetraitDemande>,
-    /// Rappel mensuel (VIG-70).
+    /// Rappel (VIG-70, cahier 3.5).
     pub rappel: crate::rappel::RappelVue,
+    /// Identité du poste et mode portable (3.1).
+    pub poste: crate::commandes::parc::PosteVue,
+    /// Mode parc (3.3), sans lecture du dossier.
+    pub parc: crate::parc::ParcVue,
 }
 
 #[tauri::command]
@@ -64,6 +68,8 @@ pub fn etat(app: AppHandle, etat: State<'_, Etat>) -> EtatApp {
             .map(|t| t.retraits())
             .unwrap_or_default(),
         rappel: etat.rappel_vue(),
+        poste: crate::commandes::parc::poste_vue(&etat),
+        parc: crate::commandes::parc::parc_vue(&etat),
     }
 }
 
@@ -105,6 +111,10 @@ pub async fn analyser(
     let dossier_donnees = etat.dossier_donnees.clone();
     let travail = etat.travail.clone();
     let approbations = etat.approbations.clone();
+    let sources = crate::commandes::rapport::SourcesRapport::depuis(
+        &etat,
+        app.package_info().version.to_string(),
+    );
     let resultat = tauri::async_runtime::spawn_blocking(move || {
         let ctx = Contexte {
             env: systeme::environnement_systeme(),
@@ -130,7 +140,7 @@ pub async fn analyser(
         });
         // Seules écritures : dans notre propre dossier de données.
         let retraits = verifier_retraits(travail.as_ref(), &rapport);
-        ResultatAnalyse {
+        let mut resultat = ResultatAnalyse {
             retraits,
             ..suivre(
                 historique.as_ref(),
@@ -138,7 +148,17 @@ pub async fn analyser(
                 rapport,
                 crate::reputation::InfoBase::depuis(&base),
             )
-        }
+        };
+        // Cahier 3.4 : référentiel commun, s'il est confirmé sur ce poste.
+        resultat.appliquer_referentiel(crate::parc::referentiel_actif(travail.as_ref()).as_ref());
+        // Cahier 3.3 : dépôt dans le dossier du parc, si demandé.
+        let depot = crate::parc::deposer_apres_analyse(
+            travail.as_ref(),
+            &sources,
+            &resultat,
+            crate::commandes::rapport::maintenant_ms(),
+        );
+        (resultat, depot)
     })
     .await;
 
@@ -146,7 +166,13 @@ pub async fn analyser(
     if let Ok(mut en_cours) = etat.analyse_en_cours.lock() {
         *en_cours = None;
     }
-    let resultat = resultat.map_err(|e| ErreurCommande::new(CodeErreur::Interne, e.to_string()))?;
+    let (resultat, depot) =
+        resultat.map_err(|e| ErreurCommande::new(CodeErreur::Interne, e.to_string()))?;
+    if let Some(d) = depot
+        && let Ok(mut dernier) = etat.dernier_depot.lock()
+    {
+        *dernier = Some(d);
+    }
     if let Ok(mut dernier) = etat.dernier_resultat.lock() {
         *dernier = Some(resultat.clone());
     }

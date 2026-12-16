@@ -385,22 +385,60 @@ l'utilisateur déplace lui-même.
   attribut absent d'un côté où il n'était pas suivi (ajouté ou retiré par
   une mise à jour de Diwall) n'est plus compté comme une modification.
 
+- **D7 (16/12/2026) — lot 3, mode aidant et mode parc.** Livré en une
+  seule PR, détail d'usage dans [`mode-parc.md`](mode-parc.md).
+
+  *3.1, portable.* `diwall.portable` à côté de l'exe : données dans
+  `data/postes/<id>/` (`<id>` = identifiant du poste du schéma §4.2),
+  WebView dans `data/webview/` ; un identifiant invalide ramène au dossier
+  local. L'identifiant de secours (si `MachineGuid` est illisible) reste
+  dans le dossier local du PC : sur la clé, il serait partagé par tous les
+  PC sans `MachineGuid`. Nom modifiable : `poste-libelle.json` (60
+  caractères, sans caractère de contrôle), repris dans `poste.libelle` des
+  rapports. Le rappel n'est pas proposé en portable (la tâche viserait un
+  exe absent une fois la clé retirée).
+
+  *3.2, rapport externe.* Menu ou glisser-déposer ; le chemin déposé reste
+  côté Rust (l'événement ne transporte rien), le front demande ensuite
+  `ouvrir_rapport`. Affichage dans les vues existantes en lecture seule :
+  ni action, ni reconnaissance, ni export, ni comparaison.
+
+  *3.3, parc.* Un seul fichier par poste, `diwall-poste-<id>.json`, remplacé
+  à chaque analyse (écart au nom daté du schéma §2 : le dossier ne grossit
+  pas et la vue parc n'a qu'un fichier à lire par poste ; l'export manuel
+  garde le nom daté). Dépôt masqué par défaut, sans les notes, jamais
+  bloquant pour l'analyse. Lecture bornée (500 fichiers, 16 Mo chacun) ;
+  doublons d'identifiant aux noms différents signalés. Synthèse : page HTML
+  statique à imprimer en PDF, comme le rapport (pas de bibliothèque PDF).
+
+  *3.4, référentiel.* `diwall-referentiel.json` (schéma
+  `diwall.referentiel` v1) : empreintes d'éléments acceptés et identifiants
+  d'outils autorisés. Appliqué seulement après confirmation locale de son
+  empreinte SHA-256, retiré dès qu'il change ; n'agit que sur « À
+  vérifier », jamais sur « À retirer ». Publication depuis les éléments
+  reconnus d'un poste, sans les notes, après double confirmation.
+
+  *3.5, rappel.* Mensuel ou hebdomadaire ; tâche renommée
+  `\Diwall\Diwall – rappel d'analyse`. L'ancienne tâche (`Rappel mensuel`)
+  est remplacée sans avis au lancement suivant (version de tâche 2).
+
+  *3.6, transparence.* Carte sur l'accueil dès que le dépôt est actif : ce
+  qui est relevé, ce qui ne l'est jamais, dossier de dépôt ; modèle de note
+  d'information des salariés dans `mode-parc.md`.
+
 ### Écarts et points à trancher (propositions)
-- **Référentiel commun (3.4).** Toute personne pouvant écrire dans le
-  dossier partagé pourrait « autoriser » un outil d'accès à distance sur
-  tout le parc. Proposition : afficher sur chaque poste l'origine et la date
-  du référentiel, demander une confirmation locale de son empreinte, et ne
-  jamais faire passer en OK un élément « À retirer ».
-- **Mode parc et salariés (3.3, 3.6).** Relever les postes des salariés
-  impose une information préalable (RGPD) : fournir un texte d'information
-  type avec la documentation du mode parc.
+- **Référentiel commun (3.4).** Tranché (D7) : confirmation locale de
+  l'empreinte, jamais d'effet sur « À retirer ». Le référentiel n'est pas
+  signé ; une signature demanderait une clé privée à gérer par l'aidant.
+- **Mode parc et salariés (3.3, 3.6).** Tranché (D7) : texte d'information
+  type dans `docs/mode-parc.md`.
 - **PDF (1.1).** Tauri ne génère pas de PDF ; une bibliothèque PDF
   alourdirait l'exe. Proposition : le PDF s'obtient en imprimant le rapport
   HTML (imprimante « Microsoft Print to PDF »), avec une feuille de style
   d'impression soignée.
 - **Mode portable (3.1).** Écart assumé à `CLAUDE.md` §4 (dossier de données
   résolu par l'application) ; l'identifiant du poste est dérivé de
-  `MachineGuid` par hachage, jamais du nom du PC.
+  `MachineGuid` par hachage, jamais du nom du PC (D7).
 - **Lecture de SQLite (lot 2).** Les notifications de Firefox et le moteur
   de recherche de Chrome sont dans des bases SQLite : `rusqlite` (embarqué,
   environ 1 Mo) serait nécessaire, dans la limite de 20 Mo. Lot 2.3 : le

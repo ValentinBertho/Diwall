@@ -13,9 +13,32 @@ use std::path::{Path, PathBuf};
 
 use crate::date::Date;
 
-/// Nom complet de la tâche : dossier `\Diwall\` du Planificateur. Diwall
-/// ne crée, ne vérifie et ne supprime **que** cette tâche, par son nom exact.
-pub const NOM_TACHE: &str = r"\Diwall\Rappel mensuel";
+/// Nom complet de la tâche : dossier `\Diwall\` du Planificateur, nom
+/// demandé par le cahier (3.5). Diwall ne crée, ne vérifie et ne supprime
+/// **que** cette tâche, par son nom exact (et l'ancienne ci-dessous).
+pub const NOM_TACHE: &str = r"\Diwall\Diwall – rappel d'analyse";
+
+/// Nom de la tâche avant le lot 3.5 (v0.1.3 et antérieures) : supprimée
+/// quand la nouvelle est créée, pour ne jamais laisser deux rappels.
+pub const ANCIEN_NOM_TACHE: &str = r"\Diwall\Rappel mensuel";
+
+/// Fréquence du rappel (cahier 3.5).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Frequence {
+    #[default]
+    Mensuelle,
+    Hebdomadaire,
+}
+
+const JOURS_SEMAINE: [&str; 7] = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+];
 
 /// Argument passé à l'exe par la tâche.
 pub const ARGUMENT_RAPPEL: &str = "--rappel";
@@ -29,8 +52,10 @@ const HEURE: &str = "11:00:00";
 pub struct DefinitionTache {
     /// Exe lancé par la tâche (chemin absolu de l'exe courant).
     pub executable: PathBuf,
-    /// Premier jour de validité ; le jour du mois du rappel en découle.
+    /// Premier jour de validité ; le jour du mois (ou de la semaine) du
+    /// rappel en découle.
     pub debut: Date,
+    pub frequence: Frequence,
 }
 
 impl DefinitionTache {
@@ -40,33 +65,62 @@ impl DefinitionTache {
         self.debut.jour.clamp(1, 28)
     }
 
+    /// Déclencheur selon la fréquence.
+    fn calendrier(&self) -> String {
+        match self.frequence {
+            Frequence::Mensuelle => format!(
+                "<ScheduleByMonth>
+        <DaysOfMonth>
+          <Day>{}</Day>
+        </DaysOfMonth>
+        <Months>
+          <January /><February /><March /><April /><May /><June /><July /><August /><September /><October /><November /><December />
+        </Months>
+      </ScheduleByMonth>",
+                self.jour_du_mois()
+            ),
+            Frequence::Hebdomadaire => format!(
+                "<ScheduleByWeek>
+        <DaysOfWeek>
+          <{} />
+        </DaysOfWeek>
+        <WeeksInterval>1</WeeksInterval>
+      </ScheduleByWeek>",
+                JOURS_SEMAINE
+                    .get(self.debut.jour_semaine() as usize)
+                    .copied()
+                    .unwrap_or("Monday")
+            ),
+        }
+    }
+
     /// Document XML de la tâche.
     pub fn xml(&self) -> String {
         let commande = echapper(&self.executable.to_string_lossy());
-        let debut = Date {
-            jour: self.jour_du_mois(),
-            ..self.debut
+        let debut = match self.frequence {
+            Frequence::Mensuelle => Date {
+                jour: self.jour_du_mois(),
+                ..self.debut
+            },
+            Frequence::Hebdomadaire => self.debut,
+        };
+        let description = match self.frequence {
+            Frequence::Mensuelle => "Rappel mensuel",
+            Frequence::Hebdomadaire => "Rappel hebdomadaire",
         };
         format!(
             r#"<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
     <Author>Diwall</Author>
-    <Description>Rappel mensuel de Diwall, activé par l'utilisateur. Se désactive depuis Diwall (menu Plus d'options).</Description>
+    <Description>{description} de Diwall, activé par l'utilisateur. Se désactive depuis Diwall (menu Plus d'options).</Description>
     <URI>{nom}</URI>
   </RegistrationInfo>
   <Triggers>
     <CalendarTrigger>
       <StartBoundary>{debut}T{HEURE}</StartBoundary>
       <Enabled>true</Enabled>
-      <ScheduleByMonth>
-        <DaysOfMonth>
-          <Day>{jour}</Day>
-        </DaysOfMonth>
-        <Months>
-          <January /><February /><March /><April /><May /><June /><July /><August /><September /><October /><November /><December />
-        </Months>
-      </ScheduleByMonth>
+      {calendrier}
     </CalendarTrigger>
   </Triggers>
   <Principals>
@@ -104,7 +158,7 @@ impl DefinitionTache {
 "#,
             nom = echapper(NOM_TACHE),
             debut = debut.iso(),
-            jour = self.jour_du_mois(),
+            calendrier = self.calendrier(),
         )
     }
 
@@ -159,7 +213,22 @@ mod tests {
                 mois: 12,
                 jour,
             },
+            frequence: Frequence::Mensuelle,
         }
+    }
+
+    #[test]
+    fn xml_hebdomadaire() {
+        let d = DefinitionTache {
+            frequence: Frequence::Hebdomadaire,
+            ..definition(r"C:\Outils\Diwall.exe", 16)
+        };
+        let xml = d.xml();
+        assert!(xml.contains("<Wednesday />"));
+        assert!(xml.contains("<WeeksInterval>1</WeeksInterval>"));
+        assert!(xml.contains("<StartBoundary>2026-12-16T11:00:00</StartBoundary>"));
+        assert!(!xml.contains("ScheduleByMonth"));
+        assert!(xml.contains("Rappel hebdomadaire de Diwall"));
     }
 
     #[test]
@@ -175,7 +244,7 @@ mod tests {
         assert!(!xml.contains("<UserId>"));
         assert!(xml.contains(r"<Command>C:\Outils\Diwall.exe</Command>"));
         assert!(xml.contains("<Arguments>--rappel</Arguments>"));
-        assert!(xml.contains(r"<URI>\Diwall\Rappel mensuel</URI>"));
+        assert!(xml.contains(r"<URI>\Diwall\Diwall – rappel d&apos;analyse</URI>"));
         // Les douze mois.
         assert_eq!(xml.matches(" /><").count() + 1, 12);
     }
