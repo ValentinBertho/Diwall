@@ -1,64 +1,111 @@
 /* Interface d'application Windows : polices du système (aucune police
- * embarquée), neutres de Windows 11, un seul accent, couleurs sémantiques
- * réservées aux statuts. Pas d'ombre portée, pas de dégradé, pas d'effet :
- * la hiérarchie tient aux surfaces, aux bordures de 1 px et à la densité. */
+ * embarquée), neutres de Windows 11, un seul accent (sarcelle), couleurs
+ * sémantiques réservées aux statuts. Jetons repris de la passation de design
+ * (docs/design) ; tous les couples texte / fond des statuts passent AA.
+ *
+ * Les anciens noms (--fond, --bordure, --texte…) restent des alias des
+ * nouveaux pour ne pas réécrire chaque composant d'un coup : voir la liste
+ * dans docs/design/README.md. */
 
 :root {
-  --fond: #f3f3f3; /* fond de l'application */
-  --surface: #ffffff; /* cartes, tableau, volet */
-  --surface-2: #f9f9f9; /* en-têtes de tableau, barre d'état */
-  --survol: #f0f0f0;
-  --selection: #e6f1f2;
-  --bordure: #e5e5e5;
-  --bordure-forte: #d1d1d1;
-  --texte: #1a1a1a;
-  --texte-2: #5c5c5c;
-  --texte-3: #6e6e6e;
+  --bg: #f3f3f3;
+  --surface: #ffffff;
+  --surface-2: #f8f8f8;
+  --hover: #ececec;
+  --line: #e3e3e3;
+  --line-strong: #cfcfcf;
+  --text: #1a1a1a;
+  --text-2: #565656;
+  --text-3: #666666;
+  --accent: #0b6a73;
+  --accent-hover: #08575e;
+  --accent-soft: #e1eff0;
+  --on-accent: #ffffff;
+  --ok: #0f7b0f;
+  --ok-soft: #e6f2e6;
+  --warn: #8a5300;
+  --warn-soft: #fcf0da;
+  --crit: #b42318;
+  --crit-soft: #fce9e7;
+  --neutral: #5a5f64;
+  --neutral-soft: #eceef0;
+  --shadow-dialog: 0 16px 40px rgba(0, 0, 0, 0.18);
+  --shadow-item: 0 1px 2px rgba(0, 0, 0, 0.06);
 
-  --accent: #0b6a73; /* sarcelle profonde : blanc dessus ≥ 6:1 */
-  --accent-survol: #095b63;
-  --accent-texte: #ffffff;
-  --accent-doux: #e6f1f2;
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
 
-  --succes: #0f7b0f;
-  --attention: #9d5d00;
-  --critique: #c42b1c;
-  --attention-fond: #fff4ce;
-  --critique-fond: #fde7e9;
+  --radius-control: 4px;
+  --radius-card: 8px;
+  --radius-dialog: 12px;
+  --radius-pill: 999px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --row-read: 44px;
+  --row-tech: 36px;
+  --titlebar-h: 48px;
+  --nav-w: 248px;
+  --nav-w-compact: 64px;
+  --pane-w: 440px;
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
 
-  --police: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  --police-titre: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
-  --police-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
-
-  --rayon: 4px;
-  --rayon-surface: 8px;
-  --ligne: 34px;
+  /* Alias des anciens noms. */
+  --fond: var(--bg);
+  --survol: var(--hover);
+  --selection: var(--accent-soft);
+  --bordure: var(--line);
+  --bordure-forte: var(--line-strong);
+  --texte: var(--text);
+  --texte-2: var(--text-2);
+  --texte-3: var(--text-3);
+  --accent-survol: var(--accent-hover);
+  --accent-texte: var(--on-accent);
+  --accent-doux: var(--accent-soft);
+  --succes: var(--ok);
+  --attention: var(--warn);
+  --critique: var(--crit);
+  --attention-fond: var(--warn-soft);
+  --critique-fond: var(--crit-soft);
+  --police: var(--font-ui);
+  --police-titre: var(--font-display);
+  --police-mono: var(--font-mono);
+  --rayon: var(--radius-control);
+  --rayon-surface: var(--radius-card);
+  --ligne: var(--row-tech);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --fond: #202020;
-    --surface: #2b2b2b;
-    --surface-2: #272727;
-    --survol: #333333;
-    --selection: #1f3b3e;
-    --bordure: #3a3a3a;
-    --bordure-forte: #4a4a4a;
-    --texte: #ffffff;
-    --texte-2: #c5c5c5;
-    --texte-3: #a8a8a8;
-
-    --accent: #4cc2c4;
-    --accent-survol: #6fd0d1;
-    --accent-texte: #0b1f21;
-    --accent-doux: #1f3b3e;
-
-    --succes: #6ccb5f;
-    --attention: #ffb900;
-    --critique: #ff99a4;
-    --attention-fond: #433519;
-    --critique-fond: #442726;
+    --bg: #1c1c1c;
+    --surface: #272727;
+    --surface-2: #2e2e2e;
+    --hover: #333333;
+    --line: #383838;
+    --line-strong: #4a4a4a;
+    --text: #f2f2f2;
+    --text-2: #c4c4c4;
+    --text-3: #a8a8a8;
+    --accent: #5cc8d1;
+    --accent-hover: #82d7de;
+    --accent-soft: #173a3d;
+    --on-accent: #0a2123;
+    --ok: #7fd18a;
+    --ok-soft: #1c3520;
+    --warn: #f2bd5b;
+    --warn-soft: #3a2e16;
+    --crit: #ff9a8e;
+    --crit-soft: #43211d;
+    --neutral: #b6bbc0;
+    --neutral-soft: #33363a;
+    --shadow-dialog: 0 16px 40px rgba(0, 0, 0, 0.5);
+    --shadow-item: 0 1px 2px rgba(0, 0, 0, 0.3);
     color-scheme: dark;
   }
 }
@@ -91,7 +138,9 @@ button {
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  font-weight: 500;
+  white-space: nowrap;
 }
 button:hover:not(:disabled) { background: var(--survol); }
 button:disabled { opacity: 0.5; cursor: default; }
@@ -106,7 +155,16 @@ button.lien {
   padding: 0;
   color: var(--accent);
 }
-button.lien:hover:not(:disabled) { background: none; text-decoration: underline; }
+button.lien:hover:not(:disabled) { background: none; text-decoration: underline; color: var(--accent-hover); }
+/* Bouton fantôme : texte accent, sans bordure (actions secondaires d'une zone). */
+button.fantome { background: transparent; border-color: transparent; color: var(--accent); padding: 0 8px; }
+button.fantome:hover:not(:disabled) { background: var(--accent-soft); }
+/* Grand bouton : action principale de l'accueil. */
+button.grand { min-height: 40px; padding: 0 18px; font-size: 15px; }
+/* Seule action définitive (« Tout effacer ») : le rouge ne sert à rien d'autre. */
+button.danger { background: var(--crit); border-color: var(--crit); color: var(--surface); font-weight: 600; }
+button.danger:hover:not(:disabled) { filter: brightness(0.92); }
+button.icone-seule { padding: 0; width: 36px; justify-content: center; }
 
 input, select { font: inherit; color: var(--texte); }
 input[type="search"], input[type="text"], select {
@@ -118,10 +176,10 @@ input[type="search"], input[type="text"], select {
 }
 input[type="search"]:focus, input[type="text"]:focus, select:focus { border-color: var(--accent); outline: none; box-shadow: inset 0 -1px 0 var(--accent); }
 
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
 /* Utilitaires. */
-.mono { font-family: var(--police-mono); font-size: 13px; }
+.mono { font-family: var(--font-mono); font-size: 12.5px; letter-spacing: -0.1px; }
 .chiffre { font-variant-numeric: tabular-nums; }
 .secondaire { color: var(--texte-2); }
 .petit { font-size: 12px; line-height: 16px; }
@@ -138,6 +196,76 @@ input[type="search"]:focus, input[type="text"]:focus, select:focus { border-colo
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Petits textes : légende et libellé de groupe. */
+.cap { font-size: 12px; line-height: 16px; color: var(--text-3); }
+.lbl { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--text-2); letter-spacing: 0.2px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); }
+
+/* Étiquette de fait (pas un statut) : Nouveau, Modifié, doublon. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--radius-control);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.tag.neutre { background: var(--neutral-soft); color: var(--neutral); }
+.tag.contour { background: transparent; color: var(--warn); box-shadow: inset 0 0 0 1px var(--warn); }
+
+/* Compteur de navigation et de titre de groupe. */
+.compteur {
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+.compteur.attention { background: var(--warn-soft); color: var(--warn); }
+
+/* Blocs du volet de détail (VoletDetail et ses Bloc*.vue), espacés de 24. */
+.volet .bloc { padding-top: 24px; }
+.volet .bloc > h3 { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+/* Étapes numérotées : numéro dans un cercle, texte à côté. */
+.etapes-numerotees { list-style: none; margin: 0; padding: 0; counter-reset: etape; display: grid; gap: 8px; }
+.etapes-numerotees > li { counter-increment: etape; display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; }
+.etapes-numerotees > li::before {
+  content: counter(etape);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+  color: var(--text-2);
+}
+/* Bloc replié (action avancée, détails techniques, historique). */
+.repli { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 0 !important; }
+.repli > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.repli > summary::-webkit-details-marker { display: none; }
+.repli > summary .chevron { color: var(--text-3); transition: transform 0.1s; }
+.repli[open] > summary .chevron { transform: rotate(90deg); }
 
 /* Couleur d'un statut (icône et libellé). */
 .statut-aRetirer { color: var(--critique); }

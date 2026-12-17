@@ -67,7 +67,7 @@ async function verifier() {
     </button>
     <p v-if="ouverture === 'ouvert'" class="petit secondaire" role="status">{{ t("emmener.ouvert") }}</p>
     <p v-else-if="ouverture === 'echec'" class="petit secondaire" role="status">{{ t("emmener.echec") }}</p>
-    <ol v-if="etapes.length > 0" class="etapes">
+    <ol v-if="etapes.length > 0" class="etapes-numerotees">
       <li v-for="(e, i) in etapes" :key="i">{{ e }}</li>
     </ol>
     <button type="button" :disabled="enCours || occupe" @click="verifier">
@@ -83,10 +83,8 @@ async function verifier() {
 </template>
 
 <style scoped>
-.bloc { padding-top: 16px; display: grid; gap: 8px; justify-items: start; }
-.bloc h3 { font-size: 12px; line-height: 16px; color: var(--texte-2); }
-.etapes { margin: 0; padding-left: 18px; color: var(--texte-2); }
-.etapes li + li { margin-top: 4px; }
+.emmener { display: grid; gap: 8px; justify-items: start; }
+.emmener > h3 { margin-bottom: 2px; }
 .constat { display: flex; gap: 8px; align-items: flex-start; }
 .constat .icone { margin-top: 2px; }
 .constat.succes .icone { color: var(--succes); }

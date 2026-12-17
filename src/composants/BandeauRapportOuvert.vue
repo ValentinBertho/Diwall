@@ -16,7 +16,7 @@ const poste = computed(() => nomPoste(props.ouvert.rapport.poste));
 
 <template>
   <div class="bandeau" role="status">
-    <Icone nom="document" class="accent" />
+    <Icone nom="document" :taille="20" class="accent" />
     <div class="texte">
       <p>
         <strong>{{ t("rapportOuvert.titre", { poste, date: dateHeure(ouvert.rapport.analyse.debutUnixMs) }) }}</strong>
@@ -35,14 +35,14 @@ const poste = computed(() => nomPoste(props.ouvert.rapport.poste));
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 12px 28px 0;
-  padding: 10px 12px;
-  border-radius: var(--rayon);
+  margin: 16px 32px 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-card);
   border: 1px solid var(--accent);
   background: var(--surface);
 }
 .texte { flex: 1; min-width: 0; }
-.mono { font-family: var(--police-mono); overflow-wrap: anywhere; }
+.mono { overflow-wrap: anywhere; }
 .accent { color: var(--accent); }
 button { gap: 6px; flex: none; }
 </style>

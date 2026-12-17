@@ -11,7 +11,7 @@
   "barre": {
     "analyser": "Scan",
     "analyseEnCours": "Scanning",
-    "derniere": "Last scan: {quand} · {duree}",
+    "derniere": "Last scan: {quand}",
     "aucune": "No scan yet",
     "options": "More options",
     "elevation": "Test administrator access",
@@ -22,14 +22,18 @@
     "baseAuLancementAide": "Downloads the signed reputation database each time Diwall opens. No data from this PC is sent",
     "ouvrirRapport": "Open a report",
     "parc": "Fleet view",
-    "poste": "Name of this PC"
+    "poste": "Name of this PC",
+    "groupeRapports": "Reports",
+    "groupeLancement": "At startup"
   },
   "vue": {
     "navigation": "Navigation",
     "apercu": "Overview",
     "changements": "Changes",
     "actions": "Actions",
-    "reconnus": "Recognized items"
+    "reconnus": "Recognized items",
+    "groupeAnalyse": "What was scanned",
+    "groupeSuivi": "Follow-up"
   },
   "section": {
     "extensions": "Extensions",
@@ -103,7 +107,22 @@
     "baseRevision": "Revision {n} of {date}",
     "baseEmbarquee": "shipped with Diwall",
     "baseLocale": "downloaded update",
-    "baseAucune": "no usable database"
+    "baseAucune": "no usable database",
+    "sousTitreRetirer": "Each item to remove comes with step-by-step instructions. Start with them, then scan again",
+    "sousTitreAttention": "Nothing to remove. Check that you recognise each of them: a recognised item is no longer flagged until it changes",
+    "sousTitreOk": "Nothing on this PC needs your attention",
+    "meta": "Scan of {date} · {elements} · {duree}",
+    "aVerifierTitre": "To check",
+    "cliquer": "Click an item to see what to do",
+    "parCategorie": "By category",
+    "procheTitre": "Have someone you trust check",
+    "procheTexte": "Diwall creates a page readable in any browser, to send to the person helping you",
+    "depuis": "Since the last scan",
+    "calme": "Nothing needs your attention. You can close Diwall",
+    "calmeSansChangement": "Nothing needs your attention, and nothing has changed since the last scan. You can close Diwall",
+    "revenirTitre": "Come back in a month",
+    "revenirTexte": "Diwall can remind you to scan again, every month or every week, to check what has changed on this PC",
+    "revenirBouton": "Turn on the reminder"
   },
   "colonne": {
     "statut": "Status",
@@ -121,7 +140,8 @@
     "categorie": "Category",
     "constat": "Finding",
     "profil": "Profile",
-    "navigateur": "Browser"
+    "navigateur": "Browser",
+    "elementRaison": "Item and reason"
   },
   "liste": {
     "recherche": "Search",
@@ -144,20 +164,21 @@
   },
   "detail": {
     "fermer": "Close pane",
-    "pourquoi": "Reason",
+    "pourquoi": "Why it is flagged",
     "peutFaire": "Permissions",
-    "proprietes": "Properties",
+    "proprietes": "Technical details",
     "changements": "Since the last scan",
     "aucunChangement": "No change since the last scan",
     "premiereFois": "First scan of this item",
     "copier": "Copy value",
     "copie": "Copied",
     "aucuneCapacite": "No notable permissions",
-    "selection": "Select an item to see its details"
+    "selection": "Select an item to see its details",
+    "commentFaire": "What to do"
   },
   "changements": {
     "titre": "Changes",
-    "compare": "Compared with the scan of {date} ({quand})",
+    "compare": "What appeared, changed or disappeared on this PC since the scan of {date} ({quand})",
     "nouveaux": "New and modified",
     "disparus": "Removed",
     "aucun": "No changes since the last scan",
@@ -167,18 +188,60 @@
       "other": "{n} scans kept"
     },
     "colonneNature": "Change",
-    "colonneDetail": "Detail"
+    "colonneDetail": "Detail",
+    "voir": "View",
+    "bilan": "Summary of changes",
+    "nbNouveaux": {
+      "one": "new",
+      "other": "new"
+    },
+    "nbModifies": {
+      "one": "changed",
+      "other": "changed"
+    },
+    "nbDisparus": {
+      "one": "gone",
+      "other": "gone"
+    },
+    "parmiNouveaux": "among the new ones"
   },
   "accueil": {
-    "titre": "No scan yet",
-    "texte": "Diwall lists what is installed and started on this PC and flags what deserves a check. The scan is read-only and takes a few seconds.",
+    "titre": "What has changed on this PC, and is it normal?",
+    "texte": "Diwall lists what is installed and started on this PC and flags what deserves a check. The scan is read-only and takes a few seconds",
     "analyser": "Start scan",
-    "examine": "What is scanned",
     "garanties": "Commitments",
     "garantie1": "No change to your system without your consent",
     "garantie2": "No personal data sent, no telemetry",
     "garantie3": "Nothing installed, no background service",
-    "derniere": "Last scan: {quand}"
+    "derniere": "Last scan: {quand}",
+    "bienvenue": "Welcome to Diwall",
+    "rienModifie": "Nothing on this PC is changed",
+    "exemple": "Example result",
+    "exemple1": {
+      "nom": "Bitwarden Password Manager",
+      "detail": "Extension · official store"
+    },
+    "exemple2": {
+      "nom": "Unknown tool",
+      "detail": "Runs at startup · unsigned"
+    },
+    "exemple3": {
+      "nom": "Windows 11 Home 24H2",
+      "detail": "Security updates active"
+    },
+    "commentCaMarche": "How it works",
+    "etape1": {
+      "titre": "Diwall looks",
+      "texte": "Browser extensions, startup programs, remote access software, Windows version"
+    },
+    "etape2": {
+      "titre": "You see what deserves a check",
+      "texte": "Each flagged item is explained in one sentence, without jargon"
+    },
+    "etape3": {
+      "titre": "You decide",
+      "texte": "No change to the system without your consent, and every action can be undone"
+    }
   },
   "analyse": {
     "titre": "Scanning",
@@ -986,7 +1049,8 @@
     "confirme": "Extension removed: {nom} ({lieu})",
     "toujoursPresente": "Still installed: {nom} ({lieu}). The removal did not go through",
     "noter": "I removed the extension, check at the next scan",
-    "note": "Noted: Diwall will check at the next scan that the extension is gone"
+    "note": "Noted: Diwall will check at the next scan that the extension is gone",
+    "fait": "I have done it"
   },
   "confidentialite": {
     "lien": "Privacy",
@@ -1022,7 +1086,7 @@
     "utilise": "I use it",
     "inconnu": "I don't recognize it",
     "approuve": "You recognized this item. It no longer counts as an item to check and will come back if it changes",
-    "retirer": "Remove approval",
+    "retirer": "Undo recognition",
     "actions": "Your call",
     "approuveSurLePoste": "Recognised on the original PC",
     "parReferentiel": "Accepted by the shared fleet baseline. To remove it, change the baseline"
@@ -1157,7 +1221,12 @@
       "appliquee": "Applied",
       "annulee": "Undone"
     },
-    "annuler": "Undo"
+    "annuler": "Undo",
+    "enCours": {
+      "one": "{n} active action",
+      "other": "{n} active actions"
+    },
+    "bandeau": "Undo restores exactly the value saved before writing. These backups are kept even after “Erase everything”"
   },
   "miseAJourBase": {
     "bouton": "Update the reputation database",
@@ -1341,7 +1410,7 @@
     "aucunResultat": "No item matches the search",
     "rechercher": "Search",
     "depuis": "recognized on {date}",
-    "annuler": "Cancel",
+    "annuler": "Undo recognition",
     "exporter": "Export list",
     "importer": "Import a list",
     "exporte": "List saved: {nom}",
@@ -1382,7 +1451,10 @@
       "garantie": "An imported item only counts as recognized on this PC if it is identical there (same version, same publisher…) and to check. An item to remove is always flagged",
       "confirmer": "Import",
       "annuler": "Cancel"
-    }
+    },
+    "colElement": "Item",
+    "colDate": "Recognised on",
+    "colEtat": "Status"
   },
   "reference": {
     "comparerA": "Compare with",
@@ -1441,7 +1513,25 @@
     "illisibles": "{n} unreadable Diwall file(s) skipped",
     "plusRecents": "{n} report(s) created by a newer version of Diwall",
     "ignores": "{n} file(s) not read: too many files in the folder",
-    "syntheseEnregistree": "Summary saved ({fichier}). Open it in your browser and print it to PDF"
+    "syntheseEnregistree": "Summary saved ({fichier}). Open it in your browser and print it to PDF",
+    "chiffreTotal": {
+      "one": "computer in the folder",
+      "other": "computers in the folder"
+    },
+    "chiffreRetirer": {
+      "one": "computer with an item to remove",
+      "other": "computers with an item to remove"
+    },
+    "chiffreVerifier": {
+      "one": "computer with an item to check",
+      "other": "computers with an item to check"
+    },
+    "chiffreAnciens": {
+      "one": "computer without a scan for more than {jours} days",
+      "other": "computers without a scan for more than {jours} days"
+    },
+    "triUrgence": "sorted by urgency",
+    "colBilan": "Summary"
   },
   "rapportOuvert": {
     "titre": "Report from PC {poste}, scanned on {date}",
@@ -1487,5 +1577,57 @@
     "publierTexte": "The folder's baseline will be replaced with this PC's recognised items (without notes). Each PC will have to confirm it again",
     "publierConfirmer": "Replace baseline",
     "annuler": "Cancel"
+  },
+  "tableau": {
+    "nouveau": "New",
+    "modifie": "Changed"
+  },
+  "statuts": {
+    "ok": {
+      "zero": "no OK",
+      "one": "{n} OK",
+      "other": "{n} OK"
+    },
+    "aVerifier": {
+      "zero": "none to check",
+      "one": "{n} to check",
+      "other": "{n} to check"
+    },
+    "aRetirer": {
+      "zero": "none to remove",
+      "one": "{n} to remove",
+      "other": "{n} to remove"
+    },
+    "nonEvalue": {
+      "zero": "none not assessed",
+      "one": "{n} not assessed",
+      "other": "{n} not assessed"
+    },
+    "mot": {
+      "ok": "OK",
+      "aVerifier": "to check",
+      "aRetirer": "to remove",
+      "nonEvalue": "not assessed"
+    }
+  },
+  "avis": {
+    "extension": {
+      "oui": "I recognise it",
+      "ouiAide": "It comes from software you use: it will no longer be flagged",
+      "non": "I don't recognise it",
+      "nonAide": "Remove it from the browser's extensions page"
+    },
+    "distance": {
+      "oui": "I use it",
+      "ouiAide": "You use it, or someone you trust installed it: it will no longer be flagged",
+      "non": "I don't recognise it",
+      "nonAide": "Someone may have asked you to install it: follow the guide"
+    },
+    "autre": {
+      "oui": "I recognise it",
+      "ouiAide": "It comes from software you use: it will no longer be flagged unless it changes",
+      "non": "I don't recognise it",
+      "nonAide": "Follow the steps below or ask for advice"
+    }
   }
 }

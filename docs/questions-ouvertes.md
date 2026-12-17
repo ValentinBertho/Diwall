@@ -556,3 +556,25 @@ Changements plutôt qu'en « À vérifier », sécurité du référentiel commun
 information des salariés en mode parc, PDF par impression du HTML, mode
 portable. Le schéma du rapport partageable est proposé dans
 [`schema-rapport.md`](schema-rapport.md), avec ses questions ouvertes (§8).
+
+## Refonte visuelle, 17/12/2026
+
+Questions laissées ouvertes par la passation de design
+([`design/README.md`](design/README.md)) :
+
+- **Compteur « À vérifier ».** Il compte des entrées, pas des éléments :
+  une même extension présente dans deux profils compte deux fois. Le
+  rapport exporté le dit déjà. Regrouper dans l'application changerait le
+  sens des chiffres de la navigation et de la vue d'ensemble ; laissé tel
+  quel en attendant une décision.
+- **Entrée de démarrage renommée par une mise à jour.** Une tâche dont seul
+  le numéro de version change dans le nom (`GoogleUpdaterTaskUser159…` →
+  `160…`) apparaît comme disparue puis nouvelle. Une règle de
+  rapprochement l'afficherait comme une mise à jour ; elle touche le calcul
+  de l'écart (crate `historique`), pas l'affichage.
+- **Navigation compacte à 1180 px.** Retenu tel que proposé : en dessous de
+  1180 px de large, la barre latérale passe en icônes (64 px). La fenêtre
+  s'ouvre désormais en 1200 × 720 (au lieu de 1040 × 720) pour garder les
+  libellés au premier lancement tout en tenant sur un écran de 1366 × 768.
+  À confirmer sur un écran réel en 125 et 150 %.
+

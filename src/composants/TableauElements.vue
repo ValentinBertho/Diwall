@@ -3,8 +3,9 @@
 // sélectionnable au clavier (flèches, Début, Fin, Entrée). Le focus suit
 // la sélection, comme dans une liste Windows : le volet de détail se met
 // à jour au fil des flèches.
-import { computed, nextTick, ref } from "vue";
+import { computed, inject, nextTick, ref } from "vue";
 import type { Element } from "../bindings";
+import { CLE_NOUVEAUX } from "../lib/approbations";
 import { t } from "../lib/i18n";
 import type { Colonne, Tri } from "../lib/tableau";
 import Icone from "./icones/Icone.vue";
@@ -17,11 +18,14 @@ const props = defineProps<{
   tri?: Tri;
   selection: string | null;
   libelle: string;
+  /** Chevron en fin de ligne : la ligne ouvre un détail (vue d'ensemble). */
+  chevron?: boolean;
 }>();
+const nouveaux = inject(CLE_NOUVEAUX, null);
 const emit = defineEmits<{ trier: [colonne: string]; selectionner: [e: Element] }>();
 
 const corps = ref<HTMLElement | null>(null);
-const gabarit = computed(() => props.colonnes.map((c) => c.largeur).join(" "));
+const gabarit = computed(() => [...props.colonnes.map((c) => c.largeur), ...(props.chevron ? ["20px"] : [])].join(" "));
 // Ligne qui reçoit le focus par Tab : la sélection, sinon la première.
 const active = computed(() =>
   props.lignes.some((e) => e.cle === props.selection) ? props.selection : (props.lignes[0]?.cle ?? null),
@@ -73,6 +77,7 @@ async function deplacer(ev: KeyboardEvent, index: number) {
         </button>
         <span v-else class="titre">{{ t(c.titre) }}</span>
       </div>
+      <div v-if="chevron" aria-hidden="true" />
     </div>
     <div ref="corps" role="rowgroup">
       <div
@@ -88,10 +93,20 @@ async function deplacer(ev: KeyboardEvent, index: number) {
         @click="emit('selectionner', e)"
         @keydown="deplacer($event, i)"
       >
-        <div v-for="c in colonnes" :key="c.id" role="gridcell" :class="{ mono: c.mono, nom: c.id === 'nom' }">
+        <div v-for="c in colonnes" :key="c.id" role="gridcell" :class="{ mono: c.mono, nom: c.id === 'nom', double: c.legende }">
           <StatutVerdict v-if="c.id === 'statut'" :verdict="e.verdict" :cle="e.cle" />
+          <template v-else-if="c.legende">
+            <span class="principal-ligne">
+              <span class="valeur" :title="c.valeur(e, elements)">{{ c.valeur(e, elements) }}</span>
+              <span v-if="c.id === 'nom' && nouveaux?.get(e.cle)" :class="['tag', { neutre: nouveaux.get(e.cle) === 'modifie' }]">
+                {{ t(`tableau.${nouveaux.get(e.cle)}`) }}
+              </span>
+            </span>
+            <span v-if="c.legende(e, elements)" class="cap legende">{{ c.legende(e, elements) }}</span>
+          </template>
           <span v-else :title="c.valeur(e, elements)">{{ c.valeur(e, elements) }}</span>
         </div>
+        <div v-if="chevron" class="chevron" aria-hidden="true"><Icone nom="chevronDroite" /></div>
       </div>
     </div>
   </div>
@@ -100,20 +115,20 @@ async function deplacer(ev: KeyboardEvent, index: number) {
 <style scoped>
 .tableau {
   background: var(--surface);
-  border: 1px solid var(--bordure);
-  border-radius: var(--rayon-surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   overflow: hidden;
   min-width: 0;
 }
-.ligne { display: grid; align-items: center; column-gap: 12px; padding: 0 12px; }
+.ligne { display: grid; align-items: center; column-gap: 16px; padding: 0 16px; }
 .ligne > div { min-width: 0; display: flex; align-items: center; white-space: nowrap; }
 .ligne > div > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .entete {
-  height: 32px;
+  height: var(--row-tech);
   background: var(--surface-2);
-  border-bottom: 1px solid var(--bordure);
+  border-bottom: 1px solid var(--line);
   font-size: 12px;
-  color: var(--texte-2);
+  color: var(--text-2);
 }
 .tri, .titre {
   display: inline-flex;
@@ -128,28 +143,23 @@ async function deplacer(ev: KeyboardEvent, index: number) {
   color: inherit;
   font-weight: 600;
 }
-.tri:hover:not(:disabled) { background: var(--survol); color: var(--texte); }
+.tri:hover:not(:disabled) { background: var(--hover); color: var(--text); }
 .donnee {
-  height: var(--ligne);
-  border-bottom: 1px solid var(--bordure);
+  min-height: var(--row-read);
+  padding-top: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
   cursor: default;
-  position: relative;
 }
 .donnee:last-child { border-bottom: none; }
-.donnee:hover { background: var(--survol); }
-.donnee.choisie { background: var(--selection); }
-/* Repère de sélection à gauche, comme les listes de Windows 11. */
-.donnee.choisie::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 8px;
-  bottom: 8px;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--accent);
-}
-.donnee:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.donnee:hover { background: var(--hover); }
+.donnee.choisie { background: var(--accent-soft); }
+.donnee:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; box-shadow: none; }
 .nom { font-weight: 600; }
-.mono { font-size: 12px; color: var(--texte-2); }
+.double { flex-direction: column; align-items: flex-start !important; white-space: normal !important; }
+.principal-ligne { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
+.valeur { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.legende { font-weight: 400; color: var(--text-2); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.mono { font-size: 12.5px; color: var(--text); }
+.chevron { color: var(--text-3); justify-content: flex-end; }
 </style>

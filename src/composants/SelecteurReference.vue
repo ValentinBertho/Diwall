@@ -68,7 +68,7 @@ async function desepingler() {
 
     <template v-if="reference !== null">
       <span v-if="epingleCourante" class="epingle">
-        <Icone nom="bouclierOk" />{{ t("reference.epinglee", { libelle: epingleCourante }) }}
+        <Icone nom="ok" />{{ t("reference.epinglee", { libelle: epingleCourante }) }}
         <button type="button" class="lien" @click="desepingler">{{ t("reference.desepingler") }}</button>
       </span>
       <form v-else-if="saisie !== null" class="saisie" @submit.prevent="epingler">
@@ -92,12 +92,20 @@ async function desepingler() {
 </template>
 
 <style scoped>
-.reference { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.reference {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 14px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
 .champ { display: flex; gap: 8px; align-items: center; }
-.champ span { color: var(--texte-2); font-size: 12px; }
-select, input { font: inherit; padding: 4px 8px; border: 1px solid var(--bordure-forte); border-radius: var(--rayon); background: var(--surface); color: var(--texte); }
+.champ span { color: var(--text-2); font-size: 12px; font-weight: 600; }
 .epingle { display: flex; gap: 6px; align-items: center; }
-.epingle .icone { color: var(--succes); }
+.epingle .icone { color: var(--ok); }
 .saisie { display: flex; gap: 6px; align-items: center; }
 .conservation { margin-left: auto; }
 .aide { flex-basis: 100%; margin: 0; }

@@ -78,11 +78,11 @@ function fermer() {
 
     <ul class="notes">
       <li v-for="a in revue.avertissements" :key="a" :class="{ fort: a !== 'elevation' }">
-        <Icone :nom="a === 'elevation' ? 'bouclier' : 'attention'" />
+        <Icone :nom="a === 'elevation' ? 'cle' : 'info'" />
         <span>{{ t(`revue.avertissement.${a}`) }}</span>
       </li>
-      <li>
-        <Icone nom="info" />
+      <li class="reversible">
+        <Icone nom="annuler" />
         <span>{{ t(revue.annulation ? "revue.noteAnnulation" : "revue.noteSauvegarde") }}</span>
       </li>
     </ul>
@@ -92,7 +92,7 @@ function fermer() {
 
     <div class="boutons">
       <button type="button" class="principal" :disabled="enCours" @click="appliquer">
-        <Icone v-if="revue.eleve" nom="bouclier" />{{ confirmer }}
+        <Icone v-if="revue.eleve" nom="cle" />{{ confirmer }}
       </button>
       <button ref="annuler" type="button" :disabled="enCours" @click="fermer">{{ t("revue.annuler") }}</button>
     </div>
@@ -103,12 +103,13 @@ function fermer() {
 dialog {
   width: min(560px, calc(100vw - 48px));
   padding: 0;
-  border: 1px solid var(--bordure-forte);
-  border-radius: var(--rayon-surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-dialog);
   background: var(--surface);
+  box-shadow: var(--shadow-dialog);
   color: var(--texte);
 }
-dialog::backdrop { background: rgb(0 0 0 / 0.3); }
+dialog::backdrop { background: rgb(0 0 0 / 0.35); }
 h2 { font-size: 20px; line-height: 28px; padding: 24px 24px 8px; }
 .intro { margin: 0 24px 16px; color: var(--texte-2); }
 .lignes {
@@ -127,7 +128,9 @@ h2 { font-size: 20px; line-height: 28px; padding: 24px 24px 8px; }
 .notes li { display: flex; gap: 8px; align-items: flex-start; }
 .notes li .icone { flex: none; margin-top: 2px; }
 .notes li.fort { color: var(--texte); }
-.notes li.fort .icone { color: var(--attention); }
+.notes li.fort .icone { color: var(--text-2); }
+.notes li.reversible { padding: 10px 12px; border-radius: var(--radius-card); background: var(--accent-soft); }
+.notes li.reversible .icone { color: var(--accent); }
 .erreur {
   display: flex;
   gap: 8px;

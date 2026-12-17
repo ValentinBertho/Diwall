@@ -14,6 +14,10 @@ export const CLE_REFERENTIEL: InjectionKey<Ref<ReadonlySet<string>>> = Symbol("r
 
 /** Vrai quand l'écran affiche un rapport ouvert (cahier 3.2) : aucune
  * action, aucune écriture, rien ne vise ce PC. */
+/** Éléments apparus ou modifiés depuis l'analyse précédente : étiquette
+ * « Nouveau » ou « Modifié » à côté du nom dans les tableaux. */
+export const CLE_NOUVEAUX: InjectionKey<Ref<ReadonlyMap<string, "nouveau" | "modifie">>> = Symbol("nouveaux");
+
 export const CLE_LECTURE_SEULE: InjectionKey<Ref<boolean>> = Symbol("lectureSeule");
 
 /** Clés à présenter comme reconnues : localement ou par le référentiel. */

@@ -30,12 +30,13 @@ dialog {
   width: min(560px, calc(100vw - 48px));
   max-height: min(80vh, 720px);
   padding: 0;
-  border: 1px solid var(--bordure-forte);
-  border-radius: var(--rayon-surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-dialog);
   background: var(--surface);
+  box-shadow: var(--shadow-dialog);
   color: var(--texte);
 }
-dialog::backdrop { background: rgb(0 0 0 / 0.3); }
+dialog::backdrop { background: rgb(0 0 0 / 0.35); }
 h2 { font-size: 20px; line-height: 28px; padding: 24px 24px 4px; }
 section { padding: 0 24px; }
 h3 { font-size: 14px; margin: 14px 0 4px; }

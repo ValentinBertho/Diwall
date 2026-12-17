@@ -11,7 +11,7 @@
   "barre": {
     "analyser": "Analyser",
     "analyseEnCours": "Analyse en cours",
-    "derniere": "Dernière analyse : {quand} · {duree}",
+    "derniere": "Dernière analyse : {quand}",
     "aucune": "Aucune analyse",
     "options": "Plus d'options",
     "elevation": "Tester l'accès administrateur",
@@ -22,14 +22,18 @@
     "baseAuLancementAide": "Télécharge la base de réputation signée à chaque ouverture de Diwall. Aucune donnée de ce PC n'est envoyée",
     "ouvrirRapport": "Ouvrir un rapport",
     "parc": "Vue parc",
-    "poste": "Nom de ce poste"
+    "poste": "Nom de ce poste",
+    "groupeRapports": "Rapports",
+    "groupeLancement": "Au lancement"
   },
   "vue": {
     "navigation": "Navigation",
     "apercu": "Vue d'ensemble",
     "changements": "Changements",
     "actions": "Actions",
-    "reconnus": "Éléments reconnus"
+    "reconnus": "Éléments reconnus",
+    "groupeAnalyse": "Ce qui a été analysé",
+    "groupeSuivi": "Suivi"
   },
   "section": {
     "extensions": "Extensions",
@@ -103,7 +107,22 @@
     "baseRevision": "Révision {n} du {date}",
     "baseEmbarquee": "livrée avec Diwall",
     "baseLocale": "mise à jour téléchargée",
-    "baseAucune": "aucune base utilisable"
+    "baseAucune": "aucune base utilisable",
+    "sousTitreRetirer": "Chaque élément à retirer est accompagné de la marche à suivre. Commencez par eux, puis relancez une analyse",
+    "sousTitreAttention": "Aucun élément à retirer. Vérifiez que vous reconnaissez chacun d'eux : un élément reconnu n'est plus signalé tant qu'il ne change pas",
+    "sousTitreOk": "Rien ne demande votre attention sur ce PC",
+    "meta": "Analyse du {date} · {elements} · {duree}",
+    "aVerifierTitre": "À vérifier",
+    "cliquer": "Cliquez sur un élément pour savoir quoi faire",
+    "parCategorie": "Par catégorie",
+    "procheTitre": "Faire vérifier par un proche",
+    "procheTexte": "Diwall crée une page lisible dans n'importe quel navigateur, à envoyer à la personne qui vous aide",
+    "depuis": "Depuis la dernière analyse",
+    "calme": "Aucun élément ne demande votre attention. Vous pouvez fermer Diwall",
+    "calmeSansChangement": "Aucun élément ne demande votre attention, et rien n'a changé depuis la dernière analyse. Vous pouvez fermer Diwall",
+    "revenirTitre": "Revenir dans un mois",
+    "revenirTexte": "Diwall peut vous rappeler de relancer une analyse, chaque mois ou chaque semaine, pour vérifier ce qui a changé sur ce PC",
+    "revenirBouton": "Activer le rappel"
   },
   "colonne": {
     "statut": "Statut",
@@ -121,7 +140,8 @@
     "categorie": "Catégorie",
     "constat": "Constat",
     "profil": "Profil",
-    "navigateur": "Navigateur"
+    "navigateur": "Navigateur",
+    "elementRaison": "Élément et raison"
   },
   "liste": {
     "recherche": "Rechercher",
@@ -144,20 +164,21 @@
   },
   "detail": {
     "fermer": "Fermer le volet",
-    "pourquoi": "Raison",
+    "pourquoi": "Pourquoi c'est signalé",
     "peutFaire": "Autorisations",
-    "proprietes": "Propriétés",
+    "proprietes": "Détails techniques",
     "changements": "Depuis la dernière analyse",
     "aucunChangement": "Aucun changement depuis la dernière analyse",
     "premiereFois": "Première analyse de cet élément",
     "copier": "Copier la valeur",
     "copie": "Copié",
     "aucuneCapacite": "Aucune autorisation notable",
-    "selection": "Sélectionnez un élément pour afficher ses détails"
+    "selection": "Sélectionnez un élément pour afficher ses détails",
+    "commentFaire": "Comment faire"
   },
   "changements": {
     "titre": "Changements",
-    "compare": "Comparé à l'analyse du {date} ({quand})",
+    "compare": "Ce qui est apparu, a changé ou a disparu sur ce PC depuis l'analyse du {date} ({quand})",
     "nouveaux": "Nouveaux et modifiés",
     "disparus": "Supprimés",
     "aucun": "Aucun changement depuis la dernière analyse",
@@ -167,18 +188,60 @@
       "other": "{n} analyses conservées"
     },
     "colonneNature": "Changement",
-    "colonneDetail": "Détail"
+    "colonneDetail": "Détail",
+    "voir": "Voir",
+    "bilan": "Bilan des changements",
+    "nbNouveaux": {
+      "one": "nouveau",
+      "other": "nouveaux"
+    },
+    "nbModifies": {
+      "one": "modifié",
+      "other": "modifiés"
+    },
+    "nbDisparus": {
+      "one": "disparu",
+      "other": "disparus"
+    },
+    "parmiNouveaux": "parmi les nouveaux"
   },
   "accueil": {
-    "titre": "Aucune analyse pour l'instant",
-    "texte": "Diwall recense ce qui est installé et lancé sur ce PC et signale ce qui mérite une vérification. L'analyse est en lecture seule et prend quelques secondes.",
+    "titre": "Qu'est-ce qui a changé sur ce PC, et est-ce normal ?",
+    "texte": "Diwall recense ce qui est installé et lancé sur ce PC et signale ce qui mérite une vérification. L'analyse est en lecture seule et prend quelques secondes",
     "analyser": "Lancer l'analyse",
-    "examine": "Éléments analysés",
     "garanties": "Engagements",
     "garantie1": "Aucune modification du système sans votre accord",
     "garantie2": "Aucune donnée personnelle envoyée, aucune télémétrie",
     "garantie3": "Aucune installation, aucun service en arrière-plan",
-    "derniere": "Dernière analyse : {quand}"
+    "derniere": "Dernière analyse : {quand}",
+    "bienvenue": "Bienvenue dans Diwall",
+    "rienModifie": "Rien n'est modifié sur ce PC",
+    "exemple": "Exemple de résultat",
+    "exemple1": {
+      "nom": "Bitwarden Password Manager",
+      "detail": "Extension · boutique officielle"
+    },
+    "exemple2": {
+      "nom": "Outil inconnu",
+      "detail": "Lancé au démarrage · non signé"
+    },
+    "exemple3": {
+      "nom": "Windows 11 Famille 24H2",
+      "detail": "Mises à jour de sécurité actives"
+    },
+    "commentCaMarche": "Comment ça se passe",
+    "etape1": {
+      "titre": "Diwall regarde",
+      "texte": "Extensions de navigateur, programmes au démarrage, logiciels d'accès à distance, version de Windows"
+    },
+    "etape2": {
+      "titre": "Vous voyez ce qui mérite une vérification",
+      "texte": "Chaque élément signalé est expliqué en une phrase, sans jargon"
+    },
+    "etape3": {
+      "titre": "Vous décidez",
+      "texte": "Aucune modification du système sans votre accord, et chaque action peut être annulée"
+    }
   },
   "analyse": {
     "titre": "Analyse en cours",
@@ -986,7 +1049,8 @@
     "confirme": "Extension retirée : {nom} ({lieu})",
     "toujoursPresente": "Toujours présente : {nom} ({lieu}). Le retrait n'a pas abouti",
     "noter": "J'ai retiré l'extension, vérifier à la prochaine analyse",
-    "note": "Noté : Diwall vérifiera à la prochaine analyse que l'extension a disparu"
+    "note": "Noté : Diwall vérifiera à la prochaine analyse que l'extension a disparu",
+    "fait": "J'ai fait la manipulation"
   },
   "confidentialite": {
     "lien": "Confidentialité",
@@ -1022,7 +1086,7 @@
     "utilise": "Je l'utilise",
     "inconnu": "Je ne le reconnais pas",
     "approuve": "Vous avez reconnu cet élément. Il ne compte plus dans les éléments à vérifier et réapparaîtra s'il change",
-    "retirer": "Retirer l'approbation",
+    "retirer": "Annuler la reconnaissance",
     "actions": "Votre avis",
     "approuveSurLePoste": "Reconnu sur le poste d'origine",
     "parReferentiel": "Accepté par le référentiel commun du parc. Pour le retirer, modifiez le référentiel"
@@ -1157,7 +1221,12 @@
       "appliquee": "Appliquée",
       "annulee": "Annulée"
     },
-    "annuler": "Annuler"
+    "annuler": "Annuler",
+    "enCours": {
+      "one": "{n} action en cours",
+      "other": "{n} actions en cours"
+    },
+    "bandeau": "Annuler remet exactement la valeur sauvegardée avant l'écriture. Ces sauvegardes sont conservées même après « Tout effacer »"
   },
   "miseAJourBase": {
     "bouton": "Mettre à jour la base de réputation",
@@ -1341,7 +1410,7 @@
     "aucunResultat": "Aucun élément ne correspond à la recherche",
     "rechercher": "Rechercher",
     "depuis": "reconnu le {date}",
-    "annuler": "Annuler",
+    "annuler": "Annuler la reconnaissance",
     "exporter": "Exporter la liste",
     "importer": "Importer une liste",
     "exporte": "Liste enregistrée : {nom}",
@@ -1382,7 +1451,10 @@
       "garantie": "Un élément importé ne compte comme reconnu sur ce PC que s'il y est identique (même version, même éditeur…) et à vérifier. Un élément à retirer reste toujours signalé",
       "confirmer": "Importer",
       "annuler": "Annuler"
-    }
+    },
+    "colElement": "Élément",
+    "colDate": "Reconnu le",
+    "colEtat": "État"
   },
   "reference": {
     "comparerA": "Comparer à",
@@ -1441,7 +1513,25 @@
     "illisibles": "{n} fichier(s) Diwall illisible(s) ignoré(s)",
     "plusRecents": "{n} rapport(s) créé(s) par une version plus récente de Diwall",
     "ignores": "{n} fichier(s) non lu(s) : trop de fichiers dans le dossier",
-    "syntheseEnregistree": "Synthèse enregistrée ({fichier}). Ouvrez-la dans votre navigateur et imprimez-la en PDF"
+    "syntheseEnregistree": "Synthèse enregistrée ({fichier}). Ouvrez-la dans votre navigateur et imprimez-la en PDF",
+    "chiffreTotal": {
+      "one": "poste dans le dossier",
+      "other": "postes dans le dossier"
+    },
+    "chiffreRetirer": {
+      "one": "poste avec un élément à retirer",
+      "other": "postes avec un élément à retirer"
+    },
+    "chiffreVerifier": {
+      "one": "poste avec un élément à vérifier",
+      "other": "postes avec un élément à vérifier"
+    },
+    "chiffreAnciens": {
+      "one": "poste sans analyse depuis plus de {jours} jours",
+      "other": "postes sans analyse depuis plus de {jours} jours"
+    },
+    "triUrgence": "triés par urgence",
+    "colBilan": "Bilan"
   },
   "rapportOuvert": {
     "titre": "Rapport du PC {poste}, analysé le {date}",
@@ -1487,5 +1577,57 @@
     "publierTexte": "Le référentiel du dossier sera remplacé par les éléments reconnus de ce poste (sans les notes). Chaque poste devra le confirmer à nouveau",
     "publierConfirmer": "Remplacer le référentiel",
     "annuler": "Annuler"
+  },
+  "tableau": {
+    "nouveau": "Nouveau",
+    "modifie": "Modifié"
+  },
+  "statuts": {
+    "ok": {
+      "zero": "aucun OK",
+      "one": "{n} OK",
+      "other": "{n} OK"
+    },
+    "aVerifier": {
+      "zero": "aucun à vérifier",
+      "one": "{n} à vérifier",
+      "other": "{n} à vérifier"
+    },
+    "aRetirer": {
+      "zero": "aucun à retirer",
+      "one": "{n} à retirer",
+      "other": "{n} à retirer"
+    },
+    "nonEvalue": {
+      "zero": "aucun non évalué",
+      "one": "{n} non évalué",
+      "other": "{n} non évalués"
+    },
+    "mot": {
+      "ok": "OK",
+      "aVerifier": "à vérifier",
+      "aRetirer": "à retirer",
+      "nonEvalue": "non évalué"
+    }
+  },
+  "avis": {
+    "extension": {
+      "oui": "Je la reconnais",
+      "ouiAide": "Elle vient d'un logiciel que vous utilisez : elle ne sera plus signalée",
+      "non": "Je ne la reconnais pas",
+      "nonAide": "Retirez-la depuis la page des extensions du navigateur"
+    },
+    "distance": {
+      "oui": "Je l'utilise",
+      "ouiAide": "Vous vous en servez, ou une personne de confiance l'a installé : il ne sera plus signalé",
+      "non": "Je ne le reconnais pas",
+      "nonAide": "Quelqu'un vous a peut-être demandé de l'installer : suivez le guide"
+    },
+    "autre": {
+      "oui": "Je le reconnais",
+      "ouiAide": "Il vient d'un logiciel que vous utilisez : il ne sera plus signalé tant qu'il ne change pas",
+      "non": "Je ne le reconnais pas",
+      "nonAide": "Suivez la marche à suivre ci-dessous ou demandez conseil"
+    }
   }
 }

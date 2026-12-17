@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Résultat d'une analyse : la vue choisie dans la barre latérale et, à
 // droite, le volet de détail de l'élément sélectionné (maître/détail).
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, nextTick, provide, ref, watch } from "vue";
+import { CLE_NOUVEAUX } from "../lib/approbations";
 import type { Element, ResultatAnalyse, Resume, Revue } from "../bindings";
 import type { IdVue, ResumeSection } from "../lib/sections";
 import VoletDetail from "../composants/VoletDetail.vue";
@@ -36,6 +37,15 @@ const contenu = ref<HTMLElement | null>(null);
 const selection = ref<string | null>(null);
 const element = computed(() => props.elements.find((e) => e.cle === selection.value) ?? null);
 const ecart = computed(() => (props.resultat.suivi.type === "ecart" ? props.resultat.suivi.ecart : null));
+const nouveaux = computed(() => {
+  const m = new Map<string, "nouveau" | "modifie">();
+  for (const c of ecart.value?.changements ?? []) {
+    if (c.nature === "ajout") m.set(c.cle, "nouveau");
+    else if (c.nature === "modification") m.set(c.cle, "modifie");
+  }
+  return m;
+});
+provide(CLE_NOUVEAUX, nouveaux);
 const section = computed(() => (props.vue === "apercu" || props.vue === "changements" || props.vue === "reconnus" || props.vue === "actions" ? null : props.vue));
 
 watch(
@@ -118,10 +128,10 @@ async function fermer() {
 
 <style scoped>
 .resultat { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; height: 100%; }
-.resultat.avecVolet { grid-template-columns: minmax(0, 1fr) 380px; }
-.contenu { overflow: auto; padding: 24px 28px 40px; min-width: 0; }
+.resultat.avecVolet { grid-template-columns: minmax(0, 1fr) var(--pane-w); }
+.contenu { overflow: auto; padding: 28px 32px 40px; min-width: 0; }
 @media (max-width: 1180px) {
-  .resultat.avecVolet { grid-template-columns: minmax(0, 1fr) 340px; }
+  .resultat.avecVolet { grid-template-columns: minmax(0, 1fr) 380px; }
   .contenu { padding: 20px 20px 32px; }
 }
 </style>

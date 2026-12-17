@@ -6,9 +6,14 @@
 // et « Signaler une erreur » sur un verdict issu d'une règle ou de la base
 // (VIG-63). Actions sur le système (VIG-23, VIG-15) : voir BlocActions.
 // Non modal : Échap le ferme, le parent rend le focus.
+//
+// Ordre fixe des blocs (passation de design) : pourquoi c'est signalé, votre
+// avis (deux grands choix), comment faire, faits (autorisations, depuis la
+// dernière analyse), puis les blocs repliés, et « Signaler une erreur… » en
+// dernier.
 import { computed, inject, ref, watch } from "vue";
 import { commands, type Ecart, type Element, type Revue } from "../bindings";
-import { CLE_APPROUVES, CLE_LECTURE_SEULE, CLE_REFERENTIEL } from "../lib/approbations";
+import { CLE_APPROUVES, CLE_LECTURE_SEULE, CLE_NOUVEAUX, CLE_REFERENTIEL } from "../lib/approbations";
 import { contestable } from "../lib/contestation";
 import { changementsDe, texteDiff } from "../lib/ecart";
 import { attributsOrdonnes, libelleAttribut, motifsAffiches, texteValeur } from "../lib/elements";
@@ -39,6 +44,15 @@ const accesDistance = computed(() => props.element.genre === "outilAccesDistance
 /** Seul un élément « À vérifier » se reconnaît (un approuvé est affiché `ok`). */
 const reconnaissable = computed(() => props.element.verdict === "aVerifier");
 const guide = ref(false);
+/** Choix « Je ne le reconnais pas » : met en avant la marche à suivre. */
+const nonReconnu = ref(false);
+function pasReconnu() {
+  nonReconnu.value = true;
+  if (accesDistance.value) guide.value = true;
+}
+const nouveaux = inject(CLE_NOUVEAUX, null);
+const etiquette = computed(() => nouveaux?.value.get(props.element.cle) ?? null);
+
 /** Note de l'élément reconnu (cahier 1.3), relue dans la liste. */
 const note = ref<string | null>(null);
 watch(
@@ -63,7 +77,11 @@ async function ouvrirCybermalveillance() {
 const emmener = computed(() => !lectureSeule.value && afficherEmmener(props.element, approuve.value));
 const estExtension = computed(() => props.element.genre === "extensionChromium" || props.element.genre === "extensionFirefox");
 const capacites = computed(() => phrasesCapacites(props.element));
+/** Forme des libellés du choix : extension (féminin), accès à distance, autre. */
+const formeAvis = computed(() => (accesDistance.value ? "distance" : estExtension.value ? "extension" : "autre"));
+const entete = computed(() => [t(`genre.${props.element.genre}`), ou.value].filter(Boolean).join(" · "));
 const motifs = computed(() => motifsAffiches(props.element));
+const etapesMotifs = computed(() => motifs.value.flatMap((m) => m.etapes));
 const ou = computed(() => localisation(props.element, props.elements));
 const changements = computed(() => changementsDe(props.element.cle, props.ecart));
 const proprietes = computed(() => attributsOrdonnes(props.element).map(([nom, v]) => ({ nom, texte: texteValeur(v, nom) })));
@@ -87,92 +105,96 @@ async function copier(nom: string, texte: string) {
   <aside class="volet" :aria-labelledby="'titre-volet'" @keydown.esc.stop="emit('fermer')">
     <header class="tete">
       <div class="titres">
-        <p class="genre petit secondaire">{{ t(`genre.${element.genre}`) }}</p>
+        <p class="cap">{{ entete }}</p>
         <h2 id="titre-volet">{{ element.libelle }}</h2>
-        <p v-if="ou" class="petit secondaire">{{ ou }}</p>
+        <div class="statut">
+          <StatutVerdict :verdict="element.verdict" :cle="element.cle" />
+          <span v-if="etiquette" :class="['tag', { neutre: etiquette === 'modifie' }]">{{ t(`tableau.${etiquette}`) }}</span>
+        </div>
       </div>
-      <button type="button" class="discret fermer" :aria-label="t('detail.fermer')" :title="t('detail.fermer')" @click="emit('fermer')">
+      <button type="button" class="discret icone-seule" :aria-label="t('detail.fermer')" :title="t('detail.fermer')" @click="emit('fermer')">
         <Icone nom="fermer" />
       </button>
     </header>
 
     <div class="defile">
-      <div class="statut">
-        <StatutVerdict :verdict="element.verdict" :cle="element.cle" />
-      </div>
-
-      <section v-if="motifs.length > 0" :class="['bloc', 'raison', `raison-${element.verdict}`]">
+      <!-- 1. Pourquoi c'est signalé -->
+      <section v-if="motifs.length > 0" class="bloc">
         <h3>{{ t("detail.pourquoi") }}</h3>
-        <div v-for="(m, i) in motifs" :key="i" class="motif">
-          <p>{{ m.texte }}</p>
-          <ol v-if="m.etapes.length > 0">
-            <li v-for="(etape, n) in m.etapes" :key="n">{{ etape }}</li>
-          </ol>
+        <div class="raison">
+          <p v-for="(m, i) in motifs" :key="i">{{ m.texte }}</p>
         </div>
-        <button v-if="peutContester" type="button" class="discret signaler petit" @click="contestation = true">
-          <Icone nom="externe" />{{ t("contestation.lien") }}…
-        </button>
       </section>
-      <DialogueContestation v-if="contestation" :cle="element.cle" @fermer="contestation = false" />
 
+      <!-- 2. Votre avis -->
       <section v-if="approuve && lectureSeule" class="bloc approuve" role="status">
         <p><Icone nom="ok" />{{ t("approbation.approuveSurLePoste") }}</p>
       </section>
       <section v-else-if="approuve && parReferentiel" class="bloc approuve" role="status">
         <p><Icone nom="ok" />{{ t("approbation.parReferentiel") }}</p>
       </section>
-      <section v-else-if="approuve" class="bloc approuve" role="status">
-        <p><Icone nom="ok" />{{ t("approbation.approuve") }}</p>
-        <button type="button" :disabled="occupe" @click="emit('retirerApprobation', element.cle)">{{ t("approbation.retirer") }}</button>
+      <section v-else-if="approuve" class="bloc approuve">
+        <h3>{{ t("approbation.actions") }}</h3>
+        <p role="status"><Icone nom="ok" />{{ t("approbation.approuve") }}</p>
+        <button type="button" :disabled="occupe" @click="emit('retirerApprobation', element.cle)">
+          <Icone nom="annuler" />{{ t("approbation.retirer") }}
+        </button>
         <ChampNote :cle="element.cle" :note="note" @enregistree="note = $event" />
       </section>
       <section v-else-if="reconnaissable && !lectureSeule" class="bloc">
         <h3>{{ t("approbation.actions") }}</h3>
-        <div class="actions">
-          <template v-if="accesDistance">
-            <button type="button" :disabled="occupe" @click="emit('approuver', element.cle)">
-              <Icone nom="ok" />{{ t("approbation.utilise") }}
-            </button>
-            <button type="button" :aria-expanded="guide" aria-controls="guide-arnaque" @click="guide = !guide">
-              <Icone nom="attention" />{{ t("approbation.inconnu") }}
-            </button>
-          </template>
-          <button v-else type="button" :disabled="occupe" @click="emit('approuver', element.cle)">
-            <Icone nom="ok" />{{ t("approbation.reconnaitre") }}
+        <div class="choix">
+          <button type="button" class="option" :disabled="occupe" @click="emit('approuver', element.cle)">
+            <span class="titre-option"><Icone nom="ok" class="ok" />{{ t(`avis.${formeAvis}.oui`) }}</span>
+            <span class="cap">{{ t(`avis.${formeAvis}.ouiAide`) }}</span>
+          </button>
+          <button
+            type="button"
+            :class="['option', { active: nonReconnu }]"
+            :aria-pressed="nonReconnu"
+            :aria-controls="accesDistance ? 'guide-arnaque' : undefined"
+            @click="pasReconnu"
+          >
+            <span class="titre-option"><Icone nom="fermer" class="non" />{{ t(`avis.${formeAvis}.non`) }}</span>
+            <span class="cap">{{ t(`avis.${formeAvis}.nonAide`) }}</span>
           </button>
         </div>
       </section>
 
-      <section v-if="guide && accesDistance && !approuve" id="guide-arnaque" class="bloc guide" aria-labelledby="titre-guide">
-        <h3 id="titre-guide">{{ t("guide.titre") }}</h3>
-        <p>{{ t("guide.intro") }}</p>
-        <ol>
-          <li v-for="n in ETAPES_GUIDE" :key="n">{{ t(`guide.etape${n}`) }}</li>
-        </ol>
-        <button type="button" class="principal" @click="ouvrirCybermalveillance">
-          <Icone nom="lien" />{{ t("guide.lien") }}
-        </button>
-        <p class="petit secondaire">{{ t("guide.lienNote") }}</p>
+      <!-- 3. Comment faire -->
+      <section v-if="guide && accesDistance && !approuve" id="guide-arnaque" class="bloc" aria-labelledby="titre-guide">
+        <div class="guide">
+          <h3 id="titre-guide"><Icone nom="retirer" :taille="20" />{{ t("guide.titre") }}</h3>
+          <p>{{ t("guide.intro") }}</p>
+          <ol class="etapes-numerotees">
+            <li v-for="n in ETAPES_GUIDE" :key="n">{{ t(`guide.etape${n}`) }}</li>
+          </ol>
+          <button type="button" class="principal" @click="ouvrirCybermalveillance">
+            <Icone nom="externe" />{{ t("guide.lien") }}
+          </button>
+          <p class="cap">{{ t("guide.lienNote") }}</p>
+        </div>
       </section>
+      <section v-if="etapesMotifs.length > 0 && !estExtension" :class="['bloc', { enAvant: nonReconnu }]">
+        <h3>{{ t("detail.commentFaire") }}</h3>
+        <ol class="etapes-numerotees">
+          <li v-for="(etape, n) in etapesMotifs" :key="n">{{ etape }}</li>
+        </ol>
+      </section>
+      <BlocRetrait v-if="estExtension && !lectureSeule" :element="element" :elements="elements" />
+      <BlocEmmener v-if="emmener" :element="element" :occupe="occupe" />
 
+      <!-- 4. Faits -->
       <section v-if="estExtension" class="bloc">
         <h3>{{ t("detail.peutFaire") }}</h3>
         <ul v-if="capacites.length > 0" class="capacites">
           <li v-for="(c, i) in capacites" :key="i" :class="{ large: c.large }">
-            <Icone :nom="c.large ? 'attention' : 'info'" />
+            <Icone :nom="c.large ? 'verif' : 'info'" />
             <span>{{ c.texte }}</span>
           </li>
         </ul>
         <p v-else class="secondaire">{{ t("detail.aucuneCapacite") }}</p>
       </section>
-
-      <BlocEmmener v-if="emmener && !estExtension" :element="element" :occupe="occupe" />
-      <BlocActions v-if="!estExtension && !lectureSeule" :element="element" :elements="elements" :occupe="occupe" @revue="emit('revue', $event)" />
-
-      <BlocRetrait v-if="estExtension && !lectureSeule" :element="element" :elements="elements" />
-      <BlocEmmener v-if="emmener && estExtension" :element="element" :occupe="occupe" />
-      <BlocActions v-if="estExtension && !lectureSeule" :element="element" :elements="elements" :occupe="occupe" @revue="emit('revue', $event)" />
-
       <section v-if="ecart" class="bloc">
         <h3>{{ t("detail.changements") }}</h3>
         <template v-if="changements.length > 0">
@@ -186,8 +208,10 @@ async function copier(nom: string, texte: string) {
         <p v-else class="secondaire">{{ t("detail.aucunChangement") }}</p>
       </section>
 
-      <section class="bloc">
-        <h3>{{ t("detail.proprietes") }}</h3>
+      <!-- 5. Repliés -->
+      <BlocActions v-if="!lectureSeule" :element="element" :elements="elements" :occupe="occupe" @revue="emit('revue', $event)" />
+      <details class="bloc repli">
+        <summary><Icone nom="chevronDroite" class="chevron" />{{ t("detail.proprietes") }}</summary>
         <dl class="proprietes">
           <div v-for="p in proprietes" :key="p.nom" class="propriete">
             <dt>{{ libelleAttribut(p.nom) }}</dt>
@@ -205,7 +229,12 @@ async function copier(nom: string, texte: string) {
             </dd>
           </div>
         </dl>
-      </section>
+      </details>
+
+      <button v-if="peutContester" type="button" class="lien signaler" @click="contestation = true">
+        {{ t("contestation.lien") }}…
+      </button>
+      <DialogueContestation v-if="contestation" :cle="element.cle" @fermer="contestation = false" />
     </div>
   </aside>
 </template>
@@ -217,62 +246,53 @@ async function copier(nom: string, texte: string) {
   min-height: 0;
   height: 100%;
   background: var(--surface);
-  border-left: 1px solid var(--bordure);
+  border-left: 1px solid var(--line);
 }
-.tete { display: flex; align-items: flex-start; gap: 8px; padding: 16px 16px 12px 20px; border-bottom: 1px solid var(--bordure); }
-.titres { flex: 1; min-width: 0; }
+.tete { display: flex; align-items: flex-start; gap: 8px; padding: 20px 16px 16px 24px; border-bottom: 1px solid var(--line); }
+.titres { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .titres h2 { font-size: 20px; line-height: 28px; overflow-wrap: anywhere; }
-.titres p { overflow-wrap: anywhere; }
-.genre { margin-bottom: 2px; }
-.fermer { width: 32px; padding: 0; justify-content: center; }
-.defile { overflow-y: auto; padding: 12px 20px 24px; }
-.statut { padding: 4px 0 4px; }
-.bloc { padding-top: 16px; }
-.bloc h3 { font-size: 12px; line-height: 16px; color: var(--texte-2); margin-bottom: 8px; }
-.raison {
-  margin-top: 12px;
-  padding: 10px 12px 12px 14px;
-  border-radius: var(--rayon);
-  border: 1px solid var(--bordure);
-  background: var(--surface-2);
+.titres .cap { overflow-wrap: anywhere; }
+.statut { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.defile { overflow-y: auto; padding: 0 24px 24px; }
+.raison { padding: 12px 16px; border-radius: var(--radius-card); background: var(--surface-2); border: 1px solid var(--line); display: grid; gap: 8px; }
+.choix { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.option {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 4px;
+  height: auto;
+  padding: 12px;
+  text-align: left;
+  white-space: normal;
+  border-radius: var(--radius-card);
+  font-weight: 400;
 }
-/* Un simple filet de couleur à gauche, comme les InfoBar de Windows 11 :
-   l'explication reste lisible sans transformer le volet en alerte. */
-.raison-aVerifier { border-left: 3px solid var(--attention); }
-.raison-aRetirer { border-left: 3px solid var(--critique); }
-.raison h3 { color: var(--texte); }
-.motif + .motif { margin-top: 10px; }
-.motif ol { margin: 8px 0 0; padding-left: 18px; color: var(--texte-2); }
-.motif li + li { margin-top: 4px; }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.actions button, .guide button, .approuve button { gap: 8px; }
-.approuve p { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; }
-.approuve p .icone { margin-top: 2px; color: var(--succes); flex: none; }
-.guide {
-  margin-top: 16px;
-  padding: 12px 14px 14px;
-  border: 1px solid var(--bordure);
-  border-left: 3px solid var(--critique);
-  border-radius: var(--rayon);
-  background: var(--surface-2);
-}
-.guide h3 { color: var(--texte); font-size: 14px; line-height: 20px; }
-.guide ol { margin: 8px 0 12px; padding-left: 18px; }
-.guide li + li { margin-top: 6px; }
-.guide .petit { margin-top: 6px; }
+.option.active { border: 2px solid var(--accent); padding: 11px; background: var(--accent-soft); }
+.titre-option { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.titre-option .ok { color: var(--ok); }
+.titre-option .non { color: var(--text-2); }
+.enAvant > h3 { color: var(--accent); }
+.approuve { display: grid; gap: 10px; justify-items: start; }
+.approuve p { display: flex; gap: 8px; align-items: flex-start; }
+.approuve p .icone { margin-top: 2px; color: var(--ok); flex: none; }
+.approuve :deep(.note) { width: 100%; }
+.guide { display: grid; gap: 12px; justify-items: start; padding: 16px; border-radius: var(--radius-card); background: var(--crit-soft); }
+.guide h3 { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 20px; }
+.guide h3 .icone { color: var(--crit); flex: none; }
+.guide .etapes-numerotees > li::before { border-color: var(--crit); color: var(--crit); }
 .capacites { list-style: none; margin: 0; padding: 0; }
 .capacites li { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; }
-.capacites li .icone { margin-top: 2px; color: var(--texte-3); }
-.capacites li.large .icone { color: var(--attention); }
+.capacites li .icone { margin-top: 2px; color: var(--text-3); }
+.capacites li.large .icone { color: var(--warn); }
 .nature { font-weight: 600; }
-.diffs { list-style: none; margin: 4px 0 0; padding: 0; font-size: 12px; color: var(--texte-2); overflow-wrap: anywhere; }
-.proprietes { margin: 0; border-top: 1px solid var(--bordure); }
-.propriete { display: grid; grid-template-columns: 132px 1fr; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--bordure); }
-dt { color: var(--texte-2); font-size: 12px; line-height: 20px; }
+.diffs { list-style: none; margin: 4px 0 0; padding: 0; color: var(--text-2); overflow-wrap: anywhere; }
+.proprietes { margin: 0 0 8px; }
+.propriete { display: grid; grid-template-columns: 132px 1fr; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); }
+dt { color: var(--text-2); font-size: 12px; line-height: 20px; }
 dd { margin: 0; display: flex; align-items: flex-start; gap: 4px; min-width: 0; }
-dd.mono { font-size: 12px; }
 .valeur { flex: 1; min-width: 0; overflow-wrap: anywhere; user-select: text; }
-.copier { min-height: 20px; height: 20px; width: 24px; padding: 0; justify-content: center; color: var(--texte-2); opacity: 0; }
+.copier { min-height: 20px; height: 20px; width: 24px; padding: 0; justify-content: center; color: var(--text-2); opacity: 0; }
 .propriete:hover .copier, .copier:focus-visible { opacity: 1; }
-.signaler { margin-top: 4px; gap: 6px; }
+.signaler { margin-top: 24px; font-size: 13px; }
 </style>

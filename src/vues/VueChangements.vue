@@ -12,6 +12,7 @@ import DialogueExport from "../composants/DialogueExport.vue";
 import Icone from "../composants/icones/Icone.vue";
 import ListeChangements from "../composants/ListeChangements.vue";
 import ResumeChangements from "../composants/ResumeChangements.vue";
+import StatutVerdict from "../composants/StatutVerdict.vue";
 import SelecteurReference from "../composants/SelecteurReference.vue";
 
 const props = defineProps<{
@@ -31,6 +32,9 @@ const lectureSeule = computed(() => lectureSeuleRef?.value ?? false);
 const ecart = computed(() => (props.resultat.suivi.type === "ecart" ? props.resultat.suivi.ecart : null));
 const nouveaux = computed(() => (ecart.value ? nouveautes(ecart.value) : []));
 const partis = computed(() => (ecart.value ? disparus(ecart.value) : []));
+const nbAjouts = computed(() => nouveaux.value.filter((c) => c.nature === "ajout").length);
+const nbModifies = computed(() => nouveaux.value.length - nbAjouts.value);
+const nbSignales = computed(() => nouveaux.value.filter((c) => c.verdict === "aVerifier" || c.verdict === "aRetirer").length);
 </script>
 
 <template>
@@ -55,12 +59,21 @@ const partis = computed(() => (ecart.value ? disparus(ecart.value) : []));
     </header>
 
     <template v-if="ecart">
-      <section v-if="nouveaux.length > 0 || partis.length === 0" class="bloc">
-        <h2>{{ t("changements.nouveaux") }} <span class="secondaire chiffre">{{ nouveaux.length }}</span></h2>
+      <div class="bilan card" role="group" :aria-label="t('changements.bilan')">
+        <span class="case"><Icone nom="plus" :taille="20" /><strong class="chiffre">{{ nbAjouts }}</strong>{{ t("changements.nbNouveaux", { n: nbAjouts }) }}</span>
+        <span class="case"><Icone nom="modifie" :taille="20" /><strong class="chiffre">{{ nbModifies }}</strong>{{ t("changements.nbModifies", { n: nbModifies }) }}</span>
+        <span class="case"><Icone nom="moins" :taille="20" /><strong class="chiffre">{{ partis.length }}</strong>{{ t("changements.nbDisparus", { n: partis.length }) }}</span>
+        <span v-if="nbSignales > 0" class="case fin">
+          <StatutVerdict verdict="aVerifier" :libelle="t('apercu.aVerifier', { n: nbSignales })" />
+          <span class="cap">{{ t("changements.parmiNouveaux") }}</span>
+        </span>
+      </div>
+      <section v-if="nouveaux.length > 0 || partis.length === 0" class="bloc card">
+        <h2>{{ t("changements.nouveaux") }} <span class="cap chiffre">{{ nouveaux.length }}</span></h2>
         <ResumeChangements :suivi="resultat.suivi" :elements="elements" :selection="selection" @selectionner="$emit('selectionner', $event)" />
       </section>
-      <section v-if="partis.length > 0" class="bloc">
-        <h2>{{ t("changements.disparus") }} <span class="secondaire chiffre">{{ partis.length }}</span></h2>
+      <section v-if="partis.length > 0" class="bloc card">
+        <h2>{{ t("changements.disparus") }} <span class="cap chiffre">{{ partis.length }}</span></h2>
         <ListeChangements :changements="partis" :elements="elements" :libelle="t('changements.disparus')" />
       </section>
       <ul v-if="ecart.modulesNonCompares.length > 0 || resultat.avis.length > 0" class="notes">
@@ -76,10 +89,20 @@ const partis = computed(() => (ecart.value ? disparus(ecart.value) : []));
 </template>
 
 <style scoped>
-.vue { display: grid; gap: 20px; align-content: start; }
+.vue { display: grid; gap: 24px; align-content: start; }
+.tete { display: grid; gap: 4px; }
 .ligne-titre { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
-.bloc h2 { margin-bottom: 8px; display: flex; gap: 8px; align-items: baseline; }
-.bloc h2 .secondaire { font-weight: 400; font-size: 14px; }
-.notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; color: var(--texte-2); font-size: 12px; }
+.tete h1 { font-size: 28px; line-height: 36px; }
+.tete > p { color: var(--text-2); font-size: 15px; }
+.tete :deep(.reference) { margin-top: 16px; }
+.bilan { display: flex; flex-wrap: wrap; align-items: stretch; }
+.case { display: inline-flex; align-items: center; gap: 8px; padding: 14px 20px; color: var(--text-2); }
+.case + .case { border-left: 1px solid var(--line); }
+.case .icone { color: var(--text-2); }
+.case strong { font-size: 22px; line-height: 28px; font-weight: 600; color: var(--text); font-family: var(--font-display); }
+.bloc { overflow: hidden; }
+.bloc h2 { display: flex; gap: 6px; align-items: baseline; padding: 16px 20px; border-bottom: 1px solid var(--line); font-size: 16px; }
+.bloc :deep(.surface) { border: 0; border-radius: 0; }
+.notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; color: var(--text-2); font-size: 12px; }
 .notes li { display: flex; gap: 8px; align-items: center; }
 </style>

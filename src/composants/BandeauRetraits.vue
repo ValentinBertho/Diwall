@@ -10,18 +10,18 @@ defineEmits<{ fermer: [] }>();
 </script>
 
 <template>
-  <div class="bandeau" role="status">
+  <div :class="['bandeau', { partiel: verification.toujoursPresentes.length > 0 }]" role="status">
     <ul>
       <li v-for="d in verification.retirees" :key="`r-${d.cle}`">
         <Icone nom="ok" class="ok" />
         <span>{{ t("retrait.confirme", { nom: d.libelle, lieu: d.lieu }) }}</span>
       </li>
       <li v-for="d in verification.toujoursPresentes" :key="`p-${d.cle}`">
-        <Icone nom="attention" class="attention" />
+        <Icone nom="verif" class="attention" />
         <span>{{ t("retrait.toujoursPresente", { nom: d.libelle, lieu: d.lieu }) }}</span>
       </li>
     </ul>
-    <button type="button" class="discret carre" :aria-label="t('detail.fermer')" :title="t('detail.fermer')" @click="$emit('fermer')">
+    <button type="button" class="discret icone-seule" :aria-label="t('detail.fermer')" :title="t('detail.fermer')" @click="$emit('fermer')">
       <Icone nom="fermer" />
     </button>
   </div>
@@ -32,16 +32,15 @@ defineEmits<{ fermer: [] }>();
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  margin: 12px 28px 0;
-  padding: 8px 8px 8px 12px;
-  border-radius: var(--rayon);
-  border: 1px solid var(--bordure);
-  background: var(--surface);
+  margin: 16px 32px 0;
+  padding: 10px 8px 10px 16px;
+  border-radius: var(--radius-card);
+  background: var(--accent-soft);
 }
+.bandeau.partiel { background: var(--warn-soft); }
 ul { flex: 1; list-style: none; margin: 0; padding: 0; }
-li { display: flex; gap: 8px; align-items: flex-start; padding: 2px 0; }
+li { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; }
 li .icone { margin-top: 2px; }
-.ok { color: var(--succes); }
-.attention { color: var(--attention); }
-.carre { width: 28px; padding: 0; justify-content: center; }
+.ok { color: var(--ok); }
+.attention { color: var(--warn); }
 </style>

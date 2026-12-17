@@ -3,10 +3,11 @@
 // état par rapport à la dernière analyse (en vigueur, a changé, absent),
 // l'annulation, et l'export / import de la liste en JSON.
 import { computed, onMounted, ref, watch } from "vue";
-import { commands, type ImportPrepare, type ReconnuVue, type ResultatAnalyse } from "../bindings";
+import { commands, type ImportPrepare, type ReconnuVue, type ResultatAnalyse, type Verdict } from "../bindings";
 import { dateCourte } from "../lib/format";
 import { t } from "../lib/i18n";
-import { classeEtat, filtrer, libelleReconnu, sectionReconnu } from "../lib/reconnus";
+import { filtrer, libelleReconnu, sectionReconnu } from "../lib/reconnus";
+import StatutVerdict from "../composants/StatutVerdict.vue";
 import ChampNote from "../composants/ChampNote.vue";
 import DialogueImport from "../composants/DialogueImport.vue";
 import Icone from "../composants/icones/Icone.vue";
@@ -18,6 +19,8 @@ const liste = ref<ReconnuVue[] | null>(null);
 const recherche = ref("");
 const message = ref<{ texte: string; erreur: boolean } | null>(null);
 const importPrepare = ref<ImportPrepare | null>(null);
+/** Pastille de l'état d'une reconnaissance (forme d'un statut). */
+const VERDICT_ETAT: Record<ReconnuVue["etat"], Verdict> = { enVigueur: "ok", modifie: "aVerifier", absent: "nonEvalue", sansAnalyse: "nonEvalue" };
 const affichee = computed(() => filtrer(liste.value ?? [], recherche.value));
 let jeton = 0;
 
@@ -78,28 +81,45 @@ function noteEnregistree(cle: string, note: string | null) {
 
     <p v-if="liste && liste.length === 0" class="vide secondaire">{{ t("reconnus.aucun") }}</p>
     <template v-else-if="liste">
-      <label class="recherche">
-        <span class="visuellement-masque">{{ t("reconnus.rechercher") }}</span>
-        <Icone nom="recherche" />
-        <input v-model="recherche" type="search" :placeholder="t('reconnus.rechercher')" />
-      </label>
-      <ul class="liste">
-        <li v-for="r in affichee" :key="r.cle" class="carte surface">
-          <div class="tete-carte">
-            <div>
-              <strong class="libelle">{{ libelleReconnu(r) }}</strong>
-              <span class="petit secondaire">
-                <template v-if="sectionReconnu(r)">{{ sectionReconnu(r) }} · </template>
-                {{ t("reconnus.depuis", { date: dateCourte(r.dateUnixMs) }) }}
-              </span>
-            </div>
-            <span :class="['etat', classeEtat(r.etat)]">{{ t(`reconnus.etat.${r.etat}`) }}</span>
-            <button type="button" :disabled="occupe" @click="emit('retirerApprobation', r.cle)">{{ t("reconnus.annuler") }}</button>
-          </div>
-          <p v-if="r.etat === 'modifie'" class="petit secondaire">{{ t("reconnus.modifieAide") }}</p>
-          <ChampNote :cle="r.cle" :note="r.note" compact @enregistree="noteEnregistree(r.cle, $event)" />
-        </li>
-      </ul>
+      <div class="outils-liste">
+        <label class="recherche">
+          <span class="visuellement-masque">{{ t("reconnus.rechercher") }}</span>
+          <Icone nom="recherche" class="loupe" />
+          <input v-model="recherche" type="search" :placeholder="t('reconnus.rechercher')" />
+        </label>
+        <span class="cap chiffre">{{ t("apercu.elements", { n: liste.length }) }}</span>
+      </div>
+      <table v-if="affichee.length > 0" class="reconnus">
+        <thead>
+          <tr>
+            <th scope="col">{{ t("reconnus.colElement") }}</th>
+            <th scope="col">{{ t("reconnus.colDate") }}</th>
+            <th scope="col">{{ t("reconnus.note") }}</th>
+            <th scope="col">{{ t("reconnus.colEtat") }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="r in affichee" :key="r.cle">
+            <th scope="row">
+              <span class="libelle">{{ libelleReconnu(r) }}</span>
+              <span v-if="sectionReconnu(r)" class="cap">{{ sectionReconnu(r) }}</span>
+            </th>
+            <td class="chiffre date">{{ dateCourte(r.dateUnixMs) }}</td>
+            <td class="note">
+              <ChampNote :cle="r.cle" :note="r.note" compact @enregistree="noteEnregistree(r.cle, $event)" />
+              <p v-if="r.etat === 'modifie'" class="change"><Icone nom="verif" />{{ t("reconnus.modifieAide") }}</p>
+            </td>
+            <td>
+              <div class="etat-cellule">
+                <StatutVerdict :verdict="VERDICT_ETAT[r.etat]" :libelle="t(`reconnus.etat.${r.etat}`)" />
+                <button type="button" class="fantome" :disabled="occupe" @click="emit('retirerApprobation', r.cle)">
+                  {{ t("reconnus.annuler") }}<span class="visuellement-masque"> : {{ libelleReconnu(r) }}</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
       <p v-if="affichee.length === 0" class="vide secondaire">{{ t("reconnus.aucunResultat") }}</p>
     </template>
 
@@ -108,19 +128,33 @@ function noteEnregistree(cle: string, note: string | null) {
 </template>
 
 <style scoped>
-.vue { display: grid; gap: 16px; align-content: start; }
+.vue { display: grid; gap: 20px; align-content: start; }
+.tete { display: grid; gap: 4px; }
+.tete h1 { font-size: 28px; line-height: 36px; }
+.tete > p { color: var(--text-2); font-size: 15px; line-height: 22px; max-width: 760px; }
 .ligne-titre { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .outils { display: flex; gap: 8px; }
 .vide { padding: 24px 0; }
-.recherche { display: flex; gap: 8px; align-items: center; max-width: 360px; }
-.recherche input { flex: 1; font: inherit; padding: 6px 8px; border: 1px solid var(--bordure-forte); border-radius: var(--rayon); background: var(--surface); color: var(--texte); }
-.liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.carte { padding: 12px 14px; display: grid; gap: 8px; }
-.tete-carte { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; }
-.tete-carte > div { display: grid; gap: 2px; }
+.outils-liste { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.recherche { position: relative; display: block; flex: 1 1 200px; max-width: 300px; }
+.recherche input { width: 100%; padding-left: 32px; }
+.loupe { position: absolute; left: 10px; top: 8px; color: var(--text-2); pointer-events: none; }
+.reconnus { width: 100%; border-collapse: separate; border-spacing: 0; overflow: hidden; border-radius: var(--radius-card); background: var(--surface); border: 1px solid var(--line); }
+.reconnus th, .reconnus td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.reconnus tbody tr:last-child > * { border-bottom: 0; }
+.reconnus thead th { height: var(--row-tech); padding-top: 0; padding-bottom: 0; font-size: 12px; font-weight: 600; color: var(--text-2); background: var(--surface-2); }
+.reconnus tbody th { font-weight: 600; }
+.reconnus tbody th > span { display: block; }
+.reconnus tbody th .cap { font-weight: 400; }
 .libelle { overflow-wrap: anywhere; }
-.etat { font-size: 12px; font-weight: 600; white-space: nowrap; }
-.message { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: var(--rayon); background: var(--surface-2); }
-.message.erreur { background: var(--critique-fond); }
-.message.erreur .icone { color: var(--critique); }
+.date { white-space: nowrap; }
+.note { min-width: 220px; }
+.change { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; padding: 8px 12px; border-radius: var(--radius-card); background: var(--warn-soft); font-size: 13px; }
+.change .icone { flex: none; margin-top: 2px; color: var(--warn); }
+.etat-cellule { display: grid; gap: 6px; justify-items: start; }
+.etat-cellule .fantome { padding: 0; min-height: 24px; }
+.message { display: flex; gap: 8px; align-items: center; padding: 12px 16px; border-radius: var(--radius-card); background: var(--ok-soft); }
+.message .icone { color: var(--ok); }
+.message.erreur { background: var(--crit-soft); }
+.message.erreur .icone { color: var(--crit); }
 </style>

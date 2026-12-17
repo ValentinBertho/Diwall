@@ -1,8 +1,10 @@
 <script setup lang="ts">
 // Une section (Extensions, Démarrage, Système…) : en-tête, barre de
-// filtres, tableau dense triable.
+// filtres, puis un tableau par groupe de statut (À retirer, À vérifier, OK,
+// Non évalué) tant que le tri est celui par défaut ; un seul tableau trié
+// sinon.
 import { computed, toRef } from "vue";
-import type { Element } from "../bindings";
+import type { Element, Verdict } from "../bindings";
 import { useTableau } from "../composables/useTableau";
 import { t } from "../lib/i18n";
 import { elementsDeSection, type IdSection, type ResumeSection } from "../lib/sections";
@@ -16,6 +18,16 @@ defineEmits<{ selectionner: [e: Element] }>();
 const source = computed(() => elementsDeSection(props.elements, props.section));
 const cols = computed(() => colonnes(props.section));
 const { filtre, tri, lignes, lieux, filtreActif, reinitialiser, trierPar } = useTableau(source, cols, toRef(props, "elements"));
+
+const ORDRE: Verdict[] = ["aRetirer", "aVerifier", "ok", "nonEvalue"];
+/** Groupes de statut, dans l'ordre de gravité ; `null` si le tri est autre. */
+const groupes = computed(() => {
+  if (tri.value.colonne !== "statut") return null;
+  const liste = tri.value.sens === "desc" ? ORDRE : [...ORDRE].reverse();
+  return liste
+    .map((v) => ({ verdict: v, lignes: lignes.value.filter((e) => e.verdict === v) }))
+    .filter((g) => g.lignes.length > 0);
+});
 </script>
 
 <template>
@@ -34,8 +46,25 @@ const { filtre, tri, lignes, lieux, filtreActif, reinitialiser, trierPar } = use
       @reinitialiser="reinitialiser"
     />
 
+    <template v-if="lignes.length > 0 && groupes">
+      <section v-for="g in groupes" :key="g.verdict" class="groupe">
+        <h2 class="titre-groupe">
+          {{ t(`verdict.${g.verdict}`) }}<span class="compteur chiffre">{{ g.lignes.length }}</span>
+        </h2>
+        <TableauElements
+          :lignes="g.lignes"
+          :colonnes="cols"
+          :elements="elements"
+          :tri="tri"
+          :selection="selection"
+          :libelle="`${t(`section.${section}`)} · ${t(`verdict.${g.verdict}`)}`"
+          @trier="trierPar"
+          @selectionner="$emit('selectionner', $event)"
+        />
+      </section>
+    </template>
     <TableauElements
-      v-if="lignes.length > 0"
+      v-else-if="lignes.length > 0"
       :lignes="lignes"
       :colonnes="cols"
       :elements="elements"
@@ -53,7 +82,10 @@ const { filtre, tri, lignes, lieux, filtreActif, reinitialiser, trierPar } = use
 </template>
 
 <style scoped>
-.vue { display: grid; gap: 12px; align-content: start; }
-.tete { margin-bottom: 4px; }
+.vue { display: grid; gap: 16px; align-content: start; }
+.tete h1 { font-size: 28px; line-height: 36px; margin-bottom: 4px; }
+.tete p { color: var(--text-2); }
+.groupe { display: grid; gap: 8px; margin-top: 8px; }
+.titre-groupe { font-family: var(--font-ui); font-size: 14px; line-height: 20px; display: flex; align-items: center; gap: 4px; }
 .vide { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; }
 </style>

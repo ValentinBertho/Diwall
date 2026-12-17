@@ -426,6 +426,16 @@ l'utilisateur déplace lui-même.
   qui est relevé, ce qui ne l'est jamais, dossier de dépôt ; modèle de note
   d'information des salariés dans `mode-parc.md`.
 
+- **D8 (17/12/2026) — refonte visuelle.** La passation de design (jetons,
+  composants, maquettes de tous les écrans) est intégrée ; référence dans
+  [`design/`](design/README.md). Les anciens noms de jetons restent des
+  alias des nouveaux. Pas de score : la barre de répartition des statuts
+  montre des comptes. Le rouge est réservé à « À retirer » et à « Tout
+  effacer ». Textes proposés par le design repris, sauf la partie
+  « rapport exporté » (le rapport HTML garde sa mise en page, à reprendre
+  à part). Les trois questions ouvertes du design sont notées dans
+  [`questions-ouvertes.md`](questions-ouvertes.md).
+
 ### Écarts et points à trancher (propositions)
 - **Référentiel commun (3.4).** Tranché (D7) : confirmation locale de
   l'empreinte, jamais d'effet sur « À retirer ». Le référentiel n'est pas
