@@ -248,7 +248,7 @@
     acceptes: [{ cle: "acces:anydesk", empreinte: "e", dateUnixMs: maintenant - 12 * jour, note: "Installé par mon fils pour m'aider" }],
   };
   const etat = {
-    version: "0.1.0",
+    version: "0.1.5",
     modules: ["versionWindows", "extensions", "demarrage", "accesDistance"],
     analyseEnCours: scenario === "analyse",
     dernierResultat: scenario === "accueil" || scenario === "analyse" || scenario === "transparence" ? null : dernierResultat,
@@ -314,7 +314,7 @@
               { champ: "identifiant", valeur: id },
               { champ: "motifs", valeur: (el?.motifs ?? []).map((m) => m.code).join(", ") },
               { champ: "revision", valeur: "1" },
-              { champ: "version", valeur: "0.1.0" },
+              { champ: "version", valeur: "0.1.5" },
             ],
             url: "https://github.com/ValentinBertho/Diwall/issues/new?template=contestation.yml",
           };
