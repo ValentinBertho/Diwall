@@ -375,6 +375,27 @@
         case "ignorer_referentiel": return structuredClone(referentiel);
         case "publier_referentiel": return { type: "confirme", lu: referentiel.lu };
         case "enregistrer_synthese": return "diwall-parc-2026-12.html";
+        case "destination_de":
+          return args.cle.startsWith("demarrage:") ? "applicationsDemarrage" : args.cle.startsWith("acces:") ? "applicationsInstallees" : null;
+        case "ouvrir_destination": return "applicationsDemarrage";
+        case "verifier_element": return { cle: args.cle, constat: "retire", element: null };
+        case "analyses_conservees":
+          return [0, 1, 2, 3, 4, 5].map((i) => ({ dateUnixMs: maintenant - i * 7 * jour, epingle: i === 4 ? "après réinstallation" : null }));
+        case "comparer_avec": return new Promise(() => {});
+        case "epingler_analyse":
+        case "desepingler_analyse": return null;
+        case "lister_reconnus":
+          return [
+            { cle: "acces:anydesk", libelle: "AnyDesk", genre: "outilAccesDistance", dateUnixMs: maintenant - 12 * jour, note: "Installé par mon fils pour m'aider", etat: "enVigueur" },
+            { cle: "demarrage:run/hkcu/discord", libelle: "Discord", genre: "entreeDemarrage", dateUnixMs: maintenant - 30 * jour, note: null, etat: "enVigueur" },
+            { cle: cleChrome("aaaabbbbccccddddeeeeffffgggghhhh"), libelle: "Traducteur rapide", genre: "extensionChromium", dateUnixMs: maintenant - 40 * jour, note: "Pour le travail", etat: "modifie" },
+            { cle: "demarrage:run/hkcu/ancien", libelle: "Ancien utilitaire", genre: "entreeDemarrage", dateUnixMs: maintenant - 90 * jour, note: null, etat: "absent" },
+          ];
+        case "definir_note": return null;
+        case "exporter_reconnus": return null;
+        case "preparer_rapport":
+          return { jeton: 1, rapport: { ...rapportExterne, poste: { id: "7f3a9c1e5b2d4a60", nom: args.masquer ? null : "PC-SALON", libelle: null } }, nomFichier: "diwall-7f3a9c1e-2026-12-17.html" };
+        case "enregistrer_rapport": return "diwall-7f3a9c1e-2026-12-17.html";
         case "plugin:event|listen": {
           const l = ecouteurs.get(args.event) || [];
           l.push(args.handler);

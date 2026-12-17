@@ -128,6 +128,11 @@ const PLANS = [
   { nom: "transparence", scenario: "transparence" },
   { nom: "aucun-probleme", scenario: "rien" },
   { nom: "premiere-analyse", scenario: "premiere" },
+  { nom: "reconnus", scenario: "resultat", apres: nav("Éléments reconnus") },
+  { nom: "export-rapport", scenario: "resultat", apres: async (p) => {
+    await p.getByRole("button", { name: "Exporter le rapport" }).first().click();
+    await p.waitForSelector("dialog[open]");
+  } },
 ];
 
 const navigateur = await chromium.launch();
