@@ -140,6 +140,16 @@ pub async fn appliquer_revue(jeton: u32, etat: State<'_, Etat>) -> Result<Action
     .map_err(|e| ErreurCommande::new(CodeErreur::Interne, e.to_string()))?
 }
 
+/// Ce qui a été écrit pour une action enregistrée (lecture seule).
+#[tauri::command]
+#[specta::specta]
+pub fn ecritures_action(
+    id: String,
+    etat: State<'_, Etat>,
+) -> Result<Vec<ecriture::LigneRevue>, ErreurCommande> {
+    actions::ecritures_action(exiger_journal(&etat)?, &id)
+}
+
 /// Actions enregistrées, de la plus récente à la plus ancienne.
 #[tauri::command]
 #[specta::specta]

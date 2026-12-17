@@ -564,7 +564,8 @@ Questions laissées ouvertes par la passation de design
 
 - **Compteur « À vérifier ».** Il compte des entrées, pas des éléments :
   une même extension présente dans deux profils compte deux fois. Le
-  rapport exporté le dit déjà. Regrouper dans l'application changerait le
+  rapport exporté garde lui aussi une carte par profil (la maquette n'en
+  montrait qu'une, avec la liste des profils). Regrouper dans l'application changerait le
   sens des chiffres de la navigation et de la vue d'ensemble ; laissé tel
   quel en attendant une décision.
 - **Entrée de démarrage renommée par une mise à jour.** Une tâche dont seul

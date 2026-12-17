@@ -252,6 +252,13 @@ pub fn appliquer(
     }
 }
 
+/// Ce que Diwall a écrit pour une action enregistrée, dans la forme de la
+/// revue (clé, valeur, ancienne → nouvelle). Lecture seule : sert au lien
+/// « Voir ce qui a été écrit » de la vue Actions, même après annulation.
+pub fn ecritures_action(journal: &Journal, id: &str) -> Result<Vec<LigneRevue>, ErreurCommande> {
+    Ok(journal.lire(id).map_err(erreur)?.plan.revue())
+}
+
 /// Plan d'annulation d'une action appliquée (ou interrompue).
 pub fn plan_annulation(journal: &Journal, id: &str) -> Result<Plan, ErreurCommande> {
     let action = journal.lire(id).map_err(erreur)?;
@@ -336,6 +343,19 @@ mod tests {
             Some(CodeErreur::DejaFait)
         );
 
+        let ecrit = ecritures_action(&journal, &action.id).unwrap_or_else(|e| panic!("{e:?}"));
+        assert_eq!(ecrit.len(), 1);
+        assert!(ecrit[0].emplacement.starts_with("HKCU\\"));
+        assert_eq!(ecrit[0].nom, "Outil");
+        assert_eq!(ecrit[0].avant, None);
+        assert!(
+            ecrit[0]
+                .apres
+                .as_deref()
+                .is_some_and(|v| v.starts_with("03"))
+        );
+        assert!(ecritures_action(&journal, "../autre").is_err());
+
         let inverse = plan_annulation(&journal, &action.id).unwrap_or_else(|e| panic!("{e:?}"));
         let attente = PlanEnAttente {
             jeton: 2,
@@ -355,6 +375,11 @@ mod tests {
             None
         );
         assert_eq!(journal.lister().len(), 1);
+        // Toujours lisible après annulation : c'est l'écriture d'origine.
+        assert_eq!(
+            ecritures_action(&journal, &action.id).map(|l| l.len()).ok(),
+            Some(1)
+        );
         assert_eq!(
             plan_annulation(&journal, &action.id)
                 .map_err(|e| e.code)

@@ -1226,7 +1226,11 @@
       "one": "{n} active action",
       "other": "{n} active actions"
     },
-    "bandeau": "Undo restores exactly the value saved before writing. These backups are kept even after “Erase everything”"
+    "bandeau": "Undo restores exactly the value saved before writing. These backups are kept even after “Erase everything”",
+    "voirEcrit": "See what was written",
+    "ecritIllisible": "The backup of this action could not be read",
+    "ecritAvant": "Before",
+    "ecritApres": "After"
   },
   "miseAJourBase": {
     "bouton": "Update the reputation database",
@@ -1272,10 +1276,8 @@
       "posteId": "Computer {id}",
       "analyse": "Analysis of",
       "genere": "Report created on",
-      "application": "Application",
       "base": "Reputation database",
-      "revision": "revision {n} of {date}",
-      "masque": "The user name and the PC name have been hidden",
+      "revision": "Revision {n}",
       "resume": "Summary",
       "nbChangements": "Changes",
       "modulesEchec": {
@@ -1283,17 +1285,68 @@
         "other": "{n} parts of the analysis could not complete"
       },
       "avertissements": {
-        "one": "{n} read warning (details in the attached data)",
-        "other": "{n} read warnings (details in the attached data)"
+        "one": "{n} reading warning: details in the appendix",
+        "other": "{n} reading warnings: details in the appendix"
       },
-      "aExaminer": "Items to examine",
+      "aExaminer": "To review",
       "changements": "Changes",
       "reference": "Compared with the analysis of {date}",
       "sansComparaison": "First analysis: no comparison yet",
       "pied": "Analysis run locally by Diwall, without sending any data. This file was created and shared by the user",
       "nonSigne": "This report is not signed: it may have been modified after it was created",
       "reconnusTitre": "Recognized items",
-      "reconnusAide": "Recognized by the user and unchanged since: they are not listed in the items to examine"
+      "reconnusAide": "Recognized by the user and unchanged since: they are not listed in the items to examine",
+      "aExaminerAide": "In the order to look at them. Each item gives the reason, what to do and the values found",
+      "queFaire": "What to do",
+      "sansRaison": "Reason not given",
+      "nonEvalues": "Not evaluated",
+      "nonEvaluesAide": "Diwall could not conclude: neither good nor bad. The reason is given for each",
+      "colElement": "Item",
+      "colPourquoi": "Why",
+      "colReleve": "Found",
+      "colModule": "Module",
+      "colLecture": "Reading",
+      "colDuree": "Duration",
+      "colAvertissements": "Warnings",
+      "etait": "was {verdict}",
+      "reconnuLe": "recognised on {date}",
+      "sansNote": "no note",
+      "lecture": {
+        "complet": "Complete",
+        "partiel": "Partial",
+        "echec": "Failed",
+        "annule": "Cancelled"
+      },
+      "aucun": "none",
+      "annexe": "Appendix · how the scan went",
+      "annexeAide": "For the helper: what was read, how long it took, and what could not be read",
+      "donnees": "The file also holds the full scan data (diwall.rapport schema): open it in Diwall with “Open a report…” to browse it",
+      "bilanRetirer": {
+        "one": "{n} item to remove and {v} to check.",
+        "other": "{n} items to remove and {v} to check."
+      },
+      "bilanVerifier": {
+        "one": "{n} item to check, none to remove.",
+        "other": "{n} items to check, none to remove."
+      },
+      "bilanOk": "Nothing needs attention on this computer.",
+      "bilanNonEvalues": {
+        "one": "{n} item could not be evaluated.",
+        "other": "{n} items could not be evaluated."
+      },
+      "bilanPartiel": {
+        "one": "The scan is partial on {n} module.",
+        "other": "The scan is partial on {n} modules."
+      },
+      "nbNonEvalues": "Not evaluated",
+      "nbReconnus": "Recognised",
+      "repartition": "Items by status",
+      "poste": "Computer",
+      "noms": "Names",
+      "masques": "Hidden",
+      "nonMasques": "Not hidden",
+      "nonSigneTitre": "Unsigned report:",
+      "nonSigneCourt": "it may have been changed after it was created."
     },
     "notes": "Include my notes",
     "notesAide": "Notes on recognized items appear in the report, hidden like the rest if the box above is checked"
@@ -1454,7 +1507,10 @@
     },
     "colElement": "Item",
     "colDate": "Recognised on",
-    "colEtat": "Status"
+    "colEtat": "Status",
+    "modifierNote": "Edit note",
+    "ajouterNote": "Add a note",
+    "annulerNote": "Cancel"
   },
   "reference": {
     "comparerA": "Compare with",

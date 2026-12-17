@@ -6,6 +6,8 @@
 // Chaque statut a sa forme propre (cercle coché, cercle « ? », octogone,
 // cercle pointillé) pour ne jamais porter le sens par la couleur seule.
 
+import type { IdSection } from "../../lib/sections";
+
 const ecran = '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/>';
 const bouclier = '<path d="M12 3l7 2.8v5.4c0 4.3-2.9 7.9-7 9.8-4.1-1.9-7-5.5-7-9.8V5.8z"/>';
 const sortie = '<path d="M13.5 4.5H19.5v6M19.5 4.5l-8 8"/><path d="M17.5 14v5.5h-13v-13H10"/>';
@@ -73,3 +75,18 @@ export type NomIcone = keyof typeof TRACES;
 
 /** Icône de chaque verdict (forme propre à chacun). */
 export const ICONE_VERDICT = { ok: "ok", aVerifier: "verif", aRetirer: "retirer", nonEvalue: "na" } as const;
+
+/** Icône de chaque section (navigation, rapport exporté). */
+export const ICONE_SECTION: Record<IdSection, NomIcone> = {
+  extensions: "extension",
+  navigateurs: "navigateurs",
+  raccourcis: "raccourcis",
+  telechargements: "telechargements",
+  demarrage: "demarrage",
+  accesDistance: "accesDistance",
+  logiciels: "logiciels",
+  comptes: "comptes",
+  reglages: "reglages",
+  systeme: "systeme",
+  autres: "autres",
+};

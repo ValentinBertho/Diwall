@@ -3,7 +3,7 @@
 // sauvegarde. « Annuler » propose la revue du retour à l'état exact
 // d'avant l'action.
 import { computed, onMounted, ref, watch } from "vue";
-import { commands, type Action, type Revue, type Verdict } from "../bindings";
+import { commands, type Action, type LigneRevue, type Revue, type Verdict } from "../bindings";
 import { actionsTriees, annulable } from "../lib/actions";
 import { dateHeure } from "../lib/format";
 import { langueCourante, t } from "../lib/i18n";
@@ -28,6 +28,20 @@ async function charger() {
 }
 onMounted(charger);
 watch(() => props.version, charger);
+
+/** « Voir ce qui a été écrit » : lignes de l'action, chargées au premier
+ * dépliage (lecture seule, même après annulation). */
+const ecrit = ref(new Map<string, LigneRevue[] | "erreur">());
+const deplies = ref(new Set<string>());
+async function basculer(a: Action) {
+  const s = new Set(deplies.value);
+  if (s.has(a.id)) s.delete(a.id);
+  else s.add(a.id);
+  deplies.value = s;
+  if (!s.has(a.id) || ecrit.value.has(a.id)) return;
+  const r = await commands.ecrituresAction(a.id);
+  ecrit.value = new Map(ecrit.value).set(a.id, r.status === "ok" ? r.data : "erreur");
+}
 
 async function annuler(a: Action) {
   erreur.value = null;
@@ -61,6 +75,15 @@ async function annuler(a: Action) {
         <span class="carre" aria-hidden="true"><Icone :nom="ICONE[a.plan.genre]" /></span>
         <span class="quoi">
           <span><strong class="libelle">{{ a.plan.libelle }}</strong> · {{ t(`actions.genre.${a.plan.genre}`) }}</span>
+          <button
+            type="button"
+            class="lien voir"
+            :aria-expanded="deplies.has(a.id)"
+            :aria-controls="`ecrit-${a.id}`"
+            @click="basculer(a)"
+          >
+            <Icone :nom="deplies.has(a.id) ? 'chevronBas' : 'chevronDroite'" :taille="14" />{{ t("actions.voirEcrit") }}
+          </button>
         </span>
         <span class="etat">
           <StatutVerdict :verdict="VERDICT[a.etat]" :libelle="t(`actions.etat.${a.etat}`)" />
@@ -69,6 +92,21 @@ async function annuler(a: Action) {
             <Icone nom="annuler" />{{ t("actions.annuler") }}<span class="visuellement-masque"> : {{ a.plan.libelle }}</span>
           </button>
         </span>
+        <div v-if="deplies.has(a.id)" :id="`ecrit-${a.id}`" class="ecrit">
+          <p v-if="ecrit.get(a.id) === 'erreur'" class="secondaire">{{ t("actions.ecritIllisible") }}</p>
+          <template v-else-if="ecrit.get(a.id)">
+            <dl v-for="(l, i) in ecrit.get(a.id) as LigneRevue[]" :key="i">
+              <dt>{{ t("revue.cle") }}</dt>
+              <dd class="mono">{{ l.emplacement }}</dd>
+              <dt>{{ t("revue.valeur") }}</dt>
+              <dd class="mono">{{ l.nom }}</dd>
+              <dt>{{ t("actions.ecritAvant") }}</dt>
+              <dd :class="l.avant === null ? 'secondaire' : 'mono'">{{ l.avant ?? t("revue.absente") }}</dd>
+              <dt>{{ t("actions.ecritApres") }}</dt>
+              <dd :class="l.apres === null ? 'secondaire' : 'mono'">{{ l.apres ?? t("revue.supprimee") }}</dd>
+            </dl>
+          </template>
+        </div>
       </li>
     </ul>
   </div>
@@ -92,6 +130,12 @@ async function annuler(a: Action) {
 .quoi { display: grid; gap: 2px; min-width: 0; }
 .libelle { overflow-wrap: anywhere; font-weight: 600; }
 .etat { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+.voir { justify-self: start; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
+.ecrit { grid-column: 3 / -1; display: grid; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--surface-2); }
+.ecrit dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; margin: 0; }
+.ecrit dl + dl { border-top: 1px solid var(--line); padding-top: 10px; }
+.ecrit dt { color: var(--text-2); font-size: 12.5px; }
+.ecrit dd { margin: 0; overflow-wrap: anywhere; }
 .erreur { display: flex; gap: 8px; align-items: center; padding: 12px 16px; border-radius: var(--radius-card); background: var(--crit-soft); }
 .erreur .icone { color: var(--crit); }
 </style>

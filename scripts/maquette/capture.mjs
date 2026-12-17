@@ -39,6 +39,10 @@ const SUBSTITUTS = `:root {
   --font-mono: "Cascadia Mono", Consolas, "JetBrains Mono", ui-monospace, monospace;
 }`;
 
+// La page exportée porte ses propres polices (pas les variables de l'app).
+const SUBSTITUTS_RAPPORT = `body { font-family: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif; }
+:root { --mono: "Cascadia Mono", Consolas, "JetBrains Mono", ui-monospace, monospace; }`;
+
 const TAILLES = { large: { width: 1440, height: 900 }, etroit: { width: 1100, height: 720 } };
 const nav = (nom) => async (p) => p.locator(".navigation button", { hasText: nom }).first().click();
 const premiereLigne = async (p) => p.locator(".donnee").first().click();
@@ -100,6 +104,11 @@ const PLANS = [
     await p.waitForSelector("dialog[open]");
   } },
   { nom: "actions", scenario: "resultat", apres: async (p) => { await nav("Actions")(p); await p.waitForSelector(".liste"); } },
+  { nom: "actions-ecrit", scenario: "resultat", apres: async (p) => {
+    await nav("Actions")(p);
+    await p.getByRole("button", { name: "Voir ce qui a été écrit" }).first().click();
+    await p.waitForSelector(".ecrit dl");
+  } },
   { nom: "mise-a-jour-base", scenario: "resultat", apres: async (p) => {
     await p.locator(".journal summary").click();
     await p.getByRole("button", { name: "Mettre à jour la base de réputation" }).click();
@@ -133,6 +142,16 @@ const PLANS = [
     await p.getByRole("button", { name: "Exporter le rapport" }).first().click();
     await p.waitForSelector("dialog[open]");
   } },
+  // La page exportée elle-même : thème clair seul (la page impose
+  // color-scheme: light), en pleine hauteur.
+  { nom: "rapport-exporte", scenario: "resultat", clair: true, pleinePage: true, apres: async (p) => {
+    await p.getByRole("button", { name: "Exporter le rapport" }).first().click();
+    await p.waitForSelector("dialog[open]");
+    await p.locator("dialog[open]").getByRole("button", { name: /^Enregistrer/ }).click();
+    await p.waitForFunction(() => typeof window.__PAGE_RAPPORT__ === "string");
+    const html = await p.evaluate(() => window.__PAGE_RAPPORT__);
+    await p.setContent(html);
+  } },
 ];
 
 const navigateur = await chromium.launch();
@@ -140,7 +159,7 @@ let erreurs = 0;
 try {
   for (const theme of ["light", "dark"]) {
     for (const [taille, vue] of Object.entries(TAILLES)) {
-      for (const plan of PLANS.filter((x) => x.nom.startsWith(filtre))) {
+      for (const plan of PLANS.filter((x) => x.nom.startsWith(filtre) && (theme === "light" || !x.clair))) {
         const page = await navigateur.newPage({ viewport: vue, deviceScaleFactor: echelle, colorScheme: theme, reducedMotion: "reduce" });
         page.on("pageerror", (e) => { erreurs++; console.error(`[${plan.nom}] ${e.message}`); });
         page.on("console", (m) => m.type() === "error" && console.error(`[${plan.nom}] ${m.text()}`));
@@ -150,12 +169,13 @@ try {
         await page.addStyleTag({ content: SUBSTITUTS });
         await page.waitForSelector(".cadre .zone > *", { timeout: 10000 });
         if (plan.apres) await plan.apres(page);
+        if (plan.pleinePage) await page.addStyleTag({ content: SUBSTITUTS_RAPPORT });
         // Une capture ne doit pas montrer un focus clavier dû au clic.
         await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
         await page.mouse.move(0, vue.height - 1);
         await page.waitForTimeout(200);
         const fichier = join(sortie, `${plan.nom}-${taille}-${theme === "light" ? "clair" : "sombre"}.png`);
-        await page.screenshot({ path: fichier });
+        await page.screenshot({ path: fichier, fullPage: !!plan.pleinePage });
         await page.close();
         console.log(fichier);
       }

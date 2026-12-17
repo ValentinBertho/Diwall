@@ -6,7 +6,7 @@ import { computed } from "vue";
 import { t } from "../lib/i18n";
 import type { IdVue, ResumeSection } from "../lib/sections";
 import Icone from "./icones/Icone.vue";
-import type { NomIcone } from "./icones/traces";
+import { ICONE_SECTION, type NomIcone } from "./icones/traces";
 
 /** `lectureSeule` : rapport ouvert (3.2), sans « Reconnus » ni « Actions »
  * (ils concernent ce PC). */
@@ -26,18 +26,8 @@ const courante = computed<IdVue | null>(() => (props.horsVues ? null : props.vue
 defineEmits<{ choisir: [vue: IdVue]; parc: [] }>();
 
 const ICONES: Record<IdVue, NomIcone> = {
+  ...ICONE_SECTION,
   apercu: "apercu",
-  extensions: "extension",
-  navigateurs: "navigateurs",
-  raccourcis: "raccourcis",
-  telechargements: "telechargements",
-  demarrage: "demarrage",
-  accesDistance: "accesDistance",
-  logiciels: "logiciels",
-  comptes: "comptes",
-  reglages: "reglages",
-  systeme: "systeme",
-  autres: "autres",
   changements: "historique",
   reconnus: "bouclier",
   actions: "annuler",
