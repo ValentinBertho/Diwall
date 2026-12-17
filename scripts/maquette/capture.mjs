@@ -34,9 +34,9 @@ for (let i = 0; i < 50 && !pret; i++) {
 }
 
 const SUBSTITUTS = `:root {
-  --police: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif;
-  --police-titre: "Segoe UI Variable Display", "Segoe UI", "Inter Display", Inter, system-ui, sans-serif;
-  --police-mono: "Cascadia Mono", Consolas, "JetBrains Mono", ui-monospace, monospace;
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", "Inter Display", Inter, system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, "JetBrains Mono", ui-monospace, monospace;
 }`;
 
 const TAILLES = { large: { width: 1440, height: 900 }, etroit: { width: 1100, height: 720 } };
@@ -99,7 +99,7 @@ const PLANS = [
     await p.getByRole("button", { name: "Bloquer cette extension" }).click();
     await p.waitForSelector("dialog[open]");
   } },
-  { nom: "actions", scenario: "resultat", apres: async (p) => { await nav("Actions")(p); await p.waitForSelector(".tableau"); } },
+  { nom: "actions", scenario: "resultat", apres: async (p) => { await nav("Actions")(p); await p.waitForSelector(".liste"); } },
   { nom: "mise-a-jour-base", scenario: "resultat", apres: async (p) => {
     await p.locator(".journal summary").click();
     await p.getByRole("button", { name: "Mettre à jour la base de réputation" }).click();

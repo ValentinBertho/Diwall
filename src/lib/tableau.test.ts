@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { elementsDeSection } from "./sections";
-import { basculerTri, colonnes, filtrer, FILTRE_VIDE, origines, texteAttribut, trier, TRI_DEFAUT, type Filtre } from "./tableau";
+import { basculerTri, colonnes, filtrer, FILTRE_VIDE, origines, raisonCourte, texteAttribut, trier, TRI_DEFAUT, type Filtre } from "./tableau";
 import { el, elements } from "./fixtures.test-utils";
 
 const ext = elementsDeSection(elements, "extensions");
@@ -8,6 +8,25 @@ const cols = colonnes("extensions");
 const cles = (l: { cle: string }[]) => l.map((e) => e.cle);
 
 describe("tableau", () => {
+  it("vue d'ensemble : nom avec la raison et l'emplacement en légende, statut à droite", () => {
+    const apercu = colonnes("apercu");
+    expect(apercu.map((c) => c.id)).toEqual(["nom", "categorie", "statut"]);
+    const coupons = { ...elements.find((e) => e.cle === "e:2")!, motifs: [{ code: "nonSigneDossierUtilisateur", source: null }] };
+    const legende = apercu[0]!.legende!(coupons, elements);
+    expect(legende.startsWith(raisonCourte(coupons))).toBe(true);
+    expect(legende.endsWith("Google Chrome · Anne")).toBe(true);
+    // Sans motif, seule la localisation reste, sans séparateur orphelin.
+    const zotero = elements.find((e) => e.cle === "e:1")!;
+    expect(raisonCourte(zotero)).toBe("");
+    expect(apercu[0]!.legende!(zotero, elements)).toBe("Google Chrome · Anne");
+  });
+
+  it("extensions : navigateur et profil en légende du nom, plus de colonne dédiée", () => {
+    expect(cols.map((c) => c.id)).toEqual(["statut", "nom", "source", "version"]);
+    const zotero = elements.find((e) => e.cle === "e:1")!;
+    expect(cols[1]!.legende!(zotero, elements)).toBe("Google Chrome · Anne");
+  });
+
   it("tri par défaut : gravité décroissante, « non évalué » après « OK », puis nom", () => {
     expect(cles(trier(ext, cols, TRI_DEFAUT, elements))).toEqual(["e:3", "e:2", "e:1", "e:4"]);
   });

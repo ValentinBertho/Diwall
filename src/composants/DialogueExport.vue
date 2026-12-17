@@ -8,6 +8,7 @@ import { onMounted, ref } from "vue";
 import { commands } from "../bindings";
 import { rendreRapportHtml } from "../lib/exportRapport";
 import { langueCourante, t } from "../lib/i18n";
+import Icone from "./icones/Icone.vue";
 
 const emit = defineEmits<{ fermer: [] }>();
 
@@ -42,26 +43,28 @@ async function enregistrer(): Promise<void> {
   <dialog ref="dialogue" aria-labelledby="titre-export" aria-describedby="texte-export" @close="emit('fermer')">
     <h2 id="titre-export">{{ t("exportRapport.titre") }}</h2>
     <p id="texte-export">{{ t("exportRapport.texte") }}</p>
-    <label class="case">
-      <input v-model="masquer" type="checkbox" :disabled="enCours" />
-      <span>
-        {{ t("exportRapport.masquer") }}
-        <span class="aide">{{ t("exportRapport.masquerAide") }}</span>
-      </span>
-    </label>
-    <label class="case">
-      <input v-model="inclureNotes" type="checkbox" :disabled="enCours" />
-      <span>
-        {{ t("exportRapport.notes") }}
-        <span class="aide">{{ t("exportRapport.notesAide") }}</span>
-      </span>
-    </label>
+    <div class="options">
+      <label class="case">
+        <input v-model="masquer" type="checkbox" :disabled="enCours" />
+        <span>
+          {{ t("exportRapport.masquer") }}
+          <span class="aide">{{ t("exportRapport.masquerAide") }}</span>
+        </span>
+      </label>
+      <label class="case">
+        <input v-model="inclureNotes" type="checkbox" :disabled="enCours" />
+        <span>
+          {{ t("exportRapport.notes") }}
+          <span class="aide">{{ t("exportRapport.notesAide") }}</span>
+        </span>
+      </label>
+    </div>
     <p v-if="enCours" role="status">{{ t("exportRapport.enCours") }}</p>
     <p v-else-if="resultat?.type === 'fait'" role="status" class="statut-ok">{{ t("exportRapport.fait", { nom: resultat.nom }) }}</p>
     <p v-else-if="resultat?.type === 'annule'" role="status">{{ t("exportRapport.annule") }}</p>
     <p v-else-if="resultat?.type === 'erreur'" role="alert" class="erreur">{{ resultat.texte }}</p>
     <div class="boutons">
-      <button type="button" class="principal" :disabled="enCours" @click="enregistrer">{{ t("exportRapport.enregistrer") }}</button>
+      <button type="button" class="principal" :disabled="enCours" @click="enregistrer"><Icone nom="document" />{{ t("exportRapport.enregistrer") }}…</button>
       <button type="button" :disabled="enCours" @click="dialogue?.close()">
         {{ resultat?.type === "fait" ? t("exportRapport.fermer") : t("exportRapport.annuler") }}
       </button>
@@ -73,17 +76,20 @@ async function enregistrer(): Promise<void> {
 dialog {
   width: min(520px, calc(100vw - 48px));
   padding: 0;
-  border: 1px solid var(--bordure-forte);
-  border-radius: var(--rayon-surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-dialog);
   background: var(--surface);
+  box-shadow: var(--shadow-dialog);
   color: var(--texte);
 }
-dialog::backdrop { background: rgb(0 0 0 / 0.3); }
+dialog::backdrop { background: rgb(0 0 0 / 0.35); }
 h2 { font-size: 20px; line-height: 28px; padding: 24px 24px 12px; }
 p { margin: 0 24px 12px; color: var(--texte-2); }
-.case { display: flex; gap: 10px; align-items: flex-start; margin: 4px 24px 16px; cursor: pointer; }
+.options { margin: 4px 24px 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-card); display: grid; gap: 14px; }
+.case { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-weight: 600; }
+.case input { accent-color: var(--accent); }
 .case input { margin-top: 3px; }
-.aide { display: block; color: var(--texte-2); font-size: 12px; margin-top: 2px; }
+.aide { display: block; color: var(--text-2); font-size: 12px; line-height: 16px; font-weight: 400; margin-top: 2px; }
 .erreur { color: var(--critique); }
 .boutons {
   display: flex;

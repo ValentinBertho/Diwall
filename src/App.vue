@@ -9,7 +9,7 @@ import { useMiseAJourBase } from "./composables/useMiseAJourBase";
 import { useRapportOuvert } from "./composables/useRapportOuvert";
 import { useRetraits } from "./composables/useRetraits";
 import { aSignaler, demandesRestantes } from "./lib/retrait";
-import { analyseDemandeeParRappel, messagesRappel } from "./lib/rappel";
+import { analyseDemandeeParRappel, CLE_RAPPEL, messagesRappel } from "./lib/rappel";
 import { CLE_APPROUVES, CLE_LECTURE_SEULE, CLE_REFERENTIEL, appliquerApprobations, effacerPreferences, tousApprouves } from "./lib/approbations";
 import { nouveautes } from "./lib/ecart";
 import { localiserReglages } from "./lib/reglages";
@@ -66,6 +66,13 @@ const bandeauRappel = ref(true);
 const afficherBandeauRappel = computed(
   () => bandeauRappel.value && etat.value !== null && messagesRappel(etat.value.rappel).length > 0,
 );
+provide(CLE_RAPPEL, {
+  proposer: computed(() => !lectureSeule.value && !!etat.value?.rappel.disponible && !etat.value.rappel.actif),
+  ouvrir: () => {
+    erreurRappel.value = null;
+    dialogueRappel.value = true;
+  },
+});
 const retraits = useRetraits();
 const analyseAuLancement = computed(() => etat.value?.preferences.analyseAuLancement ?? true);
 const baseAuLancement = computed(() => etat.value?.preferences.verifierBaseAuLancement ?? false);
@@ -281,7 +288,9 @@ onUnmounted(() => clearInterval(minuteur));
         :active="ecran === 'resultat' || lectureSeule || (ecran === 'parc' && resultat !== null)"
         :lecture-seule="lectureSeule"
         :hors-vues="ecran === 'parc' && !lectureSeule"
+        :parc="!!etat?.parc.dossier"
         @choisir="choisirVue"
+        @parc="ouvrirParc"
       />
       <div class="zone">
         <div v-if="erreur || lectureSeule || afficherBandeauRappel || (bandeauRetraits && ecran === 'resultat')" class="avis">
@@ -310,6 +319,7 @@ onUnmounted(() => clearInterval(minuteur));
           v-else-if="ecran === 'accueil'"
           :modules="etat?.modules ?? []"
           :parc="etat?.parc ?? null"
+          :derniere="etat?.historique?.derniereUnixMs ? etatAnalyse : null"
           @analyser="analyser()"
         />
         <Analyse v-else-if="ecran === 'analyse' && etat" :modules="etat.modules" />
@@ -343,7 +353,7 @@ onUnmounted(() => clearInterval(minuteur));
 
     <footer class="etat-bas petit secondaire">
       <span class="local">
-        <Icone nom="bouclierOk" :taille="14" />{{ t("app.local") }}
+        <Icone nom="cadenas" :taille="14" />{{ t("app.local") }}
         <template v-if="etat?.poste.portable"> · {{ t("app.portable") }}</template>
         <template v-if="etat?.parc.deposer && etat.parc.dossier"> · {{ t("app.depot") }}</template>
       </span>
@@ -376,23 +386,22 @@ onUnmounted(() => clearInterval(minuteur));
 
 <style scoped>
 .cadre { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
-.corps { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 0; }
+.corps { display: grid; grid-template-columns: var(--nav-w) minmax(0, 1fr); min-height: 0; }
 .zone {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   min-height: 0;
-  background: var(--fond);
-  border-left: 1px solid var(--bordure);
+  background: var(--bg);
 }
 .zone > :last-child { min-height: 0; }
 .erreur {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 12px 28px 0;
-  padding: 8px 12px;
-  border-radius: var(--rayon);
-  background: var(--critique-fond);
+  margin: 16px 32px 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-card);
+  background: var(--crit-soft);
   color: var(--texte);
 }
 .erreur .icone { color: var(--critique); }
@@ -400,10 +409,11 @@ onUnmounted(() => clearInterval(minuteur));
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 26px;
+  height: 32px;
   padding: 0 16px;
-  background: var(--surface-2);
-  border-top: 1px solid var(--bordure);
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  color: var(--text-2);
 }
 .local { display: inline-flex; align-items: center; gap: 6px; }
 .droite { display: inline-flex; align-items: center; gap: 12px; }
@@ -420,6 +430,6 @@ onUnmounted(() => clearInterval(minuteur));
 }
 .lien:hover { color: var(--texte); }
 @media (max-width: 1180px) {
-  .corps { grid-template-columns: 52px minmax(0, 1fr); }
+  .corps { grid-template-columns: var(--nav-w-compact) minmax(0, 1fr); }
 }
 </style>

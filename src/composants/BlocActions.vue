@@ -51,8 +51,8 @@ async function preparer(genre: "desactivation" | "blocage") {
     <p v-if="erreur" class="petit erreur" role="alert">{{ erreur }}</p>
   </section>
 
-  <details v-if="peutBloquer" class="bloc avance">
-    <summary>{{ t("action.avancees") }}</summary>
+  <details v-if="peutBloquer" class="bloc repli avance">
+    <summary><Icone nom="chevronDroite" class="chevron" />{{ t("action.avancees") }}</summary>
     <p class="petit secondaire note">{{ t("action.bloquerNote") }}</p>
     <button type="button" :disabled="occupe || enCours" @click="preparer('blocage')">
       <Icone nom="bouclier" />{{ t("action.bloquer") }}
@@ -62,11 +62,8 @@ async function preparer(genre: "desactivation" | "blocage") {
 </template>
 
 <style scoped>
-.bloc { padding-top: 16px; }
-.bloc h3 { font-size: 12px; line-height: 16px; color: var(--texte-2); margin-bottom: 8px; }
 .note { margin-top: 6px; }
 .erreur { margin-top: 6px; color: var(--critique); }
-.avance summary { cursor: pointer; font-size: 12px; color: var(--texte-2); margin-bottom: 8px; }
-.avance summary:hover { color: var(--texte); }
 .avance .note { margin: 0 0 8px; }
+.avance button { margin-bottom: 4px; }
 </style>

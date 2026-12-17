@@ -408,24 +408,35 @@ Windows 11 et de Sécurité Windows (conventions Fluent 2) :
 
 - barre du haut : nom de l'application, état de la dernière analyse,
   bouton « Analyser » et menu d'options (test de l'accès administrateur) ;
-- colonne de gauche : Vue d'ensemble, une entrée par catégorie (Extensions,
-  Démarrage, Système, Autres) avec le nombre d'éléments à vérifier, et
-  Changements ;
-- vue d'ensemble : bandeau d'état, tuiles par catégorie, tableau des
-  éléments à vérifier, résumé des changements ;
-- vues de catégorie : tableau dense triable (en-têtes avec `aria-sort`),
-  recherche, filtres, navigation au clavier ; volet de détail à droite
-  (raison et étapes, autorisations, propriétés copiables, changements).
+- colonne de gauche en deux groupes, « Ce qui a été analysé » (Vue
+  d'ensemble, une entrée par catégorie avec une pastille « N à vérifier »)
+  et « Suivi » (Changements, Éléments reconnus, Actions, Vue parc), repliée
+  en rail d'icônes sous 1180 px de large ;
+- vue d'ensemble : une phrase de bilan, une barre de répartition par
+  statut (pas de score), la liste des éléments à vérifier, les changements
+  depuis la dernière analyse ; quand tout va bien, un écran calme qui dit
+  qu'on peut fermer Diwall ;
+- vues de catégorie : un tableau par groupe de statut (nom en gras,
+  contexte en légende, étiquettes « Nouveau » et « Modifié »), recherche,
+  filtres, navigation au clavier ; volet de détail à droite dans un ordre
+  fixe : pourquoi c'est signalé, votre avis, comment faire, les faits, puis
+  les détails techniques repliés ;
+- statuts lus par la forme et le mot avant la couleur : cercle coché (OK),
+  point d'interrogation (À vérifier), octogone (À retirer), cercle en
+  pointillés (Non évalué).
+
+La direction visuelle et la spécification des composants sont dans
+`docs/design/`.
 
 Aucune police embarquée : l'exe utilise les polices du système (Segoe UI
 Variable pour le texte et les titres, Cascadia Mono ou Consolas pour les
 valeurs techniques). Une seule couleur d'accent (sarcelle, `#0b6a73` en
-clair, `#4cc2c4` en sombre), thème clair ou sombre selon Windows, icônes
+clair, `#5cc8d1` en sombre), thème clair ou sombre selon Windows, icônes
 SVG dessinées dans le projet (`src/composants/icones/`).
 
 Pour voir l'interface sans Windows ni Tauri, un faux pont Tauri
 (`scripts/maquette/pont.js`, données fictives) sert `dist/` et photographie
-chaque écran en clair et en sombre, en 1440×900 et 1100×720 :
+chaque écran en clair et en sombre, en 1440×900 et 1100×720 (fenêtre ouverte par défaut en 1200×720) :
 
 ```bash
 npm run build

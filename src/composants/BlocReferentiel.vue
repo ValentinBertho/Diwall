@@ -50,8 +50,8 @@ onMounted(charger);
 </script>
 
 <template>
-  <section class="surface carte" aria-labelledby="titre-referentiel">
-    <h2 id="titre-referentiel"><Icone nom="bouclierOk" />{{ t("referentiel.titre") }}</h2>
+  <section class="card carte" aria-labelledby="titre-referentiel">
+    <h2 id="titre-referentiel"><Icone nom="bouclierOk" :taille="20" />{{ t("referentiel.titre") }}</h2>
     <p class="petit secondaire">{{ t("referentiel.aide") }}</p>
     <p v-if="erreur" class="echec" role="alert">{{ erreur }}</p>
 
@@ -100,8 +100,9 @@ onMounted(charger);
 </template>
 
 <style scoped>
-.carte { padding: 16px; display: grid; gap: 8px; }
-h2 { font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.carte { padding: 20px; display: grid; gap: 10px; }
+h2 { font-size: 16px; display: flex; align-items: center; gap: 10px; }
+h2 .icone { color: var(--text-2); }
 h3 { font-size: 13px; margin-top: 4px; }
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 16px; margin: 0; }
 dt { color: var(--texte-2); }

@@ -286,7 +286,10 @@ pub fn run() {
 
             let mut fenetre = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
                 .title("Diwall")
-                .inner_size(1040.0, 720.0)
+                // 1200 px : la barre latérale garde ses libellés (elle passe
+                // en icônes sous 1180 px) et la fenêtre tient sur un écran
+                // de 1366 × 768.
+                .inner_size(1200.0, 720.0)
                 .min_inner_size(720.0, 500.0);
             if let Some(e) = emplacement {
                 // Données WebView2 sous %LOCALAPPDATA%\Diwall (ou data\ en

@@ -2,7 +2,7 @@
 // pures ; les textes viennent de l'i18n.
 import type { Element, Verdict } from "../bindings";
 import { gravite } from "./ecart";
-import { texteValeur } from "./elements";
+import { motifsAffiches, texteValeur } from "./elements";
 import { t } from "./i18n";
 import { ancetres, localisation, parLibelle } from "./rapport";
 import { sectionDuGenre, type IdSection } from "./sections";
@@ -16,6 +16,8 @@ export interface Colonne {
   mono?: boolean;
   /** Largeur CSS de la colonne (`grid-template-columns`). */
   largeur: string;
+  /** Seconde ligne, en légende, sous la valeur (colonne Nom). */
+  legende?: (e: Element, elements: Element[]) => string;
 }
 
 /** Texte d'un attribut, ou chaîne vide s'il est absent. */
@@ -26,18 +28,21 @@ export function texteAttribut(e: Element, nom: string): string {
 
 // Les minimums tiennent dans 1100 px de large avec le volet de détail
 // ouvert : au-delà, les colonnes « fr » se partagent la place.
-const STATUT: Colonne = { id: "statut", titre: "colonne.statut", valeur: (e) => t(`verdict.${e.verdict}`), largeur: "116px" };
+const STATUT: Colonne = { id: "statut", titre: "colonne.statut", valeur: (e) => t(`verdict.${e.verdict}`), largeur: "128px" };
 const NOM: Colonne = { id: "nom", titre: "colonne.nom", valeur: (e) => e.libelle, largeur: "minmax(150px, 1.6fr)" };
+/** Nom + emplacement en légende (navigateur · profil) : libère une colonne. */
+const NOM_OU: Colonne = { ...NOM, legende: localisation };
+/** Nom + nature en légende (tâche planifiée, service…). */
+const NOM_TYPE: Colonne = { ...NOM, legende: (e) => t(`genre.${e.genre}`) };
 const OU: Colonne = { id: "ou", titre: "colonne.ou", valeur: localisation, largeur: "minmax(120px, 1.1fr)" };
 const TYPE: Colonne = { id: "type", titre: "colonne.type", valeur: (e) => t(`genre.${e.genre}`), largeur: "92px" };
 
 const COLONNES: Record<IdSection | "apercu", Colonne[]> = {
   extensions: [
     STATUT,
-    NOM,
-    { ...OU, titre: "colonne.navigateurProfil" },
-    { id: "source", titre: "colonne.source", valeur: (e) => texteAttribut(e, "source"), largeur: "minmax(110px, 0.8fr)" },
-    { id: "version", titre: "colonne.version", valeur: (e) => texteAttribut(e, "version"), mono: true, largeur: "88px" },
+    NOM_OU,
+    { id: "source", titre: "colonne.source", valeur: (e) => texteAttribut(e, "source"), largeur: "minmax(130px, 1fr)" },
+    { id: "version", titre: "colonne.version", valeur: (e) => texteAttribut(e, "version"), mono: true, largeur: "104px" },
   ],
   navigateurs: [
     STATUT,
@@ -72,7 +77,7 @@ const COLONNES: Record<IdSection | "apercu", Colonne[]> = {
   ],
   demarrage: [
     STATUT,
-    NOM,
+    NOM_TYPE,
     { ...OU, titre: "colonne.emplacement", largeur: "minmax(130px, 1.4fr)" },
     {
       id: "editeur",
@@ -81,7 +86,6 @@ const COLONNES: Record<IdSection | "apercu", Colonne[]> = {
       valeur: (e) => texteAttribut(e, "editeur") || texteAttribut(e, "signature"),
       largeur: "minmax(100px, 0.9fr)",
     },
-    TYPE,
   ],
   accesDistance: [
     STATUT,
@@ -97,8 +101,7 @@ const COLONNES: Record<IdSection | "apercu", Colonne[]> = {
   ],
   logiciels: [
     STATUT,
-    NOM,
-    TYPE,
+    NOM_TYPE,
     {
       id: "editeur",
       titre: "colonne.editeur",
@@ -131,14 +134,19 @@ const COLONNES: Record<IdSection | "apercu", Colonne[]> = {
     { id: "support", titre: "colonne.support", valeur: (e) => texteAttribut(e, "etatSupport"), largeur: "minmax(140px, 1fr)" },
     { id: "fin", titre: "colonne.finSupport", valeur: (e) => texteAttribut(e, "finSupport"), mono: true, largeur: "120px" },
   ],
-  autres: [STATUT, NOM, OU, TYPE],
+  autres: [STATUT, NOM_OU, TYPE],
+  // Vue d'ensemble : la raison courte sous le nom, le statut à droite.
   apercu: [
+    { ...NOM, titre: "colonne.elementRaison", largeur: "minmax(220px, 1fr)", legende: (e, elements) => [raisonCourte(e), localisation(e, elements)].filter(Boolean).join(" · ") },
+    { id: "categorie", titre: "colonne.categorie", valeur: (e) => t(`section.${sectionDuGenre(e.genre)}`), largeur: "minmax(130px, 170px)" },
     STATUT,
-    { ...NOM, largeur: "minmax(180px, 1fr)" },
-    { id: "categorie", titre: "colonne.categorie", valeur: (e) => t(`section.${sectionDuGenre(e.genre)}`), largeur: "128px" },
-    { ...OU, titre: "colonne.emplacement", largeur: "minmax(160px, 1.4fr)" },
   ],
 };
+
+/** Raison du signalement en une ligne : le premier motif, s'il y en a. */
+export function raisonCourte(e: Element): string {
+  return motifsAffiches(e)[0]?.texte ?? "";
+}
 
 export function colonnes(id: IdSection | "apercu"): Colonne[] {
   return COLONNES[id];

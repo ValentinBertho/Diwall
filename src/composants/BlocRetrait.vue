@@ -59,33 +59,32 @@ async function retirer() {
   <section v-if="navigateur" class="bloc retrait">
     <h3>{{ t("retrait.titre") }}</h3>
     <p v-if="demande && etat === 'repos'" class="rappel">
-      <Icone nom="info" />
+      <Icone nom="verif" />
       <span>{{ t("retrait.rappel", { quand: dateHeure(demande.demandeUnixMs) }) }}</span>
     </p>
-    <button v-if="navigateur.ouvrable" type="button" :disabled="enCours" @click="retirer">
-      <Icone nom="externe" />
-      {{ t(`retrait.ouvrir.${navigateur.ouvrable}`) }}
-    </button>
-    <button v-else type="button" :disabled="etat === 'note'" @click="noter">
-      <Icone nom="ok" />
-      {{ t("retrait.noter") }}
-    </button>
-    <p v-if="etat === 'ouvert'" class="petit secondaire" role="status">{{ t("retrait.ouvert") }}</p>
-    <p v-else-if="etat === 'introuvable'" class="petit secondaire" role="status">{{ t("retrait.introuvable") }}</p>
-    <p v-else-if="etat === 'erreur'" class="petit secondaire" role="status">{{ t("retrait.erreur") }}</p>
-    <p v-else-if="etat === 'note'" class="petit secondaire" role="status">{{ t("retrait.note") }}</p>
-    <ol class="etapes">
+    <ol class="etapes-numerotees">
       <li v-for="(e, i) in etapes" :key="i">{{ e }}</li>
     </ol>
-    <p class="petit secondaire">{{ t("retrait.verification") }}</p>
+    <div class="boutons">
+      <button v-if="navigateur.ouvrable" type="button" class="principal" :disabled="enCours" @click="retirer">
+        <Icone nom="externe" />
+        {{ t(`retrait.ouvrir.${navigateur.ouvrable}`) }}
+      </button>
+      <p class="cap">{{ t("retrait.verification") }}</p>
+      <p v-if="etat === 'ouvert'" class="cap" role="status">{{ t("retrait.ouvert") }}</p>
+      <p v-else-if="etat === 'introuvable'" class="cap" role="status">{{ t("retrait.introuvable") }}</p>
+      <p v-else-if="etat === 'erreur'" class="cap" role="status">{{ t("retrait.erreur") }}</p>
+      <p v-else-if="etat === 'note'" class="cap" role="status">{{ t("retrait.note") }}</p>
+      <button type="button" :disabled="etat === 'note'" @click="noter">
+        <Icone nom="coche" />
+        {{ navigateur.ouvrable ? t("retrait.fait") : t("retrait.noter") }}
+      </button>
+    </div>
   </section>
 </template>
 
 <style scoped>
-.bloc { padding-top: 16px; }
-.bloc h3 { font-size: 12px; line-height: 16px; color: var(--texte-2); margin-bottom: 8px; }
-.rappel { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; }
-.rappel .icone { margin-top: 2px; color: var(--attention); }
-.etapes { margin: 8px 0; padding-left: 18px; color: var(--texte-2); }
-.etapes li + li { margin-top: 4px; }
+.rappel { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 12px; }
+.rappel .icone { margin-top: 2px; color: var(--warn); }
+.boutons { display: grid; gap: 8px; justify-items: start; margin-top: 12px; }
 </style>

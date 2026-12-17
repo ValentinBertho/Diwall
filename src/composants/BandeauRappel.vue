@@ -14,12 +14,12 @@ const alerte = computed(() => props.rappel.avis === "emplacementTemporaire" || p
 </script>
 
 <template>
-  <div v-if="messages.length" class="bandeau" role="status">
-    <Icone :nom="alerte ? 'attention' : 'historique'" :class="alerte ? 'attention' : 'accent'" />
+  <div v-if="messages.length" :class="['bandeau', { partiel: alerte }]" role="status">
+    <Icone :nom="alerte ? 'verif' : 'cloche'" :taille="20" :class="alerte ? 'attention' : 'accent'" />
     <ul>
       <li v-for="cle in messages" :key="cle">{{ t(cle) }}</li>
     </ul>
-    <button type="button" class="discret carre" :aria-label="t('detail.fermer')" :title="t('detail.fermer')" @click="$emit('fermer')">
+    <button type="button" class="discret icone-seule" :aria-label="t('detail.fermer')" :title="t('detail.fermer')" @click="$emit('fermer')">
       <Icone nom="fermer" />
     </button>
   </div>
@@ -30,16 +30,15 @@ const alerte = computed(() => props.rappel.avis === "emplacementTemporaire" || p
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  margin: 12px 28px 0;
-  padding: 8px 8px 8px 12px;
-  border-radius: var(--rayon);
-  border: 1px solid var(--bordure);
-  background: var(--surface);
+  margin: 16px 32px 0;
+  padding: 10px 8px 10px 16px;
+  border-radius: var(--radius-card);
+  background: var(--accent-soft);
 }
+.bandeau.partiel { background: var(--warn-soft); }
 .bandeau > .icone { margin-top: 4px; }
 ul { flex: 1; list-style: none; margin: 0; padding: 2px 0; }
 li { padding: 2px 0; }
 .accent { color: var(--accent); }
-.attention { color: var(--attention); }
-.carre { width: 28px; padding: 0; justify-content: center; }
+.attention { color: var(--warn); }
 </style>

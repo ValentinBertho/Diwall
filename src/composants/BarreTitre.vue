@@ -79,19 +79,19 @@ onUnmounted(() => document.removeEventListener("mousedown", clicDehors));
 <template>
   <header class="barre">
     <div class="marque">
-      <Icone nom="bouclier" :taille="20" class="logo" />
+      <span class="logo" aria-hidden="true"><Icone nom="coche" :taille="14" :trait="2.4" /></span>
       <span class="nom">{{ t("app.nom") }}</span>
     </div>
-    <span class="etat petit secondaire">{{ etatAnalyse }}</span>
+    <span class="etat">{{ etatAnalyse }}</span>
     <button type="button" class="principal" :disabled="enCours" @click="emit('analyser')">
-      <Icone nom="actualiser" />
+      <Icone nom="actualiser" :class="{ tourne: enCours }" />
       {{ enCours ? t("barre.analyseEnCours") : t("barre.analyser") }}
     </button>
     <div class="options">
       <button
         ref="bouton"
         type="button"
-        class="discret carre"
+        class="discret icone-seule"
         :aria-label="t('barre.options')"
         :title="t('barre.options')"
         aria-haspopup="menu"
@@ -101,51 +101,61 @@ onUnmounted(() => document.removeEventListener("mousedown", clicDehors));
         <Icone nom="options" />
       </button>
       <div v-if="menuOuvert" ref="menu" class="menu" role="menu" @keydown.esc="fermer(true)">
-        <button type="button" role="menuitem" class="discret" @click="choisir('ouvrirRapport')">
-          <Icone nom="document" />
-          {{ t("barre.ouvrirRapport") }}…
-        </button>
-        <button type="button" role="menuitem" class="discret" :disabled="enCours" @click="choisir('parc')">
-          <Icone nom="parc" />
-          {{ t("barre.parc") }}
-        </button>
-        <button type="button" role="menuitem" class="discret" @click="choisir('poste')">
-          <Icone nom="modifie" />
-          {{ t("barre.poste") }}…
-        </button>
-        <button type="button" role="menuitem" class="discret" @click="choisirElevation">
-          <Icone nom="cle" />
-          {{ t("barre.elevation") }}
-        </button>
-        <button
-          type="button"
-          role="menuitemcheckbox"
-          class="discret"
-          :aria-checked="analyseAuLancement"
-          @click="basculerAnalyseAuLancement"
-        >
-          <Icone :nom="analyseAuLancement ? 'ok' : 'neutre'" />
-          {{ t("barre.analyseAuLancement") }}
-        </button>
-        <button type="button" role="menuitem" class="discret" @click="choisirRappel">
-          <Icone nom="historique" />
-          {{ t("barre.rappel") }}…
-        </button>
-        <button
-          type="button"
-          role="menuitemcheckbox"
-          class="discret"
-          :aria-checked="baseAuLancement"
-          :title="t('barre.baseAuLancementAide')"
-          @click="basculerBaseAuLancement"
-        >
-          <Icone :nom="baseAuLancement ? 'ok' : 'neutre'" />
-          {{ t("barre.baseAuLancement") }}
-        </button>
-        <button type="button" role="menuitem" class="discret" :disabled="enCours" @click="choisirEffacer">
-          <Icone nom="corbeille" />
-          {{ t("barre.toutEffacer") }}…
-        </button>
+        <div class="groupe" role="group" :aria-labelledby="'menu-rapports'">
+          <p id="menu-rapports" class="titre-groupe">{{ t("barre.groupeRapports") }}</p>
+          <button type="button" role="menuitem" class="discret" @click="choisir('ouvrirRapport')">
+            <Icone nom="document" />
+            {{ t("barre.ouvrirRapport") }}…
+          </button>
+          <button type="button" role="menuitem" class="discret" :disabled="enCours" @click="choisir('parc')">
+            <Icone nom="parc" />
+            {{ t("barre.parc") }}
+          </button>
+          <button type="button" role="menuitem" class="discret" @click="choisir('poste')">
+            <Icone nom="modifie" />
+            {{ t("barre.poste") }}…
+          </button>
+        </div>
+        <div class="groupe" role="group" :aria-labelledby="'menu-lancement'">
+          <p id="menu-lancement" class="titre-groupe">{{ t("barre.groupeLancement") }}</p>
+          <button
+            type="button"
+            role="menuitemcheckbox"
+            class="discret"
+            :aria-checked="analyseAuLancement"
+            @click="basculerAnalyseAuLancement"
+          >
+            <Icone nom="actualiser" />
+            <span class="texte">{{ t("barre.analyseAuLancement") }}</span>
+            <span :class="['interrupteur', { actif: analyseAuLancement }]" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            role="menuitemcheckbox"
+            class="discret"
+            :aria-checked="baseAuLancement"
+            :title="t('barre.baseAuLancementAide')"
+            @click="basculerBaseAuLancement"
+          >
+            <Icone nom="historique" />
+            <span class="texte">{{ t("barre.baseAuLancement") }}</span>
+            <span :class="['interrupteur', { actif: baseAuLancement }]" aria-hidden="true" />
+          </button>
+          <button type="button" role="menuitem" class="discret" @click="choisirRappel">
+            <Icone nom="cloche" />
+            {{ t("barre.rappel") }}…
+          </button>
+        </div>
+        <div class="groupe">
+          <button type="button" role="menuitem" class="discret" @click="choisirElevation">
+            <Icone nom="cle" />
+            {{ t("barre.elevation") }}
+          </button>
+          <button type="button" role="menuitem" class="discret effacer" :disabled="enCours" @click="choisirEffacer">
+            <Icone nom="retirer" />
+            {{ t("barre.toutEffacer") }}…
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -156,27 +166,72 @@ onUnmounted(() => document.removeEventListener("mousedown", clicDehors));
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 52px;
+  height: var(--titlebar-h);
   padding: 0 12px 0 16px;
-  background: var(--surface-2);
-  border-bottom: 1px solid var(--bordure);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
 }
 .marque { display: flex; align-items: center; gap: 10px; margin-right: auto; }
-.logo { color: var(--accent); }
-.nom { font-family: var(--police-titre); font-weight: 600; font-size: 14px; }
-.etat { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.carre { width: 32px; padding: 0; justify-content: center; }
+.logo {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.nom { font-weight: 600; font-size: 14px; }
+.etat { font-size: 13px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tourne { animation: tourner 1s linear infinite; }
+@keyframes tourner { to { transform: rotate(360deg); } }
 .options { position: relative; }
 .menu {
   position: absolute;
   right: 0;
   top: 38px;
   z-index: 10;
-  min-width: 240px;
+  width: 300px;
   padding: 4px;
   background: var(--surface);
-  border: 1px solid var(--bordure-forte);
-  border-radius: var(--rayon-surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-dialog);
 }
-.menu button { width: 100%; justify-content: flex-start; gap: 10px; }
+.groupe { padding: 4px 0; }
+.groupe + .groupe { border-top: 1px solid var(--line); }
+.titre-groupe {
+  padding: 6px 12px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.menu button { width: 100%; justify-content: flex-start; gap: 12px; font-weight: 400; white-space: normal; text-align: left; min-height: 36px; }
+.texte { flex: 1; }
+.effacer { color: var(--crit); }
+/* Interrupteur : état oui / non lisible sans icône ambiguë. */
+.interrupteur {
+  flex: none;
+  width: 36px;
+  height: 20px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--text-2);
+  position: relative;
+}
+.interrupteur::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-2);
+  transition: left 0.1s;
+}
+.interrupteur.actif { background: var(--accent); border-color: var(--accent); }
+.interrupteur.actif::after { left: 20px; background: var(--on-accent); }
 </style>
