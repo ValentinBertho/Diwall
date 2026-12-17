@@ -1226,7 +1226,11 @@
       "one": "{n} action en cours",
       "other": "{n} actions en cours"
     },
-    "bandeau": "Annuler remet exactement la valeur sauvegardée avant l'écriture. Ces sauvegardes sont conservées même après « Tout effacer »"
+    "bandeau": "Annuler remet exactement la valeur sauvegardée avant l'écriture. Ces sauvegardes sont conservées même après « Tout effacer »",
+    "voirEcrit": "Voir ce qui a été écrit",
+    "ecritIllisible": "La sauvegarde de cette action n'a pas pu être lue",
+    "ecritAvant": "Avant",
+    "ecritApres": "Après"
   },
   "miseAJourBase": {
     "bouton": "Mettre à jour la base de réputation",
@@ -1272,10 +1276,8 @@
       "posteId": "Poste {id}",
       "analyse": "Analyse du",
       "genere": "Rapport créé le",
-      "application": "Application",
       "base": "Base de réputation",
-      "revision": "révision {n} du {date}",
-      "masque": "Le nom d'utilisateur et le nom du PC ont été masqués",
+      "revision": "Révision {n}",
       "resume": "Résumé",
       "nbChangements": "Changements",
       "modulesEchec": {
@@ -1283,17 +1285,68 @@
         "other": "{n} parties de l'analyse n'ont pas pu aboutir"
       },
       "avertissements": {
-        "one": "{n} avertissement de lecture (détail dans les données jointes)",
-        "other": "{n} avertissements de lecture (détail dans les données jointes)"
+        "one": "{n} avertissement de lecture : détail en annexe",
+        "other": "{n} avertissements de lecture : détail en annexe"
       },
-      "aExaminer": "Éléments à examiner",
+      "aExaminer": "À examiner",
       "changements": "Changements",
       "reference": "Par rapport à l'analyse du {date}",
       "sansComparaison": "Première analyse : pas encore de comparaison",
       "pied": "Analyse faite localement par Diwall, sans envoi de données. Ce fichier a été créé et transmis par l'utilisateur",
       "nonSigne": "Ce rapport n'est pas signé : il peut avoir été modifié après sa création",
       "reconnusTitre": "Éléments reconnus",
-      "reconnusAide": "Reconnus par l'utilisateur et inchangés depuis : ils ne figurent pas dans les éléments à examiner"
+      "reconnusAide": "Reconnus par l'utilisateur et inchangés depuis : ils ne figurent pas dans les éléments à examiner",
+      "aExaminerAide": "Dans l'ordre où les regarder. Chaque élément indique la raison, ce qu'il faut faire et les valeurs relevées",
+      "queFaire": "Que faire",
+      "sansRaison": "Raison non précisée",
+      "nonEvalues": "Non évalués",
+      "nonEvaluesAide": "Diwall n'a pas pu conclure : ni bon ni mauvais. La raison est indiquée pour chacun",
+      "colElement": "Élément",
+      "colPourquoi": "Pourquoi",
+      "colReleve": "Relevé",
+      "colModule": "Module",
+      "colLecture": "Lecture",
+      "colDuree": "Durée",
+      "colAvertissements": "Avertissements",
+      "etait": "était {verdict}",
+      "reconnuLe": "reconnu le {date}",
+      "sansNote": "sans note",
+      "lecture": {
+        "complet": "Complète",
+        "partiel": "Partielle",
+        "echec": "Échec",
+        "annule": "Annulée"
+      },
+      "aucun": "aucun",
+      "annexe": "Annexe · déroulement de l'analyse",
+      "annexeAide": "Pour l'aidant : ce qui a été lu, en combien de temps, et ce qui ne l'a pas été",
+      "donnees": "Le fichier contient aussi les données complètes de l'analyse (schéma diwall.rapport) : ouvrez-le dans Diwall avec « Ouvrir un rapport… » pour les parcourir",
+      "bilanRetirer": {
+        "one": "{n} élément à retirer et {v} à vérifier.",
+        "other": "{n} éléments à retirer et {v} à vérifier."
+      },
+      "bilanVerifier": {
+        "one": "{n} élément à vérifier, aucun à retirer.",
+        "other": "{n} éléments à vérifier, aucun à retirer."
+      },
+      "bilanOk": "Rien ne demande d'attention sur ce poste.",
+      "bilanNonEvalues": {
+        "one": "{n} élément n'a pas pu être évalué.",
+        "other": "{n} éléments n'ont pas pu être évalués."
+      },
+      "bilanPartiel": {
+        "one": "L'analyse est partielle sur {n} module.",
+        "other": "L'analyse est partielle sur {n} modules."
+      },
+      "nbNonEvalues": "Non évalués",
+      "nbReconnus": "Reconnus",
+      "repartition": "Répartition des éléments par statut",
+      "poste": "Poste",
+      "noms": "Noms",
+      "masques": "Masqués",
+      "nonMasques": "Non masqués",
+      "nonSigneTitre": "Rapport non signé :",
+      "nonSigneCourt": "il peut avoir été modifié après sa création."
     },
     "notes": "Inclure mes notes",
     "notesAide": "Les notes des éléments reconnus figurent dans le rapport, masquées comme le reste si la case ci-dessus est cochée"
@@ -1454,7 +1507,10 @@
     },
     "colElement": "Élément",
     "colDate": "Reconnu le",
-    "colEtat": "État"
+    "colEtat": "État",
+    "modifierNote": "Modifier la note",
+    "ajouterNote": "Ajouter une note",
+    "annulerNote": "Annuler"
   },
   "reference": {
     "comparerA": "Comparer à",

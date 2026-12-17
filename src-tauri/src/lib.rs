@@ -86,6 +86,7 @@ fn constructeur_specta() -> tauri_specta::Builder<tauri::Wry> {
             commandes::actions::abandonner_revue,
             commandes::actions::appliquer_revue,
             commandes::actions::actions,
+            commandes::actions::ecritures_action,
             commandes::base::mettre_a_jour_base,
             commandes::base::annuler_mise_a_jour_base,
             commandes::rapport::preparer_rapport,

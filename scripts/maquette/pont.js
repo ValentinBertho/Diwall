@@ -244,7 +244,8 @@
     schema: "diwall.rapport", schemaVersion: 1, genereLeUnixMs: maintenant, application: { nom: "Diwall", version: "0.1.4" }, langue: "fr",
     masquage: { actif: true, categories: ["utilisateur"] }, poste: { id: "1111222233334444", nom: null, libelle: "Comptabilité" },
     base: { revision: 1, publieLe: "2026-12-11", origine: "embarquee" }, resume: resume(2, 1),
-    analyse: rapport, comparaison: { referenceUnixMs: maintenant - 7 * jour, epinglee: null, ecart }, acceptes: [],
+    analyse: rapport, comparaison: { referenceUnixMs: maintenant - 7 * jour, epinglee: null, ecart },
+    acceptes: [{ cle: "acces:anydesk", empreinte: "e", dateUnixMs: maintenant - 12 * jour, note: "Installé par mon fils pour m'aider" }],
   };
   const etat = {
     version: "0.1.0",
@@ -358,6 +359,11 @@
             { versionFormat: 1, id: "c", dateUnixMs: maintenant - 5 * 86_400_000, etat: "annulee", annuleeUnixMs: maintenant - 4 * 86_400_000, plan: plan("desactiverDemarrage", "Microsoft Teams") },
           ];
         }
+        case "ecritures_action":
+          return [{
+            emplacement: "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run",
+            nom: "Spotify", avant: "02 00 00 00 00 00 00 00 00 00 00 00", apres: "03 00 00 00 80 3E 1A 2B 9C 6D DB 01",
+          }];
         case "mettre_a_jour_base": return { type: "miseAJour", ancienne: 1, nouvelle: 2, publieLe: "2026-12-14" };
         case "annuler_mise_a_jour_base": return null;
         case "definir_libelle_poste":
@@ -395,7 +401,10 @@
         case "exporter_reconnus": return null;
         case "preparer_rapport":
           return { jeton: 1, rapport: { ...rapportExterne, poste: { id: "7f3a9c1e5b2d4a60", nom: args.masquer ? null : "PC-SALON", libelle: null } }, nomFichier: "diwall-7f3a9c1e-2026-12-17.html" };
-        case "enregistrer_rapport": return "diwall-7f3a9c1e-2026-12-17.html";
+        case "enregistrer_rapport":
+          // Gardée pour que la capture puisse photographier la page exportée.
+          window.__PAGE_RAPPORT__ = args.page;
+          return "diwall-7f3a9c1e-2026-12-17.html";
         case "plugin:event|listen": {
           const l = ecouteurs.get(args.event) || [];
           l.push(args.handler);

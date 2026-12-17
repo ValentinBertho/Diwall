@@ -48,13 +48,18 @@ composants.
 | Bandeaux | `src/composants/Bandeau*.vue` |
 | Icônes | `src/composants/icones/traces.ts` (grille de 24) |
 
-## Pas encore repris
+## Repris dans un second temps
 
-- La nouvelle mise en page du rapport HTML exporté (le rapport garde sa
-  présentation actuelle).
-- La note d'un élément reconnu affichée en texte simple jusqu'au clic
-  (elle reste un champ modifiable).
-- Le lien « Voir ce qui a été écrit » sur chaque ligne de la vue Actions.
+- Le rapport HTML exporté (`src/lib/exportRapport.ts`) : poste et phrase de
+  bilan en tête, encart « non signé », barre de répartition et chiffres,
+  une carte par élément (raison, « Que faire », valeurs relevées), non
+  évalués à part avec leur raison, changements, éléments reconnus, annexe
+  par module. Page statique, sans script ni `<details>` (rien ne serait
+  imprimé replié).
+- La note d'un élément reconnu affichée en texte simple jusqu'au clic sur
+  « Modifier la note » (Échap annule).
+- « Voir ce qui a été écrit » sur chaque ligne de la vue Actions, lu dans la
+  sauvegarde de l'action (commande `ecritures_action`, lecture seule).
 
 Les écarts entre la maquette et l'application sont notés dans
 `docs/questions-ouvertes.md` (section « Refonte visuelle »).

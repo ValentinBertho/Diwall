@@ -57,14 +57,14 @@ describe("page du rapport", () => {
     const page = rendreRapportHtml(rapport(elements));
     expect(page).toContain("Serveur proxy");
     expect(page).toContain("Poste 01234567");
-    expect(page).toContain("masqués");
+    expect(page).toContain("Masqués");
   });
 
   it("exclut conteneurs, éléments OK et éléments reconnus", () => {
     const r = rapport(elements, { acceptes: [{ cle: "e:2", empreinte: "x", dateUnixMs: 0, note: "pour la <box>" }] });
     expect(elementsDuRapport(r).map((e) => e.cle)).toEqual(["e:1", "r:1"]);
     const page = rendreRapportHtml(r);
-    expect(page).toContain("Éléments reconnus (1)");
+    expect(page).toContain('Éléments reconnus <span class="nb">1</span>');
     expect(page).toContain("pour la &lt;box&gt;");
   });
 
@@ -84,7 +84,28 @@ describe("page du rapport", () => {
       },
     });
     const page = rendreRapportHtml(r);
-    expect(page).toContain("Nouveaux et modifiés (1)");
+    expect(page).toContain('Changements <span class="nb">1</span>');
+    expect(page).toContain("· Nouveau");
     expect(page).not.toContain("Première analyse");
+  });
+
+  it("ouvre sur une phrase de bilan et range les non évalués à part avec leur raison", () => {
+    const avecNonEvalue = [...elements, el("t:1", "tachePlanifiee", null, "Tâche inconnue", "nonEvalue")];
+    const r = rapport(avecNonEvalue, { resume: { aVerifier: 2, aRetirer: 1, nonEvalue: 1, changements: 0, modulesEnEchec: 0 } });
+    const page = rendreRapportHtml(r);
+    expect(page).toContain("<strong>1 élément à retirer et 2 à vérifier.</strong>");
+    expect(page).toContain(echapperHtml("1 élément n'a pas pu être évalué."));
+    expect(page).toContain('Non évalués <span class="nb">1</span>');
+    expect(page).toContain("Raison non précisée");
+    // L'élément non évalué n'apparaît pas parmi les cartes à examiner.
+    expect(page.split('<article class="carte">').length - 1).toBe(3);
+  });
+
+  it("joint une annexe par module avec l'état de la lecture et la durée", () => {
+    const page = rendreRapportHtml(rapport(elements));
+    expect(page).toContain(echapperHtml("Annexe · déroulement de l'analyse"));
+    expect(page).toContain("Extensions de navigateur");
+    expect(page).toContain("Complète");
+    expect(page).toContain("10 ms");
   });
 });

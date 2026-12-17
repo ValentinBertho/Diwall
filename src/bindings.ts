@@ -310,6 +310,17 @@ async appliquerRevue(jeton: number) : Promise<Result<Action, ErreurCommande>> {
 async actions() : Promise<Action[]> {
     return await TAURI_INVOKE("actions");
 },
+/**
+ * Ce qui a été écrit pour une action enregistrée (lecture seule).
+ */
+async ecrituresAction(id: string) : Promise<Result<LigneRevue[], ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ecritures_action", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async mettreAJourBase() : Promise<Result<ResultatMiseAJour, ErreurCommande>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("mettre_a_jour_base") };
