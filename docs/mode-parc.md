@@ -40,21 +40,21 @@ plus récente de Diwall est refusé entièrement.
 
 Menu « … » → « Vue parc ».
 
-- **Dossier de rapports** : un dossier local, réseau, OneDrive ou SharePoint
+- Dossier de rapports : un dossier local, réseau, OneDrive ou SharePoint
   synchronisé. Diwall n'y écrit que le rapport de ce poste et, si vous le
   demandez, le référentiel commun ; il n'y supprime rien.
-- **Ce poste** : « Déposer le rapport dans ce dossier après chaque
+- Ce poste : « Déposer le rapport dans ce dossier après chaque
   analyse ». Le fichier `diwall-poste-<id>.json` est remplacé à chaque
   analyse (un seul fichier par poste, le dossier ne grossit pas). Le nom
   d'utilisateur, les profils et les comptes sont masqués par défaut ; les
   notes ne sont jamais déposées. Un dépôt raté (dossier débranché) est
   signalé en bas de la fenêtre, sans faire échouer l'analyse.
-- **Postes** : nom, date de la dernière analyse, nombre d'éléments à
+- Postes : nom, date de la dernière analyse, nombre d'éléments à
   vérifier et à retirer, alerte au-delà de 30 jours sans analyse. Un clic
   ouvre le rapport du poste. Deux PC clonés depuis la même image sans
   `sysprep` partagent un identifiant : la ligne est marquée « doublon » et
   le rapport le plus récent est affiché.
-- **Synthèse** : « Enregistrer la synthèse » produit une page HTML sans
+- Synthèse : « Enregistrer la synthèse » produit une page HTML sans
   script, lisible par un dirigeant non technicien ; ouvrez-la dans un
   navigateur et imprimez-la en PDF (« Microsoft Print to PDF »).
 
@@ -63,16 +63,16 @@ Menu « … » → « Vue parc ».
 `diwall-referentiel.json`, dans le dossier de rapports, liste des éléments
 acceptés pour tous les postes et les outils d'accès à distance autorisés.
 
-- **Publier** : « Publier mes éléments reconnus » remplace le référentiel
+- Publier : « Publier mes éléments reconnus » remplace le référentiel
   par les éléments reconnus du poste (sans les notes), après une seconde
   confirmation. Un outil d'accès à distance reconnu devient un outil
   autorisé.
-- **Appliquer** : sur chaque poste, le référentiel n'a aucun effet tant
+- Appliquer : sur chaque poste, le référentiel n'a aucun effet tant
   qu'il n'a pas été revu et confirmé (contenu, date, empreinte SHA-256).
   S'il change ensuite, il cesse de s'appliquer jusqu'à une nouvelle
   confirmation : quelqu'un qui peut écrire dans le dossier ne peut pas
   autoriser un outil sur tout le parc à l'insu des postes.
-- **Limites** : seul un élément « À vérifier » peut être accepté. Un
+- Limites : seul un élément « À vérifier » peut être accepté. Un
   élément « À retirer » ne l'est jamais, et un élément modifié depuis son
   acceptation redevient « À vérifier ». Un outil d'accès à distance absent
   du référentiel reste « À vérifier ».
@@ -87,31 +87,31 @@ Relever l'état des postes des salariés est un traitement de données
 personnelles : informez-les avant d'activer le dépôt. Modèle à adapter
 (à faire relire si besoin par la personne chargée du RGPD) :
 
-> **Information sur le contrôle de sécurité des postes de travail**
+> Information sur le contrôle de sécurité des postes de travail
 >
 > Pour protéger le système d'information de [entreprise], le logiciel
 > Diwall analyse votre poste [chaque mois / après chaque lancement].
 >
-> **Ce qui est relevé** : extensions de navigateur, programmes lancés au
+> Ce qui est relevé : extensions de navigateur, programmes lancés au
 > démarrage, outils d'accès à distance, programmes installés, services,
 > comptes Windows du poste, état du pare-feu et des réglages de sécurité,
 > ainsi que l'avis de Diwall sur chacun. Votre nom d'utilisateur et vos
 > noms de profil sont masqués.
 >
-> **Ce qui n'est jamais relevé** : historique de navigation, contenu de vos
+> Ce qui n'est jamais relevé : historique de navigation, contenu de vos
 > fichiers, courriels, mots de passe.
 >
-> **Finalité** : repérer les logiciels indésirables et les réglages
+> Finalité : repérer les logiciels indésirables et les réglages
 > dangereux. Ces informations ne servent pas à évaluer votre travail.
 >
-> **Destinataire et conservation** : le rapport est déposé dans
+> Destinataire et conservation : le rapport est déposé dans
 > [dossier], accessible seulement à [personne ou prestataire]. Seul le
 > dernier rapport de chaque poste est conservé. Diwall n'envoie rien à un
 > serveur extérieur.
 >
-> **Base légale** : intérêt légitime de [entreprise] à assurer la sécurité
+> Base légale : intérêt légitime de [entreprise] à assurer la sécurité
 > de son système d'information.
 >
-> **Vos droits** : vous pouvez demander à consulter le rapport de votre
+> Vos droits : vous pouvez demander à consulter le rapport de votre
 > poste ou poser toute question à [contact]. Vous pouvez aussi saisir la
 > CNIL.

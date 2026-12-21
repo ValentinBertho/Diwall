@@ -1,6 +1,6 @@
 # Schéma du rapport partageable (cahier 1.1, consigne 3)
 
-État : **validé le 16/12/2026 et implémenté** pour l'export (crate
+État : validé le 16/12/2026 et implémenté pour l'export (crate
 `rapport_export`, commandes `preparer_rapport` et `enregistrer_rapport`,
 dialogue « Exporter le rapport »). La lecture d'un rapport reçu (§7) est
 écrite et testée dans la crate, mais aucun écran ne l'utilise avant le
@@ -9,14 +9,14 @@ lot 3.2. Les lots 3.2 (ouvrir un rapport externe), 3.3 (vue parc) et 3.4
 
 ## 1. Objectifs et contraintes
 
-- Un fichier lisible par un humain **et** réouvrable par un autre Diwall.
+- Un fichier lisible par un humain et réouvrable par un autre Diwall.
 - Aucune ressource externe, aucun script exécutable : le fichier s'ouvre
   dans n'importe quel navigateur, hors ligne.
 - Aucune donnée personnelle quand le masquage est actif (défaut).
 - Réutiliser les structures existantes : le `Rapport` de l'historique
   (`versionFormat` 1, depuis la v0.1), l'`Ecart` et les approbations. Une
   analyse de la v0.1 s'exporte donc sans conversion.
-- Un rapport reçu est une **entrée non fiable** : il peut avoir été
+- Un rapport reçu est une entrée non fiable : il peut avoir été
   modifié, tronqué ou fabriqué.
 
 ## 2. Deux enveloppes, un seul contenu
@@ -131,15 +131,15 @@ Print to PDF ») : voir les écarts du cahier.
 
 ### Règles de contenu
 
-- Les éléments, attributs, motifs et changements gardent **leurs codes
-  techniques** (`aVerifier`, `proxyActif`…). Le HTML les affiche traduits
+- Les éléments, attributs, motifs et changements gardent leurs codes
+  techniques (`aVerifier`, `proxyActif`…). Le HTML les affiche traduits
   dans la `langue` du rapport ; un autre Diwall les retraduit dans la
-  sienne. Les explications et marches à suivre ne sont donc **pas**
+  sienne. Les explications et marches à suivre ne sont donc pas
   dupliquées dans le JSON : elles viennent des fichiers de traduction.
 - Les éléments conteneurs (navigateurs, profils, emplacements) sont inclus :
   ils donnent le « où » de chaque ligne.
 - Le HTML montre les éléments « À vérifier », « À retirer » et
-  « Non évalué », puis les changements. Le JSON contient **toute**
+  « Non évalué », puis les changements. Le JSON contient toute
   l'analyse : la réouverture (3.2) a besoin des éléments OK pour comparer.
 - `acceptes` : les notes sont du texte libre de l'utilisateur. Option à
   l'export « Inclure mes notes » (cochée par défaut) ; le masquage s'y
@@ -172,7 +172,7 @@ administrateur).
 
 ## 5. Masquage (« Masquer le nom d'utilisateur et le nom du PC »)
 
-Appliqué **côté Rust**, sur la structure entière, avant toute
+Appliqué côté Rust, sur la structure entière, avant toute
 sérialisation : le front ne reçoit jamais la version non masquée destinée à
 l'export.
 
@@ -183,7 +183,7 @@ l'export.
 | `profils` | nom affiché des profils de navigateur, nom et adresse du compte connecté au profil | `‹profil 1›`, `‹profil 2›`… |
 | `comptes` | nom des comptes Windows listés (hors comptes intégrés), avec et sans le domaine (`AzureAD\…`) | `‹compte 1›`, `‹compte 2›`… |
 
-- Remplacement dans **toutes** les chaînes (libellés, attributs, sources
+- Remplacement dans toutes les chaînes (libellés, attributs, sources
   de motif, chemins, notes), sans tenir compte de la casse.
 - Les chemins sont déjà affichés sous la forme `%USERPROFILE%\…` : le
   masquage est une seconde barrière, pas la seule.
@@ -197,11 +197,11 @@ l'export.
 ## 6. Versions et compatibilité
 
 - `schemaVersion` augmente quand un champ est retiré, renommé ou change de
-  sens. Un champ **facultatif ajouté** ne l'augmente pas ; un lecteur
+  sens. Un champ facultatif ajouté ne l'augmente pas ; un lecteur
   ignore les champs inconnus.
 - `analyse.versionFormat` suit la version du `Rapport` de l'historique,
   indépendamment de `schemaVersion`.
-- Un Diwall qui lit un `schemaVersion` **supérieur** au sien refuse
+- Un Diwall qui lit un `schemaVersion` supérieur au sien refuse
   l'ouverture avec un message clair (« rapport créé par une version plus
   récente de Diwall »). Inférieur : migration en mémoire, jamais de
   réécriture du fichier reçu.
@@ -219,7 +219,7 @@ Un rapport est traité comme une donnée hostile :
   fermées) ; un rapport invalide est refusé entièrement, pas affiché à
   moitié ;
 - tout texte est affiché comme texte (jamais de HTML injecté) ;
-- le rapport n'est **pas authentifié** : la vue l'indique (« rapport non
+- le rapport n'est pas authentifié : la vue l'indique (« rapport non
   signé : son contenu peut avoir été modifié »). Une signature par poste
   demanderait une clé privée sur chaque PC ; à reconsidérer pour le
   référentiel commun (3.4), où l'enjeu est plus fort.

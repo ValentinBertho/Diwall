@@ -1,8 +1,8 @@
 # ADR 0003 — Mise à jour en ligne de la base de réputation
 
-- **Statut :** accepté le 14/12/2026 et mis en œuvre (crate `telechargement`, option à activer)
-- **Date :** 11/12/2026
-- **Tickets :** VIG-61 (mise à jour en ligne et copie embarquée), en lien
+- Statut : accepté le 14/12/2026 et mis en œuvre (crate `telechargement`, option à activer)
+- Date : 11/12/2026
+- Tickets : VIG-61 (mise à jour en ligne et copie embarquée), en lien
   avec VIG-60 (format et signature) et VIG-62 (outil de publication)
 
 ## Contexte
@@ -18,15 +18,15 @@ Le message signé est `diwall-reputation-v1\n` suivi des octets UTF-8 de
 `charge`. La charge porte `versionFormat`, `revision` (entier croissant) et
 `publieLe` (AAAA-MM-JJ). L'exe embarque une copie (`include_bytes!`) et lit,
 s'il existe, `%LOCALAPPDATA%\Diwall\reputation\base.json`. La copie locale
-n'est retenue que si elle est **valide** (enveloppe, clé de confiance,
-signature, format connu) et **plus récente** (`revision` strictement
+n'est retenue que si elle est valide (enveloppe, clé de confiance,
+signature, format connu) et plus récente (`revision` strictement
 supérieure à celle de la copie embarquée). Sinon : copie embarquée, avec un
 avertissement si la copie locale était illisible ou refusée. Ce mécanisme
 est en place et testé ; il ne manque que le téléchargement.
 
 Contraintes produit :
 
-- **Aucun appel réseau** dans les jalons actuels et « aucune télémétrie » ;
+- Aucun appel réseau dans les jalons actuels et « aucune télémétrie » ;
   la spec demande un « téléchargement simple, sans données envoyées ».
 - Exe portable de moins de 15 Mo, pas d'installation, pas de service.
 - Hors ligne, l'outil doit rester pleinement utilisable (copie embarquée).
@@ -35,19 +35,19 @@ Contraintes produit :
 
 ### Transport
 
-- **HTTPS vers une URL fixe**, compilée dans l'exe (constante, pas de
+- HTTPS vers une URL fixe, compilée dans l'exe (constante, pas de
   réglage) : par exemple `https://<domaine du projet>/reputation/v1/base.json`
-  — le domaine reste à choisir (voir questions ouvertes). Le `v1` suit
+  ; le domaine reste à choisir (voir questions ouvertes). Le `v1` suit
   `enveloppe` : une enveloppe 2 serait publiée à une autre URL, et les exe
   anciens continueraient de lire la v1.
-- **Une seule requête `GET`**, sans en-tête ajouté hormis ce qu'impose HTTP
-  (`Host`, `Accept`). `User-Agent` fixe et générique (`Diwall`), **sans
-  version ni identifiant** : la version de l'exe n'apporte rien au serveur.
+- Une seule requête `GET`, sans en-tête ajouté hormis ce qu'impose HTTP
+  (`Host`, `Accept`). `User-Agent` fixe et générique (`Diwall`), sans
+  version ni identifiant : la version de l'exe n'apporte rien au serveur.
   Pas de cookie, pas de paramètre, pas d'en-tête conditionnel
   (`If-None-Match` avec un ETag peut servir de pisteur, et
   `If-Modified-Since` révélerait la révision déjà présente) : le fichier
   fait quelques dizaines de Ko, on le télécharge en entier.
-- **Aucune donnée envoyée** : ni identifiant de poste, ni liste
+- Aucune donnée envoyée : ni identifiant de poste, ni liste
   d'extensions, ni résultat d'analyse. Le serveur ne voit que l'adresse IP,
   inévitable, et doit être un hébergement statique sans journal applicatif
   (CDN de fichiers statiques).
@@ -61,15 +61,15 @@ Contraintes produit :
 
 ### Vérification et écriture
 
-1. Le corps reçu passe par **exactement le même code** que la copie locale
+1. Le corps reçu passe par exactement le même code que la copie locale
    (`reputation::ouvrir`) : enveloppe, clé de confiance embarquée, signature,
    format.
-2. **Révision monotone** : on n'accepte que `revision` strictement supérieure
+2. Révision monotone : on n'accepte que `revision` strictement supérieure
    au maximum de la copie embarquée et de la copie locale actuelle. Une
    révision égale ou inférieure est ignorée (pas d'avertissement : c'est le
    cas normal « déjà à jour »). Cela empêche un retour arrière vers une base
    signée plus ancienne (attaque par rejeu).
-3. Écriture **atomique** dans `reputation\base.json` (fichier temporaire dans
+3. Écriture atomique dans `reputation\base.json` (fichier temporaire dans
    le même dossier, `sync`, renommage), comme l'historique. Un échec
    d'écriture laisse la copie précédente intacte.
 4. La base est relue à l'analyse suivante (elle l'est déjà à chaque analyse).
@@ -86,7 +86,7 @@ Une base refusée n'est jamais écrite sur le disque.
 | Exe portable lancé sur un poste tiers (dépannage) | aucune trace réseau | une requête vers notre domaine |
 | Complexité | un bouton et une préférence | une préférence et un premier lancement à expliquer |
 
-**Recommandation : opt-in**, sous la forme d'un bouton explicite
+Recommandation : opt-in, sous la forme d'un bouton explicite
 « Mettre à jour la base de réputation » dans les détails de l'analyse (à
 côté de la révision et de la date, déjà affichées), plus une case
 « Vérifier à chaque lancement » décochée par défaut. Raisons : Diwall se
@@ -110,16 +110,16 @@ coupe aussi la vérification au lancement.
 
 ## Mise en œuvre (14/12/2026)
 
-- **URL** : `https://site-production-33e8e394.up.railway.app/reputation/v1/base.json`
+- URL : `https://site-production-33e8e394.up.railway.app/reputation/v1/base.json`
   (constante `telechargement::URL_BASE`). Le fichier est servi par le site
   de Diwall (`site/`, VIG-83), hébergé sur Railway : Caddy, fichiers
-  statiques, **journal d'accès désactivé**, sans ETag sur la base,
+  statiques, journal d'accès désactivé, sans ETag sur la base,
   `Cache-Control: max-age=300`. La plateforme garde ses propres journaux
   HTTP (adresse IP), que nous ne pouvons pas désactiver entièrement :
-  c'est écrit dans la politique de confidentialité. **Un domaine propre au
-  projet est préférable avant la v1 publique** : l'URL est compilée dans
+  c'est écrit dans la politique de confidentialité. Un domaine propre au
+  projet est préférable avant la v1 publique : l'URL est compilée dans
   l'exe, en changer impose une nouvelle version (questions ouvertes).
-- **Client HTTP écrit à la main** (`crates/telechargement/src/http.rs`,
+- Client HTTP écrit à la main (`crates/telechargement/src/http.rs`,
   ~250 lignes) sur `std::net` + `rustls` : `ureq` reste interdit par
   `cargo deny` (client généraliste : redirections, proxy, cookies,
   compression dont on ne veut pas). Requête exacte :
@@ -127,7 +127,7 @@ coupe aussi la vérification au lancement.
   `Connection: close`. Réponse : `200` seulement, `Content-Length`,
   `chunked` ou jusqu'à la fermeture ; compression refusée ; redirection
   refusée. Parseur couvert par proptest.
-- **TLS** : `rustls` 0.23 sans fonctionnalités par défaut (`ring`, `std`,
+- TLS : `rustls` 0.23 sans fonctionnalités par défaut (`ring`, `std`,
   `tls12`) et `rustls-platform-verifier` (magasin de certificats de
   Windows : mêmes racines et mêmes révocations que le navigateur, proxys
   d'inspection d'entreprise compris). `ring` est marqué obsolète par
@@ -135,14 +135,14 @@ coupe aussi la vérification au lancement.
   le fichier est public et son intégrité tient à sa signature Ed25519 ;
   `aws-lc-rs` ajouterait CMake/NASM à la compilation (interdit par
   `cargo deny`, comme toute utilisation de `rustls` hors de cette crate).
-- **Taille** : exe `x86_64-pc-windows-gnu` de 5 446 656 à 6 384 128 octets
+- Taille : exe `x86_64-pc-windows-gnu` de 5 446 656 à 6 384 128 octets
   (+0,9 Mio). La cible de 15 Mo reste loin.
-- **Déclenchement** : bouton « Mettre à jour la base de réputation » dans
+- Déclenchement : bouton « Mettre à jour la base de réputation » dans
   les détails de l'analyse (annulable) ; case « Mettre à jour la base au
   lancement » du menu « … », décochée par défaut, qui fait passer la mise à
   jour avant l'analyse automatique. Commandes `mettre_a_jour_base` et
   `annuler_mise_a_jour_base` ; aucune permission `http` côté JS.
-- **Non fait** : pas de proxy explicite (un proxy d'entreprise qui impose
+- Non fait : pas de proxy explicite (un proxy d'entreprise qui impose
   `CONNECT` bloque la mise à jour : erreur « site injoignable », la copie
   embarquée reste utilisée) ; résolution DNS non interruptible (API du
   système), le délai global est revérifié juste après.

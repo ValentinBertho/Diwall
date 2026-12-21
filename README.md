@@ -1,10 +1,10 @@
 # Diwall
 
-Outil de sécurité grand public pour Windows, livré en **un seul exe portable,
-sans installation ni droits administrateur**. Il répond à une question :
+Outil de sécurité grand public pour Windows, livré en un seul exe portable,
+sans installation ni droits administrateur. Il répond à une question :
 « Qu'est-ce qui a changé sur mon PC, et est-ce que c'est normal ? »
 
-État : **bêta 0.1** (téléchargement : dépôt public
+État : bêta 0.1 (téléchargement : dépôt public
 [Diwall-releases](https://github.com/ValentinBertho/Diwall-releases)). L'exe
 analyse les extensions de navigateur, les programmes au démarrage, les
 logiciels d'accès à distance, les réglages souvent détournés et la version
@@ -16,7 +16,7 @@ GitHub pré-rempli, relu avant ouverture, sans donnée personnelle : voir
 [`docs/contestation.md`](docs/contestation.md)), ouverts dans votre
 navigateur.
 
-**Rappel d'analyse** (désactivé par défaut, menu « … › Rappel d'analyse… ») :
+Rappel d'analyse (désactivé par défaut, menu « … › Rappel d'analyse… ») :
 Diwall crée alors une tâche planifiée Windows à votre nom,
 `\Diwall\Diwall – rappel d'analyse`, sans droits administrateur, qui le
 relance une fois par mois ou par semaine. Si vous déplacez l'exe, la tâche est corrigée au lancement
@@ -43,8 +43,8 @@ donne un verdict par élément :
 | **À retirer** | élément reconnu comme dangereux (aujourd'hui : extension signalée malveillante par la base de réputation) |
 | **Non évalué** | Diwall n'a pas pu conclure (fichier illisible, droits insuffisants…) |
 
-La première analyse sert de référence. Les suivantes montrent **ce qui a
-changé** : nouveau, modifié (attribut suivi qui change, ex. une extension qui
+La première analyse sert de référence. Les suivantes montrent ce qui a
+changé : nouveau, modifié (attribut suivi qui change, ex. une extension qui
 gagne une permission) ou disparu. Deux changements sont en plus « À
 vérifier » tant qu'ils durent : un programme signé qui ne l'est plus (ou
 dont la signature est devenue invalide), et un éditeur ou un auteur
@@ -71,7 +71,7 @@ Nightly, Vivaldi, Opera, Opera GX et Firefox du Microsoft Store)
   session…), moteur de recherche, sites autorisés à envoyer des
   notifications (Chrome, Edge, Brave). Les adresses sont gardées sans leur
   partie « ?… », qui porte souvent un identifiant.
-- Un changement apparaît dans **Changements**. « À vérifier » si une
+- Un changement apparaît dans Changements. « À vérifier » si une
   extension impose l'un de ces réglages ou la page Nouvel onglet, ou si un
   fichier `user.js` de Firefox force la page d'accueil ou le moteur vers un
   site.
@@ -114,7 +114,7 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
 - Services Windows dont le programme est hors du dossier de Windows (pour un
   service hébergé par `svchost`, la DLL chargée) : programme, éditeur
   vérifié par la signature, type de démarrage, compte d'exécution.
-- Un nouveau programme ou service apparaît dans **Changements** ; il n'est
+- Un nouveau programme ou service apparaît dans Changements ; il n'est
   « À vérifier » qu'avec un signe concret : service non signé ou à la
   signature invalide, lancé depuis les dossiers personnels ou le dossier
   temporaire, nom imitant un composant de Windows, programme installé dans
@@ -123,7 +123,7 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
 **Comptes Windows**
 - Comptes de ce PC (actifs ou non, administrateurs ou non) et membres du
   groupe Administrateurs (comptes Microsoft, de domaine ou d'organisation).
-- Un compte administrateur ajouté apparaît dans **Changements**.
+- Un compte administrateur ajouté apparaît dans Changements.
   « À vérifier » pour : compte Administrateur intégré actif, compte Invité
   actif, autre compte administrateur actif que celui de la session.
 - Les noms des comptes sont masqués dans le rapport exporté.
@@ -134,7 +134,7 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
   Changements. Une règle qui ouvre l'entrée d'un logiciel d'accès à
   distance est aussi relevée dans la section Accès à distance.
 - Windows Defender coupé par stratégie ; exclusions de Defender (une
-  exclusion très large — disque entier, Temp, `.exe` — est signalée à part).
+  exclusion très large, comme le disque entier, Temp ou `.exe`, est signalée à part).
 - Serveur proxy ou script de configuration automatique.
 - Serveurs DNS saisis à la main, hors box et résolveurs publics connus.
 - Fichier `hosts` : redirections vers Internet, sites de sécurité bloqués
@@ -156,41 +156,41 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
 
 ### Les écrans
 
-- **Vue d'ensemble** : une tuile par section, nombre d'éléments à vérifier,
+- Vue d'ensemble : une tuile par section, nombre d'éléments à vérifier,
   résumé des changements depuis la dernière analyse.
-- **Sections** (Extensions, Démarrage, Accès à distance, Programmes et
+- Sections (Extensions, Démarrage, Accès à distance, Programmes et
   services, Réglages, Système) :
   tableau triable et filtrable (statut, navigateur ou emplacement,
   recherche), volet de détail avec la raison du verdict et les étapes.
-- **Changements** : nouveautés, modifications et disparitions depuis
+- Changements : nouveautés, modifications et disparitions depuis
   l'analyse précédente, les plus importantes d'abord. Un sélecteur permet
   de comparer à n'importe quelle analyse conservée ; une analyse peut être
   épinglée comme référence (« après réinstallation »), elle n'est alors
   jamais supprimée. Le nombre d'analyses conservées se règle au même
   endroit (24 par défaut, de 5 à 100).
-- **Éléments reconnus** : voir ci-dessous.
-- **Vue parc** (menu « … ») : dossier de rapports partagé, dépôt du
+- Éléments reconnus : voir ci-dessous.
+- Vue parc (menu « … ») : dossier de rapports partagé, dépôt du
   rapport de ce poste, liste des postes, synthèse à imprimer, référentiel
   commun (voir « Mode aidant et mode parc »).
-- **Actions** : les modifications faites par Diwall à votre demande, avec
+- Actions : les modifications faites par Diwall à votre demande, avec
   leur annulation.
-- **Détails de l'analyse** : durée, modules, avertissements (fichier ou clé
+- Détails de l'analyse : durée, modules, avertissements (fichier ou clé
   illisible), révision de la base de réputation et bouton de mise à jour.
 
 ### Ce que l'utilisateur peut faire
 
-- **Reconnaître un élément** (« Je reconnais cet élément ») : il ne compte
+- Reconnaître un élément (« Je reconnais cet élément ») : il ne compte
   plus dans les éléments à vérifier, et redevient visible s'il change. Une
   note libre peut l'accompagner (« installé par moi pour la box »). La vue
-  **Éléments reconnus** liste ces éléments, avec leur note et leur état
+  Éléments reconnus liste ces éléments, avec leur note et leur état
   (reconnu, a changé, absent de la dernière analyse), permet d'annuler une
-  reconnaissance, et d'**exporter ou importer la liste en JSON**. Un import
+  reconnaissance, et d'exporter ou importer la liste en JSON. Un import
   est montré avant d'être appliqué, et ne peut masquer qu'un élément à
   vérifier identique sur ce PC, jamais un élément à retirer.
-- **Retirer une extension** : Diwall ouvre la page des extensions du bon
+- Retirer une extension : Diwall ouvre la page des extensions du bon
   navigateur et du bon profil, affiche les étapes, et l'analyse suivante
   confirme la disparition.
-- **M'y emmener** : pour chaque élément à vérifier ou à retirer, un bouton
+- M'y emmener : pour chaque élément à vérifier ou à retirer, un bouton
   ouvre l'écran Windows où agir (applications au démarrage, Planificateur
   de tâches, applications installées, Services, Windows Update, protection
   antivirus, proxy, connexions réseau, dossier du fichier hosts,
@@ -198,10 +198,10 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
   fermée écrite dans le code. « J'ai fait la manipulation » relit ensuite
   la seule partie concernée et affiche : retiré, corrigé, modifié ou
   toujours présent.
-- **Désactiver un programme au démarrage** ou **bloquer une extension** :
+- Désactiver un programme au démarrage ou bloquer une extension :
   seules écritures sur le système, toujours revues puis annulables (détail
   ci-dessous).
-- **Exporter le rapport** (Vue d'ensemble ou Changements) : une page HTML
+- Exporter le rapport (Vue d'ensemble ou Changements) : une page HTML
   lisible dans n'importe quel navigateur, imprimable en PDF, à envoyer à la
   personne qui aide. Le nom d'utilisateur et le nom du PC sont masqués par
   défaut. La page ne contient aucun script et embarque les données de
@@ -209,19 +209,19 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
   [`docs/schema-rapport.md`](docs/schema-rapport.md). Diwall n'envoie rien :
   le fichier est enregistré là où l'utilisateur le choisit. Les notes des
   éléments reconnus y figurent si « Inclure mes notes » est coché.
-- **Signaler une erreur de verdict** : formulaire public pré-rempli, relu
+- Signaler une erreur de verdict : formulaire public pré-rempli, relu
   avant ouverture, sans donnée personnelle
   ([`docs/contestation.md`](docs/contestation.md)).
-- **Tester l'accès administrateur** : certaines lectures (exclusions de
+- Tester l'accès administrateur : certaines lectures (exclusions de
   Defender) et l'action « Bloquer » demandent l'élévation.
-- **Ouvrir un rapport reçu** (menu « … » ou glisser-déposer d'un `.html`
+- Ouvrir un rapport reçu (menu « … » ou glisser-déposer d'un `.html`
   ou `.json`) : affiché en lecture seule sous un bandeau « Rapport du PC X,
   analysé le… ».
-- **Nommer ce poste** (menu « … ») : nom libre repris dans les rapports et
+- Nommer ce poste (menu « … ») : nom libre repris dans les rapports et
   la vue parc.
-- **Rappel d'analyse** (mensuel ou hebdomadaire), **analyse au lancement**,
-  **mise à jour de la base au lancement** : préférences du menu « … ».
-- **Tout effacer** : historique, approbations, rappel et sa tâche planifiée,
+- Rappel d'analyse (mensuel ou hebdomadaire), analyse au lancement,
+  mise à jour de la base au lancement : préférences du menu « … ».
+- Tout effacer : historique, approbations, rappel et sa tâche planifiée,
   nom du poste, réglages du parc, identifiant de secours du poste.
 
 ### Mode aidant et mode parc
@@ -230,18 +230,18 @@ Sans serveur : les rapports sont des fichiers que vous déplacez ou qu'un
 dossier partagé synchronise. Détail et modèle de note d'information des
 salariés : [`docs/mode-parc.md`](docs/mode-parc.md).
 
-- **Portable** : un fichier `diwall.portable` à côté de l'exe, et les
+- Portable : un fichier `diwall.portable` à côté de l'exe, et les
   données vont dans `data\` à côté de lui (un sous-dossier par PC). Le
   rappel n'est alors pas proposé.
-- **Vue parc** : un poste dépose `diwall-poste-<id>.json` dans le dossier
+- Vue parc : un poste dépose `diwall-poste-<id>.json` dans le dossier
   choisi après chaque analyse (masqué par défaut, sans les notes) ; la vue
   liste les postes, signale ceux sans analyse depuis 30 jours et produit
   une synthèse HTML à imprimer en PDF.
-- **Référentiel commun** (`diwall-referentiel.json`) : éléments acceptés et
+- Référentiel commun (`diwall-referentiel.json`) : éléments acceptés et
   outils d'accès à distance autorisés pour tous les postes, appliqué sur un
   poste seulement après confirmation de son empreinte ; jamais sur un
   élément « À retirer ».
-- **Transparence** : tant que le dépôt est actif, l'accueil du poste dit ce
+- Transparence : tant que le dépôt est actif, l'accueil du poste dit ce
   qui est relevé et où va le rapport.
 
 ### Base de réputation
@@ -286,17 +286,17 @@ seul l'identifiant de secours éventuel reste dans
 ### Désactiver au démarrage, bloquer une extension
 
 Deux actions modifient le système, toujours en trois temps : Diwall montre
-**exactement** ce qu'il va écrire (clé, valeur, état actuel → nouvel état),
+exactement ce qu'il va écrire (clé, valeur, état actuel → nouvel état),
 écrit seulement après confirmation, et peut tout annuler depuis la vue
-**Actions**.
+Actions.
 
-- **Désactiver au démarrage** (volet d'une entrée de démarrage) : comme le
+- Désactiver au démarrage (volet d'une entrée de démarrage) : comme le
   Gestionnaire des tâches, Diwall marque l'entrée désactivée
   (`…\Explorer\StartupApproved`) sans la supprimer. Entrées de votre compte :
   sans droits administrateur ; entrées communes (HKLM, dossier Démarrage
   commun) : l'invite Windows s'affiche. Non proposé pour `RunOnce`, les
   stratégies et les tâches planifiées.
-- **Bloquer cette extension** (Options avancées, Chrome, Edge, Brave) :
+- Bloquer cette extension (Options avancées, Chrome, Edge, Brave) :
   ajoute l'identifiant à la liste de blocage du navigateur
   (`HKLM\SOFTWARE\Policies\…\ExtensionInstallBlocklist`), au premier
   numéro libre, sans toucher aux autres valeurs. Demande les droits
@@ -365,12 +365,12 @@ protégé votre ordinateur ». Cliquer sur « Informations complémentaires » p
    (`scripts/site/maj_telechargement.py`).
 2. Pousser un tag `vX.Y.Z` identique. `.github/workflows/release.yml`
    compile l'exe sans cache, calcule `SHA256SUMS` et publie la release dans
-   le dépôt **public** [`ValentinBertho/Diwall-releases`](https://github.com/ValentinBertho/Diwall-releases)
+   le dépôt public [`ValentinBertho/Diwall-releases`](https://github.com/ValentinBertho/Diwall-releases)
    (une release déjà publiée n'est jamais modifiée).
 
    Prérequis, une fois : un jeton GitHub à grain fin (*Settings → Developer
    settings → Fine-grained tokens*) limité au seul dépôt `Diwall-releases`,
-   permission **Contents : Read and write**, enregistré comme secret
+   permission Contents : Read and write, enregistré comme secret
    `DIWALL_RELEASES_TOKEN` de l'environnement `release` de ce dépôt
    (*Settings → Environments → release*). Le renouveler avant son expiration.
    Ajouter aussi à cet environnement le secret `RAILWAY_TOKEN` (voir
@@ -398,7 +398,7 @@ npx tauri build --target x86_64-pc-windows-gnu --no-bundle
 ```
 
 Attention : en cible gnu, l'exe dépend de `WebView2Loader.dll` et n'est donc
-**pas** portable. La cible MSVC (`cargo-xwin`) exige de télécharger le SDK
+pas portable. La cible MSVC (`cargo-xwin`) exige de télécharger le SDK
 Microsoft.
 
 ### Interface et maquette
@@ -488,8 +488,8 @@ distance et la table de cycle de vie de Windows. C'est un fichier JSON
 unique, signé en Ed25519 (format et procédure :
 `crates/reputation/donnees/README.md`) :
 
-- une copie est **embarquée** dans l'exe ;
-- une copie **locale** `%LOCALAPPDATA%\Diwall\reputation\base.json` est lue si
+- une copie est embarquée dans l'exe ;
+- une copie locale `%LOCALAPPDATA%\Diwall\reputation\base.json` est lue si
   elle existe ; elle n'est utilisée que si sa signature est valide et sa
   révision plus récente. Sinon Diwall garde la copie embarquée et l'indique
   dans « Détails de l'analyse », avec la révision et la date de la base.
@@ -508,7 +508,7 @@ DIWALL_TEST_RESEAU=1 cargo test -p telechargement -- --ignored
 
 La base est signée par la clé de production `49b49cc2677ca711`, seule clé de
 confiance (`crates/reputation/src/enveloppe.rs`, procédure de rotation en
-commentaire). Sa clé privée ne va **jamais** dans le dépôt : elle n'existe
+commentaire). Sa clé privée ne va jamais dans le dépôt : elle n'existe
 que dans le secret `DIWALL_CLE_BASE` et la sauvegarde du mainteneur.
 
 Outil interne de publication (non livré avec l'exe, VIG-62) :
@@ -624,7 +624,7 @@ Mesurées le 10/12/2026.
 
 | Mesure | Valeur | Conditions |
 |---|---|---|
-| Taille de l'exe Windows (livrable) | **6,32 Mio** (6 623 232 octets) | cible `x86_64-pc-windows-msvc`, job `windows` de la CI, release (`opt-level = "s"`, LTO, symboles retirés). N'importe que des DLL du système (CRT liée statiquement, loader WebView2 statique). Cible : < 15 Mo |
+| Taille de l'exe Windows (livrable) | 6,32 Mio (6 623 232 octets) | cible `x86_64-pc-windows-msvc`, job `windows` de la CI, release (`opt-level = "s"`, LTO, symboles retirés). N'importe que des DLL du système (CRT liée statiquement, loader WebView2 statique). Cible : < 15 Mo |
 | Taille de l'exe Windows (gnu, contrôle) | 4,44 Mio (4 655 104 octets) | cible `x86_64-pc-windows-gnu` depuis Linux ; non portable (dépend de `WebView2Loader.dll`) |
 | Effet du module Démarrage | + 88 Kio (4 744 704 octets en gnu) | aucune nouvelle crate (parseurs `.lnk` et XML écrits à la main) ; l'exe MSVC devrait passer d'environ 6,32 à 6,4 Mio, à confirmer par la CI |
 | Effet de la vérification Ed25519 | + 18,5 Kio (gnu Windows), + 19,5 Kio (Linux) | `ed25519-compact` sans fonctionnalité par défaut (`opt_size`), aucune dépendance transitive ; mesuré le 11/12/2026 sur un programme témoin avec et sans vérification, même profil release. La base embarquée ajoute 8,6 Kio |
@@ -632,15 +632,15 @@ Mesurées le 10/12/2026.
 | Taille de l'exe Linux | 4,62 Mio | même profil release |
 | Durée du scan, faux poste de test | 1 à 4 ms | 3 navigateurs, 7 profils, 13 extensions |
 | Durée du scan, poste synthétique | 27 ms (600 extensions), 83 ms (3 000 extensions) | `cargo run --release -p extensions --example mesure_scan -- 5 40` puis `-- 10 100`, conteneur Linux, cache disque chaud |
-| Durée du scan, vrai PC | **à mesurer** | durée affichée par l'écran de résultat. Cible : < 30 s |
+| Durée du scan, vrai PC | à mesurer | durée affichée par l'écran de résultat. Cible : < 30 s |
 
 ## Licence
 
-Diwall est un logiciel libre, publié sous la licence **GNU GPL version 3 ou
-ultérieure** (`GPL-3.0-or-later`, texte complet dans [`LICENSE`](LICENSE)).
+Diwall est un logiciel libre, publié sous la licence GNU GPL version 3 ou
+ultérieure (`GPL-3.0-or-later`, texte complet dans [`LICENSE`](LICENSE)).
 Vous pouvez l'utiliser, l'étudier, le modifier et le redistribuer. Une
 version modifiée et redistribuée doit l'être sous la même licence, avec son
-code source. Diwall est fourni **sans aucune garantie** (articles 15 et 16 de
+code source. Diwall est fourni sans aucune garantie (articles 15 et 16 de
 la licence).
 
 Les dépendances (crates Rust, paquets npm) gardent leurs propres licences,
@@ -648,7 +648,7 @@ toutes compatibles (MIT, Apache-2.0, BSD…, contrôlées par `cargo deny`). Les
 données de la base de réputation issues de malext.io restent sous CC BY 4.0,
 avec le crédit indiqué dans [Sources de la base de réputation](#sources-de-la-base-de-réputation).
 
-**Versions officielles.** La licence ne protège pas le nom : une copie
+Versions officielles. La licence ne protège pas le nom, et une copie
 modifiée peut circuler sous le nom « Diwall ». Les seules versions
 officielles sont publiées dans
 [`ValentinBertho/Diwall-releases`](https://github.com/ValentinBertho/Diwall-releases)

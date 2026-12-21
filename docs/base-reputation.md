@@ -1,7 +1,7 @@
 # Base de réputation : constitution et mise à jour
 
 La base signée que lit Diwall (`crates/reputation/donnees/base.json`,
-publiée aussi sur le site) est **produite automatiquement** à partir de
+publiée aussi sur le site) est produite automatiquement à partir de
 preuves versionnées. La seule étape humaine est la relecture d'une PR par
 semaine.
 
@@ -33,9 +33,9 @@ la copie embarquée suit au prochain exe.
 
 ## Règles de verdict (`outils/publier-base/src/compiler.rs`, testées)
 
-- **Malveillante** (« À retirer ») : au moins une source forte **et** un
+- Malveillante (« À retirer ») : au moins une source forte et un
   retrait observé du Chrome Web Store, ou deux sources fortes distinctes.
-- **Risquée** (« À vérifier ») : tout autre signalement.
+- Risquée (« À vérifier ») : tout autre signalement.
 - Une entrée risquée sans nouvelle observation depuis 365 jours disparaît ;
   une entrée malveillante n'expire jamais. Une preuve encore présente dans
   sa source est « revue » par la collecte (`vu`, rafraîchi au plus tous les
@@ -44,7 +44,7 @@ la copie embarquée suit au prochain exe.
   la première observation. Elle n'intervient pas dans l'expiration.
 - Une ligne de `exceptions.jsonl` retire l'entrée, quelles que soient les
   preuves.
-- **Saine** n'est jamais produit automatiquement.
+- Saine n'est jamais produit automatiquement.
 - Un retrait de la boutique seul ne produit rien (la raison n'est pas
   connue).
 
@@ -53,7 +53,7 @@ la copie embarquée suit au prochain exe.
 | Type | Ce que fait la collecte |
 |---|---|
 | `rapport` | lit chaque URL de `rapports.json` non traitée et en extrait les identifiants Chromium (32 lettres a–p) ; une page inaccessible est réessayée la semaine suivante |
-| `depot-github` | lit **uniquement** les fichiers listés dans `fichiers` (`sources.json`) d'un dépôt public (API GitHub) et relève sa licence ; sans licence, la source reste en confiance faible. Sans liste, la source est ignorée : un dépôt contient souvent d'autres listes (thèmes de spam, README) qui ne sont pas des signalements. Un CSV détaillé (colonne d'identifiant reconnue : `extension_id`, `id`…) apporte aussi nom, motif et date de signalement, résumés par motif dans la PR ; sinon, extraction simple des identifiants |
+| `depot-github` | lit uniquement les fichiers listés dans `fichiers` (`sources.json`) d'un dépôt public (API GitHub) et relève sa licence ; sans licence, la source reste en confiance faible. Sans liste, la source est ignorée : un dépôt contient souvent d'autres listes (thèmes de spam, README) qui ne sont pas des signalements. Un CSV détaillé (colonne d'identifiant reconnue : `extension_id`, `id`…) apporte aussi nom, motif et date de signalement, résumés par motif dans la PR ; sinon, extraction simple des identifiants |
 | `boutique` | vérifie si chaque extension déjà signalée est encore sur le Chrome Web Store (au plus 300 par collecte, une requête par seconde) |
 | `mozilla` | interroge l'API blocklist v5 de Mozilla pour les extensions Firefox déjà signalées |
 
@@ -62,7 +62,7 @@ la copie embarquée suit au prochain exe.
 | Source | Licence | Obligation |
 |---|---|---|
 | Rapports et presse | faits (identifiants) cités avec leur source | lien vers le rapport dans chaque preuve |
-| Malicious Extension Sentry (malext.io) | **CC BY 4.0** pour les données publiées depuis le 2026-10-17 (code sous MIT) ; vérifiée à la main le 2026-12-15 (`licenceVerifiee`) | crédit « Modified from: Extension IOC data from malext.io (malicious_extension_sentry), licensed under CC BY 4.0 » avec lien vers la licence, sur la page Confidentialité du site (fr/en) et dans le README ; ne pas suggérer d'approbation, ne pas utiliser le nom ou le logo malext.io comme marque |
+| Malicious Extension Sentry (malext.io) | CC BY 4.0 pour les données publiées depuis le 2026-10-17 (code sous MIT) ; vérifiée à la main le 2026-12-15 (`licenceVerifiee`) | crédit « Modified from: Extension IOC data from malext.io (malicious_extension_sentry), licensed under CC BY 4.0 » avec lien vers la licence, sur la page Confidentialité du site (fr/en) et dans le README ; ne pas suggérer d'approbation, ne pas utiliser le nom ou le logo malext.io comme marque |
 
 Une source dont la licence n'est pas reconnue par GitHub (`NOASSERTION`)
 déclenche une alerte à chaque collecte tant que `licenceVerifiee` n'est pas
@@ -70,8 +70,8 @@ renseigné après lecture du fichier `LICENSE`. Si la licence d'une source
 change, revoir cette table avant de fusionner sa collecte.
 
 Ajouter un rapport : une ligne dans `rapports.json` (URL, source existante),
-dans une PR. Ne pas ajouter de rapport sur une **compromission de chaîne
-d'approvisionnement** (extension légitime piratée puis corrigée, ex. l'affaire
+dans une PR. Ne pas ajouter de rapport sur une compromission de chaîne
+d'approvisionnement (extension légitime piratée puis corrigée, ex. l'affaire
 Cyberhaven de décembre 2024) : l'identifiant reste celui d'une extension
 saine aujourd'hui, la signaler serait un faux positif. Ajouter une source : une entrée dans `sources.json` ; une
 source « forte » doit publier ses identifiants avec une analyse (éditeur de
@@ -91,21 +91,21 @@ sécurité, chercheur reconnu).
 
 ## Mise en route (une seule fois, par le mainteneur)
 
-1. **Clé de production**, sur un poste de confiance :
+1. Clé de production, sur un poste de confiance :
 
    ```powershell
    cd C:\GIT\Autres\Diwall; cargo run -q -p publier-base -- generer-cle $HOME\diwall-cle-base.txt
    ```
 
-   La commande affiche la clé **publique** (à transmettre pour l'ajouter à
+   La commande affiche la clé publique (à transmettre pour l'ajouter à
    `CLES_DE_CONFIANCE`) ; la clé privée est dans le fichier. Clé de
    production actuelle : `49b49cc2677ca711`.
-2. **Environnement GitHub** : *Settings → Environments → New environment*
+2. Environnement GitHub : *Settings → Environments → New environment*
    `publication`. *Deployment branches* : `main` uniquement. Ajouter le
    secret `DIWALL_CLE_BASE` avec le contenu du fichier, puis ranger le
    fichier hors de l'ordinateur (gestionnaire de mots de passe) et le
    supprimer.
-3. **PR par GitHub Actions** : *Settings → Actions → General → Workflow
+3. PR par GitHub Actions : *Settings → Actions → General → Workflow
    permissions* : cocher *Allow GitHub Actions to create and approve pull
    requests* (sinon la collecte ouvre une issue avec un lien).
 4. Re-signature : automatique. Dès que la clé du secret n'est pas celle
@@ -115,9 +115,9 @@ sécurité, chercheur reconnu).
    workflow*).
 5. Premier import : *Actions → Base de réputation : collecte → Run
    workflow*, puis relire la PR.
-6. **Déploiement automatique du site** : Railway met en attente les
+6. Déploiement automatique du site : Railway met en attente les
    déploiements déclenchés par un commit du bot. Dans Railway : projet
-   « Diwall » → *Settings → Tokens* → créer un jeton de **projet** pour
+   « Diwall » → *Settings → Tokens* → créer un jeton de projet pour
    l'environnement `production`, puis l'ajouter comme secret `RAILWAY_TOKEN`
    des environnements GitHub `publication` et `release` (la release met à
    jour la fiche de téléchargement du site). Le workflow demande alors le

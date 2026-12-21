@@ -1,6 +1,6 @@
 # Étude : benchmark et positionnement de Diwall
 
-Statut : **proposition**, à trancher par le porteur du projet.
+Statut : proposition, à trancher par le porteur du projet.
 Date : 17/12/2026. Recherche documentaire seulement : aucun outil concurrent
 n'a été installé ni essayé.
 
@@ -26,32 +26,32 @@ défaut, écritures confirmées et annulables) ?
 
 ## 2. Ce qui est déjà unique
 
-1. **« Qu'est-ce qui a changé, et est-ce normal ? »** : un historique local
+1. « Qu'est-ce qui a changé, et est-ce normal ? » : un historique local
    des analyses, des comparaisons et une référence épinglée. Les nettoyeurs
    n'ont aucune mémoire, et Autoruns demande une comparaison manuelle.
-2. **Une seule vue sur les vecteurs des arnaques grand public** : extensions
+2. Une seule vue sur les vecteurs des arnaques grand public : extensions
    de 4 familles de navigateurs, outils d'accès à distance, démarrage,
    réglages détournés, comptes, raccourcis. Les autres outils n'en couvrent
    qu'une partie.
-3. **L'aidant sans prise en main** : un rapport HTML sans script, masqué par
+3. L'aidant sans prise en main : un rapport HTML sans script, masqué par
    défaut, relu dans Diwall en lecture seule. FRST fait la même chose pour
    des experts, avec un journal brut.
-4. **Le mode parc sans agent ni serveur** : un dossier partagé, un
+4. Le mode parc sans agent ni serveur : un dossier partagé, un
    référentiel confirmé sur chaque poste, une note d'information RGPD.
    Aucun RMM ne fonctionne sans cloud.
-5. **La confiance par construction** : exe portable, aucune télémétrie,
+5. La confiance par construction : exe portable, aucune télémétrie,
    écritures en liste fermée, revue puis annulation, sources ouvertes
    (GPL), base de réputation signée.
 
-Il faut garder ces cinq points et les mettre en avant. Il ne faut **pas**
+Il faut garder ces cinq points et les mettre en avant. Il ne faut pas
 courir derrière les suites antivirus (signatures, temps réel) ni derrière la
 « baseline protection » de Microsoft (durcissement du système) : Diwall y
 perdrait sa légèreté et sa lisibilité.
 
 ## 3. Le créneau à occuper
 
-Aucun outil trouvé ne sert la personne **pendant ou juste après une
-arnaque**, ni son aidant, avec des preuves lisibles. Les conseils publiés
+Aucun outil trouvé ne sert la personne pendant ou juste après une
+arnaque, ni son aidant, avec des preuves lisibles. Les conseils publiés
 (Norton, McAfee, Bitdefender, NordVPN) se limitent à « débranchez le PC,
 faites-le vérifier par un spécialiste, prévenez votre banque ». Personne ne
 répond aux questions qui suivent :
@@ -63,7 +63,7 @@ répond aux questions qui suivent :
 
 Proposition de positionnement :
 
-> **Diwall, le contrôle après coup** : il montre ce qui a changé sur le PC,
+> Diwall, le contrôle après coup : il montre ce qui a changé sur le PC,
 > qui s'y est connecté et quoi faire, sans rien envoyer, pour la personne
 > et pour celle qui l'aide.
 
@@ -81,10 +81,10 @@ depuis l'identifiant 123 456 789 ».
 
 - C'est la preuve qui manque aux victimes, et elle complète le module Accès à
   distance (qui sait seulement que l'outil est présent).
-- **À étudier** : emplacement et format de chaque journal (fichiers texte
+- À étudier : emplacement et format de chaque journal (fichiers texte
   sous `%APPDATA%` et `%ProgramData%`), à décrire dans le catalogue des
   outils de la base de réputation ; tests sur fixtures.
-- Une session **en cours** donnerait un bandeau rouge sur l'accueil :
+- Une session en cours donnerait un bandeau rouge sur l'accueil :
   « Une prise en main à distance est en cours », avec un bouton qui ouvre
   « M'y emmener » pour la couper.
 
@@ -99,7 +99,7 @@ sessions à distance (4.1). Elle regroupe ce qui est arrivé en même temps :
 
 - Aucun outil grand public ne propose cette lecture ; Autoruns et FRST ne
   donnent que des listes.
-- Le regroupement dans le temps révèle aussi les **paquets indésirables** :
+- Le regroupement dans le temps révèle aussi les paquets indésirables :
   un programme installé avec son extension, sa tâche planifiée et son
   service.
 
@@ -115,13 +115,13 @@ plus répandue en 2025 et 2026. Deux traces locales existent :
   couvre les variantes de 2026 qui passent par le terminal (Win+X, I).
 
 Diwall signalerait seulement les motifs dangereux (téléchargement puis
-exécution, `-enc`, `mshta`, `curl … | iex`), **sans afficher la commande en
-entier**, car une commande collée peut contenir un mot de passe. Il
+exécution, `-enc`, `mshta`, `curl … | iex`), sans afficher la commande en
+entier, car une commande collée peut contenir un mot de passe. Il
 proposerait d'ouvrir le parcours 4.4.
 
 - Les produits de sécurité pour entreprises (Elastic, ManageEngine)
   détectent ce motif ; aucun outil grand public ne l'explique.
-- **À trancher** : lire l'historique PowerShell entre dans le principe
+- À trancher : lire l'historique PowerShell entre dans le principe
   « ne lit pas le contenu des fichiers ». Une lecture par motifs, sans
   stockage ni affichage du texte, reste défendable mais doit figurer
   dans la politique de confidentialité.
@@ -133,7 +133,7 @@ Un parcours guidé qui assemble 4.1 à 4.3 et l'existant :
 1. couper la prise en main (accès à distance détecté → « M'y emmener ») ;
 2. ce qui a changé depuis le jour indiqué (chronologie) ;
 3. retirer ou désactiver, avec revue puis annulation ;
-4. **reprendre ses comptes** : une liste fermée de liens officiels
+4. reprendre ses comptes : une liste fermée de liens officiels
    « Se déconnecter partout » et « Changer le mot de passe » (Google,
    Microsoft, Apple, Facebook, Amazon, impots.gouv, Ameli…), dans le bon
    ordre (messagerie d'abord). Changer le mot de passe ne coupe pas une
@@ -154,8 +154,8 @@ schéma du rapport (1.1) avec un modèle de page dédié.
 ### 4.6 Plan d'aide à distance, sans prise en main
 
 Une version sûre de la « fixlist » de FRST : l'aidant reçoit le rapport,
-coche dans **son** Diwall les actions à faire (désactiver ce démarrage,
-bloquer cette extension, ouvrir cette page), puis exporte un **plan**
+coche dans son Diwall les actions à faire (désactiver ce démarrage,
+bloquer cette extension, ouvrir cette page), puis exporte un plan
 (fichier JSON). La personne aidée l'ouvre : Diwall vérifie que chaque
 élément est identique à ce que l'aidant a vu (comme pour l'import des
 approbations), montre la revue habituelle et applique chaque action avec sa
@@ -176,12 +176,12 @@ joue qu'au lancement de Diwall et avec le rappel.
 
 ### 4.8 Idées secondaires
 
-- **Feu tricolore** sur l'accueil, avec une phrase (« Votre PC va bien »).
-- **Origine des éléments** : « installée par le programme X » (préférences
+- Feu tricolore sur l'accueil, avec une phrase (« Votre PC va bien »).
+- Origine des éléments : « installée par le programme X » (préférences
   externes, même minute d'installation).
-- **Mode « après réinstallation »** : épingler automatiquement la première
+- Mode « après réinstallation » : épingler automatiquement la première
   analyse d'un Windows neuf comme référence.
-- **Rapport lisible par le 17Cyber ou un prestataire ExpertCyber** : un
+- Rapport lisible par le 17Cyber ou un prestataire ExpertCyber : un
   champ « contexte » libre dans l'export.
 
 ## 5. Ce qu'il ne faut pas faire
