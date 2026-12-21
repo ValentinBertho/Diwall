@@ -542,7 +542,10 @@ extension est « risquée », jamais « malveillante ». Détails :
 ## Site
 
 Le site public (VIG-83) est dans `site/` : pages statiques fr/en
-(`site/www/`), sans script ni ressource externe, et la base publiée
+(`site/www/`), sans script ni ressource externe : accueil, guide complet
+(`guide.html`, `en/guide.html`), cas d'usage (`cas-usage.html`,
+`en/use-cases.html`), questions fréquentes (`questions.html`, `en/faq.html`),
+notes de version, confidentialité, et la base publiée
 (`site/www/reputation/v1/base.json`). Il est servi par Caddy
 (`site/Dockerfile`, `site/Caddyfile` : image épinglée par empreinte, aucun
 journal d'accès, en-têtes de sécurité) et déployé sur Railway (projet
@@ -564,7 +567,25 @@ Ou, sans Docker, avec un binaire `caddy` (2.10) :
 cd site && sed 's#root \* /srv#root * www#' Caddyfile > /tmp/Caddyfile.local && caddy run --config /tmp/Caddyfile.local --adapter caddyfile
 ```
 
-Puis ouvrir `http://localhost:8080`. À chaque version : mettre à jour les
+Puis ouvrir `http://localhost:8080`.
+
+Les captures du site (`site/www/captures/`, WebP 1600×1000, clair et
+sombre) viennent de la maquette, en une seule taille de 1280×800 :
+
+```bash
+npm run build
+```
+
+```bash
+DIWALL_TAILLES=site node scripts/maquette/capture.mjs /tmp/captures-site 2
+```
+
+```bash
+python3 scripts/site/captures.py /tmp/captures-site
+```
+
+Le dernier script (Pillow) convertit les plans utilisés par le site ; la
+correspondance plan → image est dans `PLANS`. À chaque version : mettre à jour les
 champs `data-champ="version"` et `data-champ="sha256"` des pages et une
 entrée dans `versions.html` / `en/releases.html`.
 

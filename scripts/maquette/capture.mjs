@@ -43,7 +43,11 @@ const SUBSTITUTS = `:root {
 const SUBSTITUTS_RAPPORT = `body { font-family: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif; }
 :root { --mono: "Cascadia Mono", Consolas, "JetBrains Mono", ui-monospace, monospace; }`;
 
-const TAILLES = { large: { width: 1440, height: 900 }, etroit: { width: 1100, height: 720 } };
+// DIWALL_TAILLES=site : une seule taille, celle des captures du site
+// (scripts/site/captures.py les convertit ensuite en WebP).
+const TAILLES = process.env.DIWALL_TAILLES === "site"
+  ? { site: { width: 1280, height: 800 } }
+  : { large: { width: 1440, height: 900 }, etroit: { width: 1100, height: 720 } };
 const nav = (nom) => async (p) => p.locator(".navigation button", { hasText: nom }).first().click();
 const premiereLigne = async (p) => p.locator(".donnee").first().click();
 

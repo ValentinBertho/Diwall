@@ -58,7 +58,7 @@
     });
 
   nav("navigateur:chrome", "Google Chrome", "chromium", "%LOCALAPPDATA%\\Google\\Chrome\\User Data", 2);
-  profil("profil:chrome/Default", "navigateur:chrome", "Anne", "Default");
+  profil("profil:chrome/Default", "navigateur:chrome", "Maison", "Default");
   profil("profil:chrome/Profile 1", "navigateur:chrome", "Travail", "Profile 1");
   ext("profil:chrome/Default", "extensionChromium", "cjpalhdlnbpafiamejdnhcphjbkeiagm", "uBlock Origin Lite", "2025.1203.1", { permissions: ["declarativeNetRequest", "scripting", "storage"], hotes: ["<all_urls>"] });
   ext("profil:chrome/Default", "extensionChromium", "nngceckbapebfimnlniiiahkandclblb", "Bitwarden Password Manager", "2025.11.1", { permissions: ["storage", "tabs", "contextMenus", "clipboardRead"], hotes: ["<all_urls>"] });
@@ -241,7 +241,7 @@
     },
   };
   const rapportExterne = {
-    schema: "diwall.rapport", schemaVersion: 1, genereLeUnixMs: maintenant, application: { nom: "Diwall", version: "0.1.4" }, langue: "fr",
+    schema: "diwall.rapport", schemaVersion: 1, genereLeUnixMs: maintenant, application: { nom: "Diwall", version: "0.1.5" }, langue: "fr",
     masquage: { actif: true, categories: ["utilisateur"] }, poste: { id: "1111222233334444", nom: null, libelle: "Comptabilité" },
     base: { revision: 1, publieLe: "2026-12-11", origine: "embarquee" }, resume: resume(2, 1),
     analyse: rapport, comparaison: { referenceUnixMs: maintenant - 7 * jour, epinglee: null, ecart },
@@ -292,7 +292,7 @@
         case "analyser": return new Promise(() => {});
         case "annuler_analyse": return null;
         case "tester_elevation": return { type: "reussie" };
-        case "ouvrir_page_extensions": return { navigateur: "chrome", lieu: "Google Chrome · Anne" };
+        case "ouvrir_page_extensions": return { navigateur: "chrome", lieu: "Google Chrome · Maison" };
         case "definir_preferences": return null;
         case "approuver":
           dernierResultat.approuves = [...new Set([...dernierResultat.approuves, args.cle])];
@@ -400,7 +400,13 @@
         case "definir_note": return null;
         case "exporter_reconnus": return null;
         case "preparer_rapport":
-          return { jeton: 1, rapport: { ...rapportExterne, poste: { id: "7f3a9c1e5b2d4a60", nom: args.masquer ? null : "PC-SALON", libelle: null } }, nomFichier: "diwall-7f3a9c1e-2026-12-17.html" };
+          {
+            // Comme crates/rapport_export/src/masquage.rs : noms de profil remplacés.
+            const masquer = (r) => JSON.parse(JSON.stringify(r).replaceAll('"Maison"', '"‹profil 1›"').replaceAll('"Travail"', '"‹profil 2›"').replaceAll("Chrome · Maison", "Chrome · ‹profil 1›"));
+            const base = { ...rapportExterne, poste: { id: "7f3a9c1e5b2d4a60", nom: args.masquer ? null : "PC-SALON", libelle: null } };
+            const rapport = args.masquer ? { ...masquer(base), masquage: { actif: true, categories: ["utilisateur", "poste", "profils"] } } : { ...base, masquage: { actif: false, categories: [] } };
+            return { jeton: 1, rapport, nomFichier: "diwall-7f3a9c1e-2026-12-17.html" };
+          }
         case "enregistrer_rapport":
           // Gardée pour que la capture puisse photographier la page exportée.
           window.__PAGE_RAPPORT__ = args.page;

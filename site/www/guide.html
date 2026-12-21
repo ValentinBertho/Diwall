@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide complet · Diwall</title>
+<meta name="description" content="Guide pas à pas de Diwall : première analyse, lecture des résultats, reconnaître ou retirer un élément, annuler une action, suivre les changements, partager un rapport, mode portable et vue parc.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="alternate" hreflang="en" href="/en/guide.html">
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="entete">
+  <div class="conteneur">
+    <a class="marque" href="/"><span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Diwall</a>
+    <nav aria-label="Navigation principale">
+      <a href="/guide.html" aria-current="page">Guide</a>
+      <a href="/cas-usage.html">Cas d'usage</a>
+      <a href="/questions.html">Questions</a>
+      <a href="/en/guide.html" lang="en" hreflang="en">English</a>
+      <a class="bouton" href="/#telecharger">Télécharger</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+<div class="conteneur">
+  <div class="intro-section page-texte">
+    <p class="surtitre">Guide</p>
+    <h1>Le guide complet de Diwall</h1>
+    <p>De la première analyse au suivi d'un parc de postes&nbsp;: chaque écran, chaque bouton, et ce qu'il fait vraiment. Les captures montrent des données fictives.</p>
+  </div>
+  <div class="guide">
+    <nav class="sommaire" aria-label="Sommaire du guide"><p>Sommaire</p><p class="groupe">Premiers pas</p><ol><li><a href="#installer">Télécharger et lancer Diwall</a></li><li><a href="#premiere-analyse">La première analyse</a></li><li><a href="#vue-ensemble">Lire la vue d'ensemble</a></li><li><a href="#statuts">Les quatre statuts</a></li><li><a href="#detail">Le détail d'un élément</a></li></ol><p class="groupe">Agir</p><ol><li><a href="#reconnaitre">Reconnaître un élément</a></li><li><a href="#retirer-extension">Retirer une extension</a></li><li><a href="#emmener">«&nbsp;M'y emmener&nbsp;»&nbsp;: le bon écran de Windows</a></li><li><a href="#desactiver">Désactiver un programme au démarrage</a></li><li><a href="#bloquer">Bloquer une extension pour tout le PC</a></li><li><a href="#arnaque">Un outil d'accès à distance que vous ne reconnaissez pas</a></li><li><a href="#annuler">Annuler une action</a></li></ol><p class="groupe">Suivre dans le temps</p><ol><li><a href="#changements">Voir ce qui a changé</a></li><li><a href="#rappel">Un rappel chaque mois ou chaque semaine</a></li><li><a href="#base">La base de réputation</a></li></ol><p class="groupe">Partager et aller plus loin</p><ol><li><a href="#rapport">Envoyer un rapport à la personne qui vous aide</a></li><li><a href="#ouvrir-rapport">Ouvrir un rapport reçu</a></li><li><a href="#signaler">Signaler une erreur de verdict</a></li><li><a href="#menu">Le menu «&nbsp;…&nbsp;»</a></li><li><a href="#portable">Le mode portable (clé USB)</a></li><li><a href="#parc">La vue parc&nbsp;: plusieurs postes, sans serveur</a></li><li><a href="#effacer">Tout effacer, désinstaller</a></li></ol></nav>
+    <div><section class="chapitre" id="installer" aria-labelledby="t-installer"><h2 id="t-installer">Télécharger et lancer Diwall</h2><div class="corps">
+<p>Diwall est un seul fichier <code>.exe</code>, sans installation. Il fonctionne sur Windows 10 22H2 et Windows 11, en 64 bits, et utilise le composant WebView2 déjà présent dans Windows.</p>
+<ol class="etapes">
+  <li>Téléchargez la dernière version depuis la <a href="/#telecharger">page de téléchargement</a>. Rangez le fichier où vous voulez&nbsp;: Bureau, dossier Documents, clé USB.</li>
+  <li>Double-cliquez dessus. Au premier lancement, Windows peut afficher «&nbsp;Windows a protégé votre ordinateur&nbsp;»&nbsp;: Diwall n'est pas encore signé par un certificat de signature de code. Vérifiez l'empreinte du fichier, puis cliquez sur «&nbsp;Informations complémentaires&nbsp;» et «&nbsp;Exécuter quand même&nbsp;».</li>
+  <li>L'écran d'accueil s'ouvre. Rien n'a encore été lu ni modifié.</li>
+</ol>
+<figure><picture><source srcset="/captures/accueil-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/accueil-clair.webp" width="1600" height="1000" loading="lazy" alt="Écran d'accueil de Diwall : la question « Qu'est-ce qui a changé sur ce PC, et est-ce normal ? », le bouton « Lancer l'analyse », un exemple de résultat et les trois étapes"></picture><figcaption>L'écran d'accueil, avant la première analyse.</figcaption></figure>
+<div class="encart conseil"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg><div><p>Pas besoin des droits administrateur. Diwall tourne avec votre compte&nbsp;; il ne demande l'autorisation de Windows qu'au moment d'une action qui l'exige, et vous pouvez toujours refuser.</p></div></div>
+</div></section>
+<section class="chapitre" id="premiere-analyse" aria-labelledby="t-premiere-analyse"><h2 id="t-premiere-analyse">La première analyse</h2><div class="corps">
+<p>Cliquez sur <strong>Lancer l'analyse</strong> (ou sur <strong>Analyser</strong> en haut à droite). Diwall lit, sans rien modifier, les extensions de vos navigateurs, ce qui se lance au démarrage, les outils d'accès à distance, les programmes et services, les comptes, les réglages de protection et la version de Windows. Cela prend en général quelques secondes.</p>
+<figure><picture><source srcset="/captures/analyse-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/analyse-clair.webp" width="1600" height="1000" loading="lazy" alt="Analyse en cours : chaque partie de l'analyse avec son état, terminé, en cours ou en attente"></picture><figcaption>Pendant l'analyse, chaque partie affiche son avancement. «&nbsp;Annuler&nbsp;» arrête tout sans rien laisser à moitié.</figcaption></figure>
+<p>Cette première analyse sert de <strong>référence</strong>&nbsp;: les suivantes seront comparées à elle pour vous montrer ce qui a changé. Un bandeau le rappelle.</p>
+<p>Une partie de l'analyse peut se terminer «&nbsp;avec des éléments illisibles&nbsp;», par exemple les tâches planifiées d'un autre compte ou les exclusions de Windows Defender, qui demandent les droits administrateur. Le reste des résultats reste valable&nbsp;; le détail se trouve dans «&nbsp;Détails de l'analyse&nbsp;», en bas de la vue d'ensemble.</p>
+</div></section>
+<section class="chapitre" id="vue-ensemble" aria-labelledby="t-vue-ensemble"><h2 id="t-vue-ensemble">Lire la vue d'ensemble</h2><div class="corps">
+<p>La vue d'ensemble répond d'abord par une phrase&nbsp;: «&nbsp;6 éléments à vérifier&nbsp;», «&nbsp;1 élément à retirer&nbsp;» ou «&nbsp;Aucun problème détecté&nbsp;». En dessous&nbsp;:</p>
+<ul>
+  <li><strong>La barre de répartition</strong> montre combien d'éléments sont OK, à vérifier, à retirer ou non évalués. Ce n'est pas une note&nbsp;: un PC avec dix éléments à vérifier n'est pas «&nbsp;à 60 %&nbsp;».</li>
+  <li><strong>À vérifier</strong> liste les éléments à regarder, avec leur raison en une ligne. Cliquez sur une ligne pour ouvrir son détail.</li>
+  <li><strong>Par catégorie</strong> donne le nombre d'éléments et de points à vérifier dans chaque section.</li>
+  <li><strong>Depuis la dernière analyse</strong> résume les changements, avec un lien vers l'écran Changements.</li>
+  <li><strong>Faire vérifier par un proche</strong> prépare un rapport à envoyer à la personne qui vous aide.</li>
+</ul>
+<figure><picture><source srcset="/captures/vue-ensemble-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/vue-ensemble-clair.webp" width="1600" height="1000" loading="lazy" alt="Vue d'ensemble : phrase de bilan, barre de répartition, liste des six éléments à vérifier, colonne Par catégorie"></picture><figcaption>La vue d'ensemble après une analyse.</figcaption></figure>
+<p>Quand rien ne demande votre attention, Diwall le dit simplement&nbsp;: vous pouvez fermer la fenêtre. Il vous propose aussi un rappel pour revenir dans un mois.</p>
+<figure><picture><source srcset="/captures/tout-va-bien-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/tout-va-bien-clair.webp" width="1600" height="1000" loading="lazy" alt="Écran « Aucun problème détecté » : message rassurant, nombre d'éléments par section, proposition de rappel mensuel"></picture><figcaption>Quand tout va bien.</figcaption></figure>
+<h3>La colonne de gauche</h3>
+<p>Elle a deux groupes. <strong>Ce qui a été analysé</strong> donne une entrée par section (Extensions, Démarrage, Accès à distance, Système, Programmes et services, Réglages, Comptes Windows…), avec une pastille «&nbsp;2 à vérifier&nbsp;» quand il y a lieu. <strong>Suivi</strong> regroupe Changements, Éléments reconnus et Actions. Sur un écran étroit, la colonne se réduit à des icônes.</p>
+</div></section>
+<section class="chapitre" id="statuts" aria-labelledby="t-statuts"><h2 id="t-statuts">Les quatre statuts</h2><div class="corps">
+<div class="defile"><table>
+<thead><tr><th>Statut</th><th>Forme</th><th>Ce que ça veut dire</th><th>Que faire</th></tr></thead>
+<tbody>
+<tr><td><span class="chip ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.8 2.8L16.2 9.8"/></svg>OK</span></td><td>Cercle coché</td><td>Connu et conforme&nbsp;: extension de la boutique officielle, programme signé par un éditeur connu… ou élément que vous avez reconnu.</td><td>Rien.</td></tr>
+<tr><td><span class="chip verif"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.7 9.4a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1.1.9-1.1 1.6v.3"/><path d="M12 16.6v.1"/></svg>À vérifier</span></td><td>Point d'interrogation</td><td>Une question&nbsp;: l'élément est légitime chez beaucoup de gens, mais il est aussi utilisé de façon abusive. Seul vous savez s'il est normal sur ce PC.</td><td>Ouvrez le détail et répondez «&nbsp;Je le reconnais&nbsp;» ou «&nbsp;Je ne le reconnais pas&nbsp;».</td></tr>
+<tr><td><span class="chip retirer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3z"/><path d="M12 7.6v5.2M12 16.3v.1"/></svg>À retirer</span></td><td>Octogone</td><td>Connu pour être indésirable&nbsp;: extension retirée des boutiques pour malveillance, réglage de protection coupé…</td><td>Suivez la marche à suivre du détail.</td></tr>
+<tr><td><span class="chip na"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="2.6 2.6"/><path d="M8.6 12h6.8"/></svg>Non évalué</span></td><td>Cercle en pointillés</td><td>Diwall n'a pas pu conclure&nbsp;: fichier illisible, version absente de sa base, droits insuffisants.</td><td>Rien d'urgent. La raison est indiquée dans le détail.</td></tr>
+</tbody></table></div>
+<p>Un élément <strong>Nouveau</strong> ou <strong>Modifié</strong> depuis la dernière analyse porte une étiquette à côté de son nom. Ce n'est pas un statut&nbsp;: c'est un fait.</p>
+</div></section>
+<section class="chapitre" id="detail" aria-labelledby="t-detail"><h2 id="t-detail">Le détail d'un élément</h2><div class="corps">
+<p>Cliquez sur un élément pour ouvrir son volet de détail. Il suit toujours le même ordre&nbsp;:</p>
+<ol class="etapes">
+  <li><strong>Pourquoi c'est signalé</strong>&nbsp;: une à trois phrases, sans jargon.</li>
+  <li><strong>Votre avis</strong>&nbsp;: deux grands boutons, «&nbsp;Je le reconnais&nbsp;» (ou «&nbsp;Je l'utilise&nbsp;» pour un outil d'accès à distance) et «&nbsp;Je ne le reconnais pas&nbsp;».</li>
+  <li><strong>Comment faire</strong>&nbsp;: les étapes numérotées, et un bouton qui vous emmène au bon écran de Windows ou du navigateur.</li>
+  <li><strong>Les faits</strong>&nbsp;: autorisations d'une extension, ce qui a changé depuis la dernière analyse.</li>
+  <li><strong>Détails techniques</strong>, repliés&nbsp;: chemins, versions, identifiants, éditeur et signature, avec un bouton Copier. Utile pour la personne qui vous aide.</li>
+</ol>
+<figure><picture><source srcset="/captures/detail-extension-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/detail-extension-clair.webp" width="1600" height="1000" loading="lazy" alt="Volet de détail de l'extension Coupons Malins : pourquoi elle est signalée, votre avis en deux boutons, étapes pour la retirer"></picture><figcaption>Le détail d'une extension à vérifier.</figcaption></figure>
+</div></section>
+<section class="chapitre" id="reconnaitre" aria-labelledby="t-reconnaitre"><h2 id="t-reconnaitre">Reconnaître un élément</h2><div class="corps">
+<p>Un élément à vérifier vous est familier&nbsp;? L'extension vient de votre gestionnaire de mots de passe, l'outil d'accès à distance a été installé par votre fils pour vous dépanner&nbsp;? Choisissez <strong>Je le reconnais</strong>.</p>
+<ul>
+  <li>L'élément ne compte plus dans «&nbsp;À vérifier&nbsp;» et passe en <span class="chip ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.8 2.8L16.2 9.8"/></svg>OK</span>.</li>
+  <li>Il <strong>redevient à vérifier s'il change</strong>&nbsp;: nouvelle version, nouvel éditeur, nouvelles permissions. Reconnaître une extension aujourd'hui ne lui donne pas carte blanche pour demain.</li>
+  <li>Vous pouvez ajouter une <strong>note</strong> («&nbsp;installé par moi pour la box&nbsp;») pour vous en souvenir.</li>
+  <li>Un élément <span class="chip retirer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3z"/><path d="M12 7.6v5.2M12 16.3v.1"/></svg>À retirer</span> ne peut pas être reconnu.</li>
+</ul>
+<p>L'écran <strong>Éléments reconnus</strong> les liste tous, avec la date et la note. Vous pouvez y annuler une reconnaissance, et exporter la liste pour l'importer sur un autre PC&nbsp;: un élément importé n'est reconnu que s'il est identique (même version, même éditeur).</p>
+<figure><picture><source srcset="/captures/reconnus-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/reconnus-clair.webp" width="1600" height="1000" loading="lazy" alt="Écran Éléments reconnus : tableau avec l'élément, la date, la note modifiable et l'état, dont un élément qui a changé depuis sa reconnaissance"></picture><figcaption>Les éléments reconnus. «&nbsp;A changé&nbsp;» signale un élément de nouveau à vérifier.</figcaption></figure>
+</div></section>
+<section class="chapitre" id="retirer-extension" aria-labelledby="t-retirer-extension"><h2 id="t-retirer-extension">Retirer une extension</h2><div class="corps">
+<p>Pour une extension que vous ne reconnaissez pas, Diwall ne la supprime pas lui-même&nbsp;: c'est le navigateur qui le fait, en toute sécurité.</p>
+<ol class="etapes">
+  <li>Dans le détail, cliquez sur <strong>Ouvrir la page des extensions</strong> de Chrome, Edge, Brave ou Firefox. Pour les autres navigateurs, les étapes sont indiquées.</li>
+  <li>Repérez l'extension par son nom, cliquez sur <strong>Supprimer</strong> et confirmez.</li>
+  <li>Revenez dans Diwall et cliquez sur <strong>J'ai fait la manipulation</strong>.</li>
+</ol>
+<p>À la prochaine analyse, Diwall vérifie que l'extension a bien disparu et vous le confirme, ou vous prévient si elle est toujours là (une extension imposée par un programme peut revenir&nbsp;: il faut alors retirer ce programme).</p>
+</div></section>
+<section class="chapitre" id="emmener" aria-labelledby="t-emmener"><h2 id="t-emmener">«&nbsp;M'y emmener&nbsp;»&nbsp;: le bon écran de Windows</h2><div class="corps">
+<p>Pour la plupart des éléments, le détail propose un bouton qui ouvre directement l'écran de Windows où agir, avec le chemin pas à pas si l'ouverture échoue&nbsp;:</p>
+<div class="cartes">
+  <div class="carte"><h3>Démarrage</h3><p>Applications au démarrage, Planificateur de tâches.</p></div>
+  <div class="carte"><h3>Programmes</h3><p>Applications installées, Services.</p></div>
+  <div class="carte"><h3>Protection</h3><p>Protection antivirus de Sécurité Windows, pare-feu, Windows Update.</p></div>
+  <div class="carte"><h3>Réseau</h3><p>Proxy, connexions réseau (DNS), dossier du fichier hosts, certificats.</p></div>
+  <div class="carte"><h3>Comptes</h3><p>Paramètres > Comptes > Autres utilisateurs.</p></div>
+  <div class="carte"><h3>Navigateurs</h3><p>Page d'accueil, moteur de recherche, notifications, propriétés d'un raccourci.</p></div>
+</div>
+<p>Après la manipulation, <strong>J'ai fait la manipulation</strong> relance une vérification ciblée&nbsp;: «&nbsp;Retiré&nbsp;», «&nbsp;Corrigé&nbsp;», «&nbsp;Modifié, mais toujours signalé&nbsp;» ou «&nbsp;Toujours présent&nbsp;».</p>
+<figure><picture><source srcset="/captures/detail-demarrage-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/detail-demarrage-clair.webp" width="1600" height="1000" loading="lazy" alt="Détail du programme de démarrage SysHelper : non signé, installé dans les dossiers personnels, avec le bouton « Ouvrir les applications au démarrage » et ses étapes"></picture><figcaption>«&nbsp;M'y emmener&nbsp;» pour un programme lancé au démarrage.</figcaption></figure>
+</div></section>
+<section class="chapitre" id="desactiver" aria-labelledby="t-desactiver"><h2 id="t-desactiver">Désactiver un programme au démarrage</h2><div class="corps">
+<p>Pour une entrée de démarrage, Diwall peut faire lui-même ce que fait le Gestionnaire des tâches&nbsp;: <strong>Désactiver au démarrage</strong>. L'entrée reste en place, Windows ne la lance simplement plus.</p>
+<ol class="etapes">
+  <li>Dans le détail, cliquez sur <strong>Désactiver au démarrage</strong>.</li>
+  <li>Une fenêtre montre <strong>exactement</strong> ce qui va être écrit&nbsp;: la clé du registre, la valeur, son état actuel et après. Rien n'est modifié à ce stade.</li>
+  <li>Confirmez avec <strong>Désactiver</strong>. L'état d'avant est sauvegardé&nbsp;; l'action apparaît dans la vue Actions.</li>
+</ol>
+<figure><picture><source srcset="/captures/revue-desactivation-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/revue-desactivation-clair.webp" width="1600" height="1000" loading="lazy" alt="Fenêtre « Désactiver au démarrage » : clé du registre, valeur, état actuel et après, rappel que l'action pourra être annulée"></picture><figcaption>Avant toute écriture, Diwall montre ce qu'il va faire.</figcaption></figure>
+<div class="encart conseil"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg><div><p>Une entrée commune à tous les comptes du PC demande l'autorisation administrateur&nbsp;: Windows affiche sa fenêtre habituelle. Si l'état a changé entre l'affichage et la confirmation, Diwall n'écrit rien.</p></div></div>
+</div></section>
+<section class="chapitre" id="bloquer" aria-labelledby="t-bloquer"><h2 id="t-bloquer">Bloquer une extension pour tout le PC</h2><div class="corps">
+<p>Dans <strong>Options avancées</strong> du détail d'une extension Chrome, Edge ou Brave, <strong>Bloquer cette extension</strong> l'ajoute à la liste de blocage du navigateur, pour tous les comptes du PC. Elle est désactivée dans tous les profils et ne peut plus être réinstallée tant que le blocage existe.</p>
+<figure><picture><source srcset="/captures/revue-blocage-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/revue-blocage-clair.webp" width="1600" height="1000" loading="lazy" alt="Fenêtre « Bloquer l'extension » : clé de stratégie du navigateur, valeur ajoutée, avertissements sur « Géré par votre organisation » et l'autorisation administrateur"></picture><figcaption>Le blocage passe par une stratégie du navigateur.</figcaption></figure>
+<p>Deux conséquences à connaître&nbsp;: le navigateur affichera «&nbsp;Géré par votre organisation&nbsp;» tant que le blocage existe, et l'autorisation administrateur est demandée. Comme toute action, le blocage s'annule depuis la vue Actions.</p>
+</div></section>
+<section class="chapitre" id="arnaque" aria-labelledby="t-arnaque"><h2 id="t-arnaque">Un outil d'accès à distance que vous ne reconnaissez pas</h2><div class="corps">
+<p>AnyDesk, TeamViewer, RustDesk, ScreenConnect, UltraViewer, Assistance rapide… Ces logiciels sont utiles pour se faire dépanner, mais c'est aussi l'outil favori des escrocs au faux support technique. Diwall les signale tous en <span class="chip verif"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.7 9.4a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1.1.9-1.1 1.6v.3"/><path d="M12 16.6v.1"/></svg>À vérifier</span>.</p>
+<p>Si vous l'utilisez, ou si une personne de confiance l'a installé, choisissez <strong>Je l'utilise</strong>. Sinon, <strong>Je ne le reconnais pas</strong> ouvre le guide anti-arnaque&nbsp;:</p>
+<figure><picture><source srcset="/captures/arnaque-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/arnaque-clair.webp" width="1600" height="1000" loading="lazy" alt="Guide « Vous avez peut-être été victime d'une arnaque au faux support » : six étapes numérotées et le bouton vers cybermalveillance.gouv.fr"></picture><figcaption>Le guide anti-arnaque, dans le détail de l'outil.</figcaption></figure>
+<ol class="etapes">
+  <li>Ne rappelez pas le numéro donné et ne répondez plus à cette personne.</li>
+  <li>Débranchez Internet&nbsp;: câble réseau, ou Wi-Fi désactivé.</li>
+  <li>Désinstallez le logiciel (Paramètres > Applications > Applications installées)&nbsp;; une copie sans installation se supprime depuis son emplacement.</li>
+  <li>Depuis un autre appareil, changez vos mots de passe&nbsp;: messagerie d'abord, puis banque et sites marchands.</li>
+  <li>Prévenez votre banque si vous avez saisi des informations bancaires.</li>
+  <li>Signalez l'arnaque et faites-vous accompagner sur <a href="https://www.cybermalveillance.gouv.fr/">cybermalveillance.gouv.fr</a>.</li>
+</ol>
+</div></section>
+<section class="chapitre" id="annuler" aria-labelledby="t-annuler"><h2 id="t-annuler">Annuler une action</h2><div class="corps">
+<p>La vue <strong>Actions</strong> liste tout ce que Diwall a modifié sur le PC à votre demande, de la plus récente à la plus ancienne.</p>
+<ul>
+  <li><strong>Voir ce qui a été écrit</strong> montre la clé, la valeur, l'état d'avant et d'après, lus dans la sauvegarde de l'action.</li>
+  <li><strong>Annuler</strong> ouvre la même fenêtre de vérification qu'à l'aller, puis <strong>Restaurer</strong> remet exactement la valeur sauvegardée. Si un autre programme a modifié la valeur entre-temps, rien n'est écrit.</li>
+  <li>Les sauvegardes sont conservées même après «&nbsp;Tout effacer&nbsp;»&nbsp;: une action peut toujours être annulée.</li>
+</ul>
+<figure><picture><source srcset="/captures/actions-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/actions-clair.webp" width="1600" height="1000" loading="lazy" alt="Vue Actions : deux actions en cours et une annulée, le détail de ce qui a été écrit pour la désactivation de Spotify"></picture><figcaption>La vue Actions, avec «&nbsp;Voir ce qui a été écrit&nbsp;» déplié.</figcaption></figure>
+</div></section>
+<section class="chapitre" id="changements" aria-labelledby="t-changements"><h2 id="t-changements">Voir ce qui a changé</h2><div class="corps">
+<p>À partir de la deuxième analyse, l'écran <strong>Changements</strong> compare le PC à l'analyse précédente&nbsp;:</p>
+<ul>
+  <li><strong>Nouveaux et modifiés</strong>&nbsp;: une extension installée, un programme apparu au démarrage, une version qui change, une permission ajoutée, un éditeur qui change ou une signature perdue.</li>
+  <li><strong>Supprimés</strong>&nbsp;: ce qui a disparu, avec son ancien statut. «&nbsp;Peut-être seulement non lu cette fois&nbsp;» signale un élément qui n'a pas pu être relu (analyse incomplète).</li>
+</ul>
+<figure><picture><source srcset="/captures/changements-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/changements-clair.webp" width="1600" height="1000" loading="lazy" alt="Écran Changements : comparaison avec une analyse précédente, deux nouveaux, un modifié, un disparu"></picture><figcaption>L'écran Changements.</figcaption></figure>
+<h3>Comparer à une autre analyse, épingler une référence</h3>
+<p>«&nbsp;Comparer à&nbsp;» permet de choisir n'importe quelle analyse conservée. <strong>Épingler comme référence</strong> donne un nom à une analyse («&nbsp;après réinstallation&nbsp;», «&nbsp;PC neuf&nbsp;»)&nbsp;: elle n'est jamais supprimée et vous pouvez toujours comparer à elle. Diwall garde par défaut les 24 dernières analyses&nbsp;; ce nombre se règle au même endroit.</p>
+</div></section>
+<section class="chapitre" id="rappel" aria-labelledby="t-rappel"><h2 id="t-rappel">Un rappel chaque mois ou chaque semaine</h2><div class="corps">
+<p>Menu <strong>…</strong> > <strong>Rappel d'analyse</strong>. Diwall crée une tâche planifiée Windows à votre nom, «&nbsp;Diwall – rappel d'analyse&nbsp;», qui le relance chaque mois ou chaque semaine et vous montre ce qui a changé.</p>
+<ul>
+  <li>Sans droits administrateur&nbsp;: la tâche s'exécute avec votre compte, comme si vous lanciez Diwall vous-même.</li>
+  <li>Si vous déplacez l'exe, la tâche est mise à jour au lancement suivant.</li>
+  <li>Le rappel se désactive au même endroit&nbsp;; «&nbsp;Tout effacer&nbsp;» supprime aussi la tâche.</li>
+</ul>
+<figure><picture><source srcset="/captures/rappel-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/rappel-clair.webp" width="1600" height="1000" loading="lazy" alt="Fenêtre « Rappel d'analyse » : explications, choix entre chaque mois et chaque semaine, bouton « Activer le rappel »"></picture><figcaption>Le rappel d'analyse.</figcaption></figure>
+<p>Le même menu propose aussi <strong>Analyser au lancement</strong>, pour que l'analyse démarre dès l'ouverture de Diwall.</p>
+</div></section>
+<section class="chapitre" id="base" aria-labelledby="t-base"><h2 id="t-base">La base de réputation</h2><div class="corps">
+<p>Pour juger un élément, Diwall s'appuie sur une base de réputation&nbsp;: extensions retirées des boutiques pour malveillance, outils d'accès à distance, dates de fin de support de Windows… Elle est <strong>incluse dans l'exe</strong>&nbsp;: Diwall fonctionne entièrement hors ligne.</p>
+<p>Une base plus récente est publiée régulièrement, signée. Pour l'obtenir&nbsp;: bouton <strong>Mettre à jour la base de réputation</strong> dans «&nbsp;Détails de l'analyse&nbsp;», ou option <strong>Mettre à jour la base au lancement</strong> du menu (désactivée par défaut). Aucune donnée du PC n'est envoyée&nbsp;: Diwall télécharge un fichier, vérifie sa signature et l'ignore s'il n'est pas valide.</p>
+<figure><picture><source srcset="/captures/mise-a-jour-base-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/mise-a-jour-base-clair.webp" width="1600" height="1000" loading="lazy" alt="Détails de l'analyse : tableau des parties de l'analyse avec leur état et leur durée, bouton de mise à jour de la base et message « Base mise à jour »"></picture><figcaption>La mise à jour de la base, dans les détails de l'analyse.</figcaption></figure>
+</div></section>
+<section class="chapitre" id="rapport" aria-labelledby="t-rapport"><h2 id="t-rapport">Envoyer un rapport à la personne qui vous aide</h2><div class="corps">
+<p><strong>Exporter le rapport</strong> (vue d'ensemble ou Changements) crée une page HTML lisible dans n'importe quel navigateur, sur ordinateur comme sur téléphone, et imprimable en PDF.</p>
+<ol class="etapes">
+  <li>Laissez cochée <strong>Masquer le nom d'utilisateur et le nom du PC</strong>&nbsp;: ils sont remplacés par ‹utilisateur› et ‹poste› partout.</li>
+  <li>Cochez <strong>Inclure mes notes</strong> si vos notes sur les éléments reconnus peuvent aider.</li>
+  <li><strong>Enregistrer…</strong>&nbsp;: vous choisissez où. Diwall n'envoie rien&nbsp;; c'est vous qui transmettez le fichier, par courriel ou messagerie.</li>
+</ol>
+<figure><picture><source srcset="/captures/export-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/export-clair.webp" width="1600" height="1000" loading="lazy" alt="Fenêtre « Exporter le rapport » : options de masquage des noms et d'inclusion des notes, bouton Enregistrer"></picture><figcaption>Les options du rapport.</figcaption></figure>
+<p>Le rapport commence par le poste et une phrase de bilan, puis une carte par élément à examiner, avec la raison, ce qu'il faut faire et les valeurs relevées. Les éléments non évalués sont à part, avec leur raison, et une annexe décrit le déroulement de l'analyse.</p>
+<figure><picture><img src="/captures/rapport-exporte-clair.webp" width="1600" height="1000" loading="lazy" alt="Haut d'un rapport exporté : poste, phrase de bilan, date d'analyse, encart « Rapport non signé », résumé chiffré et premier élément à examiner"></picture><figcaption>Le rapport exporté, ouvert dans un navigateur.</figcaption></figure>
+</div></section>
+<section class="chapitre" id="ouvrir-rapport" aria-labelledby="t-ouvrir-rapport"><h2 id="t-ouvrir-rapport">Ouvrir un rapport reçu</h2><div class="corps">
+<p>Vous aidez quelqu'un&nbsp;? Menu <strong>…</strong> > <strong>Ouvrir un rapport</strong>, ou faites glisser le fichier reçu sur la fenêtre de Diwall. Le rapport s'affiche dans les vues habituelles, en <strong>lecture seule</strong>, sous un bandeau «&nbsp;Rapport du PC X, analysé le…&nbsp;». Aucune action n'est proposée&nbsp;: rien ne concerne le PC sur lequel vous le lisez. <strong>Revenir à ce PC</strong> ferme le rapport.</p>
+<figure><picture><source srcset="/captures/rapport-ouvert-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/rapport-ouvert-clair.webp" width="1600" height="1000" loading="lazy" alt="Rapport d'un autre PC ouvert dans Diwall : bandeau « Rapport du PC Comptabilité », mention lecture seule et non signé, bouton « Revenir à ce PC »"></picture><figcaption>Un rapport reçu, ouvert en lecture seule.</figcaption></figure>
+<div class="encart attention"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.7 9.4a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1.1.9-1.1 1.6v.3"/><path d="M12 16.6v.1"/></svg><div><p>Un rapport n'est pas signé&nbsp;: son contenu peut avoir été modifié après sa création. Le bandeau le rappelle.</p></div></div>
+</div></section>
+<section class="chapitre" id="signaler" aria-labelledby="t-signaler"><h2 id="t-signaler">Signaler une erreur de verdict</h2><div class="corps">
+<p>Un élément est signalé à tort&nbsp;? En bas du détail, <strong>Signaler une erreur</strong> montre ce qui sera transmis&nbsp;: le type d'élément, son identifiant public, les motifs, la révision de la base et la version de Diwall. <strong>Rien d'autre</strong>&nbsp;: ni nom, ni chemin, ni profil, ni liste de vos autres extensions.</p>
+<figure><picture><source srcset="/captures/contestation-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/contestation-clair.webp" width="1600" height="1000" loading="lazy" alt="Fenêtre « Signaler une erreur » : liste des cinq informations transmises et rappel que rien d'autre n'est envoyé"></picture><figcaption>Ce qui part avec un signalement.</figcaption></figure>
+<p>Votre navigateur ouvre alors un formulaire GitHub pré-rempli. Rien n'est envoyé tant que vous ne le validez pas&nbsp;; un compte GitHub est nécessaire et le signalement est public.</p>
+</div></section>
+<section class="chapitre" id="menu" aria-labelledby="t-menu"><h2 id="t-menu">Le menu «&nbsp;…&nbsp;»</h2><div class="corps">
+<p>Le bouton <strong>…</strong> en haut à droite regroupe les options&nbsp;:</p>
+<figure><picture><source srcset="/captures/menu-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/menu-clair.webp" width="1600" height="1000" loading="lazy" alt="Menu « Plus d'options » ouvert : Ouvrir un rapport, Vue parc, Nom de ce poste, Analyser au lancement, Mettre à jour la base au lancement, Rappel d'analyse, Tester l'accès administrateur, Tout effacer"></picture><figcaption>Le menu des options.</figcaption></figure>
+<div class="defile"><table>
+<thead><tr><th>Option</th><th>À quoi elle sert</th></tr></thead>
+<tbody>
+<tr><td>Ouvrir un rapport</td><td>Lire le rapport d'un autre PC, en lecture seule.</td></tr>
+<tr><td>Vue parc</td><td>Rassembler les rapports de plusieurs postes dans un dossier partagé.</td></tr>
+<tr><td>Nom de ce poste</td><td>Un nom libre («&nbsp;PC de la comptabilité&nbsp;») repris dans les rapports et la vue parc.</td></tr>
+<tr><td>Analyser au lancement</td><td>Démarrer l'analyse dès l'ouverture de Diwall.</td></tr>
+<tr><td>Mettre à jour la base au lancement</td><td>Télécharger la base de réputation signée à chaque ouverture (désactivé par défaut).</td></tr>
+<tr><td>Rappel d'analyse</td><td>Relancer Diwall chaque mois ou chaque semaine.</td></tr>
+<tr><td>Tester l'accès administrateur</td><td>Vérifier que la demande d'autorisation de Windows fonctionne, sans rien modifier.</td></tr>
+<tr><td>Tout effacer</td><td>Supprimer l'historique, les éléments reconnus et les préférences.</td></tr>
+</tbody></table></div>
+</div></section>
+<section class="chapitre" id="portable" aria-labelledby="t-portable"><h2 id="t-portable">Le mode portable (clé USB)</h2><div class="corps">
+<p>Pour vérifier plusieurs PC avec la même clé, sans rien laisser sur chacun&nbsp;:</p>
+<ol class="etapes">
+  <li>Copiez <code>Diwall.exe</code> sur la clé.</li>
+  <li>Créez à côté un fichier vide nommé <code>diwall.portable</code>.</li>
+  <li>Lancez Diwall depuis la clé sur chaque PC.</li>
+</ol>
+<p>Les analyses sont rangées sur la clé, un dossier par PC (identifié par une empreinte, jamais par son nom). En revenant sur un PC, Diwall retrouve ses analyses et montre ce qui a changé. Donnez un nom à chaque PC avec <strong>Nom de ce poste</strong>.</p>
+<figure><picture><source srcset="/captures/portable-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/portable-clair.webp" width="1600" height="1000" loading="lazy" alt="Fenêtre « Nom de ce poste » en mode portable : nom du poste, identifiant, explication du mode portable et dossier de données sur la clé"></picture><figcaption>Nommer un poste en mode portable.</figcaption></figure>
+<p>Le rappel d'analyse n'est pas proposé en mode portable&nbsp;: la tâche échouerait dès la clé débranchée.</p>
+</div></section>
+<section class="chapitre" id="parc" aria-labelledby="t-parc"><h2 id="t-parc">La vue parc&nbsp;: plusieurs postes, sans serveur</h2><div class="corps">
+<p>Pour une association, une petite entreprise ou une famille, la vue parc rassemble les rapports de plusieurs postes dans un <strong>dossier que vous choisissez</strong>&nbsp;: dossier réseau, OneDrive, SharePoint synchronisé. Aucun serveur&nbsp;: Diwall ne fait que déposer des fichiers dans ce dossier et les relire.</p>
+<ol class="etapes">
+  <li>Sur chaque poste&nbsp;: menu <strong>…</strong> > <strong>Vue parc</strong> > <strong>Choisir le dossier</strong>, puis cochez <strong>Déposer le rapport dans ce dossier après chaque analyse</strong>. Laissez cochée l'option de masquage du nom d'utilisateur, des profils et des comptes.</li>
+  <li>Sur le poste de la personne qui suit le parc&nbsp;: la même vue liste les postes, triés par urgence, avec leur bilan et la date de leur dernière analyse. Un poste sans analyse depuis plus de 30 jours est signalé&nbsp;; «&nbsp;doublon&nbsp;» repère des PC clonés depuis la même image.</li>
+  <li><strong>Ouvrir</strong> affiche le rapport d'un poste en lecture seule&nbsp;; <strong>Synthèse</strong> produit une page à imprimer pour tout le parc.</li>
+</ol>
+<figure><picture><source srcset="/captures/parc-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/parc-clair.webp" width="1600" height="1000" loading="lazy" alt="Vue parc : dossier de rapports, quatre chiffres clés, liste des postes triés par urgence avec leur bilan, réglages de dépôt pour ce poste"></picture><figcaption>La vue parc.</figcaption></figure>
+<h3>Le référentiel commun</h3>
+<p>Une liste partagée d'éléments acceptés et d'outils d'accès à distance autorisés pour tous les postes («&nbsp;TeamViewer, c'est notre prestataire&nbsp;»). Elle se publie depuis un poste («&nbsp;Publier mes éléments reconnus&nbsp;») et ne s'applique sur un autre poste qu'<strong>après confirmation</strong> sur celui-ci. Un élément «&nbsp;À retirer&nbsp;» n'est jamais accepté, et un élément modifié depuis son acceptation redevient à vérifier.</p>
+<h3>Informer les utilisateurs</h3>
+<p>Un poste qui dépose son rapport l'affiche sur son écran d'accueil, avec ce que contient le rapport et ce qui n'est jamais relevé (historique de navigation, contenu des fichiers, mots de passe). Sur le poste d'un salarié, informez-le avant d'activer le dépôt.</p>
+<figure><picture><source srcset="/captures/transparence-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/transparence-clair.webp" width="1600" height="1000" loading="lazy" alt="Écran d'accueil d'un poste du parc : encart « Ce poste fait partie d'un parc » avec le dossier de dépôt et la liste de ce qui est relevé et jamais relevé"></picture><figcaption>Ce que voit l'utilisateur d'un poste du parc.</figcaption></figure>
+</div></section>
+<section class="chapitre" id="effacer" aria-labelledby="t-effacer"><h2 id="t-effacer">Tout effacer, désinstaller</h2><div class="corps">
+<p>Menu <strong>…</strong> > <strong>Tout effacer</strong> supprime l'historique des analyses, les éléments reconnus et les préférences de Diwall. Rien d'autre n'est touché. Les sauvegardes des actions faites sur le système sont conservées, pour pouvoir toujours les annuler.</p>
+<figure><picture><source srcset="/captures/effacer-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/effacer-clair.webp" width="1600" height="1000" loading="lazy" alt="Fenêtre « Tout effacer » : ce qui sera supprimé, rappel que les sauvegardes des actions sont conservées, mention « opération définitive »"></picture><figcaption>Tout effacer.</figcaption></figure>
+<p>Pour désinstaller complètement&nbsp;: annulez d'abord les actions faites sur le système (vue Actions), désactivez le rappel s'il est actif, puis fermez Diwall et supprimez l'exe et le dossier <code>%LOCALAPPDATA%\Diwall</code>.</p>
+</div></section></div>
+  </div>
+</div>
+</main>
+
+<footer class="pied">
+  <div class="conteneur">
+    <span>Diwall · outil indépendant et gratuit, sans publicité ni offre payante</span>
+    <a href="/guide.html">Guide</a>
+    <a href="/cas-usage.html">Cas d'usage</a>
+    <a href="/questions.html">Questions</a>
+    <a href="/versions.html">Notes de version</a>
+    <a href="/confidentialite.html">Confidentialité</a>
+    <a href="https://github.com/ValentinBertho/Diwall">Code source (GPL-3.0)</a>
+  </div>
+</footer>
+</body>
+</html>
