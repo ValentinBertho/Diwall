@@ -1,8 +1,8 @@
 # ADR 0002 — Format de l'historique des analyses
 
-- **Statut :** accepté (à valider par l'équipe)
-- **Date :** 10/12/2026
-- **Tickets :** VIG-50 (stocker), VIG-51 (écarts), jalon M0 « format de l'historique »
+- Statut : accepté (à valider par l'équipe)
+- Date : 10/12/2026
+- Tickets : VIG-50 (stocker), VIG-51 (écarts), jalon M0 « format de l'historique »
 
 ## Contexte
 
@@ -16,7 +16,7 @@ migrations `user_version`. Ce gabarit vise un cache volumineux, interrogé par
 l'interface (filtres, agrégations). Ici le besoin est plus simple :
 
 - une analyse fait de quelques dizaines à quelques centaines d'éléments ;
-- on n'interroge jamais l'historique : on relit **une** analyse (la
+- on n'interroge jamais l'historique : on relit une analyse (la
   précédente) et on la compare en mémoire à la nouvelle ;
 - la taille de l'exe est un critère produit (< 15 Mo).
 
@@ -33,7 +33,7 @@ l'interface (filtres, agrégations). Ici le besoin est plus simple :
 
 ## Décision
 
-**Un fichier JSON par analyse**, sous
+Un fichier JSON par analyse, sous
 `%LOCALAPPDATA%\Diwall\historique\scan-<début en ms, 16 chiffres>.json`.
 Le contenu est le `Rapport` du noyau tel quel (`versionFormat` = 1).
 
@@ -41,7 +41,7 @@ Le contenu est le `Rapport` du noyau tel quel (`versionFormat` = 1).
   `sync_all`, renommage, réessais Windows sur verrou d'antivirus), fichiers
   en 0600 et dossiers en 0700 sous Unix.
 - Fichier illisible (JSON invalide, format inconnu, plus de 32 Mo) : renommé
-  `<nom>.illisible-<horodatage>`, **jamais effacé**, avis à l'utilisateur.
+  `<nom>.illisible-<horodatage>`, jamais effacé, avis à l'utilisateur.
 - Fichier d'un `versionFormat` plus récent que l'application : ignoré, ni
   réécrit ni purgé, avis à l'utilisateur.
 - Conservation : 24 analyses par défaut (réglable) ; les plus anciennes sont

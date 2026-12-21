@@ -4,14 +4,14 @@
 l'application (lien « Confidentialité » en bas de la fenêtre), sans accès au
 réseau, et en entier sur le site de Diwall (`site/www/confidentialite.html`).*
 
-## En bref
+## Résumé
 
-Diwall analyse votre PC **localement**. Il n'envoie **rien** sur Internet :
-pas de compte, pas de télémétrie, pas de statistiques d'usage, pas de rapport
-de plantage. L'éditeur de Diwall ne reçoit aucune donnée vous concernant.
+Diwall analyse votre PC localement et n'envoie rien sur Internet. Il n'y a
+pas de compte, et Diwall ne transmet ni statistiques d'usage ni rapports de
+plantage. L'éditeur de Diwall ne reçoit aucune donnée vous concernant.
 
-Une seule fonction utilise le réseau, et **seulement si vous la
-déclenchez** : la mise à jour de la base de réputation (voir plus bas).
+Une seule fonction utilise le réseau, et seulement si vous la
+déclenchez : la mise à jour de la base de réputation (voir plus bas).
 
 ## Ce que Diwall lit
 
@@ -34,8 +34,8 @@ normal ? », Diwall lit, en lecture seule :
   jamais leur adresse d'origine) ;
 - la version de Windows et son état de support.
 
-Il ne lit **ni** votre historique de navigation, **ni** vos mots de passe,
-**ni** vos cookies, **ni** le contenu de vos documents.
+Il ne lit ni votre historique de navigation, ni vos mots de passe,
+ni vos cookies, ni le contenu de vos documents.
 
 ## Ce que Diwall enregistre, et où
 
@@ -82,7 +82,7 @@ valeur dans le registre, après vous avoir montré exactement laquelle et
 avoir obtenu votre confirmation. Ces deux actions sont annulables depuis la
 vue « Actions » et n'envoient rien sur Internet.
 
-**Rappel d'analyse** (désactivé par défaut, absent en mode portable) : si
+Rappel d'analyse (désactivé par défaut, absent en mode portable) : si
 vous l'activez, Diwall crée une tâche planifiée Windows à votre nom,
 `\Diwall\Diwall – rappel d'analyse`, qui relance Diwall une fois par mois
 ou par semaine. Elle reste sur votre PC, s'exécute sans
@@ -120,21 +120,21 @@ personnes qui ont accès au dépôt.
 
 La base de réputation (extensions signalées, outils d'accès à distance,
 cycle de vie de Windows) est livrée dans l'exe. Vous pouvez la mettre à jour
-**à la demande** : bouton « Mettre à jour la base de réputation » dans les
+à la demande : bouton « Mettre à jour la base de réputation » dans les
 détails de l'analyse, ou option « Mettre à jour la base au lancement » du
-menu « … », **désactivée par défaut**.
+menu « … », désactivée par défaut.
 
-- Diwall fait alors **une seule requête** `GET` vers
+- Diwall fait alors une seule requête `GET` vers
   `https://site-production-33e8e394.up.railway.app/reputation/v1/base.json`.
-  Elle ne contient **aucune donnée de votre PC** : ni identifiant, ni
+  Elle ne contient aucune donnée de votre PC : ni identifiant, ni
   version de Diwall, ni résultat d'analyse, ni cookie. Seuls les en-têtes
   imposés par le protocole sont envoyés (`Host`, `User-Agent: Diwall`,
   `Accept`, `Connection`).
-- Le fichier reçu n'est utilisé que si sa **signature** est valide et s'il
+- Le fichier reçu n'est utilisé que si sa signature est valide et s'il
   est plus récent que la base en service ; sinon il est ignoré.
 - Comme pour toute page web, l'hébergeur du site (Railway, société
-  américaine) voit votre **adresse IP** et l'heure de la
-  requête. Le site ne tient **aucun journal applicatif** (journal d'accès
+  américaine) voit votre adresse IP et l'heure de la
+  requête. Le site ne tient aucun journal applicatif (journal d'accès
   désactivé) ; la plateforme d'hébergement conserve ses propres journaux
   techniques de requêtes, que l'éditeur ne peut pas désactiver entièrement
   et n'exploite pas.
@@ -152,13 +152,13 @@ un identifiant, ni utilisée. Pour toute question : voir la page du projet.
 
 ## Statistiques
 
-Diwall ne collecte **aucune statistique d'usage**, même anonyme et même
+Diwall ne collecte aucune statistique d'usage, même anonyme et même
 facultative : c'est un choix de conception. Diwall ne contient aucun code
 d'envoi de statistiques.
 
 ## Évolutions
 
 Une fonction future qui aurait besoin du réseau (par exemple la mise à jour
-de Diwall lui-même) serait **désactivée par défaut**, décrite ici avant son
+de Diwall lui-même) serait désactivée par défaut, décrite ici avant son
 arrivée, et n'enverrait jamais le contenu de vos analyses. Toute
 modification de cette politique est indiquée dans les notes de version.

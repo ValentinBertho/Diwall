@@ -1,6 +1,6 @@
 # Direction visuelle
 
-Refonte reçue de Claude Design le 17/12/2026 et appliquée à l'application
+Refonte de design reçue le 17/12/2026 et appliquée à l'application
 (décision D8 de `docs/cahier-evolutions.md`). Ce dossier garde la partie
 écrite du dossier de conception :
 

@@ -7,25 +7,25 @@ et dit quoi faire quand ça arrive.
 
 ## À chaque version (avant publication)
 
-- [ ] **Métadonnées de l'exe (VERSIONINFO)** renseignées : `ProductName`,
+- [ ] Métadonnées de l'exe (VERSIONINFO) renseignées : `ProductName`,
   `FileDescription`, `CompanyName`, `LegalCopyright`, `FileVersion`,
   `ProductVersion`. Source : `src-tauri/tauri.conf.json` (`productName`,
   `version` → `package.json`, `bundle.publisher`, `bundle.copyright`), écrites
   par `tauri-build`. Vérifier dans l'exe produit : clic droit → Propriétés →
   Détails, ou `(Get-Item diwall.exe).VersionInfo | Format-List`.
-- [ ] **Manifeste** `asInvoker` embarqué (pas d'invite UAC au lancement,
+- [ ] Manifeste `asInvoker` embarqué (pas d'invite UAC au lancement,
   `src-tauri/diwall.exe.manifest`).
-- [ ] **Aucun packer** ni compresseur d'exe (UPX & co. sont fortement
+- [ ] Aucun packer ni compresseur d'exe (UPX & co. sont fortement
   pénalisés) ; pas d'obfuscation.
-- [ ] **Aucun accès réseau** dans le binaire (vérifié par `cargo deny` : aucun
+- [ ] Aucun accès réseau dans le binaire (vérifié par `cargo deny` : aucun
   client HTTP dans l'arbre de dépendances).
-- [ ] **Compilation reproductible en CI** (`.github/workflows/release.yml`),
+- [ ] Compilation reproductible en CI (`.github/workflows/release.yml`),
   sans cache, à partir d'un tag ; `SHA256SUMS` publié avec l'exe.
-- [ ] **Signature de code Authenticode** (certificat OV ou EV) : prévue dans
+- [ ] Signature de code Authenticode (certificat OV ou EV) : prévue dans
   `release.yml`, commentée tant qu'aucun certificat n'est disponible. Une
   signature EV donne une réputation SmartScreen immédiate ; OV la construit
   avec le nombre de téléchargements.
-- [ ] **Analyse VirusTotal** de l'exe publié (à la main, par un humain : la
+- [ ] Analyse VirusTotal de l'exe publié (à la main, par un humain : la
   CI n'envoie rien à un service tiers). Noter le résultat dans les notes de
   version.
 
