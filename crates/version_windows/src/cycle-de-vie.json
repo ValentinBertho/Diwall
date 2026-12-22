@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "revision": "2026-12-10",
+  "revision": "2026-12-22",
   "versions": [
     { "produit": "windows10", "build": 18363, "version": "1909", "finGrandPublic": "2021-05-11", "finEntreprise": "2022-05-10", "aVerifier": true },
     { "produit": "windows10", "build": 19041, "version": "2004", "finGrandPublic": "2021-12-14", "finEntreprise": "2021-12-14", "aVerifier": true },
@@ -23,7 +23,7 @@
   ],
   "esuWindows10": {
     "build": 19045,
-    "finGrandPublic": "2026-10-13",
+    "finGrandPublic": "2027-10-12",
     "finEntreprise": "2028-10-10",
     "aVerifier": true
   }

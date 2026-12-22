@@ -93,7 +93,11 @@ impl ResultatAnalyse {
         };
         match a.lister() {
             Ok((liste, avis)) => {
-                self.approuves = approbations::approuves(&self.rapport, &liste);
+                self.approuves = approbations::approuves(
+                    &self.rapport,
+                    &liste,
+                    crate::commandes::rapport::maintenant_ms() as u64,
+                );
                 for x in avis {
                     if !self.avis.contains(&x) {
                         self.avis.push(x);

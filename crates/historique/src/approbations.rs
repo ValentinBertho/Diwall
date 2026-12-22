@@ -13,7 +13,10 @@
 //!   et un [`Avis`] le signale ;
 //! - un fichier d'un format plus récent n'est ni lu ni réécrit ;
 //! - seul un élément `À vérifier` peut être approuvé et rester approuvé :
-//!   une approbation ne masque jamais un élément `À retirer`.
+//!   une approbation ne masque jamais un élément `À retirer` ;
+//! - une **protection** (version de Windows, antivirus, pare-feu) ne se
+//!   « reconnaît » pas : elle est seulement mise en attente, et revient
+//!   au bout de [`DELAI_RAPPEL_JOURS`] jours.
 //!
 //! Ce qu'il ne fait PAS : rien sur le système analysé, aucune dépendance à
 //! Tauri. L'empreinte n'est pas cryptographique : elle détecte un
@@ -36,6 +39,10 @@ pub const FICHIER: &str = "approbations.json";
 /// Format du fichier.
 pub const VERSION_FORMAT: u32 = 1;
 const TAILLE_MAX: u64 = 4 * 1024 * 1024;
+
+/// Durée pendant laquelle une protection en attente n'est plus signalée.
+pub const DELAI_RAPPEL_JOURS: u64 = 30;
+const JOUR_MS: u64 = 86_400_000;
 
 /// Longueur maximale d'une note, en caractères.
 pub const NOTE_MAX: usize = 500;
@@ -142,11 +149,40 @@ pub fn empreinte(element: &Element) -> String {
     format!("{h:016x}")
 }
 
+/// Vrai pour ce qui protège le PC : le faire taire pour de bon laisserait
+/// l'utilisateur sans protection et sans avertissement.
+pub fn est_protection(cle: &CleElement) -> bool {
+    matches!(
+        cle.as_str(),
+        "windows:systeme" | "reglage:defender" | "reglage:pareFeu"
+    )
+}
+
+/// Date à laquelle une protection en attente sera de nouveau signalée ;
+/// `None` pour les autres éléments.
+pub fn rappel_le(a: &Approbation) -> Option<u64> {
+    est_protection(&a.cle).then(|| a.date_unix_ms.saturating_add(DELAI_RAPPEL_JOURS * JOUR_MS))
+}
+
+/// Vrai si l'attente est finie. Une date dans le futur (horloge reculée,
+/// fichier modifié) ne prolonge pas l'attente.
+fn echue(a: &Approbation, maintenant_ms: u64) -> bool {
+    rappel_le(a).is_some_and(|fin| {
+        maintenant_ms >= fin || a.date_unix_ms > maintenant_ms.saturating_add(JOUR_MS)
+    })
+}
+
 /// Clés des éléments du rapport couverts par une approbation encore valable
-/// (même clé, même empreinte, toujours `À vérifier`). Fonction pure.
-pub fn approuves(rapport: &Rapport, approbations: &[Approbation]) -> Vec<CleElement> {
+/// (même clé, même empreinte, toujours `À vérifier`, attente non échue).
+/// Fonction pure.
+pub fn approuves(
+    rapport: &Rapport,
+    approbations: &[Approbation],
+    maintenant_ms: u64,
+) -> Vec<CleElement> {
     let index: BTreeMap<&CleElement, &str> = approbations
         .iter()
+        .filter(|a| !echue(a, maintenant_ms))
         .map(|a| (&a.cle, a.empreinte.as_str()))
         .collect();
     let mut cles: Vec<CleElement> = rapport
@@ -430,7 +466,7 @@ mod tests {
         let (liste, avis) = ap.lister().unwrap();
         assert_eq!(liste.len(), 1);
         assert!(avis.is_empty());
-        assert_eq!(approuves(&r1, &liste), vec![a.clone()]);
+        assert_eq!(approuves(&r1, &liste, 0), vec![a.clone()]);
 
         // Refus : élément inconnu, ou pas à vérifier.
         let ok = r1.modules[0].elements[2].cle.clone();
@@ -446,13 +482,47 @@ mod tests {
 
         // L'élément change : il réapparaît.
         let r2 = rapport(vec![element("a", "2", Verdict::AVerifier)]);
-        assert!(approuves(&r2, &liste).is_empty());
+        assert!(approuves(&r2, &liste, 0).is_empty());
         // Devenu « à retirer » : jamais masqué.
         let r3 = rapport(vec![element("a", "1", Verdict::ARetirer)]);
-        assert!(approuves(&r3, &liste).is_empty());
+        assert!(approuves(&r3, &liste, 0).is_empty());
 
         ap.retirer(&a).unwrap();
         assert!(ap.lister().unwrap().0.is_empty());
+    }
+
+    #[test]
+    fn une_protection_revient_apres_trente_jours() {
+        let mut pare_feu = Element::nouveau(
+            CleElement::nouvelle(Genre::ReglageSysteme, &["pareFeu"]),
+            Genre::ReglageSysteme,
+            "pareFeu",
+        );
+        pare_feu.verdict = Verdict::AVerifier;
+        let r = rapport(vec![
+            pare_feu.clone(),
+            element("a", "1", Verdict::AVerifier),
+        ]);
+        let jour = |n: u64| (100 + n) * JOUR_MS;
+        let l: Vec<Approbation> = r
+            .elements()
+            .map(|e| Approbation {
+                cle: e.cle.clone(),
+                empreinte: empreinte(e),
+                date_unix_ms: jour(0),
+                libelle: None,
+                genre: None,
+                note: None,
+            })
+            .collect();
+        assert_eq!(approuves(&r, &l, jour(29)).len(), 2);
+        // Le logiciel reconnu le reste ; le pare-feu coupé revient.
+        assert_eq!(approuves(&r, &l, jour(30)), vec![l[1].cle.clone()]);
+        // Date dans le futur : pas d'attente sans fin.
+        assert_eq!(approuves(&r, &l, jour(0) - 5 * JOUR_MS).len(), 1);
+        assert!(est_protection(&pare_feu.cle));
+        assert_eq!(rappel_le(&l[1]), None);
+        assert_eq!(rappel_le(&l[0]), Some(jour(30)));
     }
 
     #[test]
@@ -567,6 +637,6 @@ mod tests {
         let lu = echange::lire(&exporte).unwrap();
         let (bilan, _) = ap2.importer(lu.elements).unwrap();
         assert_eq!(bilan.nouvelles, 1);
-        assert_eq!(approuves(&r, &ap2.lister().unwrap().0).len(), 1);
+        assert_eq!(approuves(&r, &ap2.lister().unwrap().0, 0).len(), 1);
     }
 }

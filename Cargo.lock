@@ -556,6 +556,7 @@ name = "comptes_locaux"
 version = "0.1.5"
 dependencies = [
  "noyau",
+ "tempfile",
 ]
 
 [[package]]
@@ -2406,6 +2407,7 @@ dependencies = [
  "serde",
  "serde_json",
  "specta",
+ "tempfile",
  "thiserror 2.0.21",
  "tracing",
 ]

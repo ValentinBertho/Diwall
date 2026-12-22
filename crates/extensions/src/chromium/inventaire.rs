@@ -52,6 +52,8 @@ pub struct ExtensionInventoriee {
     pub impose: BTreeSet<&'static str>,
     /// Auteur déclaré par le manifest.
     pub auteur: Option<String>,
+    /// Date de première installation, `AAAA-MM-JJ`, si le navigateur la donne.
+    pub date_installation: Option<String>,
 }
 
 /// Mises à jour servies par les boutiques officielles.
@@ -320,6 +322,11 @@ pub fn inventorier_avec(
             acces_sites_restreint: reglage.as_ref().and_then(|r| r.acces_sites_restreint),
             impose,
             auteur: m.as_ref().and_then(|m| m.auteur.clone()),
+            date_installation: reglages
+                .get(id)
+                .and_then(|r| r.get("first_install_time"))
+                .and_then(serde_json::Value::as_str)
+                .and_then(noyau::date_iso_chromium),
         });
     }
     res

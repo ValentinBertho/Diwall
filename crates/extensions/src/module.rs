@@ -62,6 +62,8 @@ pub mod attr {
     /// Codes des réglages imposés par une extension (`code.reglagesImposes.*`).
     pub const REGLAGES_IMPOSES: &str = "reglagesImposes";
     /// Noms des extensions qui les imposent.
+    /// `AAAA-MM-JJ`, informatif : sert aux ajouts récents.
+    pub const DATE_INSTALLATION: &str = "dateInstallation";
     pub const IMPOSE_PAR: &str = "imposePar";
     /// Firefox : réglages fixés par `user.js` (`code.reglagesImposes.*`).
     pub const USER_JS: &str = "userJs";
@@ -70,6 +72,8 @@ pub mod attr {
 /// Motifs des réglages du profil.
 pub mod motifs {
     pub const IMPOSE_PAR_EXTENSION: &str = "reglageImposeParExtension";
+    /// Informatif : seule la page Nouvel onglet est remplacée.
+    pub const NOUVEL_ONGLET: &str = "nouvelOngletParExtension";
     pub const USER_JS: &str = "reglageImposeUserJs";
 }
 
@@ -227,6 +231,7 @@ fn element_extension(
             .map(Valeur::Booleen)
             .unwrap_or(Valeur::Inconnu),
     );
+    let el = avec_date(el, e.date_installation.as_deref());
     avec_verdict(
         el,
         e.source,
@@ -282,6 +287,7 @@ fn element_extension_firefox(
         chemin_affiche(e.chemin.as_deref().map(std::path::Path::new), ctx),
     )
     .attribut(attr::URL_MISE_A_JOUR, texte(&e.url_mise_a_jour));
+    let el = avec_date(el, e.date_installation.as_deref());
     avec_verdict(
         el,
         e.source,
@@ -290,6 +296,13 @@ fn element_extension_firefox(
         e.hotes_accordes.as_ref(),
         reputation,
     )
+}
+
+fn avec_date(el: Element, date: Option<&str>) -> Element {
+    match date {
+        Some(d) => el.attribut(attr::DATE_INSTALLATION, d),
+        None => el,
+    }
 }
 
 fn texte_ou_inconnu(v: Option<&str>) -> Valeur {
@@ -308,6 +321,9 @@ fn element_reglages(
     parent: &CleElement,
 ) -> Element {
     let cle = CleElement::nouvelle(Genre::ReglagesNavigateur, &[n.def.id, &p.id_dossier]);
+    let nouvel_onglet_seul = imposes
+        .keys()
+        .all(|c| *c == reglages_profil::reglage::NOUVEL_ONGLET);
     let codes: BTreeSet<String> = imposes.keys().map(|c| (*c).to_owned()).collect();
     let noms: BTreeSet<String> = imposes.values().flatten().cloned().collect();
     let mut e = Element::nouveau(cle, Genre::ReglagesNavigateur, p.nom_affiche.clone())
@@ -340,11 +356,18 @@ fn element_reglages(
     }
     if !noms.is_empty() {
         e.motifs.push(Motif {
-            code: motifs::IMPOSE_PAR_EXTENSION.to_owned(),
+            // La page Nouvel onglet est ce qu'on installe pour elle-même
+            // (photo, tâches…) : elle ne détourne aucune recherche.
+            code: if nouvel_onglet_seul {
+                motifs::NOUVEL_ONGLET
+            } else {
+                motifs::IMPOSE_PAR_EXTENSION
+            }
+            .to_owned(),
             source: Some(noms.into_iter().collect::<Vec<_>>().join(", ")),
         });
     }
-    e.verdict = if !e.motifs.is_empty() {
+    e.verdict = if e.motifs.iter().any(|m| m.code != motifs::NOUVEL_ONGLET) {
         Verdict::AVerifier
     } else if r.page_accueil.is_none() {
         // Préférences illisibles ou absentes : rien n'a été vérifié.

@@ -325,7 +325,10 @@ impl Analyse<'_> {
             .into_iter()
             .filter(|m| vus.insert((m.code.clone(), m.source.clone())))
             .collect();
-        e.verdict = if !e.motifs.is_empty() {
+        let diwall_seul = !e.motifs.is_empty() && e.motifs.iter().all(|m| m.code == codes::DIWALL);
+        e.verdict = if diwall_seul {
+            Verdict::Ok
+        } else if !e.motifs.is_empty() {
             Verdict::AVerifier
         } else if !signatures.is_empty() && signatures.iter().all(|s| *s == EtatSignature::Valide) {
             Verdict::Ok

@@ -14,6 +14,8 @@
 //! logique commune (analyse des arguments, chemins) est testable sous Linux.
 
 #[cfg(windows)]
+mod antivirus_windows;
+#[cfg(windows)]
 mod comptes_windows;
 pub mod dossiers;
 pub mod elevation;
@@ -67,7 +69,25 @@ pub fn registre_systeme() -> Arc<dyn Registre> {
 
 /// Environnement réel de la session courante.
 pub fn environnement_systeme() -> Environnement {
-    dossiers::environnement_depuis(|nom| std::env::var_os(nom), registre_systeme())
+    let mut env = dossiers::environnement_depuis(|nom| std::env::var_os(nom), registre_systeme());
+    env.poste = noyau::InfosPoste {
+        diwall: std::env::current_exe().ok(),
+        antivirus: etat_antivirus(),
+    };
+    env
+}
+
+/// État annoncé par le Centre de sécurité de Windows ; `None` ailleurs, ou
+/// s'il ne répond pas.
+fn etat_antivirus() -> Option<noyau::EtatAntivirus> {
+    #[cfg(windows)]
+    {
+        antivirus_windows::etat()
+    }
+    #[cfg(not(windows))]
+    {
+        None
+    }
 }
 
 /// Affiche une boîte de message native d'erreur. Sert quand l'interface ne

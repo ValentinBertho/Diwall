@@ -521,6 +521,7 @@ fn poste_vide_ni_element_ni_erreur() {
         profil_utilisateur: None,
         systeme: Default::default(),
         registre: Arc::new(RegistreMemoire::new()),
+        poste: Default::default(),
     };
     let ctx = Contexte {
         env,
@@ -584,4 +585,41 @@ fn deux_analyses_donnent_le_meme_resultat() {
     let a = p.analyser();
     let b = p.analyser();
     assert_eq!(a.elements, b.elements);
+}
+
+#[test]
+fn tache_de_rappel_de_diwall_jamais_signalee() {
+    let temp = tempfile::tempdir().unwrap_or_else(|e| panic!("{e}"));
+    let r = temp.path();
+    let exe = r.join("Downloads/outil.exe");
+    ecrire(&exe, b"MZ diwall");
+    let pirate = r.join("Downloads/diwall.exe");
+    ecrire(&pirate, b"MZ pirate");
+    let taches = r.join("Windows/System32/Tasks/Diwall");
+    for (nom, cible) in [("Rappel", &exe), ("Copie", &pirate)] {
+        let xml = tache_exec(&cible.to_string_lossy(), "CalendarTrigger", "");
+        ecrire(&taches.join(nom), &utf16(&xml));
+    }
+    let mut env = Environnement::sous_racine(r, Arc::new(RegistreMemoire::new()));
+    env.poste.diwall = Some(exe.clone());
+    let v = VerificateurMemoire::new()
+        .non_signe(exe, None)
+        .non_signe(pirate, None);
+    let s = ModuleDemarrage::new(Arc::new(v))
+        .analyser(&Contexte {
+            env,
+            annulation: Annulation::new(),
+        })
+        .unwrap_or_else(|e| panic!("{e}"));
+    let verdict = |nom: &str| {
+        s.elements
+            .iter()
+            .find(|e| e.libelle == nom)
+            .map(|e| (e.verdict, e.motifs[0].code.clone()))
+    };
+    assert_eq!(
+        verdict("Rappel"),
+        Some((Verdict::Ok, "diwallLuiMeme".to_owned()))
+    );
+    assert_eq!(verdict("Copie").map(|v| v.0), Some(Verdict::AVerifier));
 }

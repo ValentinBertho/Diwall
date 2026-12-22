@@ -6,7 +6,7 @@ use std::ffi::OsString;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use noyau::{DossiersSysteme, Environnement, Registre};
+use noyau::{DossiersSysteme, Environnement, InfosPoste, Registre};
 
 /// Variable de développement : fait pointer tous les dossiers connus vers une
 /// racine de fixtures (`<racine>/LocalAppData`, `<racine>/AppData`). Lue
@@ -42,6 +42,7 @@ pub fn environnement_depuis(
             temp: chemin_absolu(getenv("TEMP")).or_else(|| chemin_absolu(getenv("TMP"))),
         },
         registre,
+        poste: InfosPoste::default(),
     }
 }
 

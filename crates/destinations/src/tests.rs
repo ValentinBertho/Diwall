@@ -73,8 +73,8 @@ fn reglages_selon_leur_identifiant() {
         ("proxy", Destination::Proxy),
         ("pareFeu", Destination::PareFeu),
         ("dns", Destination::ConnexionsReseau),
-        ("hosts", Destination::DossierHosts),
-        ("certificatsRacine", Destination::Certificats),
+        ("hosts", Destination::EtapesSeulement),
+        ("certificatsRacine", Destination::EtapesSeulement),
         ("pagesImposees", Destination::EtapesSeulement),
         ("inconnu", Destination::EtapesSeulement),
     ];
@@ -130,8 +130,6 @@ fn cibles_fixes_et_confinees() {
         Destination::ProprietesRaccourci,
         Destination::DossierTelechargements,
         Destination::ConnexionsReseau,
-        Destination::DossierHosts,
-        Destination::Certificats,
         Destination::EtapesSeulement,
     ];
     for d in toutes {

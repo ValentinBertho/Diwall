@@ -49,10 +49,6 @@ pub enum Destination {
     Proxy,
     /// Panneau « Connexions réseau » (serveurs DNS de chaque carte).
     ConnexionsReseau,
-    /// Dossier qui contient le fichier hosts.
-    DossierHosts,
-    /// Gestionnaire de certificats de l'utilisateur.
-    Certificats,
     /// Propriétés du raccourci (clic droit) : étapes seulement.
     ProprietesRaccourci,
     /// Dossier Téléchargements : étapes seulement.
@@ -91,8 +87,6 @@ impl Destination {
             Self::PlanificateurTaches => Cible::SousWindows(r"System32\taskschd.msc"),
             Self::Services => Cible::SousWindows(r"System32\services.msc"),
             Self::ConnexionsReseau => Cible::SousWindows(r"System32\ncpa.cpl"),
-            Self::Certificats => Cible::SousWindows(r"System32\certmgr.msc"),
-            Self::DossierHosts => Cible::SousWindows(r"System32\drivers\etc"),
         })
     }
 }
@@ -144,9 +138,9 @@ fn reglage(id: &str) -> Destination {
         "proxy" => Destination::Proxy,
         "pareFeu" => Destination::PareFeu,
         "dns" => Destination::ConnexionsReseau,
-        "hosts" => Destination::DossierHosts,
-        "certificatsRacine" => Destination::Certificats,
-        // Pages imposées par stratégie : réglage propre à chaque navigateur.
+        // hosts et certificats : une erreur coupe des sites ou Windows Update,
+        // on renvoie vers un proche. Pages imposées par stratégie : réglage
+        // propre à chaque navigateur.
         _ => Destination::EtapesSeulement,
     }
 }

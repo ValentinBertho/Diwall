@@ -6,14 +6,24 @@ use super::*;
 use crate::certificats::tests::{blob, certificat};
 
 fn analyser(reg: RegistreMemoire, hosts: Option<&[u8]>) -> (tempfile::TempDir, SortieModule) {
+    analyser_avec(reg, hosts, Some(EtatAntivirus::Actif))
+}
+
+fn analyser_avec(
+    reg: RegistreMemoire,
+    hosts: Option<&[u8]>,
+    antivirus: Option<EtatAntivirus>,
+) -> (tempfile::TempDir, SortieModule) {
     let dossier = tempfile::tempdir().unwrap_or_else(|e| panic!("{e}"));
     if let Some(contenu) = hosts {
         let etc = dossier.path().join("Windows/System32/drivers/etc");
         std::fs::create_dir_all(&etc).unwrap_or_else(|e| panic!("{e}"));
         std::fs::write(etc.join("hosts"), contenu).unwrap_or_else(|e| panic!("{e}"));
     }
+    let mut env = Environnement::sous_racine(dossier.path(), Arc::new(reg));
+    env.poste.antivirus = antivirus;
     let ctx = Contexte {
-        env: Environnement::sous_racine(dossier.path(), Arc::new(reg)),
+        env,
         annulation: Annulation::new(),
     };
     let sortie = ModuleReglages
@@ -98,6 +108,31 @@ fn regle_entrante_seule_sans_alerte() {
     // Nouveauté ≠ alerte (D6) : la règle est suivie, pas signalée.
     assert_eq!(e.verdict, Verdict::Ok);
     assert_eq!(ens(e, attr::REGLES_ENTRANTES), ["port 8080"]);
+}
+
+#[test]
+fn etat_reel_de_l_antivirus() {
+    let cas = [
+        (Some(EtatAntivirus::Actif), Verdict::Ok, vec![]),
+        (
+            Some(EtatAntivirus::Insuffisant),
+            Verdict::AVerifier,
+            vec![code::ANTIVIRUS_INACTIF],
+        ),
+        (
+            Some(EtatAntivirus::EnPause),
+            Verdict::AVerifier,
+            vec![code::ANTIVIRUS_EN_PAUSE],
+        ),
+        // État inconnu : ne jamais dire « OK ».
+        (None, Verdict::NonEvalue, vec![]),
+    ];
+    for (etat, verdict, motifs) in cas {
+        let (_d, s) = analyser_avec(RegistreMemoire::new(), None, etat);
+        let e = trouver(&s, id::DEFENDER);
+        assert_eq!(e.verdict, verdict, "{etat:?}");
+        assert_eq!(codes_motifs(e), motifs, "{etat:?}");
+    }
 }
 
 #[test]
@@ -451,4 +486,46 @@ fn strategies_absentes_ou_poste_de_domaine() {
     let e = trouver(&s, id::STRATEGIES_NAVIGATEURS);
     assert_eq!(e.verdict, Verdict::Ok);
     assert_eq!(ens(e, attr::GESTION_POSTE), ["domaine"]);
+}
+
+#[test]
+fn certificat_d_un_antivirus_installe_sans_alerte() {
+    let racines = r"SOFTWARE\Microsoft\SystemCertificates\ROOT\Certificates";
+    let empreinte = "1111111111111111111111111111111111111111";
+    let reg = |nom: &str| {
+        RegistreMemoire::new().avec_binaire(
+            Ruche::Machine,
+            &format!(r"{racines}\{empreinte}"),
+            "Blob",
+            &blob(&[(32, &certificat(nom))]),
+        )
+    };
+    let installe = |r: RegistreMemoire, nom: &str| {
+        r.avec_valeur(
+            Ruche::Machine,
+            r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\x",
+            "DisplayName",
+            nom,
+        )
+    };
+    let nom = "Avast Web/Mail Shield Root";
+    let cas = [
+        (
+            installe(reg(nom), "Avast Antivirus Gratuit"),
+            Verdict::Ok,
+            code::CERTIFICAT_ANTIVIRUS,
+        ),
+        // Le nom seul ne prouve rien.
+        (reg(nom), Verdict::AVerifier, code::CERTIFICAT_AJOUTE),
+        (
+            installe(reg("Superfish"), "Avast Antivirus"),
+            Verdict::AVerifier,
+            code::CERTIFICAT_AJOUTE,
+        ),
+    ];
+    for (r, verdict, motif) in cas {
+        let (_d, s) = analyser(r, None);
+        let e = trouver(&s, id::CERTIFICATS);
+        assert_eq!((e.verdict, codes_motifs(e)), (verdict, vec![motif]));
+    }
 }

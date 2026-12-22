@@ -17,6 +17,8 @@ use crate::environnement::{Annulation, Environnement};
 /// Codes d'avertissement communs. Un module peut en définir d'autres : ce
 /// sont des chaînes stables que l'interface traduit (`avertissement.<code>`).
 pub mod codes {
+    /// Motif informatif : le fichier signalé est Diwall lui-même.
+    pub const DIWALL: &str = "diwallLuiMeme";
     pub const FICHIER_ILLISIBLE: &str = "fichierIllisible";
     pub const FORMAT_INATTENDU: &str = "formatInattendu";
     pub const REGISTRE_ILLISIBLE: &str = "registreIllisible";
