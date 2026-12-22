@@ -18,22 +18,22 @@
     "analyseAuLancement": "Scan at startup",
     "toutEffacer": "Erase everything",
     "rappel": "Scan reminder",
-    "baseAuLancement": "Update the database at startup",
-    "baseAuLancementAide": "Downloads the signed reputation database each time Diwall opens. No data from this PC is sent",
+    "baseAuLancement": "Update the list of reported software",
+    "baseAuLancementAide": "When Diwall starts, downloads the signed list. No data from this PC is sent",
     "ouvrirRapport": "Open a report",
     "parc": "Fleet view",
     "poste": "Name of this PC",
     "groupeRapports": "Reports",
-    "groupeLancement": "At startup"
+    "groupeLancement": "At startup",
+    "fauxSupport": "Someone took control of my PC",
+    "avances": "Advanced settings"
   },
   "vue": {
     "navigation": "Navigation",
-    "apercu": "Overview",
-    "changements": "Changes",
-    "actions": "Actions",
-    "reconnus": "Recognized items",
-    "groupeAnalyse": "What was scanned",
-    "groupeSuivi": "Follow-up"
+    "apercu": "Summary",
+    "changements": "What changed",
+    "detail": "Scan details",
+    "decisions": "My decisions"
   },
   "section": {
     "extensions": "Extensions",
@@ -54,26 +54,14 @@
     "systeme": "Windows version and end of support",
     "autres": "Other scanned items",
     "accesDistance": "Software that lets someone control this PC remotely",
-    "logiciels": "Installed programs and Windows services outside the Windows folder. A new program shows up in Changes; it is only flagged when there is a concrete sign",
+    "logiciels": "Installed programs and Windows services outside the Windows folder. A new program shows up in \"What changed\"; it is only flagged when there is a concrete sign",
     "reglages": "Protection, network and browsers: settings that unwanted software changes to protect itself or divert your traffic",
-    "comptes": "Accounts on this PC and members of the Administrators group. An added administrator account shows up in Changes; the built-in Administrator and Guest accounts are flagged when they are enabled",
-    "navigateurs": "Home page, search engine, startup pages and sites allowed to send notifications, per profile. A change shows up in Changes; a setting enforced by an extension is flagged",
+    "comptes": "Accounts on this PC and members of the Administrators group. An added administrator account shows up in \"What changed\"; the built-in Administrator and Guest accounts are flagged when they are enabled",
+    "navigateurs": "Home page, search engine, startup pages and sites allowed to send notifications, per profile. A change shows up in \"What changed\"; a setting enforced by an extension is flagged",
     "raccourcis": "Desktop, Start menu and taskbar shortcuts that launch a browser. An address or option added to the target is flagged",
-    "telechargements": ".exe and .msi files from the last 30 days in the Downloads folder. An unsigned program is flagged"
+    "telechargements": "Programs from the last 30 days in the Downloads folder. A program whose author cannot be verified is reported"
   },
   "apercu": {
-    "etatAttention": {
-      "one": "{n} item to review",
-      "other": "{n} items to review"
-    },
-    "etatRetirer": {
-      "one": "{n} item to remove",
-      "other": "{n} items to remove"
-    },
-    "etatOk": "No issues found",
-    "etatNonEvalue": "Inventory complete",
-    "detailNonEvalue": "The items found have no assessment rule yet",
-    "detail": "Scanned {date} · {duree} · {elements}",
     "elements": {
       "zero": "no items",
       "one": "{n} item",
@@ -88,41 +76,68 @@
       "one": "{n} not assessed",
       "other": "{n} not assessed"
     },
-    "aExaminer": "Items to review",
     "aucunAExaminer": "Nothing needs your attention",
-    "changements": "Changes since the last scan",
-    "voirChangements": "Show all changes",
-    "journal": "Scan details",
-    "colonneModule": "Module",
+    "voirChangements": "Show all",
+    "journal": "What was read",
+    "colonneModule": "Part",
     "colonneEtat": "Status",
     "colonneElements": "Items",
-    "colonneDuree": "Duration",
     "colonneAvertissements": "Warnings",
     "avertissements": {
       "zero": "No warnings",
       "one": "{n} warning",
       "other": "{n} warnings"
     },
-    "base": "Reputation database",
-    "baseRevision": "Revision {n} of {date}",
+    "base": "List of reported software",
+    "baseRevision": "of {date}",
     "baseEmbarquee": "shipped with Diwall",
     "baseLocale": "downloaded update",
-    "baseAucune": "no usable database",
-    "sousTitreRetirer": "Each item to remove comes with step-by-step instructions. Start with them, then scan again",
-    "sousTitreAttention": "Nothing to remove. Check that you recognise each of them: a recognised item is no longer flagged until it changes",
-    "sousTitreOk": "Nothing on this PC needs your attention",
-    "meta": "Scan of {date} · {elements} · {duree}",
-    "aVerifierTitre": "To check",
-    "cliquer": "Click an item to see what to do",
-    "parCategorie": "By category",
-    "procheTitre": "Have someone you trust check",
-    "procheTexte": "Diwall creates a page readable in any browser, to send to the person helping you",
-    "depuis": "Since the last scan",
-    "calme": "Nothing needs your attention. You can close Diwall",
-    "calmeSansChangement": "Nothing needs your attention, and nothing has changed since the last scan. You can close Diwall",
+    "baseAucune": "no usable list",
+    "meta": "Scan of {date} · {elements}",
+    "procheTitre": "Ask someone you trust",
+    "procheTexte": "Diwall saves a page to send to the person helping you. They open it without installing anything, and answer point by point",
     "revenirTitre": "Come back in a month",
     "revenirTexte": "Diwall can remind you to scan again, every month or every week, to check what has changed on this PC",
-    "revenirBouton": "Turn on the reminder"
+    "revenirBouton": "Turn on the reminder",
+    "conclusion": {
+      "calme": "Nothing worrying, you can close Diwall",
+      "incomplet": "Nothing worrying in what was read",
+      "sansUrgence": {
+        "one": "{n} thing to look at, not urgent",
+        "other": "{n} things to look at, not urgent"
+      },
+      "maintenant": {
+        "one": "One thing to fix now",
+        "other": "{n} things to fix now"
+      }
+    },
+    "sousConclusion": {
+      "calme": "Diwall looked at this PC and has nothing to report",
+      "sansUrgence": "Tell Diwall whether you know these items. If in doubt, ask someone you trust",
+      "maintenant": "Start with the first one in the list: the steps are shown"
+    },
+    "autres": {
+      "one": "and {n} other thing, not urgent",
+      "other": "and {n} other things, not urgent"
+    },
+    "nonLu": {
+      "one": "One part was not read: {noms}. Scan again; if it keeps happening, ask someone you trust",
+      "other": "{n} parts were not read: {noms}. Scan again; if it keeps happening, ask someone you trust"
+    },
+    "aFaire": "To do first",
+    "voirAutres": {
+      "one": "Show the other one",
+      "other": "Show the {n} others"
+    },
+    "changements": "What changed",
+    "reste": "The rest of the scan",
+    "aSavoir": "Good to know",
+    "aSavoirAide": "Nothing to do: Diwall only tells you what it found",
+    "dansProfils": {
+      "one": "{n} profile",
+      "other": "in {n} profiles"
+    },
+    "procheBouton": "Prepare the page"
   },
   "colonne": {
     "statut": "Status",
@@ -137,11 +152,9 @@
     "build": "Build",
     "support": "Security updates",
     "finSupport": "End of support",
-    "categorie": "Category",
     "constat": "Finding",
     "profil": "Profile",
-    "navigateur": "Browser",
-    "elementRaison": "Item and reason"
+    "navigateur": "Browser"
   },
   "liste": {
     "recherche": "Search",
@@ -164,7 +177,7 @@
   },
   "detail": {
     "fermer": "Close pane",
-    "pourquoi": "Why it is flagged",
+    "pourquoi": "Why it is reported",
     "peutFaire": "Permissions",
     "proprietes": "Technical details",
     "changements": "Since the last scan",
@@ -174,11 +187,11 @@
     "copie": "Copied",
     "aucuneCapacite": "No notable permissions",
     "selection": "Select an item to see its details",
-    "commentFaire": "What to do"
+    "commentFaire": "What to do",
+    "aSavoir": "Good to know"
   },
   "changements": {
-    "titre": "Changes",
-    "compare": "What appeared, changed or disappeared on this PC since the scan of {date} ({quand})",
+    "titre": "What changed",
     "nouveaux": "New and modified",
     "disparus": "Removed",
     "aucun": "No changes since the last scan",
@@ -190,20 +203,19 @@
     "colonneNature": "Change",
     "colonneDetail": "Detail",
     "voir": "View",
-    "bilan": "Summary of changes",
-    "nbNouveaux": {
-      "one": "new",
-      "other": "new"
+    "phrase": {
+      "ajoutes": "Added since {date}: {liste}",
+      "aucunAjout": "Nothing added since {date}",
+      "modifies": {
+        "one": "{n} item changed",
+        "other": "{n} items changed"
+      },
+      "disparus": {
+        "one": "{n} gone",
+        "other": "{n} gone"
+      }
     },
-    "nbModifies": {
-      "one": "changed",
-      "other": "changed"
-    },
-    "nbDisparus": {
-      "one": "gone",
-      "other": "gone"
-    },
-    "parmiNouveaux": "among the new ones"
+    "comparaison": "Compare with another date"
   },
   "accueil": {
     "titre": "What has changed on this PC, and is it normal?",
@@ -223,7 +235,7 @@
     },
     "exemple2": {
       "nom": "Unknown tool",
-      "detail": "Runs at startup · unsigned"
+      "detail": "Runs at startup · author cannot be verified"
     },
     "exemple3": {
       "nom": "Windows 11 Home 24H2",
@@ -250,7 +262,7 @@
     "attente": "Waiting",
     "enCours": "In progress",
     "termine": "Done",
-    "aucunModule": "No scan module is available yet"
+    "aucunModule": "Nothing to scan yet"
   },
   "temps": {
     "instant": "just now",
@@ -265,7 +277,7 @@
   },
   "statut": {
     "complet": "Done",
-    "partiel": "Done, some items could not be read",
+    "partiel": "Partly read",
     "echec": "This part could not be scanned",
     "annule": "Cancelled"
   },
@@ -274,7 +286,8 @@
     "aVerifier": "Check",
     "aRetirer": "Remove",
     "nonEvalue": "Not rated",
-    "approuve": "Approved"
+    "approuve": "Recognised",
+    "aSavoir": "Good to know"
   },
   "module": {
     "extensions": "Browser extensions",
@@ -323,10 +336,10 @@
     "systemeHorsPerimetre": "Windows Server is not supported by Diwall",
     "versionHorsTable": "This Windows version is newer than the support dates Diwall knows",
     "tachesIllisibles": "Some scheduled tasks can only be read with administrator rights",
-    "tableCycleDeVieBaseRefusee": "The support dates in the reputation database are unreadable: Diwall uses the ones shipped with the application",
-    "baseReputationIllisible": "The downloaded copy of the reputation database could not be read: Diwall uses the one shipped with the application",
-    "baseReputationInvalide": "The downloaded copy of the reputation database was rejected (signature or format): Diwall uses the one shipped with the application",
-    "baseReputationEmbarqueeInvalide": "The reputation database shipped with the application is unusable: verdicts rely on permissions only"
+    "tableCycleDeVieBaseRefusee": "The support dates in the list of reported software are unreadable: Diwall uses the ones shipped with the application",
+    "baseReputationIllisible": "The downloaded copy of the list of reported software could not be read: Diwall uses the one shipped with the application",
+    "baseReputationInvalide": "The downloaded copy of the list of reported software was rejected (signature or format): Diwall uses the one shipped with the application",
+    "baseReputationEmbarqueeInvalide": "The list of reported software shipped with the application is unusable: verdicts rely on permissions only"
   },
   "erreur": {
     "analyseEnCours": "A scan is already running",
@@ -334,7 +347,7 @@
     "aucuneAnalyse": "Run a new scan before this action",
     "elementInconnu": "This item is no longer in the latest scan",
     "navigateurIntrouvable": "The browser could not be opened automatically",
-    "nonApprouvable": "Only an item to check can be recognized",
+    "nonApprouvable": "Only an item to check can be recognised",
     "formatPlusRecent": "This data was saved by a newer version of Diwall",
     "donneesIndisponibles": "Diwall's data folder cannot be found",
     "rappelIndisponible": "The reminder is only available on Windows, outside portable mode",
@@ -346,9 +359,9 @@
     "nonPrisEnCharge": "This action is not offered for this item",
     "elevationRefusee": "You declined the administrator prompt: nothing was modified",
     "ecritureEchouee": "Writing failed: nothing was modified",
-    "etatIncertain": "Writing was interrupted. The backup is kept: you can undo the action from the Actions view",
+    "etatIncertain": "Writing was interrupted. The backup is kept: you can undo from \"My decisions\"",
     "actionInconnue": "This action cannot be found in the backups",
-    "miseAJourEnCours": "A database update is already running",
+    "miseAJourEnCours": "The list is already being updated",
     "reseau": "The server could not be reached",
     "delai": "The server did not respond in time",
     "certificat": "The server certificate was rejected",
@@ -363,8 +376,8 @@
     "importPlusRecent": "This list was created by a more recent version of Diwall",
     "analyseIntrouvable": "This analysis is no longer kept or cannot be read",
     "libelleInvalide": "The name must be between 1 and 60 characters",
-    "tropDEpingles": "At most ten analyses can be pinned",
-    "epinglesIndisponibles": "The list of pinned references is unreadable: nothing was changed",
+    "tropDEpingles": "At most ten comparison points can be kept",
+    "epinglesIndisponibles": "The list of comparison points cannot be read: nothing was changed",
     "rapportIllisible": "This file is not a valid Diwall report",
     "rapportPlusRecent": "Report created by a newer version of Diwall: update Diwall to open it",
     "dossierParcIndisponible": "The reports folder cannot be found or reached",
@@ -416,7 +429,7 @@
     "finSupportApproximative": "Approximate end date",
     "joursAvantFin": "Days until end of support",
     "finEsu": "End of Extended Security Updates (ESU)",
-    "revisionTable": "Support dates as of",
+    "revisionTable": "Support dates up to date as of",
     "commande": "Command",
     "cible": "File launched",
     "editeur": "Publisher (signature)",
@@ -480,7 +493,8 @@
     "gestionPoste": "PC managed by an organization",
     "emplacementRaccourci": "Location",
     "dateFichier": "Date",
-    "tailleKo": "Size (KiB)"
+    "tailleKo": "Size (KiB)",
+    "etatAntivirus": "Antivirus"
   },
   "code": {
     "etat": {
@@ -657,6 +671,11 @@
       "menuDemarrer": "Start menu",
       "menuDemarrerCommun": "Start menu (all users)",
       "barreDesTaches": "Taskbar"
+    },
+    "etatAntivirus": {
+      "actif": "Active",
+      "insuffisant": "Off or out of date",
+      "enPause": "Paused"
     }
   },
   "resume": {
@@ -751,14 +770,15 @@
       "etape2": "If no newer version is offered, your PC may not be able to install it: ask for advice before using it on the Internet any further"
     },
     "esuAVerifier": {
-      "texte": "Your PC may still receive Extended Security Updates (ESU). Diwall cannot check this",
+      "texte": "Windows 10 no longer receives updates, unless this PC is enrolled in the extension programme (ESU), open until 12 October 2027. Diwall cannot check this",
       "etape1": "Open Settings, then Update & Security, then Windows Update",
       "etape2": "If the page says your PC is enrolled in Extended Security Updates, it stays protected until the end date shown below",
       "etape3": "Otherwise, the page offers to enroll while the offer is open",
       "etape4": "On a work PC, ask your IT department"
     },
     "nonSigneDossierUtilisateur": {
-      "texte": "Unsigned program in your personal folders, where any software can install itself without permission"
+      "texte": "The author of this program cannot be verified, and it sits where any software can install itself without permission",
+      "etape1": "If nobody on this PC recognises it, stop it from opening with Windows, then uninstall it"
     },
     "cheminTemporaire": {
       "texte": "Launched from the temporary folder, which installed software normally never does"
@@ -798,15 +818,15 @@
       "etape2": "If you want to keep it, check its recent reviews and what it can do"
     },
     "accesDistanceDetecte": {
-      "texte": "Software that lets someone control this PC remotely is installed",
-      "etape1": "If you use it, or someone you trust installed it to help you, say so with \"I use it\"",
-      "etape2": "If you don't recognize it, or a stranger asked you to install it over the phone, choose \"I don't recognize it\""
+      "texte": "This software can control this PC remotely",
+      "etape1": "If someone you trust installed it to help you, you can keep it",
+      "etape2": "If a stranger had you install it over the phone, disconnect from the Internet, call your bank and change your passwords from another device"
     },
     "accesDistancePortable": {
       "texte": "Run without installing from Downloads, the Desktop or temporary files, as tech support scammers do"
     },
     "accesDistanceNonSigne": {
-      "texte": "The program is not signed by its publisher, or its signature is invalid"
+      "texte": "The author of the program cannot be verified"
     },
     "accesDistanceEditeurInattendu": {
       "texte": "The program is signed by a different publisher than this software's"
@@ -843,17 +863,17 @@
       "etape2": "Otherwise, open Settings, then Network & Internet, your connection properties, and set DNS server assignment back to Automatic"
     },
     "hostsRedirection": {
-      "texte": "The hosts file sends a site to another Internet address: you may land on a fraudulent copy without noticing",
+      "texte": "A Windows file (hosts) sends a site to another address: you may land on a fraudulent copy without noticing",
       "etape1": "If you did not change it yourself, have the PC scanned by an up-to-date antivirus, which restores this file"
     },
     "hostsSecurite": {
-      "texte": "The hosts file blocks or diverts a security site (Windows Update, antivirus vendor), which malicious software does to prevent its removal",
+      "texte": "A Windows file (hosts) blocks or diverts a security site, which malicious software does to prevent its removal",
       "etape1": "Have the PC scanned by an up-to-date antivirus, from a USB drive if installation is blocked"
     },
     "certificatRacineAjoute": {
-      "texte": "A root certificate was added: it lets its owner read and alter your encrypted connections, banking included",
-      "etape1": "Some antivirus, corporate or development tools add one: if you recognize its name, you can keep it",
-      "etape2": "Otherwise, ask for advice before removing it (Windows certmgr.msc tool)"
+      "texte": "Some software can read your secure connections. Antivirus software often does: check its name",
+      "etape1": "If you recognise the name (antivirus, your company software), you can keep it",
+      "etape2": "Otherwise, ask the person helping you before removing it: a mistake can block websites"
     },
     "pageImposee": {
       "texte": "A computer rule enforces a browser's home page, search engine or startup pages, and prevents you from changing them",
@@ -861,9 +881,9 @@
       "etape2": "On a personal PC, this is the mark of a browser hijacker: have the PC scanned by a cleaning tool such as AdwCleaner"
     },
     "serviceNonSigne": {
-      "texte": "This service's program is not signed: there is no way to tell who published it",
+      "texte": "The author of this program cannot be verified",
       "etape1": "If you recognize neither the service nor its publisher, do not delete it yourself: write down its name and ask for advice",
-      "etape2": "Open the Services console to read its description and status"
+      "etape2": "Do not stop this service yourself: some software may need it"
     },
     "serviceSignatureInvalide": {
       "texte": "The signature of this service's program is invalid: the file may have been modified after it was published",
@@ -885,12 +905,12 @@
     },
     "compteAdministrateurIntegreActif": {
       "texte": "The built-in Windows Administrator account is enabled. It is disabled by default and often targeted by attacks",
-      "etape1": "If you did not enable it yourself, or it is no longer needed, disable it",
-      "etape2": "Open a command prompt as administrator and type: net user Administrator /active:no (the account name may differ with the Windows language)"
+      "etape1": "If you did not enable it yourself, it should be disabled",
+      "etape2": "Ask the person helping you to disable it: this takes an administrator command"
     },
     "compteInviteActif": {
       "texte": "The Guest account is enabled: anyone can sign in to this PC without a password",
-      "etape1": "Open a command prompt as administrator and type: net user Guest /active:no (the account name may differ with the Windows language)"
+      "etape1": "Ask the person helping you to disable it: this takes an administrator command"
     },
     "autreAdministrateur": {
       "texte": "This enabled account has administrator rights and is not the one of the current session",
@@ -898,19 +918,19 @@
       "etape2": "Otherwise, open Settings, then Accounts, Other users, and change its account type from Administrator or remove it"
     },
     "reglageImposeParExtension": {
-      "texte": "An extension enforces the home page, search engine, startup pages or new tab page. This is how browser hijackers work",
-      "etape1": "If you installed this extension for that purpose (a search engine you chose, a custom new tab page), all is well",
-      "etape2": "Otherwise, remove the extension from the Extensions section, then restore your settings in the browser settings"
+      "texte": "An extension chooses your home page, search engine or startup pages. Normal if you installed this extension for that",
+      "etape1": "If you did not choose this extension, remove it from the browser's extensions page",
+      "etape2": "Then restore your settings in the browser settings"
     },
     "reglageImposeUserJs": {
-      "texte": "A user.js file in the Firefox profile forces the home page or search engine to a website: it rewrites these settings at every launch",
-      "etape1": "If you did not create this file yourself, close Firefox, open the profile folder (about:profiles) and delete or rename user.js",
+      "texte": "A file added to Firefox restores the same home page or search engine at every launch",
+      "etape1": "If you did not create this file, ask the person helping you to remove it (user.js, in the Firefox profile folder)",
       "etape2": "Then have the PC scanned by a cleaning tool such as AdwCleaner"
     },
     "strategiesNavigateurs": {
       "texte": "Company rules apply to a browser although no organization manages this PC. The browser shows \"Managed by your organization\" and some settings can no longer be changed",
       "etape1": "Some antivirus or parental control software install them: if you use one, it is probably the cause",
-      "etape2": "Otherwise, it is the sign of unwanted software: have the PC scanned by a cleaning tool such as AdwCleaner, then check the chrome://policy (or edge://policy) page"
+      "etape2": "Otherwise, this is the mark of unwanted software: have the PC scanned by a cleaning tool such as AdwCleaner, or ask the person helping you"
     },
     "raccourciAdresse": {
       "texte": "A website address was added to the shortcut: it opens every time the browser starts, whatever its settings",
@@ -929,7 +949,7 @@
       "etape2": "Have the PC scanned by a cleaning tool such as AdwCleaner"
     },
     "telechargementNonSigne": {
-      "texte": "This downloaded program is not signed: nothing guarantees who published it",
+      "texte": "The author of this downloaded program cannot be verified",
       "etape1": "If you no longer know where it came from, or if someone asked you to install it over the phone, do not open it and delete it",
       "etape2": "For well-known software, download it again from the publisher's official website"
     },
@@ -946,7 +966,28 @@
     "editeurChange": {
       "texte": "The publisher or author changed since a previous scan. An extension sold to another publisher may start collecting data or showing ads",
       "etape1": "Check on the extension's (or software's) page who publishes it now",
-      "etape2": "If you no longer trust it, remove it; otherwise, mark it as known"
+      "etape2": "If you no longer trust it, remove it"
+    },
+    "diwallLuiMeme": {
+      "texte": "This is Diwall itself, the program you are using right now"
+    },
+    "certificatAntivirus": {
+      "texte": "An antivirus installed on this PC reads your secure connections to check them. This is how it normally works"
+    },
+    "autreAdministrateurAncien": {
+      "texte": "Another account on this PC, in use for over a month, has administrator rights: this is common in a family"
+    },
+    "nouvelOngletParExtension": {
+      "texte": "An extension replaces the New tab page. Normal if you installed this extension for that"
+    },
+    "antivirusInactif": {
+      "texte": "This PC is not protected: the antivirus is off or out of date",
+      "etape1": "Open Windows Security, then Virus & threat protection, and turn on real-time protection",
+      "etape2": "If you pay for an antivirus, open it and check that the subscription has not ended"
+    },
+    "antivirusEnPause": {
+      "texte": "The antivirus is paused: this PC is not protected right now",
+      "etape1": "Open Windows Security, then Virus & threat protection, and turn protection back on"
     }
   },
   "ecart": {
@@ -1050,7 +1091,7 @@
     "toujoursPresente": "Still installed: {nom} ({lieu}). The removal did not go through",
     "noter": "I removed the extension, check at the next scan",
     "note": "Noted: Diwall will check at the next scan that the extension is gone",
-    "fait": "I have done it"
+    "fait": "Done, check at the next scan"
   },
   "confidentialite": {
     "lien": "Privacy",
@@ -1070,38 +1111,50 @@
     },
     "effacer": {
       "titre": "Erase everything",
-      "texte": "First undo any actions made on the system (Actions view), then close Diwall and delete the %LOCALAPPDATA%\\Diwall folder. Apart from the actions you confirm yourself, nothing else is written on this PC, and the exe does not install anything"
+      "texte": "First undo any actions made on the system (\"My decisions\"), then close Diwall and delete the %LOCALAPPDATA%\\Diwall folder. Apart from the actions you confirm yourself, nothing else is written on this PC, and the exe does not install anything"
     },
     "rgpd": {
       "titre": "GDPR",
       "texte": "The publisher of Diwall receives and processes no data about you: there is no processing of personal data on its side"
     },
     "avenir": {
-      "titre": "Reputation database update",
-      "texte": "Only if you ask for it (button in the scan details, or the « Update the database at startup » option, off by default): Diwall downloads the signed database from its website. The request contains no data from this PC; the website host only sees your IP address, as for any web page. There are no usage statistics"
+      "titre": "Updating the list of reported software",
+      "texte": "Only if you ask for it (button in the scan details, or the « Update the list of reported software » option, off by default): Diwall downloads the signed list from its website. The request contains no data from this PC; the website host only sees your IP address, as for any web page. There are no usage statistics"
     }
   },
   "approbation": {
-    "reconnaitre": "I recognize this item",
-    "utilise": "I use it",
-    "inconnu": "I don't recognize it",
-    "approuve": "You recognized this item. It no longer counts as an item to check and will come back if it changes",
-    "retirer": "Undo recognition",
-    "actions": "Your call",
+    "approuve": "You recognised this item. Diwall no longer reports it, unless it changes",
+    "retirer": "Report it to me again",
+    "actions": "Your answer",
     "approuveSurLePoste": "Recognised on the original PC",
-    "parReferentiel": "Accepted by the shared fleet baseline. To remove it, change the baseline"
+    "parReferentiel": "Accepted by the shared fleet baseline. To remove it, change the baseline",
+    "enAttente": "On hold: Diwall will report it again 30 days after your choice"
   },
   "guide": {
-    "titre": "You may have been the victim of a tech support scam",
-    "intro": "A scammer poses as a technician, a bank or a public service and has you install software to take over your PC. Follow these steps in order",
-    "etape1": "Don't call back the number you were given and stop answering this person",
-    "etape2": "Disconnect from the Internet: unplug the network cable or turn off Wi-Fi",
-    "etape3": "Uninstall the software: Settings, then Apps, then Installed apps. A copy run without installing is deleted from the location shown below",
-    "etape4": "From another device, change your passwords: email first, then bank and shopping sites",
-    "etape5": "Tell your bank if you entered banking details or if a payment was made",
-    "etape6": "Report the scam and get help on cybermalveillance.gouv.fr (France)",
-    "lien": "Open cybermalveillance.gouv.fr",
-    "lienNote": "Opens in your browser. Diwall does not remove anything for you"
+    "titre": "Someone took control of your PC",
+    "intro": "Follow these steps in order. A bank, Microsoft or the police never ask to take control of your PC",
+    "etape1": "Hang up and disconnect from the Internet",
+    "etape2": "Call your bank on the number printed on your statements",
+    "etape3": "From another device, change your passwords",
+    "etape4": "Uninstall the software",
+    "etape5": "Keep the evidence and report it to the police",
+    "etape6": "Get help",
+    "lien": "Open 17cyber.gouv.fr",
+    "lienNote": "Opens in your browser, if you are back online. Another device or your phone works too",
+    "aide1": "Unplug the cable or turn off Wi-Fi. Do not call back the number you were given",
+    "aide2": "If you paid, gave your card details or opened your account during the call",
+    "aide3": "Email first, then bank and shopping sites",
+    "aide4": "Settings, Apps, Installed apps",
+    "aide5": "Phone number, messages, statements, screenshots. Note them down before deleting anything",
+    "aide6": "In France: 17Cyber (police, online, day and night) or Info Escroqueries: 0 805 805 817, free, Monday to Friday 9:00 to 18:30",
+    "trouves": {
+      "one": "Diwall found software that can control this PC remotely:",
+      "other": "Diwall found {n} programs that can control this PC remotely:"
+    },
+    "rienTrouve": "Diwall found no known remote control software. Follow these steps anyway: it may have been removed since",
+    "sansAnalyse": "Run a scan after these steps: Diwall will look for the software used",
+    "desinstaller": "Open installed apps",
+    "fermer": "Close"
   },
   "effacer": {
     "titre": "Erase everything",
@@ -1161,23 +1214,21 @@
     "annuler": "Cancel"
   },
   "action": {
-    "titre": "Action",
-    "desactiver": "Disable at startup",
-    "desactiverNote": "Like Task Manager: the entry stays in place, Windows no longer starts it. Can be undone from the Actions view",
-    "desactiverNoteEleve": "Entry shared by all accounts: administrator permission will be requested. Can be undone from the Actions view",
-    "dejaDesactivee": "This entry is disabled: Windows does not start it",
+    "titre": "The simplest way",
+    "desactiver": "Stop opening it with Windows",
+    "desactiverNote": "The program stays installed. You can undo this in \"My decisions\"",
+    "desactiverNoteEleve": "Windows will ask for administrator permission. The program stays installed, and you can undo this in \"My decisions\"",
+    "dejaDesactivee": "Windows no longer opens this program at startup",
     "avancees": "Advanced options",
     "bloquer": "Block this extension",
-    "bloquerNote": "Adds the extension to the browser's block list, for every account on this PC. Requires administrator permission. Can be undone from the Actions view"
+    "bloquerNote": "Stops the extension from working, for every account on this PC. Requires administrator permission. You can undo this in \"My decisions\""
   },
   "revue": {
     "titre": {
-      "desactivation": "Disable at startup",
+      "desactivation": "Stop opening it with Windows",
       "blocage": "Block the extension",
-      "annulation": "Undo the action"
+      "annulation": "Put it back as before"
     },
-    "intro": "This is exactly what Diwall will write for \"{nom}\". Nothing changes until you confirm",
-    "introAnnulation": "This is exactly what Diwall will write to put \"{nom}\" back as it was before the action",
     "legende": "Registry change",
     "cle": "Key",
     "valeur": "Value",
@@ -1190,21 +1241,26 @@
       "bloquee": "The extension will be disabled in every profile and cannot be reinstalled while the block exists",
       "elevation": "Windows will ask for administrator permission"
     },
-    "noteSauvegarde": "The current state is backed up before anything is written; the action can be undone from the Actions view",
-    "noteAnnulation": "If another program changed the value since the action, nothing will be written",
     "enCours": "Writing",
     "enCoursEleve": "Waiting for administrator permission",
     "confirmer": {
       "desactivation": "Disable",
       "blocage": "Block",
-      "annulation": "Restore"
+      "annulation": "Put back"
     },
-    "annuler": "Cancel"
+    "annuler": "Cancel",
+    "phrase": {
+      "desactivation": "{nom} will no longer open with Windows. It stays installed, and you can undo this in \"My decisions\"",
+      "blocage": "{nom} will no longer work in this browser. You can undo this in \"My decisions\"",
+      "annulation": "{nom} will be put back as it was before"
+    },
+    "details": "Technical details: what Diwall will write",
+    "noteAnnulation": "If another program changed this setting in the meantime, nothing will be written"
   },
   "actions": {
-    "titre": "Actions",
-    "description": "What Diwall changed on this PC at your request. Every action can be undone: the previous state is restored exactly",
-    "aucune": "No actions yet. Diwall changes nothing unless you ask and confirm",
+    "titre": "Changes made by Diwall",
+    "description": "Every change can be undone: the previous state is restored exactly",
+    "aucune": "None. Diwall changes nothing unless you ask and confirm",
     "colonne": {
       "date": "Date",
       "action": "Action",
@@ -1223,27 +1279,27 @@
     },
     "annuler": "Undo",
     "enCours": {
-      "one": "{n} active action",
-      "other": "{n} active actions"
+      "one": "{n} change in place",
+      "other": "{n} changes in place"
     },
-    "bandeau": "Undo restores exactly the value saved before writing. These backups are kept even after “Erase everything”",
+    "bandeau": "Undo restores the previous setting. These backups are kept even after \"Erase everything\"",
     "voirEcrit": "See what was written",
     "ecritIllisible": "The backup of this action could not be read",
     "ecritAvant": "Before",
     "ecritApres": "After"
   },
   "miseAJourBase": {
-    "bouton": "Update the reputation database",
+    "bouton": "Update the list of reported software",
     "enCours": "Updating",
     "annuler": "Cancel",
-    "explication": "Downloads the latest signed database from the Diwall website. No data from this PC is sent",
-    "dejaAJour": "The database is up to date (revision {n})",
-    "miseAJour": "Database updated: revision {n} of {date}. It will be used from the next scan",
+    "explication": "Downloads the latest signed list from the Diwall website. No data from this PC is sent",
+    "dejaAJour": "The list is up to date",
+    "miseAJour": "List updated (of {date}). It will be used from the next scan",
     "erreur": {
       "reseau": "The Diwall website could not be reached. Check the Internet connection",
       "delai": "The Diwall website did not respond in time. Try again later",
       "certificat": "Windows rejected the website's certificate: nothing was downloaded",
-      "baseRefusee": "The file received is not a valid signed database: it was ignored",
+      "baseRefusee": "The file received is not a valid signed list: it was ignored",
       "annulee": "Update cancelled",
       "miseAJourEnCours": "An update is already running"
     }
@@ -1260,24 +1316,23 @@
     "strategiesNavigateurs": "Browsers managed by an organization"
   },
   "exportRapport": {
-    "bouton": "Export report",
-    "titre": "Export report",
-    "texte": "Diwall creates an HTML page that opens in any browser, to send to the person helping you. It contains the summary, the items to check, the changes and the analysis data",
-    "masquer": "Hide the user name and the PC name",
+    "bouton": "Ask someone you trust",
+    "titre": "Ask someone you trust",
+    "texte": "Diwall saves a page to send to the person helping you. They see the points to check and answer you point by point",
+    "masquer": "Hide your user name and the PC name",
     "masquerAide": "They are replaced by ‹utilisateur› and ‹poste› throughout the report. Extension, program and address names stay visible",
     "enregistrer": "Save",
     "fermer": "Close",
     "annuler": "Cancel",
-    "enCours": "Preparing the report",
-    "fait": "Report saved: {nom}",
+    "enCours": "Preparing the page",
+    "fait": "Page saved: {nom}",
     "annule": "Save cancelled, no file created",
     "page": {
       "titre": "Diwall report",
-      "posteId": "Computer {id}",
+      "posteId": "PC {id}",
       "analyse": "Analysis of",
       "genere": "Report created on",
-      "base": "Reputation database",
-      "revision": "Revision {n}",
+      "base": "List of reported software",
       "resume": "Summary",
       "nbChangements": "Changes",
       "modulesEchec": {
@@ -1296,7 +1351,7 @@
       "nonSigne": "This report is not signed: it may have been modified after it was created",
       "reconnusTitre": "Recognized items",
       "reconnusAide": "Recognized by the user and unchanged since: they are not listed in the items to examine",
-      "aExaminerAide": "In the order to look at them. Each item gives the reason, what to do and the values found",
+      "aExaminerAide": "From most to least worrying. Each point gives the reason, what can be done and what Diwall found",
       "queFaire": "What to do",
       "sansRaison": "Reason not given",
       "nonEvalues": "Not evaluated",
@@ -1304,9 +1359,8 @@
       "colElement": "Item",
       "colPourquoi": "Why",
       "colReleve": "Found",
-      "colModule": "Module",
+      "colModule": "Part",
       "colLecture": "Reading",
-      "colDuree": "Duration",
       "colAvertissements": "Warnings",
       "etait": "was {verdict}",
       "reconnuLe": "recognised on {date}",
@@ -1319,7 +1373,7 @@
       },
       "aucun": "none",
       "annexe": "Appendix · how the scan went",
-      "annexeAide": "For the helper: what was read, how long it took, and what could not be read",
+      "annexeAide": "What was read, and what was not",
       "donnees": "The file also holds the full scan data (diwall.rapport schema): open it in Diwall with “Open a report…” to browse it",
       "bilanRetirer": {
         "one": "{n} item to remove and {v} to check.",
@@ -1329,34 +1383,40 @@
         "one": "{n} item to check, none to remove.",
         "other": "{n} items to check, none to remove."
       },
-      "bilanOk": "Nothing needs attention on this computer.",
+      "bilanOk": "Nothing needs attention on this PC.",
       "bilanNonEvalues": {
         "one": "{n} item could not be evaluated.",
         "other": "{n} items could not be evaluated."
       },
       "bilanPartiel": {
-        "one": "The scan is partial on {n} module.",
-        "other": "The scan is partial on {n} modules."
+        "one": "One part was not read in full, often for lack of administrator rights.",
+        "other": "{n} parts were not read in full, often for lack of administrator rights."
       },
       "nbNonEvalues": "Not evaluated",
       "nbReconnus": "Recognised",
       "repartition": "Items by status",
-      "poste": "Computer",
+      "poste": "PC",
       "noms": "Names",
       "masques": "Hidden",
       "nonMasques": "Not hidden",
       "nonSigneTitre": "Unsigned report:",
-      "nonSigneCourt": "it may have been changed after it was created."
+      "nonSigneCourt": "it may have been changed after it was created.",
+      "demande": "You are asked for your opinion on this PC. For each point: keep, remove, or look at it together.",
+      "reponseTitre": "Your answer",
+      "reponseAide": "Copy this text into a message and keep one answer per line. One click selects the whole text",
+      "reponseEntete": "My opinion on the PC, scan of {date}:",
+      "reponseLigne": "{n}. {nom}: keep / remove / look at it together"
     },
     "notes": "Include my notes",
-    "notesAide": "Notes on recognized items appear in the report, hidden like the rest if the box above is checked"
+    "notesAide": "Notes on recognized items appear in the report, hidden like the rest if the box above is checked",
+    "suite": "Attach this file to an email or a message. The person opens it in their browser, without installing anything. Diwall sends nothing itself"
   },
   "emmener": {
-    "titre": "Take me there",
+    "titre": "Open the right setting",
     "titreVerification": "After the change",
     "ouvert": "The screen is open. Make the change, then come back here",
     "echec": "The screen could not be opened directly: follow the steps below",
-    "fait": "I made the change",
+    "fait": "Done, check it",
     "verificationEnCours": "Checking",
     "miseAJour": "The list will be updated at the next analysis",
     "constat": {
@@ -1413,21 +1473,9 @@
       "etape2": "Right-click your connection > Properties > \"Internet Protocol Version 4\" > Properties",
       "etape3": "Choose \"Obtain DNS server address automatically\" unless you chose these servers"
     },
-    "dossierHosts": {
-      "bouton": "Open the hosts file folder",
-      "etape1": "The file is named hosts, in C:\\Windows\\System32\\drivers\\etc",
-      "etape2": "Open Notepad as administrator, then open this file",
-      "etape3": "Delete the lines you did not add, then save"
-    },
-    "certificats": {
-      "bouton": "Open certificates",
-      "etape1": "Start menu > type \"Manage user certificates\"",
-      "etape2": "Open \"Trusted Root Certification Authorities\" > Certificates",
-      "etape3": "Delete the flagged certificate only if you know where it comes from (company software, antivirus…)"
-    },
     "etapesSeulement": {
-      "etape1": "No Windows screen lets you act on this item directly",
-      "etape2": "Follow the steps shown above, or ask a trusted person for help"
+      "etape1": "No Windows screen fixes this simply",
+      "etape2": "Ask the person helping you: prepare the page from \"Ask someone you trust\""
     },
     "pareFeu": {
       "bouton": "Open the firewall",
@@ -1457,13 +1505,13 @@
     }
   },
   "reconnus": {
-    "titre": "Recognized items",
-    "description": "Items you have recognized no longer count as \"To check\" as long as they do not change. Cancel a recognition to have an item flagged again",
-    "aucun": "No recognized item. In the details of an item to check, choose \"I recognize this item\"",
+    "titre": "Items you recognised",
+    "description": "Diwall no longer reports them unless they change. A protection put on hold comes back after 30 days",
+    "aucun": "None. When Diwall asks whether you know an item, answer \"Yes\" to file it here",
     "aucunResultat": "No item matches the search",
     "rechercher": "Search",
     "depuis": "recognized on {date}",
-    "annuler": "Undo recognition",
+    "annuler": "Report it to me again",
     "exporter": "Export list",
     "importer": "Import a list",
     "exporte": "List saved: {nom}",
@@ -1477,7 +1525,8 @@
       "enVigueur": "Recognized",
       "modifie": "Changed",
       "absent": "Not in the last analysis",
-      "sansAnalyse": "No analysis"
+      "sansAnalyse": "No analysis",
+      "echu": "Reported again"
     },
     "import": {
       "titre": "Import a list of recognized items",
@@ -1510,20 +1559,22 @@
     "colEtat": "Status",
     "modifierNote": "Edit note",
     "ajouterNote": "Add a note",
-    "annulerNote": "Cancel"
+    "annulerNote": "Cancel",
+    "rappelLe": "On hold until {date}",
+    "enAttente": "On hold"
   },
   "reference": {
     "comparerA": "Compare with",
     "precedente": "Previous analysis ({date})",
-    "epinglee": "Pinned reference: {libelle}",
-    "epingler": "Pin as reference",
-    "desepingler": "Unpin",
-    "libelle": "Reference name",
+    "epinglee": "Comparison point: {libelle}",
+    "epingler": "Keep as a comparison point",
+    "desepingler": "Stop keeping it",
+    "libelle": "Name of the comparison point",
     "exemple": "For example: after reinstall",
-    "enregistrer": "Pin",
+    "enregistrer": "Keep",
     "annuler": "Cancel",
     "conservation": "Analyses kept",
-    "aide": "A pinned analysis is never deleted and does not count towards the number of analyses kept. A new setting applies from the next analysis"
+    "aide": "A comparison point is never deleted and does not count towards the number of scans kept. A new setting applies from the next scan"
   },
   "parc": {
     "posteId": "PC {id}",
@@ -1666,24 +1717,51 @@
       "nonEvalue": "not assessed"
     }
   },
-  "avis": {
-    "extension": {
-      "oui": "I recognise it",
-      "ouiAide": "It comes from software you use: it will no longer be flagged",
-      "non": "I don't recognise it",
-      "nonAide": "Remove it from the browser's extensions page"
-    },
-    "distance": {
-      "oui": "I use it",
-      "ouiAide": "You use it, or someone you trust installed it: it will no longer be flagged",
-      "non": "I don't recognise it",
-      "nonAide": "Someone may have asked you to install it: follow the guide"
-    },
-    "autre": {
-      "oui": "I recognise it",
-      "ouiAide": "It comes from software you use: it will no longer be flagged unless it changes",
-      "non": "I don't recognise it",
-      "nonAide": "Follow the steps below or ask for advice"
+  "recents": {
+    "titre": "Installed or updated in the last 30 days",
+    "aucun": "Nothing installed or updated in the last 30 days",
+    "premiere": "This is the first scan. Next time, Diwall will compare with today",
+    "tronque": {
+      "one": "and {n} more",
+      "other": "and {n} more"
     }
+  },
+  "detailAnalyse": {
+    "description": "Everything Diwall found on this PC, part by part",
+    "retour": "Scan details"
+  },
+  "decisions": {
+    "description": "What you recognised, and what Diwall changed at your request"
+  },
+  "avis": {
+    "question": {
+      "programme": "Do you know this program?",
+      "extension": "Do you know this extension?",
+      "compte": "Do you know this account?",
+      "reglage": "Did you, or software you use, choose this setting?",
+      "protection": "This protection needs fixing"
+    },
+    "oui": {
+      "programme": "Yes, I use it",
+      "extension": "Yes, I use it",
+      "compte": "Yes, I know it",
+      "reglage": "Yes, it's intended"
+    },
+    "ouiAide": "Diwall will stop reporting it, unless it changes",
+    "non": "No",
+    "nonAide": "See what to do",
+    "nsp": "I don't know",
+    "nspAide": "Ask someone you trust",
+    "corriger": "Fix it",
+    "corrigerAide": "See what to do",
+    "plusTard": "Remind me later",
+    "plusTardAide": "Diwall will report it again in 30 days",
+    "groupe": {
+      "one": "Your answer applies to {n} profile",
+      "other": "Your answer applies to the {n} profiles concerned"
+    }
+  },
+  "localisation": {
+    "registre": "Windows startup list"
   }
 }

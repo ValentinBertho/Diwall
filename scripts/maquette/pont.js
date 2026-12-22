@@ -14,6 +14,8 @@
   const ent = (v) => ({ type: "entier", valeur: v });
   const inconnu = { type: "inconnu" };
   const SUIVIS_EXT = ["etat", "hotesAccordes", "hotesDeclares", "permissions", "source", "version"];
+  /** Date AAAA-MM-JJ, `n` jours avant l'analyse. */
+  const ilYa = (n) => new Date(maintenant - n * 86_400_000).toISOString().slice(0, 10);
   const rien = scenario === "rien";
 
   const elements = [];
@@ -25,11 +27,11 @@
     cle: "windows:systeme", genre: "versionWindows",
     libelle: rien ? "Windows 11 Professionnel 24H2" : "Windows 10 Famille 22H2",
     attributs: rien
-      ? { produit: txt("windows11"), edition: txt("Professional"), build: txt("26100.7462"), etatSupport: txt("supporte"), familleEditions: txt("grandPublic"), finSupport: txt("2026-10-13"), typeInstallation: txt("Client"), revisionTable: txt("2026-11-01") }
-      : { produit: txt("windows10"), edition: txt("Core"), build: txt("19045.6456"), etatSupport: txt("expire"), familleEditions: txt("grandPublic"), finSupport: txt("2025-10-14"), finEsu: txt("2026-10-13"), typeInstallation: txt("Client"), revisionTable: txt("2026-11-01") },
+      ? { produit: txt("windows11"), edition: txt("Professional"), build: txt("26100.7462"), etatSupport: txt("supporte"), familleEditions: txt("grandPublic"), finSupport: txt("2026-10-13"), typeInstallation: txt("Client"), revisionTable: txt("2026-12-22") }
+      : { produit: txt("windows10"), edition: txt("Core"), build: txt("19045.6456"), etatSupport: txt("expire"), familleEditions: txt("grandPublic"), finSupport: txt("2025-10-14"), finEsu: txt("2027-10-12"), typeInstallation: txt("Client"), revisionTable: txt("2026-12-22") },
     attributsSuivis: ["build", "etatSupport", "edition"],
     verdict: rien ? "ok" : "aVerifier",
-    motifs: rien ? [] : motifs("supportExpire", "esuAVerifier"),
+    motifs: rien ? [] : motifs("esuAVerifier"),
   });
 
   // --- Extensions --------------------------------------------------------
@@ -50,6 +52,7 @@
         etat: txt(opts.etat || "activee"),
         source: txt(opts.source || "store"),
         versionManifest: ent(opts.mv || 3),
+        ...(opts.date ? { dateInstallation: txt(opts.date) } : {}),
         chemin: txt(opts.chemin || `%LOCALAPPDATA%\\Google\\Chrome\\User Data\\Default\\Extensions\\${id}\\${version}_0`),
       },
       attributsSuivis: SUIVIS_EXT,
@@ -62,7 +65,7 @@
   profil("profil:chrome/Profile 1", "navigateur:chrome", "Travail", "Profile 1");
   ext("profil:chrome/Default", "extensionChromium", "cjpalhdlnbpafiamejdnhcphjbkeiagm", "uBlock Origin Lite", "2025.1203.1", { permissions: ["declarativeNetRequest", "scripting", "storage"], hotes: ["<all_urls>"] });
   ext("profil:chrome/Default", "extensionChromium", "nngceckbapebfimnlniiiahkandclblb", "Bitwarden Password Manager", "2025.11.1", { permissions: ["storage", "tabs", "contextMenus", "clipboardRead"], hotes: ["<all_urls>"] });
-  ext("profil:chrome/Default", "extensionChromium", "eimadpbcbfnmbkopoojfekhnkhdbieeh", "Dark Reader", "4.9.92", { permissions: ["storage", "cookies"], hotes: ["<all_urls>"] });
+  ext("profil:chrome/Default", "extensionChromium", "eimadpbcbfnmbkopoojfekhnkhdbieeh", "Dark Reader", "4.9.92", { date: ilYa(3), permissions: ["storage", "cookies"], hotes: ["<all_urls>"] });
   ext("profil:chrome/Default", "extensionChromium", "ghbmnnjooekpmoecnnnilnnbdlolhkhi", "Google Docs hors connexion", "1.94.1", { hotes: ["https://docs.google.com/*", "https://drive.google.com/*"] });
   if (!rien) {
     ext("profil:chrome/Default", "extensionChromium", "kpbdnelgamhfojnkcemjgcjpmpbbkkld", "PDF Converter Express", "0.9.4", {
@@ -70,13 +73,13 @@
       chemin: "%USERPROFILE%\\Downloads\\pdf-converter-express", verdict: "aVerifier", motifs: ["extHorsStoreTousSites"],
     });
     ext("profil:chrome/Default", "extensionChromium", "obmcjlpgdkkmjfgjmdbmhfmlnalnffhe", "Coupons Malins", "3.1.0", {
-      source: "externe", permissions: ["nativeMessaging", "proxy", "storage"], hotes: ["*://*.amazon.fr/*", "*://*.cdiscount.com/*", "*://*.fnac.com/*"],
+      date: ilYa(8), source: "externe", permissions: ["nativeMessaging", "proxy", "storage"], hotes: ["*://*.amazon.fr/*", "*://*.cdiscount.com/*", "*://*.fnac.com/*"],
       verdict: "aVerifier", motifs: ["extHorsStorePermissionSensible"],
     });
   }
   ext("profil:chrome/Profile 1", "extensionChromium", "aapbdbdomjkkjkaonfhkkikfgjllcleb", "Google Traduction", "2.0.16", { permissions: ["activeTab", "contextMenus", "storage"] });
   ext("profil:chrome/Profile 1", "extensionChromium", "kbfnbcaeplbcioakkpcpgfkobkghlhen", "Grammarly", "14.1219.0", { permissions: ["storage", "cookies", "tabs"], hotes: ["<all_urls>"] });
-  ext("profil:chrome/Profile 1", "extensionChromium", "ekhagklcjbdpajgpjgmbionohlpdbjgc", "Zotero Connector", "5.0.152", { permissions: ["tabs", "webRequest", "cookies"], hotes: ["<all_urls>"], etat: "desactivee" });
+  ext("profil:chrome/Profile 1", "extensionChromium", "ekhagklcjbdpajgpjgmbionohlpdbjgc", "Zotero Connector", "5.0.152", { date: ilYa(200), permissions: ["tabs", "webRequest", "cookies"], hotes: ["<all_urls>"], etat: "desactivee" });
 
   nav("navigateur:edge", "Microsoft Edge", "chromium", "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data", 1);
   profil("profil:edge/Default", "navigateur:edge", "Profil 1", "Default");
@@ -241,14 +244,14 @@
     },
   };
   const rapportExterne = {
-    schema: "diwall.rapport", schemaVersion: 1, genereLeUnixMs: maintenant, application: { nom: "Diwall", version: "0.1.5" }, langue: "fr",
+    schema: "diwall.rapport", schemaVersion: 1, genereLeUnixMs: maintenant, application: { nom: "Diwall", version: "0.1.6" }, langue: "fr",
     masquage: { actif: true, categories: ["utilisateur"] }, poste: { id: "1111222233334444", nom: null, libelle: "Comptabilité" },
-    base: { revision: 1, publieLe: "2026-12-11", origine: "embarquee" }, resume: resume(2, 1),
+    base: { revision: 1, publieLe: "2026-12-11", origine: "embarquee" }, resume: resume(5, 0),
     analyse: rapport, comparaison: { referenceUnixMs: maintenant - 7 * jour, epinglee: null, ecart },
     acceptes: [{ cle: "acces:anydesk", empreinte: "e", dateUnixMs: maintenant - 12 * jour, note: "Installé par mon fils pour m'aider" }],
   };
   const etat = {
-    version: "0.1.5",
+    version: "0.1.6",
     modules: ["versionWindows", "extensions", "demarrage", "accesDistance"],
     analyseEnCours: scenario === "analyse",
     dernierResultat: scenario === "accueil" || scenario === "analyse" || scenario === "transparence" ? null : dernierResultat,
@@ -314,7 +317,7 @@
               { champ: "identifiant", valeur: id },
               { champ: "motifs", valeur: (el?.motifs ?? []).map((m) => m.code).join(", ") },
               { champ: "revision", valeur: "1" },
-              { champ: "version", valeur: "0.1.5" },
+              { champ: "version", valeur: "0.1.6" },
             ],
             url: "https://github.com/ValentinBertho/Diwall/issues/new?template=contestation.yml",
           };
@@ -392,10 +395,11 @@
         case "desepingler_analyse": return null;
         case "lister_reconnus":
           return [
-            { cle: "acces:anydesk", libelle: "AnyDesk", genre: "outilAccesDistance", dateUnixMs: maintenant - 12 * jour, note: "Installé par mon fils pour m'aider", etat: "enVigueur" },
-            { cle: "demarrage:run/hkcu/discord", libelle: "Discord", genre: "entreeDemarrage", dateUnixMs: maintenant - 30 * jour, note: null, etat: "enVigueur" },
-            { cle: cleChrome("aaaabbbbccccddddeeeeffffgggghhhh"), libelle: "Traducteur rapide", genre: "extensionChromium", dateUnixMs: maintenant - 40 * jour, note: "Pour le travail", etat: "modifie" },
-            { cle: "demarrage:run/hkcu/ancien", libelle: "Ancien utilitaire", genre: "entreeDemarrage", dateUnixMs: maintenant - 90 * jour, note: null, etat: "absent" },
+            { cle: "acces:anydesk", libelle: "AnyDesk", genre: "outilAccesDistance", dateUnixMs: maintenant - 12 * jour, note: "Installé par mon fils pour m'aider", etat: "enVigueur", rappelLeUnixMs: null },
+            { cle: "demarrage:run/hkcu/discord", libelle: "Discord", genre: "entreeDemarrage", dateUnixMs: maintenant - 30 * jour, note: null, etat: "enVigueur", rappelLeUnixMs: null },
+            { cle: "reglage:pareFeu", libelle: "pareFeu", genre: "reglageSysteme", dateUnixMs: maintenant - 5 * jour, note: null, etat: "enVigueur", rappelLeUnixMs: maintenant + 25 * jour },
+            { cle: cleChrome("aaaabbbbccccddddeeeeffffgggghhhh"), libelle: "Traducteur rapide", genre: "extensionChromium", dateUnixMs: maintenant - 40 * jour, note: "Pour le travail", etat: "modifie", rappelLeUnixMs: null },
+            { cle: "demarrage:run/hkcu/ancien", libelle: "Ancien utilitaire", genre: "entreeDemarrage", dateUnixMs: maintenant - 90 * jour, note: null, etat: "absent", rappelLeUnixMs: null },
           ];
         case "definir_note": return null;
         case "exporter_reconnus": return null;

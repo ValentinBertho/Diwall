@@ -18,22 +18,22 @@
     "analyseAuLancement": "Analyser au lancement",
     "toutEffacer": "Tout effacer",
     "rappel": "Rappel d'analyse",
-    "baseAuLancement": "Mettre à jour la base au lancement",
-    "baseAuLancementAide": "Télécharge la base de réputation signée à chaque ouverture de Diwall. Aucune donnée de ce PC n'est envoyée",
+    "baseAuLancement": "Mettre à jour la liste des logiciels signalés",
+    "baseAuLancementAide": "Au lancement de Diwall, télécharge la liste signée. Aucune donnée de ce PC n'est envoyée",
     "ouvrirRapport": "Ouvrir un rapport",
     "parc": "Vue parc",
-    "poste": "Nom de ce poste",
+    "poste": "Nom de ce PC",
     "groupeRapports": "Rapports",
-    "groupeLancement": "Au lancement"
+    "groupeLancement": "Au lancement",
+    "fauxSupport": "Quelqu'un a pris la main sur mon PC",
+    "avances": "Réglages avancés"
   },
   "vue": {
     "navigation": "Navigation",
-    "apercu": "Vue d'ensemble",
-    "changements": "Changements",
-    "actions": "Actions",
-    "reconnus": "Éléments reconnus",
-    "groupeAnalyse": "Ce qui a été analysé",
-    "groupeSuivi": "Suivi"
+    "apercu": "Bilan",
+    "changements": "Ce qui a changé",
+    "detail": "Détail de l'analyse",
+    "decisions": "Mes décisions"
   },
   "section": {
     "extensions": "Extensions",
@@ -54,26 +54,14 @@
     "systeme": "Version de Windows et fin du support",
     "autres": "Autres éléments analysés",
     "accesDistance": "Logiciels permettant de contrôler ce PC à distance",
-    "logiciels": "Programmes installés et services Windows hors du dossier de Windows. Un nouveau programme apparaît dans Changements ; il n'est signalé que s'il présente un signe concret",
+    "logiciels": "Programmes installés et services Windows hors du dossier de Windows. Un nouveau programme apparaît dans « Ce qui a changé » ; il n'est signalé que s'il présente un signe concret",
     "reglages": "Protection, réseau et navigateurs : réglages qu'un logiciel indésirable modifie pour se protéger ou détourner votre trafic",
-    "comptes": "Comptes de ce PC et membres du groupe Administrateurs. Un compte administrateur ajouté apparaît dans Changements ; les comptes intégrés Administrateur et Invité sont signalés s'ils sont actifs",
-    "navigateurs": "Page d'accueil, moteur de recherche, pages ouvertes au démarrage et sites autorisés à envoyer des notifications, par profil. Un changement apparaît dans Changements ; un réglage imposé par une extension est signalé",
+    "comptes": "Comptes de ce PC et membres du groupe Administrateurs. Un compte administrateur ajouté apparaît dans « Ce qui a changé » ; les comptes intégrés Administrateur et Invité sont signalés s'ils sont actifs",
+    "navigateurs": "Page d'accueil, moteur de recherche, pages ouvertes au démarrage et sites autorisés à envoyer des notifications, par profil. Un changement apparaît dans « Ce qui a changé » ; un réglage imposé par une extension est signalé",
     "raccourcis": "Raccourcis du Bureau, du menu Démarrer et de la barre des tâches qui lancent un navigateur. Une adresse ou une option ajoutée à la cible est signalée",
-    "telechargements": "Fichiers .exe et .msi du dossier Téléchargements des 30 derniers jours. Un programme non signé est signalé"
+    "telechargements": "Programmes du dossier Téléchargements des 30 derniers jours. Un programme dont l'auteur n'est pas vérifiable est signalé"
   },
   "apercu": {
-    "etatAttention": {
-      "one": "{n} élément à vérifier",
-      "other": "{n} éléments à vérifier"
-    },
-    "etatRetirer": {
-      "one": "{n} élément à retirer",
-      "other": "{n} éléments à retirer"
-    },
-    "etatOk": "Aucun problème détecté",
-    "etatNonEvalue": "Inventaire terminé",
-    "detailNonEvalue": "Les éléments trouvés n'ont pas encore de règle d'évaluation",
-    "detail": "Analyse du {date} · {duree} · {elements}",
     "elements": {
       "zero": "aucun élément",
       "one": "{n} élément",
@@ -88,41 +76,68 @@
       "one": "{n} non évalué",
       "other": "{n} non évalués"
     },
-    "aExaminer": "Éléments à vérifier",
     "aucunAExaminer": "Aucun élément ne demande votre attention",
-    "changements": "Changements depuis la dernière analyse",
-    "voirChangements": "Afficher tous les changements",
-    "journal": "Détails de l'analyse",
-    "colonneModule": "Module",
+    "voirChangements": "Tout voir",
+    "journal": "Ce qui a été lu",
+    "colonneModule": "Partie",
     "colonneEtat": "État",
     "colonneElements": "Éléments",
-    "colonneDuree": "Durée",
     "colonneAvertissements": "Avertissements",
     "avertissements": {
       "zero": "Aucun avertissement",
       "one": "{n} avertissement",
       "other": "{n} avertissements"
     },
-    "base": "Base de réputation",
-    "baseRevision": "Révision {n} du {date}",
+    "base": "Liste des logiciels signalés",
+    "baseRevision": "du {date}",
     "baseEmbarquee": "livrée avec Diwall",
     "baseLocale": "mise à jour téléchargée",
-    "baseAucune": "aucune base utilisable",
-    "sousTitreRetirer": "Chaque élément à retirer est accompagné de la marche à suivre. Commencez par eux, puis relancez une analyse",
-    "sousTitreAttention": "Aucun élément à retirer. Vérifiez que vous reconnaissez chacun d'eux : un élément reconnu n'est plus signalé tant qu'il ne change pas",
-    "sousTitreOk": "Rien ne demande votre attention sur ce PC",
-    "meta": "Analyse du {date} · {elements} · {duree}",
-    "aVerifierTitre": "À vérifier",
-    "cliquer": "Cliquez sur un élément pour savoir quoi faire",
-    "parCategorie": "Par catégorie",
-    "procheTitre": "Faire vérifier par un proche",
-    "procheTexte": "Diwall crée une page lisible dans n'importe quel navigateur, à envoyer à la personne qui vous aide",
-    "depuis": "Depuis la dernière analyse",
-    "calme": "Aucun élément ne demande votre attention. Vous pouvez fermer Diwall",
-    "calmeSansChangement": "Aucun élément ne demande votre attention, et rien n'a changé depuis la dernière analyse. Vous pouvez fermer Diwall",
+    "baseAucune": "aucune liste utilisable",
+    "meta": "Analyse du {date} · {elements}",
+    "procheTitre": "Demander à un proche",
+    "procheTexte": "Diwall enregistre une page à envoyer à la personne qui vous aide. Elle l'ouvre sans rien installer, et vous répond point par point",
     "revenirTitre": "Revenir dans un mois",
     "revenirTexte": "Diwall peut vous rappeler de relancer une analyse, chaque mois ou chaque semaine, pour vérifier ce qui a changé sur ce PC",
-    "revenirBouton": "Activer le rappel"
+    "revenirBouton": "Activer le rappel",
+    "conclusion": {
+      "calme": "Rien d'inquiétant, vous pouvez fermer Diwall",
+      "incomplet": "Rien d'inquiétant dans ce qui a été lu",
+      "sansUrgence": {
+        "one": "{n} point à regarder, sans urgence",
+        "other": "{n} points à regarder, sans urgence"
+      },
+      "maintenant": {
+        "one": "Un point à régler maintenant",
+        "other": "{n} points à régler maintenant"
+      }
+    },
+    "sousConclusion": {
+      "calme": "Diwall a regardé ce PC et ne signale rien",
+      "sansUrgence": "Dites à Diwall si vous connaissez ces éléments. En cas de doute, demandez à un proche",
+      "maintenant": "Commencez par le premier de la liste : la marche à suivre est indiquée"
+    },
+    "autres": {
+      "one": "et {n} autre point, sans urgence",
+      "other": "et {n} autres points, sans urgence"
+    },
+    "nonLu": {
+      "one": "Une partie n'a pas été lue : {noms}. Relancez une analyse ; si cela continue, demandez à un proche",
+      "other": "{n} parties n'ont pas été lues : {noms}. Relancez une analyse ; si cela continue, demandez à un proche"
+    },
+    "aFaire": "À faire en premier",
+    "voirAutres": {
+      "one": "Voir l'autre point",
+      "other": "Voir les {n} autres points"
+    },
+    "changements": "Ce qui a changé",
+    "reste": "Le reste de l'analyse",
+    "aSavoir": "À savoir",
+    "aSavoirAide": "Rien à faire : Diwall vous dit seulement ce qu'il a trouvé",
+    "dansProfils": {
+      "one": "{n} profil",
+      "other": "dans {n} profils"
+    },
+    "procheBouton": "Préparer la page"
   },
   "colonne": {
     "statut": "Statut",
@@ -137,11 +152,9 @@
     "build": "Build",
     "support": "Mises à jour de sécurité",
     "finSupport": "Fin du support",
-    "categorie": "Catégorie",
     "constat": "Constat",
     "profil": "Profil",
-    "navigateur": "Navigateur",
-    "elementRaison": "Élément et raison"
+    "navigateur": "Navigateur"
   },
   "liste": {
     "recherche": "Rechercher",
@@ -174,11 +187,11 @@
     "copie": "Copié",
     "aucuneCapacite": "Aucune autorisation notable",
     "selection": "Sélectionnez un élément pour afficher ses détails",
-    "commentFaire": "Comment faire"
+    "commentFaire": "Que faire",
+    "aSavoir": "À savoir"
   },
   "changements": {
-    "titre": "Changements",
-    "compare": "Ce qui est apparu, a changé ou a disparu sur ce PC depuis l'analyse du {date} ({quand})",
+    "titre": "Ce qui a changé",
     "nouveaux": "Nouveaux et modifiés",
     "disparus": "Supprimés",
     "aucun": "Aucun changement depuis la dernière analyse",
@@ -190,20 +203,19 @@
     "colonneNature": "Changement",
     "colonneDetail": "Détail",
     "voir": "Voir",
-    "bilan": "Bilan des changements",
-    "nbNouveaux": {
-      "one": "nouveau",
-      "other": "nouveaux"
+    "phrase": {
+      "ajoutes": "Ajoutés depuis le {date} : {liste}",
+      "aucunAjout": "Rien d'ajouté depuis le {date}",
+      "modifies": {
+        "one": "{n} élément modifié",
+        "other": "{n} éléments modifiés"
+      },
+      "disparus": {
+        "one": "{n} disparu",
+        "other": "{n} disparus"
+      }
     },
-    "nbModifies": {
-      "one": "modifié",
-      "other": "modifiés"
-    },
-    "nbDisparus": {
-      "one": "disparu",
-      "other": "disparus"
-    },
-    "parmiNouveaux": "parmi les nouveaux"
+    "comparaison": "Comparer avec une autre date"
   },
   "accueil": {
     "titre": "Qu'est-ce qui a changé sur ce PC, et est-ce normal ?",
@@ -223,7 +235,7 @@
     },
     "exemple2": {
       "nom": "Outil inconnu",
-      "detail": "Lancé au démarrage · non signé"
+      "detail": "Lancé au démarrage · auteur non vérifiable"
     },
     "exemple3": {
       "nom": "Windows 11 Famille 24H2",
@@ -250,7 +262,7 @@
     "attente": "En attente",
     "enCours": "En cours",
     "termine": "Terminé",
-    "aucunModule": "Aucun module d'analyse n'est encore disponible"
+    "aucunModule": "Aucune partie à analyser pour l'instant"
   },
   "temps": {
     "instant": "à l'instant",
@@ -265,7 +277,7 @@
   },
   "statut": {
     "complet": "Terminé",
-    "partiel": "Terminé, avec des éléments illisibles",
+    "partiel": "Lu en partie",
     "echec": "Impossible d'analyser cette partie",
     "annule": "Annulé"
   },
@@ -274,7 +286,8 @@
     "aVerifier": "À vérifier",
     "aRetirer": "À retirer",
     "nonEvalue": "Non évalué",
-    "approuve": "Approuvé"
+    "approuve": "Reconnu",
+    "aSavoir": "À savoir"
   },
   "module": {
     "extensions": "Extensions de navigateur",
@@ -323,10 +336,10 @@
     "systemeHorsPerimetre": "Windows Server n'est pas pris en charge par Diwall",
     "versionHorsTable": "Cette version de Windows est plus récente que les dates de support connues de Diwall",
     "tachesIllisibles": "Certaines tâches planifiées ne sont lisibles qu'avec les droits administrateur",
-    "tableCycleDeVieBaseRefusee": "Les dates de support de la base de réputation sont illisibles : Diwall utilise celles livrées avec l'application",
-    "baseReputationIllisible": "La copie téléchargée de la base de réputation n'a pas pu être lue : Diwall utilise celle livrée avec l'application",
-    "baseReputationInvalide": "La copie téléchargée de la base de réputation a été refusée (signature ou format) : Diwall utilise celle livrée avec l'application",
-    "baseReputationEmbarqueeInvalide": "La base de réputation livrée avec l'application est inutilisable : les verdicts reposent sur les permissions seules"
+    "tableCycleDeVieBaseRefusee": "Les dates de support de la liste des logiciels signalés sont illisibles : Diwall utilise celles livrées avec l'application",
+    "baseReputationIllisible": "La copie téléchargée de la liste des logiciels signalés n'a pas pu être lue : Diwall utilise celle livrée avec l'application",
+    "baseReputationInvalide": "La copie téléchargée de la liste des logiciels signalés a été refusée (signature ou format) : Diwall utilise celle livrée avec l'application",
+    "baseReputationEmbarqueeInvalide": "La liste des logiciels signalés livrée avec Diwall est inutilisable : les verdicts reposent sur les permissions seules"
   },
   "erreur": {
     "analyseEnCours": "Une analyse est déjà en cours",
@@ -346,9 +359,9 @@
     "nonPrisEnCharge": "Cette action n'est pas proposée pour cet élément",
     "elevationRefusee": "Vous avez refusé l'autorisation administrateur : rien n'a été modifié",
     "ecritureEchouee": "L'écriture a échoué : rien n'a été modifié",
-    "etatIncertain": "L'écriture a été interrompue. La sauvegarde est gardée : vous pouvez annuler l'action depuis la vue Actions",
+    "etatIncertain": "L'écriture a été interrompue. La sauvegarde est gardée : vous pouvez annuler depuis « Mes décisions »",
     "actionInconnue": "Cette action est introuvable dans les sauvegardes",
-    "miseAJourEnCours": "Une mise à jour de la base est déjà en cours",
+    "miseAJourEnCours": "Une mise à jour de la liste est déjà en cours",
     "reseau": "Le serveur n'a pas pu être joint",
     "delai": "Le serveur n'a pas répondu à temps",
     "certificat": "Le certificat du serveur a été refusé",
@@ -363,8 +376,8 @@
     "importPlusRecent": "Cette liste a été créée par une version plus récente de Diwall",
     "analyseIntrouvable": "Cette analyse n'est plus conservée ou ne peut pas être lue",
     "libelleInvalide": "Le nom doit faire entre 1 et 60 caractères",
-    "tropDEpingles": "Dix analyses au plus peuvent être épinglées",
-    "epinglesIndisponibles": "La liste des références épinglées est illisible : rien n'a été modifié",
+    "tropDEpingles": "Dix points de comparaison au plus peuvent être gardés",
+    "epinglesIndisponibles": "La liste des points de comparaison est illisible : rien n'a été modifié",
     "rapportIllisible": "Ce fichier n'est pas un rapport Diwall valide",
     "rapportPlusRecent": "Rapport créé par une version plus récente de Diwall : mettez Diwall à jour pour l'ouvrir",
     "dossierParcIndisponible": "Le dossier de rapports est introuvable ou inaccessible",
@@ -480,7 +493,8 @@
     "gestionPoste": "PC géré par une organisation",
     "emplacementRaccourci": "Emplacement",
     "dateFichier": "Date",
-    "tailleKo": "Taille (Kio)"
+    "tailleKo": "Taille (Kio)",
+    "etatAntivirus": "Antivirus"
   },
   "code": {
     "etat": {
@@ -657,6 +671,11 @@
       "menuDemarrer": "Menu Démarrer",
       "menuDemarrerCommun": "Menu Démarrer (tous les utilisateurs)",
       "barreDesTaches": "Barre des tâches"
+    },
+    "etatAntivirus": {
+      "actif": "Actif",
+      "insuffisant": "Coupé ou trop ancien",
+      "enPause": "En pause"
     }
   },
   "resume": {
@@ -751,14 +770,15 @@
       "etape2": "Si aucune version plus récente n'est proposée, votre PC ne peut peut-être pas l'installer : demandez conseil avant de continuer à l'utiliser sur Internet"
     },
     "esuAVerifier": {
-      "texte": "Votre PC reçoit peut-être encore des mises à jour de sécurité étendues (ESU). Diwall ne peut pas le vérifier",
+      "texte": "Windows 10 ne reçoit plus de mises à jour, sauf si ce PC est inscrit au programme de prolongation (ESU), ouvert jusqu'au 12 octobre 2027. Diwall ne peut pas le vérifier",
       "etape1": "Ouvrez Paramètres, puis Mise à jour et sécurité, puis Windows Update",
       "etape2": "Si la page indique que votre PC est inscrit aux mises à jour de sécurité étendues, il reste protégé jusqu'à la date de fin indiquée ci-dessous",
       "etape3": "Sinon, la page propose de vous inscrire tant que l'offre est ouverte",
       "etape4": "Sur un PC d'entreprise, posez la question à votre service informatique"
     },
     "nonSigneDossierUtilisateur": {
-      "texte": "Programme non signé installé dans vos dossiers personnels, là où n'importe quel logiciel peut s'installer sans autorisation"
+      "texte": "L'auteur de ce programme n'est pas vérifiable, et il est rangé là où n'importe quel logiciel peut s'installer sans autorisation",
+      "etape1": "Si personne sur ce PC ne le reconnaît, empêchez-le de s'ouvrir avec Windows, puis désinstallez-le"
     },
     "cheminTemporaire": {
       "texte": "Lancé depuis le dossier temporaire, ce que ne fait normalement aucun logiciel installé"
@@ -798,15 +818,15 @@
       "etape2": "Si vous y tenez, vérifiez ses avis récents et ce qu'elle peut faire"
     },
     "accesDistanceDetecte": {
-      "texte": "Un logiciel permettant de contrôler ce PC à distance est installé",
-      "etape1": "Si vous l'utilisez, ou si quelqu'un de confiance l'a installé pour vous dépanner, indiquez-le avec « Je l'utilise »",
-      "etape2": "Si vous ne le reconnaissez pas, ou si un inconnu vous a demandé de l'installer au téléphone, choisissez « Je ne le reconnais pas »"
+      "texte": "Ce logiciel permet de contrôler ce PC à distance",
+      "etape1": "Si une personne de confiance l'a installé pour vous dépanner, vous pouvez le garder",
+      "etape2": "Si un inconnu vous l'a fait installer au téléphone, coupez Internet, appelez votre banque et changez vos mots de passe depuis un autre appareil"
     },
     "accesDistancePortable": {
       "texte": "Lancé sans installation depuis Téléchargements, le Bureau ou les fichiers temporaires, comme le font les escrocs au faux support"
     },
     "accesDistanceNonSigne": {
-      "texte": "Le programme n'est pas signé par son éditeur, ou sa signature est invalide"
+      "texte": "L'auteur du programme n'est pas vérifiable"
     },
     "accesDistanceEditeurInattendu": {
       "texte": "Le programme est signé par un autre éditeur que celui de ce logiciel"
@@ -843,17 +863,17 @@
       "etape2": "Sinon, ouvrez Paramètres, puis Réseau et Internet, les propriétés de votre connexion, et remettez l'attribution des serveurs DNS sur Automatique"
     },
     "hostsRedirection": {
-      "texte": "Le fichier hosts envoie un site vers une autre adresse sur Internet : vous pouvez arriver sur une copie frauduleuse sans le voir",
+      "texte": "Un fichier de Windows (hosts) envoie un site vers une autre adresse : vous pouvez arriver sur une copie frauduleuse sans le voir",
       "etape1": "Si vous ne l'avez pas modifié vous-même, faites analyser le PC par un antivirus à jour, qui remet ce fichier en état"
     },
     "hostsSecurite": {
-      "texte": "Le fichier hosts bloque ou détourne un site de sécurité (Windows Update, éditeur d'antivirus), ce que font les logiciels malveillants pour empêcher leur suppression",
+      "texte": "Un fichier de Windows (hosts) bloque ou détourne un site de sécurité, ce que font les logiciels malveillants pour empêcher leur suppression",
       "etape1": "Faites analyser le PC par un antivirus à jour, depuis une clé USB si l'installation est bloquée"
     },
     "certificatRacineAjoute": {
-      "texte": "Un certificat racine a été ajouté : il permet à son propriétaire de lire et modifier vos connexions chiffrées, banque comprise",
-      "etape1": "Certains antivirus, outils d'entreprise ou de développement en ajoutent un : si vous reconnaissez son nom, vous pouvez le garder",
-      "etape2": "Sinon, demandez conseil avant de le retirer (outil certmgr.msc de Windows)"
+      "texte": "Un logiciel peut lire vos connexions sécurisées. Un antivirus le fait souvent : vérifiez son nom",
+      "etape1": "Si vous reconnaissez le nom (antivirus, logiciel de votre entreprise), vous pouvez le garder",
+      "etape2": "Sinon, demandez à la personne qui vous aide avant de le retirer : une erreur peut bloquer des sites"
     },
     "pageImposee": {
       "texte": "Une règle de l'ordinateur impose la page d'accueil, le moteur de recherche ou les pages ouvertes au démarrage d'un navigateur, et vous empêche de les changer",
@@ -861,9 +881,9 @@
       "etape2": "Sur un PC personnel, c'est la marque d'un pirate de navigateur : faites analyser le PC par un outil de nettoyage comme AdwCleaner"
     },
     "serviceNonSigne": {
-      "texte": "Le programme de ce service n'est pas signé : rien ne permet de savoir qui l'a publié",
+      "texte": "L'auteur de ce programme n'est pas vérifiable",
       "etape1": "Si vous ne reconnaissez ni le service ni son éditeur, ne le supprimez pas vous-même : notez son nom et demandez conseil",
-      "etape2": "Ouvrez la console Services pour lire sa description et son état"
+      "etape2": "Ne coupez pas ce service vous-même : un logiciel peut en avoir besoin"
     },
     "serviceSignatureInvalide": {
       "texte": "La signature du programme de ce service est invalide : le fichier a pu être modifié après sa publication",
@@ -885,12 +905,12 @@
     },
     "compteAdministrateurIntegreActif": {
       "texte": "Le compte Administrateur intégré de Windows est actif. Il est désactivé d'origine et souvent visé par les attaques",
-      "etape1": "Si vous ne l'avez pas activé vous-même, ou s'il ne sert plus, désactivez-le",
-      "etape2": "Ouvrez une invite de commandes en administrateur et tapez : net user Administrateur /active:no (le nom du compte peut différer selon la langue de Windows)"
+      "etape1": "Si vous ne l'avez pas activé vous-même, il est à désactiver",
+      "etape2": "Demandez à la personne qui vous aide de le désactiver : cela demande une commande d'administrateur"
     },
     "compteInviteActif": {
       "texte": "Le compte Invité est actif : n'importe qui peut ouvrir une session sur ce PC sans mot de passe",
-      "etape1": "Ouvrez une invite de commandes en administrateur et tapez : net user Invité /active:no (le nom du compte peut différer selon la langue de Windows)"
+      "etape1": "Demandez à la personne qui vous aide de le désactiver : cela demande une commande d'administrateur"
     },
     "autreAdministrateur": {
       "texte": "Ce compte actif a les droits d'administrateur et ce n'est pas celui de la session en cours",
@@ -898,19 +918,19 @@
       "etape2": "Sinon, ouvrez Paramètres, puis Comptes, Autres utilisateurs, et retirez-lui le type de compte Administrateur ou supprimez-le"
     },
     "reglageImposeParExtension": {
-      "texte": "Une extension impose la page d'accueil, le moteur de recherche, les pages au démarrage ou la page Nouvel onglet. Les pirates de navigateur procèdent ainsi",
-      "etape1": "Si vous avez installé cette extension pour cela (moteur de recherche que vous avez choisi, page Nouvel onglet personnalisée), tout va bien",
-      "etape2": "Sinon, retirez l'extension depuis la section Extensions, puis remettez vos réglages dans les paramètres du navigateur"
+      "texte": "Une extension choisit votre page d'accueil, votre moteur de recherche ou vos pages au démarrage. Normal si vous avez installé cette extension pour cela",
+      "etape1": "Si vous n'avez pas choisi cette extension, retirez-la depuis la page des extensions du navigateur",
+      "etape2": "Remettez ensuite vos réglages dans les paramètres du navigateur"
     },
     "reglageImposeUserJs": {
-      "texte": "Un fichier user.js du profil Firefox force la page d'accueil ou le moteur de recherche vers un site : il réécrit ces réglages à chaque lancement",
-      "etape1": "Si vous n'avez pas créé ce fichier vous-même, fermez Firefox, ouvrez le dossier du profil (about:profiles) et supprimez ou renommez user.js",
+      "texte": "Un fichier ajouté à Firefox remet la même page d'accueil ou le même moteur de recherche à chaque lancement",
+      "etape1": "Si vous n'avez pas créé ce fichier, demandez à la personne qui vous aide de le retirer (user.js, dans le dossier du profil Firefox)",
       "etape2": "Faites ensuite analyser le PC par un outil de nettoyage comme AdwCleaner"
     },
     "strategiesNavigateurs": {
       "texte": "Des règles d'entreprise s'appliquent à un navigateur alors que ce PC n'est géré par aucune organisation. Le navigateur affiche « Géré par votre organisation » et certains réglages ne peuvent plus être changés",
       "etape1": "Certains antivirus ou logiciels de contrôle parental en installent : si vous en utilisez un, c'est sans doute lui",
-      "etape2": "Sinon, c'est la marque d'un logiciel indésirable : faites analyser le PC par un outil de nettoyage comme AdwCleaner, puis vérifiez la page chrome://policy (ou edge://policy)"
+      "etape2": "Sinon, c'est la marque d'un logiciel indésirable : faites analyser le PC par un outil de nettoyage comme AdwCleaner, ou demandez à la personne qui vous aide"
     },
     "raccourciAdresse": {
       "texte": "Une adresse de site a été ajoutée au raccourci : elle s'ouvre à chaque lancement du navigateur, quels que soient ses réglages",
@@ -929,7 +949,7 @@
       "etape2": "Faites analyser le PC par un outil de nettoyage comme AdwCleaner"
     },
     "telechargementNonSigne": {
-      "texte": "Ce programme téléchargé n'est pas signé : rien ne garantit qui l'a publié",
+      "texte": "L'auteur de ce programme téléchargé n'est pas vérifiable",
       "etape1": "Si vous ne savez plus d'où il vient, ou si quelqu'un vous a demandé de l'installer au téléphone, ne l'ouvrez pas et supprimez-le",
       "etape2": "Pour un logiciel connu, retéléchargez-le depuis le site officiel de l'éditeur"
     },
@@ -946,7 +966,28 @@
     "editeurChange": {
       "texte": "L'éditeur ou l'auteur a changé depuis une analyse précédente. Une extension revendue à un autre éditeur peut se mettre à collecter des données ou à afficher de la publicité",
       "etape1": "Vérifiez sur la page de l'extension (ou du logiciel) qui la publie désormais",
-      "etape2": "Si vous n'avez plus confiance, retirez-la ; sinon, marquez-la comme reconnue"
+      "etape2": "Si vous n'avez plus confiance, retirez-la"
+    },
+    "diwallLuiMeme": {
+      "texte": "C'est Diwall lui-même, le programme que vous utilisez en ce moment"
+    },
+    "certificatAntivirus": {
+      "texte": "Un antivirus installé sur ce PC lit vos connexions sécurisées pour les vérifier. C'est son fonctionnement habituel"
+    },
+    "autreAdministrateurAncien": {
+      "texte": "Un autre compte de ce PC, utilisé depuis plus d'un mois, a les droits d'administrateur : c'est courant dans une famille"
+    },
+    "nouvelOngletParExtension": {
+      "texte": "Une extension remplace la page Nouvel onglet. Normal si vous avez installé cette extension pour cela"
+    },
+    "antivirusInactif": {
+      "texte": "Ce PC n'est pas protégé : l'antivirus est coupé ou trop ancien",
+      "etape1": "Ouvrez Sécurité Windows, puis Protection contre les virus et menaces, et activez la protection en temps réel",
+      "etape2": "Si vous payez un antivirus, ouvrez-le et vérifiez que l'abonnement n'est pas terminé"
+    },
+    "antivirusEnPause": {
+      "texte": "L'antivirus est en pause : ce PC n'est pas protégé en ce moment",
+      "etape1": "Ouvrez Sécurité Windows, puis Protection contre les virus et menaces, et réactivez la protection"
     }
   },
   "ecart": {
@@ -1050,7 +1091,7 @@
     "toujoursPresente": "Toujours présente : {nom} ({lieu}). Le retrait n'a pas abouti",
     "noter": "J'ai retiré l'extension, vérifier à la prochaine analyse",
     "note": "Noté : Diwall vérifiera à la prochaine analyse que l'extension a disparu",
-    "fait": "J'ai fait la manipulation"
+    "fait": "C'est fait, vérifier à la prochaine analyse"
   },
   "confidentialite": {
     "lien": "Confidentialité",
@@ -1070,38 +1111,50 @@
     },
     "effacer": {
       "titre": "Tout effacer",
-      "texte": "Annulez d'abord les actions faites sur le système (vue Actions), puis fermez Diwall et supprimez le dossier %LOCALAPPDATA%\\Diwall. En dehors des actions que vous confirmez vous-même, rien d'autre n'est écrit sur ce PC, et l'exe ne s'installe pas"
+      "texte": "Annulez d'abord les actions faites sur le système (« Mes décisions »), puis fermez Diwall et supprimez le dossier %LOCALAPPDATA%\\Diwall. En dehors des actions que vous confirmez vous-même, rien d'autre n'est écrit sur ce PC, et l'exe ne s'installe pas"
     },
     "rgpd": {
       "titre": "RGPD",
       "texte": "L'éditeur de Diwall ne reçoit et ne traite aucune donnée vous concernant : il n'y a pas de traitement de données personnelles de sa part"
     },
     "avenir": {
-      "titre": "Mise à jour de la base de réputation",
-      "texte": "Seulement si vous la demandez (bouton dans les détails de l'analyse, ou option « Mettre à jour la base au lancement », désactivée par défaut) : Diwall télécharge la base signée depuis son site. La requête ne contient aucune donnée de ce PC ; l'hébergeur du site voit seulement votre adresse IP, comme pour toute page web. Il n'y a pas de statistiques d'usage"
+      "titre": "Mise à jour de la liste des logiciels signalés",
+      "texte": "Seulement si vous la demandez (bouton dans les détails de l'analyse, ou option « Mettre à jour la liste des logiciels signalés », désactivée par défaut) : Diwall télécharge la liste signée depuis son site. La requête ne contient aucune donnée de ce PC ; l'hébergeur du site voit seulement votre adresse IP, comme pour toute page web. Il n'y a pas de statistiques d'usage"
     }
   },
   "approbation": {
-    "reconnaitre": "Je reconnais cet élément",
-    "utilise": "Je l'utilise",
-    "inconnu": "Je ne le reconnais pas",
-    "approuve": "Vous avez reconnu cet élément. Il ne compte plus dans les éléments à vérifier et réapparaîtra s'il change",
-    "retirer": "Annuler la reconnaissance",
-    "actions": "Votre avis",
-    "approuveSurLePoste": "Reconnu sur le poste d'origine",
-    "parReferentiel": "Accepté par le référentiel commun du parc. Pour le retirer, modifiez le référentiel"
+    "approuve": "Vous avez reconnu cet élément. Diwall ne le signale plus, sauf s'il change",
+    "retirer": "Me le signaler à nouveau",
+    "actions": "Votre réponse",
+    "approuveSurLePoste": "Reconnu sur le PC d'origine",
+    "parReferentiel": "Accepté par le référentiel commun du parc. Pour le retirer, modifiez le référentiel",
+    "enAttente": "Mis en attente : Diwall le signalera de nouveau 30 jours après votre choix"
   },
   "guide": {
-    "titre": "Vous avez peut-être été victime d'une arnaque au faux support",
-    "intro": "Un escroc se fait passer pour un technicien, une banque ou un service public et vous fait installer un logiciel pour prendre la main sur votre PC. Suivez ces étapes dans l'ordre",
-    "etape1": "Ne rappelez pas le numéro qui vous a été donné et ne répondez plus à cette personne",
-    "etape2": "Débranchez Internet : câble réseau, ou Wi-Fi désactivé",
-    "etape3": "Désinstallez le logiciel : Paramètres, puis Applications, puis Applications installées. Une copie sans installation se supprime depuis l'emplacement indiqué ci-dessous",
-    "etape4": "Depuis un autre appareil, changez vos mots de passe : messagerie d'abord, puis banque et sites marchands",
-    "etape5": "Prévenez votre banque si vous avez saisi des informations bancaires ou si un paiement a été fait",
-    "etape6": "Signalez l'arnaque et faites-vous accompagner sur cybermalveillance.gouv.fr",
-    "lien": "Ouvrir cybermalveillance.gouv.fr",
-    "lienNote": "S'ouvre dans votre navigateur. Diwall ne supprime rien à votre place"
+    "titre": "Quelqu'un a pris la main sur votre PC",
+    "intro": "Suivez ces étapes dans l'ordre. Une banque, Microsoft ou la police ne demandent jamais à prendre la main sur votre PC",
+    "etape1": "Raccrochez et coupez Internet",
+    "etape2": "Appelez votre banque au numéro de vos relevés",
+    "etape3": "Depuis un autre appareil, changez vos mots de passe",
+    "etape4": "Désinstallez le logiciel",
+    "etape5": "Gardez les preuves et portez plainte",
+    "etape6": "Faites-vous aider",
+    "lien": "Ouvrir 17cyber.gouv.fr",
+    "lienNote": "S'ouvre dans votre navigateur, si Internet est rétabli. Un autre appareil ou votre téléphone convient aussi",
+    "aide1": "Débranchez le câble ou désactivez le Wi-Fi. Ne rappelez pas le numéro donné",
+    "aide2": "Si vous avez payé, donné votre carte ou ouvert votre compte pendant l'appel",
+    "aide3": "La messagerie d'abord, puis la banque et les sites marchands",
+    "aide4": "Paramètres, Applications, Applications installées",
+    "aide5": "Numéro de téléphone, messages, relevés, captures d'écran. Ne supprimez rien avant de les avoir notés",
+    "aide6": "17Cyber (police et gendarmerie, en ligne, jour et nuit) ou Info Escroqueries : 0 805 805 817, gratuit, du lundi au vendredi de 9 h à 18 h 30",
+    "trouves": {
+      "one": "Diwall a trouvé un logiciel qui permet de contrôler ce PC à distance :",
+      "other": "Diwall a trouvé {n} logiciels qui permettent de contrôler ce PC à distance :"
+    },
+    "rienTrouve": "Diwall n'a trouvé aucun logiciel de contrôle à distance connu. Suivez quand même ces étapes : il a pu être supprimé depuis",
+    "sansAnalyse": "Lancez une analyse après ces étapes : Diwall cherchera le logiciel utilisé",
+    "desinstaller": "Ouvrir les applications installées",
+    "fermer": "Fermer"
   },
   "effacer": {
     "titre": "Tout effacer",
@@ -1161,23 +1214,21 @@
     "annuler": "Annuler"
   },
   "action": {
-    "titre": "Action",
-    "desactiver": "Désactiver au démarrage",
-    "desactiverNote": "Comme le Gestionnaire des tâches : l'entrée reste en place, Windows ne la lance plus. Réversible depuis la vue Actions",
-    "desactiverNoteEleve": "Entrée commune à tous les comptes : l'autorisation administrateur sera demandée. Réversible depuis la vue Actions",
-    "dejaDesactivee": "Cette entrée est désactivée : Windows ne la lance pas au démarrage",
+    "titre": "Le plus simple",
+    "desactiver": "Ne plus l'ouvrir avec Windows",
+    "desactiverNote": "Le programme reste installé. Vous pouvez annuler dans « Mes décisions »",
+    "desactiverNoteEleve": "Windows demandera l'autorisation administrateur. Le programme reste installé, et vous pouvez annuler dans « Mes décisions »",
+    "dejaDesactivee": "Windows n'ouvre plus ce programme au démarrage",
     "avancees": "Options avancées",
     "bloquer": "Bloquer cette extension",
-    "bloquerNote": "Ajoute l'extension à la liste de blocage du navigateur, pour tous les comptes du PC. Demande l'autorisation administrateur. Réversible depuis la vue Actions"
+    "bloquerNote": "Empêche l'extension de fonctionner, pour tous les comptes du PC. Demande l'autorisation administrateur. Vous pouvez annuler dans « Mes décisions »"
   },
   "revue": {
     "titre": {
-      "desactivation": "Désactiver au démarrage",
+      "desactivation": "Ne plus l'ouvrir avec Windows",
       "blocage": "Bloquer l'extension",
-      "annulation": "Annuler l'action"
+      "annulation": "Remettre comme avant"
     },
-    "intro": "Voici exactement ce que Diwall va écrire pour « {nom} ». Rien n'est modifié tant que vous ne confirmez pas",
-    "introAnnulation": "Voici exactement ce que Diwall va écrire pour remettre « {nom} » dans l'état d'avant l'action",
     "legende": "Modification du registre",
     "cle": "Clé",
     "valeur": "Valeur",
@@ -1190,21 +1241,26 @@
       "bloquee": "L'extension sera désactivée dans tous les profils et ne pourra plus être réinstallée tant que le blocage existe",
       "elevation": "Windows va demander l'autorisation administrateur"
     },
-    "noteSauvegarde": "L'état actuel est sauvegardé avant toute écriture ; l'action pourra être annulée depuis la vue Actions",
-    "noteAnnulation": "Si la valeur a été modifiée par un autre programme depuis l'action, rien ne sera écrit",
     "enCours": "Écriture en cours",
     "enCoursEleve": "En attente de l'autorisation administrateur",
     "confirmer": {
       "desactivation": "Désactiver",
       "blocage": "Bloquer",
-      "annulation": "Restaurer"
+      "annulation": "Remettre"
     },
-    "annuler": "Annuler"
+    "annuler": "Annuler",
+    "phrase": {
+      "desactivation": "{nom} ne s'ouvrira plus avec Windows. Il reste installé, et vous pouvez annuler dans « Mes décisions »",
+      "blocage": "{nom} ne pourra plus fonctionner dans ce navigateur. Vous pouvez annuler dans « Mes décisions »",
+      "annulation": "{nom} sera remis dans l'état d'avant"
+    },
+    "details": "Détails techniques : ce que Diwall va écrire",
+    "noteAnnulation": "Si un autre programme a modifié ce réglage entre-temps, rien ne sera écrit"
   },
   "actions": {
-    "titre": "Actions",
-    "description": "Ce que Diwall a modifié sur ce PC à votre demande. Chaque action peut être annulée : l'état d'avant est restauré à l'identique",
-    "aucune": "Aucune action pour l'instant. Diwall ne modifie rien sans que vous l'ayez demandé et confirmé",
+    "titre": "Modifications faites par Diwall",
+    "description": "Chaque modification peut être annulée : l'état d'avant est remis à l'identique",
+    "aucune": "Aucune. Diwall ne modifie rien sans que vous l'ayez demandé et confirmé",
     "colonne": {
       "date": "Date",
       "action": "Action",
@@ -1223,27 +1279,27 @@
     },
     "annuler": "Annuler",
     "enCours": {
-      "one": "{n} action en cours",
-      "other": "{n} actions en cours"
+      "one": "{n} modification en place",
+      "other": "{n} modifications en place"
     },
-    "bandeau": "Annuler remet exactement la valeur sauvegardée avant l'écriture. Ces sauvegardes sont conservées même après « Tout effacer »",
+    "bandeau": "Annuler remet le réglage d'avant. Ces sauvegardes sont conservées même après « Tout effacer »",
     "voirEcrit": "Voir ce qui a été écrit",
     "ecritIllisible": "La sauvegarde de cette action n'a pas pu être lue",
     "ecritAvant": "Avant",
     "ecritApres": "Après"
   },
   "miseAJourBase": {
-    "bouton": "Mettre à jour la base de réputation",
+    "bouton": "Mettre à jour la liste des logiciels signalés",
     "enCours": "Mise à jour en cours",
     "annuler": "Annuler",
-    "explication": "Télécharge la dernière base signée depuis le site de Diwall. Aucune donnée de ce PC n'est envoyée",
-    "dejaAJour": "La base est à jour (révision {n})",
-    "miseAJour": "Base mise à jour : révision {n} du {date}. Elle servira dès la prochaine analyse",
+    "explication": "Télécharge la dernière liste signée depuis le site de Diwall. Aucune donnée de ce PC n'est envoyée",
+    "dejaAJour": "La liste est à jour",
+    "miseAJour": "Liste mise à jour (du {date}). Elle servira dès la prochaine analyse",
     "erreur": {
       "reseau": "Le site de Diwall n'a pas pu être joint. Vérifiez la connexion à Internet",
       "delai": "Le site de Diwall n'a pas répondu à temps. Réessayez plus tard",
       "certificat": "Le certificat du site a été refusé par Windows : rien n'a été téléchargé",
-      "baseRefusee": "Le fichier reçu n'est pas une base valide et signée : il a été ignoré",
+      "baseRefusee": "Le fichier reçu n'est pas une liste valide et signée : il a été ignoré",
       "annulee": "Mise à jour annulée",
       "miseAJourEnCours": "Une mise à jour est déjà en cours"
     }
@@ -1260,24 +1316,23 @@
     "strategiesNavigateurs": "Navigateurs gérés par une organisation"
   },
   "exportRapport": {
-    "bouton": "Exporter le rapport",
-    "titre": "Exporter le rapport",
-    "texte": "Diwall crée une page HTML lisible dans n'importe quel navigateur, à envoyer à la personne qui vous aide. Elle contient le résumé, les éléments à vérifier, les changements et les données de l'analyse",
-    "masquer": "Masquer le nom d'utilisateur et le nom du PC",
+    "bouton": "Demander à un proche",
+    "titre": "Demander à un proche",
+    "texte": "Diwall enregistre une page à envoyer à la personne qui vous aide. Elle y voit les points à vérifier et vous répond point par point",
+    "masquer": "Cacher votre nom d'utilisateur et le nom du PC",
     "masquerAide": "Ils sont remplacés par ‹utilisateur› et ‹poste› partout dans le rapport. Les noms d'extensions, de programmes et d'adresses restent visibles",
     "enregistrer": "Enregistrer",
     "fermer": "Fermer",
     "annuler": "Annuler",
-    "enCours": "Préparation du rapport",
-    "fait": "Rapport enregistré : {nom}",
+    "enCours": "Préparation de la page",
+    "fait": "Page enregistrée : {nom}",
     "annule": "Enregistrement annulé, aucun fichier créé",
     "page": {
       "titre": "Rapport Diwall",
-      "posteId": "Poste {id}",
+      "posteId": "PC {id}",
       "analyse": "Analyse du",
       "genere": "Rapport créé le",
-      "base": "Base de réputation",
-      "revision": "Révision {n}",
+      "base": "Liste des logiciels signalés",
       "resume": "Résumé",
       "nbChangements": "Changements",
       "modulesEchec": {
@@ -1296,7 +1351,7 @@
       "nonSigne": "Ce rapport n'est pas signé : il peut avoir été modifié après sa création",
       "reconnusTitre": "Éléments reconnus",
       "reconnusAide": "Reconnus par l'utilisateur et inchangés depuis : ils ne figurent pas dans les éléments à examiner",
-      "aExaminerAide": "Dans l'ordre où les regarder. Chaque élément indique la raison, ce qu'il faut faire et les valeurs relevées",
+      "aExaminerAide": "Du plus au moins préoccupant. Chaque point indique la raison, ce que l'on peut faire et ce que Diwall a relevé",
       "queFaire": "Que faire",
       "sansRaison": "Raison non précisée",
       "nonEvalues": "Non évalués",
@@ -1304,9 +1359,8 @@
       "colElement": "Élément",
       "colPourquoi": "Pourquoi",
       "colReleve": "Relevé",
-      "colModule": "Module",
+      "colModule": "Partie",
       "colLecture": "Lecture",
-      "colDuree": "Durée",
       "colAvertissements": "Avertissements",
       "etait": "était {verdict}",
       "reconnuLe": "reconnu le {date}",
@@ -1319,7 +1373,7 @@
       },
       "aucun": "aucun",
       "annexe": "Annexe · déroulement de l'analyse",
-      "annexeAide": "Pour l'aidant : ce qui a été lu, en combien de temps, et ce qui ne l'a pas été",
+      "annexeAide": "Ce qui a été lu, et ce qui ne l'a pas été",
       "donnees": "Le fichier contient aussi les données complètes de l'analyse (schéma diwall.rapport) : ouvrez-le dans Diwall avec « Ouvrir un rapport… » pour les parcourir",
       "bilanRetirer": {
         "one": "{n} élément à retirer et {v} à vérifier.",
@@ -1329,34 +1383,40 @@
         "one": "{n} élément à vérifier, aucun à retirer.",
         "other": "{n} éléments à vérifier, aucun à retirer."
       },
-      "bilanOk": "Rien ne demande d'attention sur ce poste.",
+      "bilanOk": "Rien ne demande d'attention sur ce PC.",
       "bilanNonEvalues": {
         "one": "{n} élément n'a pas pu être évalué.",
         "other": "{n} éléments n'ont pas pu être évalués."
       },
       "bilanPartiel": {
-        "one": "L'analyse est partielle sur {n} module.",
-        "other": "L'analyse est partielle sur {n} modules."
+        "one": "Une partie n'a pas été lue en entier, souvent faute de droits d'administrateur.",
+        "other": "{n} parties n'ont pas été lues en entier, souvent faute de droits d'administrateur."
       },
       "nbNonEvalues": "Non évalués",
       "nbReconnus": "Reconnus",
       "repartition": "Répartition des éléments par statut",
-      "poste": "Poste",
+      "poste": "PC",
       "noms": "Noms",
       "masques": "Masqués",
       "nonMasques": "Non masqués",
       "nonSigneTitre": "Rapport non signé :",
-      "nonSigneCourt": "il peut avoir été modifié après sa création."
+      "nonSigneCourt": "il peut avoir été modifié après sa création.",
+      "demande": "On vous demande votre avis sur ce PC. Pour chaque point : garder, retirer, ou à voir ensemble.",
+      "reponseTitre": "Votre réponse",
+      "reponseAide": "Copiez ce texte dans un message et gardez une seule réponse par ligne. Un clic sélectionne tout le texte",
+      "reponseEntete": "Mon avis sur le PC, analyse du {date} :",
+      "reponseLigne": "{n}. {nom} : garder / retirer / à voir ensemble"
     },
     "notes": "Inclure mes notes",
-    "notesAide": "Les notes des éléments reconnus figurent dans le rapport, masquées comme le reste si la case ci-dessus est cochée"
+    "notesAide": "Les notes des éléments reconnus figurent dans le rapport, masquées comme le reste si la case ci-dessus est cochée",
+    "suite": "Joignez ce fichier à un e-mail ou à un message. La personne l'ouvre dans son navigateur, sans rien installer. Diwall n'envoie rien lui-même"
   },
   "emmener": {
-    "titre": "M'y emmener",
+    "titre": "Ouvrir le bon réglage",
     "titreVerification": "Après la manipulation",
     "ouvert": "L'écran est ouvert. Faites la manipulation, puis revenez ici",
     "echec": "L'écran n'a pas pu s'ouvrir directement : suivez les étapes ci-dessous",
-    "fait": "J'ai fait la manipulation",
+    "fait": "C'est fait, vérifier",
     "verificationEnCours": "Vérification en cours",
     "miseAJour": "La liste sera mise à jour à la prochaine analyse",
     "constat": {
@@ -1413,21 +1473,9 @@
       "etape2": "Clic droit sur votre connexion > Propriétés > « Protocole Internet version 4 » > Propriétés",
       "etape3": "Choisissez « Obtenir les adresses des serveurs DNS automatiquement » sauf si vous avez choisi ces serveurs"
     },
-    "dossierHosts": {
-      "bouton": "Ouvrir le dossier du fichier hosts",
-      "etape1": "Le fichier s'appelle hosts, dans C:\\Windows\\System32\\drivers\\etc",
-      "etape2": "Ouvrez le Bloc-notes en tant qu'administrateur, puis ouvrez ce fichier",
-      "etape3": "Supprimez les lignes que vous n'avez pas ajoutées, puis enregistrez"
-    },
-    "certificats": {
-      "bouton": "Ouvrir les certificats",
-      "etape1": "Menu Démarrer > tapez « Gérer les certificats utilisateur »",
-      "etape2": "Ouvrez « Autorités de certification racines de confiance » > Certificats",
-      "etape3": "Supprimez le certificat signalé seulement si vous savez d'où il vient (logiciel d'entreprise, antivirus…)"
-    },
     "etapesSeulement": {
-      "etape1": "Aucun écran Windows ne permet d'agir directement sur cet élément",
-      "etape2": "Suivez la marche à suivre indiquée plus haut, ou demandez de l'aide à une personne de confiance"
+      "etape1": "Aucun écran de Windows ne règle ce point simplement",
+      "etape2": "Demandez à la personne qui vous aide : préparez la page depuis « Demander à un proche »"
     },
     "pareFeu": {
       "bouton": "Ouvrir le pare-feu",
@@ -1457,13 +1505,13 @@
     }
   },
   "reconnus": {
-    "titre": "Éléments reconnus",
-    "description": "Les éléments que vous avez reconnus ne comptent plus dans « À vérifier » tant qu'ils ne changent pas. Annulez une reconnaissance pour qu'un élément soit de nouveau signalé",
-    "aucun": "Aucun élément reconnu. Dans le détail d'un élément à vérifier, choisissez « Je reconnais cet élément »",
+    "titre": "Éléments que vous avez reconnus",
+    "description": "Diwall ne les signale plus tant qu'ils ne changent pas. Une protection mise en attente revient après 30 jours",
+    "aucun": "Aucun. Quand Diwall vous demande si vous connaissez un élément, répondez « Oui » pour le ranger ici",
     "aucunResultat": "Aucun élément ne correspond à la recherche",
     "rechercher": "Rechercher",
     "depuis": "reconnu le {date}",
-    "annuler": "Annuler la reconnaissance",
+    "annuler": "Me le signaler à nouveau",
     "exporter": "Exporter la liste",
     "importer": "Importer une liste",
     "exporte": "Liste enregistrée : {nom}",
@@ -1477,7 +1525,8 @@
       "enVigueur": "Reconnu",
       "modifie": "A changé",
       "absent": "Absent de la dernière analyse",
-      "sansAnalyse": "Pas d'analyse"
+      "sansAnalyse": "Pas d'analyse",
+      "echu": "De nouveau signalé"
     },
     "import": {
       "titre": "Importer une liste d'éléments reconnus",
@@ -1510,20 +1559,22 @@
     "colEtat": "État",
     "modifierNote": "Modifier la note",
     "ajouterNote": "Ajouter une note",
-    "annulerNote": "Annuler"
+    "annulerNote": "Annuler",
+    "rappelLe": "En attente jusqu'au {date}",
+    "enAttente": "En attente"
   },
   "reference": {
     "comparerA": "Comparer à",
     "precedente": "Analyse précédente ({date})",
-    "epinglee": "Référence épinglée : {libelle}",
-    "epingler": "Épingler comme référence",
-    "desepingler": "Retirer l'épingle",
-    "libelle": "Nom de la référence",
+    "epinglee": "Point de comparaison : {libelle}",
+    "epingler": "Garder comme point de comparaison",
+    "desepingler": "Ne plus le garder",
+    "libelle": "Nom du point de comparaison",
     "exemple": "Par exemple : après réinstallation",
-    "enregistrer": "Épingler",
+    "enregistrer": "Garder",
     "annuler": "Annuler",
     "conservation": "Analyses conservées",
-    "aide": "Une analyse épinglée n'est jamais supprimée et ne compte pas dans le nombre d'analyses conservées. Un nouveau réglage s'applique à la prochaine analyse"
+    "aide": "Un point de comparaison n'est jamais supprimé et ne compte pas dans le nombre d'analyses conservées. Un nouveau réglage s'applique à la prochaine analyse"
   },
   "parc": {
     "posteId": "PC {id}",
@@ -1597,10 +1648,10 @@
     "deposer": "Déposez le fichier pour l'ouvrir"
   },
   "poste": {
-    "titre": "Nom de ce poste",
+    "titre": "Nom de ce PC",
     "texte": "Ce nom remplace le nom du PC dans les rapports et la vue parc. Il est repris même quand les noms sont masqués : choisissez un nom sans donnée personnelle",
-    "libelle": "Nom du poste",
-    "identifiant": "Identifiant du poste : {id}",
+    "libelle": "Nom du PC",
+    "identifiant": "Identifiant du PC : {id}",
     "portableTitre": "Mode portable",
     "portableTexte": "Diwall tourne depuis une clé : les analyses de ce PC sont rangées sur la clé, dans un dossier à son identifiant. Rien n'est écrit dans le profil Windows, sauf l'identifiant de secours si Windows ne fournit pas le sien",
     "portableAide": "Mode portable : placez un fichier vide nommé diwall.portable à côté de Diwall.exe sur une clé USB pour y garder les analyses de chaque PC",
@@ -1666,24 +1717,51 @@
       "nonEvalue": "non évalué"
     }
   },
-  "avis": {
-    "extension": {
-      "oui": "Je la reconnais",
-      "ouiAide": "Elle vient d'un logiciel que vous utilisez : elle ne sera plus signalée",
-      "non": "Je ne la reconnais pas",
-      "nonAide": "Retirez-la depuis la page des extensions du navigateur"
-    },
-    "distance": {
-      "oui": "Je l'utilise",
-      "ouiAide": "Vous vous en servez, ou une personne de confiance l'a installé : il ne sera plus signalé",
-      "non": "Je ne le reconnais pas",
-      "nonAide": "Quelqu'un vous a peut-être demandé de l'installer : suivez le guide"
-    },
-    "autre": {
-      "oui": "Je le reconnais",
-      "ouiAide": "Il vient d'un logiciel que vous utilisez : il ne sera plus signalé tant qu'il ne change pas",
-      "non": "Je ne le reconnais pas",
-      "nonAide": "Suivez la marche à suivre ci-dessous ou demandez conseil"
+  "recents": {
+    "titre": "Installé ou mis à jour ces 30 derniers jours",
+    "aucun": "Rien d'installé ni de mis à jour ces 30 derniers jours",
+    "premiere": "C'est la première analyse. La prochaine fois, Diwall comparera avec aujourd'hui",
+    "tronque": {
+      "one": "et {n} autre",
+      "other": "et {n} autres"
     }
+  },
+  "detailAnalyse": {
+    "description": "Tout ce que Diwall a trouvé sur ce PC, partie par partie",
+    "retour": "Détail de l'analyse"
+  },
+  "decisions": {
+    "description": "Ce que vous avez reconnu, et ce que Diwall a modifié à votre demande"
+  },
+  "avis": {
+    "question": {
+      "programme": "Connaissez-vous ce programme ?",
+      "extension": "Connaissez-vous cette extension ?",
+      "compte": "Connaissez-vous ce compte ?",
+      "reglage": "Est-ce vous, ou un logiciel que vous utilisez, qui avez choisi ce réglage ?",
+      "protection": "Cette protection est à remettre en état"
+    },
+    "oui": {
+      "programme": "Oui, je l'utilise",
+      "extension": "Oui, je l'utilise",
+      "compte": "Oui, je le connais",
+      "reglage": "Oui, c'est voulu"
+    },
+    "ouiAide": "Diwall ne le signalera plus, sauf s'il change",
+    "non": "Non",
+    "nonAide": "Voir quoi faire",
+    "nsp": "Je ne sais pas",
+    "nspAide": "Demander à un proche",
+    "corriger": "Corriger",
+    "corrigerAide": "Voir quoi faire",
+    "plusTard": "Me le rappeler plus tard",
+    "plusTardAide": "Diwall le signalera de nouveau dans 30 jours",
+    "groupe": {
+      "one": "Votre réponse vaut pour {n} profil",
+      "other": "Votre réponse vaut pour les {n} profils concernés"
+    }
+  },
+  "localisation": {
+    "registre": "Liste de démarrage de Windows"
   }
 }

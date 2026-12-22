@@ -908,14 +908,6 @@ export type Destination =
  */
 "connexionsReseau" | 
 /**
- * Dossier qui contient le fichier hosts.
- */
-"dossierHosts" | 
-/**
- * Gestionnaire de certificats de l'utilisateur.
- */
-"certificats" | 
-/**
  * Propriétés du raccourci (clic droit) : étapes seulement.
  */
 "proprietesRaccourci" | 
@@ -1004,6 +996,10 @@ export type EtatReconnu =
  * nouveau signalé.
  */
 "modifie" | 
+/**
+ * Protection mise en attente, délai écoulé : de nouveau signalée.
+ */
+"echu" | 
 /**
  * Absent de la dernière analyse.
  */
@@ -1132,9 +1128,14 @@ origine: string; avertissements: Avertissement[] }
  */
 export type LienExterne = 
 /**
- * Assistance et signalement des victimes de cybermalveillance.
+ * 17Cyber : diagnostic et échange avec la police ou la gendarmerie.
  */
-"cybermalveillance"
+"dix7Cyber" | 
+/**
+ * Paramètres de Windows, « Applications installées » (guide du faux
+ * support, sans élément choisi).
+ */
+"applicationsInstallees"
 /**
  * Une ligne de la revue : « clé, valeur, ancienne → nouvelle ».
  */
@@ -1360,7 +1361,12 @@ export type ReconnuVue = { cle: CleElement;
  * Libellé actuel si l'élément est dans la dernière analyse, sinon celui
  * gardé lors de l'approbation.
  */
-libelle: string | null; genre: Genre | null; dateUnixMs: number; note: string | null; etat: EtatReconnu }
+libelle: string | null; genre: Genre | null; dateUnixMs: number; note: string | null; etat: EtatReconnu; 
+/**
+ * Protection en attente : date à laquelle elle sera de nouveau
+ * signalée. `null` pour un élément reconnu sans limite.
+ */
+rappelLeUnixMs: number | null }
 export type Referentiel = { schema: string; schemaVersion: number; creeLeUnixMs: number; 
 /**
  * Version de Diwall qui l'a écrit.

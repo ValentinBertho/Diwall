@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy policy · Diwall</title>
-<meta name="description" content="What Diwall reads, what it records on your PC, and the only connection it can make: the reputation database update, on your request.">
+<meta name="description" content="What Diwall reads, what it records on your PC, and the only connection it can make: the list of reported software update, on your request.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
 <link rel="alternate" hreflang="fr" href="/confidentialite.html">
@@ -31,7 +31,7 @@
 <p class="discret">Applies to Diwall 0.x. The same text, summarized, is shown in the application (“Confidentialité” link at the bottom of the window), without network access.</p>
 <h2>Summary</h2>
 <p>Diwall scans your PC locally and sends nothing over the Internet. There is no account, and Diwall sends neither usage statistics nor crash reports. The Diwall publisher receives no data about you.</p>
-<p>A single feature uses the network, and <strong>only when you trigger it</strong>: the reputation database update (see below).</p>
+<p>A single feature uses the network, and <strong>only when you trigger it</strong>: the list of reported software update (see below).</p>
 <h2>What Diwall reads</h2>
 <p>To answer “What changed on my PC, and is it normal?”, Diwall reads, without modifying anything:</p>
 <ul>
@@ -51,7 +51,7 @@
 <tbody>
 <tr><td>Scan history</td><td><code>historique\scan-&lt;date&gt;.json</code></td><td>the list of items found (names, versions, locations, verdicts)</td><td>the last 24 scans by default, plus those you pin; older ones are deleted automatically</td></tr>
 <tr><td>Preferences</td><td><code>preferences.json</code></td><td>for example “scan at startup”, “update the database at startup”</td><td>until erased</td></tr>
-<tr><td>Downloaded reputation database</td><td><code>reputation\base.json</code></td><td>the latest signed database, if you updated it (no data about you)</td><td>until the next update or until the folder is deleted</td></tr>
+<tr><td>Downloaded list of reported software</td><td><code>reputation\base.json</code></td><td>the latest signed list, if you updated it (no data about you)</td><td>until the next update or until the folder is deleted</td></tr>
 <tr><td>Requested removals</td><td><code>retraits.json</code></td><td>the extensions you asked to remove, to check at the next scan that they are gone</td><td>until the removal is confirmed</td></tr>
 <tr><td>Scan reminder</td><td><code>rappel.json</code></td><td>if you turned it on, its frequency and the location of Diwall.exe used by the task</td><td>until turned off or erased</td></tr>
 <tr><td>PC name</td><td><code>poste-libelle.json</code></td><td>the name you gave the PC, if any</td><td>until erased</td></tr>
@@ -69,7 +69,7 @@
 <li>By hand: close Diwall, then delete the <code>%LOCALAPPDATA%\Diwall</code> folder (paste it into the File Explorer address bar). Deleting the exe is then enough to remove Diwall: it does not install.</li>
 </ul>
 <h2>Actions on your PC</h2>
-<p>Diwall changes nothing on its own. The only effects are the ones you trigger: “Open the extensions page” opens your browser on its extension management page (you are the one who removes the extension); “Disable at startup” and “Block this extension” write a registry value, after showing you exactly which one and getting your confirmation. Both actions can be undone from the “Actions” view and send nothing over the Internet.</p>
+<p>Diwall changes nothing on its own. The only effects are the ones you trigger: “Open the extensions page” opens your browser on its extension management page (you are the one who removes the extension); “Stop opening it with Windows” and “Block this extension” write a registry value, after showing you what will change (the exact value is under “Technical details”) and getting your confirmation. Both actions can be undone from “My decisions” and send nothing over the Internet.</p>
 <p><strong>Scan reminder</strong> (off by default, not available in portable mode): if you turn it on, Diwall creates a Windows scheduled task in your name, <code>\Diwall\Diwall – rappel d'analyse</code>, which starts Diwall once a month or once a week. It stays on your PC, runs without administrator rights and contacts no server. It is deleted when you turn the reminder off or use “Erase everything”; you can also delete it in the Windows Task Scheduler.</p>
 <h2>Fleet mode</h2>
 <p>If you choose a reports folder and turn on “Drop the report in this folder after each scan”, Diwall writes this PC's report there after each scan (<code>diwall-poste-&lt;identifier&gt;.json</code>, replaced each time). User name, profiles and accounts are hidden by default; your notes are never included. The folder is the one you chose (network, OneDrive…): Diwall contacts no server, and the people with access to the folder are the ones who see the reports. Diwall's home screen says so as long as reports are being dropped. A shared baseline (<code>diwall-referentiel.json</code>) is only written to the folder if you click “Publish my recognised items”.</p>
@@ -77,7 +77,7 @@
 <h2>Reporting an error</h2>
 <p>If a finding seems wrong to you, “Report an error…” opens a pre-filled GitHub form in your browser. Before opening it, Diwall shows you exactly what it contains: item type, public identifier (the extension's store ID or the tool's), reason codes, database revision and Diwall version. No name, no path, no profile name. Diwall sends nothing itself: you submit the form, with your GitHub account, and its content is then visible to people with access to the repository.</p>
 <h2>Reputation database update</h2>
-<p>The reputation database (flagged extensions, remote access tools, Windows lifecycle) ships inside the exe. You can update it <strong>on request</strong>: “Update the reputation database” button in the scan details, or the “Update the database at startup” option in the “…” menu, <strong>off by default</strong>.</p>
+<p>The list of reported software (flagged extensions, remote access tools, Windows lifecycle) ships inside the exe. You can update it <strong>on request</strong>: “Update the list of reported software” button in the scan details, or the option of the same name in the advanced settings of the “…” menu, <strong>off by default</strong>.</p>
 <ul>
 <li>Diwall then makes <strong>a single</strong> <code>GET</code> <strong>request</strong> to <code>https://site-production-33e8e394.up.railway.app/reputation/v1/base.json</code>. It contains <strong>no data from your PC</strong>: no identifier, no Diwall version, no scan result, no cookie. Only the headers required by the protocol are sent (<code>Host</code>, <code>User-Agent: Diwall</code>, <code>Accept</code>, <code>Connection</code>).</li>
 <li>The file received is only used if its <strong>signature</strong> is valid and it is newer than the database in use; otherwise it is ignored.</li>

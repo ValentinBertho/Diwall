@@ -195,7 +195,12 @@ pub fn construire(
         .unwrap_or_default();
     let mut outils = BTreeSet::new();
     let mut acceptes = Vec::new();
-    for a in approbations {
+    // Une protection en attente (pare-feu coupé…) ne devient pas acceptée
+    // sur tout le parc.
+    for a in approbations
+        .iter()
+        .filter(|a| !historique::approbations::est_protection(&a.cle))
+    {
         let id = outils_du_rapport.get(&a.cle).copied().or_else(|| {
             // Sans le rapport : la clé d'un outil est `acces:<id>`.
             let prefixe = CleElement::nouvelle(Genre::OutilAccesDistance, &[""]);

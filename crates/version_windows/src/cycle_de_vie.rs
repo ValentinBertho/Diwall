@@ -330,7 +330,7 @@ mod tests {
         let t = table();
         assert!(!t.revision.is_empty());
         assert_eq!(t.nom_version(22631), Some("23H2"));
-        assert_eq!(t.esu_windows10.fin_grand_public, j("2026-10-13"));
+        assert_eq!(t.esu_windows10.fin_grand_public, j("2027-10-12"));
     }
 
     #[test]

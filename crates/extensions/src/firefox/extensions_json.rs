@@ -93,6 +93,8 @@ pub struct ExtensionFirefox {
     pub url_mise_a_jour: Option<String>,
     /// `defaultLocale.creator` : auteur déclaré.
     pub auteur: Option<String>,
+    /// Date de première installation, `AAAA-MM-JJ`, si le navigateur la donne.
+    pub date_installation: Option<String>,
 }
 
 /// Résultat de l'analyse d'un `extensions.json`.
@@ -284,6 +286,10 @@ pub fn analyser(v: &Value, imposees: &BTreeSet<String>) -> Result<Analyse, Strin
             chemin: texte(addon, "path").filter(|c| est_absolu(c)),
             url_mise_a_jour: texte(addon, "updateURL"),
             auteur: addon.get("defaultLocale").and_then(|d| texte(d, "creator")),
+            date_installation: addon
+                .get("installDate")
+                .and_then(Value::as_u64)
+                .and_then(|ms| noyau::date_plausible(ms / 1000)),
             id,
         });
     }

@@ -8,7 +8,9 @@
 
 use std::sync::atomic::Ordering;
 
-use historique::approbations::{Approbation, Approbations, ErreurApprobation, echange};
+use historique::approbations::{
+    Approbation, Approbations, ErreurApprobation, echange, empreinte, rappel_le,
+};
 use noyau::{CleElement, Genre};
 use serde::Serialize;
 use tauri::{AppHandle, State};
@@ -108,6 +110,8 @@ pub enum EtatReconnu {
     /// Présent mais changé (ou désormais jugé autrement) : il est de
     /// nouveau signalé.
     Modifie,
+    /// Protection mise en attente, délai écoulé : de nouveau signalée.
+    Echu,
     /// Absent de la dernière analyse.
     Absent,
     /// Aucune analyse dans cette session.
@@ -125,6 +129,9 @@ pub struct ReconnuVue {
     pub date_unix_ms: f64,
     pub note: Option<String>,
     pub etat: EtatReconnu,
+    /// Protection en attente : date à laquelle elle sera de nouveau
+    /// signalée. `null` pour un élément reconnu sans limite.
+    pub rappel_le_unix_ms: Option<f64>,
 }
 
 fn genre_de(texte: Option<&str>) -> Option<Genre> {
@@ -141,6 +148,9 @@ pub fn vues(liste: &[Approbation], resultat: Option<&ResultatAnalyse>) -> Vec<Re
                 (None, _) => EtatReconnu::SansAnalyse,
                 (Some(_), None) => EtatReconnu::Absent,
                 (Some(r), Some(_)) if r.approuves.contains(&a.cle) => EtatReconnu::EnVigueur,
+                (Some(_), Some(e)) if rappel_le(a).is_some() && a.empreinte == empreinte(e) => {
+                    EtatReconnu::Echu
+                }
                 (Some(_), Some(_)) => EtatReconnu::Modifie,
             };
             ReconnuVue {
@@ -154,12 +164,13 @@ pub fn vues(liste: &[Approbation], resultat: Option<&ResultatAnalyse>) -> Vec<Re
                 date_unix_ms: a.date_unix_ms as f64,
                 note: a.note.clone(),
                 etat,
+                rappel_le_unix_ms: rappel_le(a).map(|d| d as f64),
             }
         })
         .collect();
     // Ce qui demande de l'attention d'abord, puis par libellé.
     let rang = |e: EtatReconnu| match e {
-        EtatReconnu::Modifie => 0,
+        EtatReconnu::Modifie | EtatReconnu::Echu => 0,
         EtatReconnu::EnVigueur => 1,
         EtatReconnu::Absent | EtatReconnu::SansAnalyse => 2,
     };

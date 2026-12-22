@@ -1,7 +1,7 @@
 // Lecture du rapport : conteneurs, ascendance, localisation lisible,
 // comptes par verdict. Générique sur les genres.
+import { nomConteneur } from "./elements";
 import type { Element, Verdict } from "../bindings";
-import { gravite } from "./ecart";
 
 /** Genres qui ne font que regrouper (navigateur, profil, emplacement de
  * démarrage) : ils servent de filtres, pas de lignes. */
@@ -13,13 +13,6 @@ export function estConteneur(e: Element, elements: Element[]): boolean {
 
 export function parLibelle(a: Element, b: Element): number {
   return a.libelle.localeCompare(b.libelle, "fr", { sensitivity: "base" }) || a.cle.localeCompare(b.cle);
-}
-
-/** Éléments jugés « À retirer » ou « À vérifier », les plus graves en tête. */
-export function pointsAExaminer(elements: Element[]): Element[] {
-  return elements
-    .filter((e) => gravite(e.verdict) > 0)
-    .sort((a, b) => gravite(b.verdict) - gravite(a.verdict) || parLibelle(a, b));
 }
 
 /** Nombre d'éléments par verdict, conteneurs exclus. */
@@ -47,6 +40,6 @@ export function ancetres(e: Element, elements: Element[]): Element[] {
 /** « Google Chrome · Anne », ou chaîne vide pour un élément racine. */
 export function localisation(e: Element, elements: Element[]): string {
   return ancetres(e, elements)
-    .map((a) => a.libelle)
+    .map(nomConteneur)
     .join(" · ");
 }

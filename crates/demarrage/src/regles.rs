@@ -102,6 +102,15 @@ fn est_script(chemin: &Path) -> bool {
         .is_some_and(|e| EXTENSIONS_SCRIPT.contains(&e.to_ascii_lowercase().as_str()))
 }
 
+/// Diwall lancé directement (tâche de rappel) : seul motif, informatif.
+/// Avec un interpréteur ou un lanceur, les règles normales s'appliquent.
+pub fn est_diwall(l: &Lancement, env: &Environnement) -> bool {
+    l.interpreteur.is_none()
+        && l.programme.is_some()
+        && l.programme == l.cible
+        && l.cible.as_deref().is_some_and(|c| env.est_diwall(c))
+}
+
 /// Règle « non signé dans un dossier utilisateur ».
 pub fn non_signe_dossier_utilisateur(l: &Lancement, env: &Environnement) -> Option<Motif> {
     let cible = l.cible.as_ref()?;
@@ -245,6 +254,12 @@ pub fn imitation_windows(l: &Lancement, env: &Environnement) -> Option<Motif> {
 
 /// Toutes les règles, dans l'ordre d'affichage.
 pub fn evaluer(l: &Lancement, env: &Environnement) -> Vec<Motif> {
+    if est_diwall(l, env) {
+        return vec![Motif {
+            code: noyau::codes::DIWALL.to_owned(),
+            source: None,
+        }];
+    }
     [
         non_signe_dossier_utilisateur(l, env),
         chemin_temporaire(l, env),

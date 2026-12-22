@@ -327,6 +327,7 @@ fn poste_vide_ou_sans_dossiers() {
             profil_utilisateur: None,
             systeme: Default::default(),
             registre: Arc::new(RegistreMemoire::new()),
+            poste: Default::default(),
         },
         annulation: Annulation::new(),
     };

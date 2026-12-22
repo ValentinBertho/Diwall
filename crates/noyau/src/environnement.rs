@@ -293,6 +293,53 @@ pub struct Environnement {
     /// Dossiers de la machine (`%SystemRoot%`, `%ProgramData%`…).
     pub systeme: DossiersSysteme,
     pub registre: Arc<dyn Registre>,
+    /// Ce que Windows sait de lui-même et de Diwall.
+    pub poste: InfosPoste,
+}
+
+/// État de la protection antivirus, tel que l'annonce le Centre de sécurité
+/// de Windows (tous antivirus confondus, pas seulement Defender).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EtatAntivirus {
+    /// Un antivirus actif et à jour.
+    Actif,
+    /// Aucun antivirus actif, ou antivirus périmé.
+    Insuffisant,
+    /// Protection mise en pause.
+    EnPause,
+}
+
+/// Informations sur le poste et sur Diwall, regroupées pour qu'en ajouter
+/// une ne casse pas chaque construction d'[`Environnement`].
+#[derive(Debug, Clone, Default)]
+pub struct InfosPoste {
+    /// Exécutable de Diwall en cours, pour qu'il ne se signale pas lui-même.
+    pub diwall: Option<PathBuf>,
+    /// `None` : information indisponible.
+    pub antivirus: Option<EtatAntivirus>,
+}
+
+/// Vrai si les deux fichiers ont exactement le même contenu. Les tailles
+/// sont comparées d'abord : la lecture n'a lieu que pour une vraie copie.
+fn meme_contenu(a: &Path, b: &Path) -> std::io::Result<bool> {
+    use std::io::Read;
+    if std::fs::metadata(a)?.len() != std::fs::metadata(b)?.len() {
+        return Ok(false);
+    }
+    let mut fa = std::io::BufReader::new(std::fs::File::open(a)?);
+    let mut fb = std::io::BufReader::new(std::fs::File::open(b)?);
+    let (mut ta, mut tb) = (vec![0u8; 64 * 1024], vec![0u8; 64 * 1024]);
+    loop {
+        let n = fa.read(&mut ta)?;
+        if n == 0 {
+            return Ok(fb.read(&mut tb)? == 0);
+        }
+        // Fichier raccourci entre-temps : `read_exact` échoue.
+        fb.read_exact(&mut tb[..n])?;
+        if ta[..n] != tb[..n] {
+            return Ok(false);
+        }
+    }
 }
 
 impl std::fmt::Debug for Environnement {
@@ -322,7 +369,18 @@ impl Environnement {
                 temp: Some(racine.join("LocalAppData").join("Temp")),
             },
             registre,
+            poste: InfosPoste::default(),
         }
+    }
+
+    /// Vrai si `chemin` est l'exécutable de Diwall en cours, ou sa copie
+    /// exacte. Le nom du fichier ne compte jamais : un programme malveillant
+    /// peut s'appeler `diwall.exe`.
+    pub fn est_diwall(&self, chemin: &Path) -> bool {
+        self.poste
+            .diwall
+            .as_deref()
+            .is_some_and(|d| meme_contenu(d, chemin).unwrap_or(false))
     }
 
     /// Valeur d'une variable d'environnement Windows connue (insensible à la
@@ -454,6 +512,26 @@ mod tests {
         assert_eq!(env.chemin_affiche(&p), "%TEMP%\\a.exe");
         let p = racine.join("Windows").join("System32");
         assert_eq!(env.chemin_affiche(&p), "%SystemRoot%\\System32");
+    }
+
+    #[test]
+    fn diwall_se_reconnait_au_contenu_jamais_au_nom() {
+        let d = tempfile::tempdir().unwrap_or_else(|e| panic!("{e}"));
+        let ecrire = |nom: &str, contenu: &[u8]| {
+            let p = d.path().join(nom);
+            std::fs::write(&p, contenu).unwrap_or_else(|e| panic!("{e}"));
+            p
+        };
+        let exe = ecrire("outil.exe", b"MZ diwall");
+        let copie = ecrire("outil (1).exe", b"MZ diwall");
+        let imitation = ecrire("diwall.exe", b"MZ pirate");
+        let mut env = Environnement::sous_racine(d.path(), Arc::new(RegistreMemoire::new()));
+        assert!(!env.est_diwall(&exe), "exécutable inconnu");
+        env.poste.diwall = Some(exe.clone());
+        assert!(env.est_diwall(&exe));
+        assert!(env.est_diwall(&copie));
+        assert!(!env.est_diwall(&imitation));
+        assert!(!env.est_diwall(&d.path().join("absent.exe")));
     }
 
     #[test]

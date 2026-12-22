@@ -5,7 +5,7 @@ use std::path::Path;
 
 use noyau::{
     Avertissement, CleElement, Contexte, Element, Environnement, ErreurModule, ErreurRegistre,
-    Genre, Module, Motif, Registre, Ruche, SortieModule, Valeur, Verdict, codes,
+    EtatAntivirus, Genre, Module, Motif, Registre, Ruche, SortieModule, Valeur, Verdict, codes,
 };
 
 use crate::certificats::{empreinte_valide, est_racine_windows, nom_certificat};
@@ -31,6 +31,9 @@ pub mod id {
 /// Codes propres à ce module (motifs de verdict).
 pub mod code {
     pub const DEFENDER_DESACTIVE: &str = "defenderDesactive";
+    /// Le Centre de sécurité ne voit aucun antivirus actif et à jour.
+    pub const ANTIVIRUS_INACTIF: &str = "antivirusInactif";
+    pub const ANTIVIRUS_EN_PAUSE: &str = "antivirusEnPause";
     pub const EXCLUSIONS_DEFENDER: &str = "exclusionsDefender";
     pub const EXCLUSION_LARGE: &str = "exclusionLarge";
     pub const PROXY_ACTIF: &str = "proxyActif";
@@ -39,6 +42,8 @@ pub mod code {
     pub const HOSTS_REDIRECTION: &str = "hostsRedirection";
     pub const HOSTS_SECURITE: &str = "hostsSecurite";
     pub const CERTIFICAT_AJOUTE: &str = "certificatRacineAjoute";
+    /// Informatif : certificat d'un antivirus installé sur ce PC.
+    pub const CERTIFICAT_ANTIVIRUS: &str = "certificatAntivirus";
     pub const PAGE_IMPOSEE: &str = "pageImposee";
     pub const PARE_FEU_DESACTIVE: &str = "pareFeuDesactive";
     pub const STRATEGIES_NAVIGATEURS: &str = "strategiesNavigateurs";
@@ -49,6 +54,8 @@ pub mod attr {
     /// `conforme` (état d'origine), `modifie` ou `nonLu`.
     pub const CONSTAT: &str = "constat";
     pub const DESACTIVATIONS: &str = "desactivations";
+    /// `code.etatAntivirus.*`, d'après le Centre de sécurité de Windows.
+    pub const ETAT_ANTIVIRUS: &str = "etatAntivirus";
     pub const CHEMINS_EXCLUS: &str = "cheminsExclus";
     pub const EXTENSIONS_EXCLUES: &str = "extensionsExclues";
     pub const PROCESSUS_EXCLUS: &str = "processusExclus";
@@ -245,7 +252,7 @@ fn conclure(mut e: Element, lu: bool, modifie: bool) -> Element {
     e
 }
 
-fn defender(l: &mut Lecteur) -> Element {
+fn defender(l: &mut Lecteur, env: &Environnement) -> Element {
     let mut lu = true;
     let mut coupures = BTreeSet::new();
     for (sous, valeur, code_aff) in COUPURES_DEFENDER {
@@ -266,7 +273,26 @@ fn defender(l: &mut Lecteur) -> Element {
     if !coupures.is_empty() {
         e.motifs.push(motif(code::DEFENDER_DESACTIVE, None));
     }
-    let e = e.attribut_suivi(attr::DESACTIVATIONS, ensemble(coupures));
+    // Les stratégies ne disent rien d'une protection coupée à la main dans
+    // Sécurité Windows : seul le Centre de sécurité connaît l'état réel.
+    let etat = match env.poste.antivirus {
+        Some(EtatAntivirus::Actif) => Valeur::from("actif"),
+        Some(EtatAntivirus::Insuffisant) => {
+            e.motifs.push(motif(code::ANTIVIRUS_INACTIF, None));
+            Valeur::from("insuffisant")
+        }
+        Some(EtatAntivirus::EnPause) => {
+            e.motifs.push(motif(code::ANTIVIRUS_EN_PAUSE, None));
+            Valeur::from("enPause")
+        }
+        None => {
+            lu = false;
+            Valeur::Inconnu
+        }
+    };
+    let e = e
+        .attribut_suivi(attr::DESACTIVATIONS, ensemble(coupures))
+        .attribut_suivi(attr::ETAT_ANTIVIRUS, etat);
     conclure(e, lu, false)
 }
 
@@ -552,9 +578,67 @@ fn certificats(l: &mut Lecteur) -> Element {
         }
     }
     let mut e = element(id::CERTIFICATS);
-    motif_groupe(&mut e, code::CERTIFICAT_AJOUTE, &ajoutes);
+    // Un antivirus installé ajoute son certificat pour vérifier les sites
+    // sécurisés : à savoir, sans alerte. Le nom seul ne suffit pas (n'importe
+    // qui peut l'imiter), il faut que le logiciel soit aussi installé.
+    let installes = if ajoutes.is_empty() {
+        BTreeSet::new()
+    } else {
+        antivirus_installes(l)
+    };
+    let (connus, autres): (Vec<&String>, Vec<&String>) = ajoutes.iter().partition(|c| {
+        let c = c.to_lowercase();
+        installes.iter().any(|a| c.contains(a))
+    });
+    motif_groupe(&mut e, code::CERTIFICAT_AJOUTE, autres.iter().copied());
+    let seulement_connus = autres.is_empty() && !connus.is_empty();
+    if seulement_connus {
+        motif_groupe(&mut e, code::CERTIFICAT_ANTIVIRUS, connus.iter().copied());
+    }
     let e = e.attribut_suivi(attr::CERTIFICATS, ensemble(ajoutes));
-    conclure(e, lu, false)
+    let mut e = conclure(e, lu, false);
+    if seulement_connus {
+        e.verdict = if lu { Verdict::Ok } else { Verdict::NonEvalue };
+    }
+    e
+}
+
+/// Antivirus qui ajoutent un certificat racine pour l'analyse des sites
+/// sécurisés (nom en minuscules, tel qu'il figure dans le certificat).
+const ANTIVIRUS_AVEC_CERTIFICAT: &[&str] = &[
+    "avast",
+    "avg",
+    "avira",
+    "bitdefender",
+    "eset",
+    "g data",
+    "kaspersky",
+    "norton",
+];
+
+/// Ceux de la liste qui figurent parmi les programmes installés pour toute
+/// la machine (une clé que seul un administrateur peut écrire).
+fn antivirus_installes(l: &mut Lecteur) -> BTreeSet<&'static str> {
+    let mut trouves = BTreeSet::new();
+    for base in [
+        r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
+        r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall",
+    ] {
+        for nom in l.sous_cles(Ruche::Machine, base).unwrap_or_default() {
+            let cle = format!(r"{base}\{nom}");
+            let Ok(Some(affiche)) = l.reg.valeur_texte(Ruche::Machine, &cle, "DisplayName") else {
+                continue;
+            };
+            let affiche = affiche.to_lowercase();
+            trouves.extend(
+                ANTIVIRUS_AVEC_CERTIFICAT
+                    .iter()
+                    .copied()
+                    .filter(|a| affiche.split_whitespace().next() == a.split(' ').next()),
+            );
+        }
+    }
+    trouves
 }
 
 fn pages_imposees(l: &mut Lecteur) -> Element {
@@ -739,7 +823,7 @@ impl Module for ModuleReglages {
                 avert: &mut avert,
             };
             let controles: [&dyn Fn(&mut Lecteur) -> Element; 8] = [
-                &defender,
+                &|l| defender(l, env),
                 &|l| pare_feu(l, env),
                 &|l| exclusions(l, env),
                 &proxy,

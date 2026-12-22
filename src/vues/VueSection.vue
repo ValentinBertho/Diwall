@@ -9,11 +9,12 @@ import { useTableau } from "../composables/useTableau";
 import { t } from "../lib/i18n";
 import { elementsDeSection, type IdSection, type ResumeSection } from "../lib/sections";
 import { colonnes } from "../lib/tableau";
+import Icone from "../composants/icones/Icone.vue";
 import BarreFiltres from "../composants/BarreFiltres.vue";
 import TableauElements from "../composants/TableauElements.vue";
 
 const props = defineProps<{ section: IdSection; resume: ResumeSection | undefined; elements: Element[]; selection: string | null }>();
-defineEmits<{ selectionner: [e: Element] }>();
+defineEmits<{ selectionner: [e: Element]; retour: [] }>();
 
 const source = computed(() => elementsDeSection(props.elements, props.section));
 const cols = computed(() => colonnes(props.section));
@@ -33,6 +34,7 @@ const groupes = computed(() => {
 <template>
   <div class="vue">
     <header class="tete">
+      <button type="button" class="lien retour" @click="$emit('retour')"><Icone nom="annuler" :taille="14" />{{ t("detailAnalyse.retour") }}</button>
       <h1>{{ t(`section.${section}`) }}</h1>
       <p class="secondaire">{{ t(`sectionDescription.${section}`) }}</p>
     </header>
@@ -84,6 +86,7 @@ const groupes = computed(() => {
 <style scoped>
 .vue { display: grid; gap: 16px; align-content: start; }
 .tete h1 { font-size: 28px; line-height: 36px; margin-bottom: 4px; }
+.retour { margin-bottom: 8px; }
 .tete p { color: var(--text-2); }
 .groupe { display: grid; gap: 8px; margin-top: 8px; }
 .titre-groupe { font-family: var(--font-ui); font-size: 14px; line-height: 20px; display: flex; align-items: center; gap: 4px; }

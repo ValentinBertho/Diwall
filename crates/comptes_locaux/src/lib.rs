@@ -7,7 +7,9 @@
 //! - le compte « Administrateur » intégré activé (désactivé par défaut,
 //!   souvent réactivé par un intrus) ;
 //! - le compte « Invité » activé ;
-//! - un autre compte administrateur actif que celui de la session.
+//! - un autre compte administrateur actif que celui de la session (simple
+//!   information s'il sert depuis plus de 30 jours : c'est le cas courant
+//!   d'un second adulte du foyer).
 //!
 //! La lecture du système passe par le trait [`SourceComptes`] : la crate
 //! `systeme` l'implémente sous Windows (API `NetUserEnum` et
@@ -54,6 +56,8 @@ pub mod motifs {
     pub const ADMINISTRATEUR_INTEGRE_ACTIF: &str = "compteAdministrateurIntegreActif";
     pub const INVITE_ACTIF: &str = "compteInviteActif";
     pub const AUTRE_ADMINISTRATEUR: &str = "autreAdministrateur";
+    /// Informatif : même cas, pour un compte utilisé de longue date.
+    pub const AUTRE_ADMINISTRATEUR_ANCIEN: &str = "autreAdministrateurAncien";
 }
 
 /// Compte local, tel que lu.
@@ -218,6 +222,32 @@ pub fn decrire_externe(m: &MembreExterne) -> Element {
     e
 }
 
+/// Ancienneté à partir de laquelle un compte n'étonne plus.
+const ANCIENNETE: std::time::Duration = std::time::Duration::from_secs(30 * 86_400);
+
+/// Vrai si le compte a un dossier personnel créé il y a plus de 30 jours, à
+/// côté de celui de la session. Dans le doute, faux : l'alerte reste.
+fn utilise_depuis_longtemps(env: &noyau::Environnement, nom: &str) -> bool {
+    // Le nom vient de Windows, mais il ne doit désigner qu'un dossier voisin.
+    if nom.is_empty() || nom.contains(['/', '\\', ':']) || nom.starts_with('.') {
+        return false;
+    }
+    let age = env
+        .profil_utilisateur
+        .as_deref()
+        .and_then(std::path::Path::parent)
+        .map(|d| d.join(nom))
+        .and_then(|d| std::fs::metadata(d).ok())
+        .filter(std::fs::Metadata::is_dir)
+        .and_then(|m| m.created().ok())
+        .and_then(|c| c.elapsed().ok());
+    assez_ancien(age)
+}
+
+fn assez_ancien(age: Option<std::time::Duration>) -> bool {
+    age.is_some_and(|a| a > ANCIENNETE)
+}
+
 /// Module « Comptes ».
 pub struct ModuleComptes {
     source: std::sync::Arc<dyn SourceComptes>,
@@ -234,15 +264,25 @@ impl Module for ModuleComptes {
         ID_MODULE
     }
 
-    fn analyser(&self, _ctx: &Contexte) -> Result<SortieModule, ErreurModule> {
+    fn analyser(&self, ctx: &Contexte) -> Result<SortieModule, ErreurModule> {
         let comptes = self.source.lire().map_err(|detail| ErreurModule {
             code: "comptesIllisibles".into(),
             detail,
         })?;
         let mut sortie = SortieModule::default();
-        sortie
-            .elements
-            .extend(comptes.locaux.iter().map(decrire_local));
+        sortie.elements.extend(comptes.locaux.iter().map(|c| {
+            let mut e = decrire_local(c);
+            if e.motifs
+                .iter()
+                .all(|m| m.code == motifs::AUTRE_ADMINISTRATEUR)
+                && !e.motifs.is_empty()
+                && utilise_depuis_longtemps(&ctx.env, &c.nom)
+            {
+                e.motifs = vec![motif(motifs::AUTRE_ADMINISTRATEUR_ANCIEN)];
+                e.verdict = Verdict::Ok;
+            }
+            e
+        }));
         sortie
             .elements
             .extend(comptes.externes.iter().map(decrire_externe));

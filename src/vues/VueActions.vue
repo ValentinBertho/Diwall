@@ -54,7 +54,7 @@ async function annuler(a: Action) {
 <template>
   <div class="vue">
     <header class="tete">
-      <h1>{{ t("actions.titre") }}</h1>
+      <h2>{{ t("actions.titre") }}</h2>
       <p>{{ t("actions.description") }}</p>
     </header>
     <p v-if="erreur" class="erreur" role="alert"><Icone nom="erreur" />{{ erreur }}</p>
@@ -115,7 +115,7 @@ async function annuler(a: Action) {
 <style scoped>
 .vue { display: grid; gap: 20px; align-content: start; }
 .tete { display: grid; gap: 4px; }
-.tete h1 { font-size: 28px; line-height: 36px; }
+.tete h2 { font-size: 20px; line-height: 28px; }
 .tete p { color: var(--text-2); font-size: 15px; line-height: 22px; }
 .vide { padding: 24px 0; }
 .bandeau { display: flex; gap: 12px; align-items: flex-start; padding: 14px 18px; border-radius: var(--radius-card); background: var(--accent-soft); }

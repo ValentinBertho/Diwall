@@ -301,3 +301,28 @@ mod robustesse {
         }
     }
 }
+
+#[test]
+fn diwall_ne_se_signale_pas_lui_meme() {
+    let d = tempfile::tempdir().unwrap_or_else(|e| panic!("{e}"));
+    let r = d.path();
+    // Le vrai, puis un faux qui en prend le nom.
+    ecrire(
+        &r.join("Downloads/diwall-0.1.6-windows-x64.exe"),
+        b"MZ diwall",
+    );
+    ecrire(&r.join("Downloads/diwall.exe"), b"MZ autre!");
+    let mut c = ctx(r, RegistreMemoire::new());
+    c.env.poste.diwall = Some(r.join("Downloads/diwall-0.1.6-windows-x64.exe"));
+    let v = noyau::VerificateurMemoire::new()
+        .non_signe(r.join("Downloads/diwall-0.1.6-windows-x64.exe"), None)
+        .non_signe(r.join("Downloads/diwall.exe"), Some("Diwall"));
+    let s = ModuleTelechargements::new(std::sync::Arc::new(v))
+        .analyser(&c)
+        .unwrap_or_else(|e| panic!("{e}"));
+    let vrai = par_cle(&s, "telecharge:diwall-0.1.6-windows-x64.exe");
+    assert_eq!(vrai.verdict, Verdict::Ok);
+    assert_eq!(codes(vrai), [noyau::codes::DIWALL]);
+    let faux = par_cle(&s, "telecharge:diwall.exe");
+    assert_eq!(faux.verdict, Verdict::AVerifier);
+}

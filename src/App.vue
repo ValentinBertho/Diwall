@@ -10,10 +10,11 @@ import { useRapportOuvert } from "./composables/useRapportOuvert";
 import { useRetraits } from "./composables/useRetraits";
 import { aSignaler, demandesRestantes } from "./lib/retrait";
 import { analyseDemandeeParRappel, CLE_RAPPEL, messagesRappel } from "./lib/rappel";
-import { CLE_APPROUVES, CLE_LECTURE_SEULE, CLE_REFERENTIEL, appliquerApprobations, effacerPreferences, tousApprouves } from "./lib/approbations";
+import { CLE_A_SAVOIR, CLE_APPROUVES, CLE_LECTURE_SEULE, CLE_REFERENTIEL, appliquerApprobations, effacerPreferences, tousApprouves } from "./lib/approbations";
+import { aSavoir, clesDuPoint, pointsDuBilan, urgent } from "./lib/bilan";
 import { nouveautes } from "./lib/ecart";
 import { localiserReglages } from "./lib/reglages";
-import { depuis, duree } from "./lib/format";
+import { depuis } from "./lib/format";
 import { t } from "./lib/i18n";
 import { resumerSections, type IdVue } from "./lib/sections";
 import Accueil from "./ecrans/Accueil.vue";
@@ -25,6 +26,7 @@ import BandeauRapportOuvert from "./composants/BandeauRapportOuvert.vue";
 import BandeauRetraits from "./composants/BandeauRetraits.vue";
 import BarreTitre from "./composants/BarreTitre.vue";
 import DialogueConfidentialite from "./composants/DialogueConfidentialite.vue";
+import DialogueFauxSupport from "./composants/DialogueFauxSupport.vue";
 import DialogueEffacer from "./composants/DialogueEffacer.vue";
 import DialogueElevation from "./composants/DialogueElevation.vue";
 import DialoguePoste from "./composants/DialoguePoste.vue";
@@ -50,6 +52,7 @@ const revue = ref<Revue | null>(null);
 const versionActions = ref(0);
 const bandeauRetraits = ref(false);
 const dialogueRappel = ref(false);
+const dialogueFauxSupport = ref(false);
 const dialoguePoste = ref(false);
 /** Écran à retrouver en fermant un rapport ouvert depuis la vue parc. */
 const ecranAvantRapport = ref<Ecran>("resultat");
@@ -91,6 +94,8 @@ const elements = computed(() =>
 );
 const approuves = computed<ReadonlySet<string>>(() => new Set(tousLesApprouves.value));
 provide(CLE_APPROUVES, approuves);
+provide(CLE_A_SAVOIR, computed<ReadonlySet<string>>(() => new Set(elements.value.filter((e) => aSavoir(e, approuves.value)).map((e) => e.cle))));
+const points = computed(() => pointsDuBilan(elements.value));
 const parReferentiel = computed<ReadonlySet<string>>(() => {
   const locaux = new Set(affiche.value?.approuves ?? []);
   return new Set((affiche.value?.approuvesReferentiel ?? []).filter((c) => !locaux.has(c)));
@@ -104,11 +109,15 @@ const changements = computed(() =>
 
 const etatAnalyse = computed(() => {
   const r = resultat.value?.rapport;
-  if (r) return t("barre.derniere", { quand: depuis(r.debutUnixMs, maintenant.value), duree: duree(r.dureeMs) });
+  if (r) return t("barre.derniere", { quand: depuis(r.debutUnixMs, maintenant.value) });
   const derniere = etat.value?.historique?.derniereUnixMs;
   if (derniere) return t("accueil.derniere", { quand: depuis(derniere, maintenant.value) });
   return t("barre.aucune");
 });
+
+/** Outils d'accès à distance de ce PC, montrés par le guide du faux
+ * support ; `null` tant qu'aucune analyse n'a été faite. */
+const outilsDistance = computed(() => resultat.value?.rapport.modules.flatMap((m) => m.elements).filter((e) => e.genre === "outilAccesDistance") ?? null);
 
 /** Après un changement du référentiel : état et résultat relus, écran
  * inchangé. */
@@ -223,10 +232,19 @@ async function analyser(garderVue = false) {
 async function changerApprobation(cle: string, approuver: boolean) {
   erreur.value = null;
   occupe.value = true;
-  const r = approuver ? await commands.approuver(cle) : await commands.retirerApprobation(cle);
+  // Une réponse vaut pour le même logiciel dans les autres profils.
+  const bruts = resultat.value?.rapport.modules.flatMap((m) => m.elements) ?? [];
+  const reconnus = new Set(resultat.value?.approuves ?? []);
+  for (const c of clesDuPoint(cle, bruts)) {
+    if (c !== cle && reconnus.has(c) === approuver) continue;
+    const r = approuver ? await commands.approuver(c) : await commands.retirerApprobation(c);
+    if (r.status === "ok") resultat.value = localiserReglages(r.data);
+    else {
+      erreur.value = t(`erreur.${r.error.code}`);
+      break;
+    }
+  }
   occupe.value = false;
-  if (r.status === "ok") resultat.value = localiserReglages(r.data);
-  else erreur.value = t(`erreur.${r.error.code}`);
 }
 
 /** Action appliquée ou annulée : la liste des actions et l'analyse sont
@@ -278,12 +296,14 @@ onUnmounted(() => clearInterval(minuteur));
       @parc="ouvrirParc"
       @poste="dialoguePoste = true"
       @effacer="dialogueEffacer = true"
+      @faux-support="dialogueFauxSupport = true"
     />
 
     <div class="corps">
       <Navigation
-        :sections="sections"
         :vue="vue"
+        :points="points.length"
+        :urgent="points.some((p) => urgent(p.tete))"
         :changements="changements"
         :active="ecran === 'resultat' || lectureSeule || (ecran === 'parc' && resultat !== null)"
         :lecture-seule="lectureSeule"
@@ -363,6 +383,7 @@ onUnmounted(() => clearInterval(minuteur));
       </span>
     </footer>
 
+    <DialogueFauxSupport v-if="dialogueFauxSupport" :outils="outilsDistance" @fermer="dialogueFauxSupport = false" />
     <DialogueConfidentialite v-if="dialogueConfidentialite" @fermer="dialogueConfidentialite = false" />
     <DialogueElevation v-if="dialogueElevation" :deja-eleve="etat?.estEleve ?? false" @fermer="dialogueElevation = false" />
     <DialogueRappel
@@ -393,7 +414,8 @@ onUnmounted(() => clearInterval(minuteur));
   min-height: 0;
   background: var(--bg);
 }
-.zone > :last-child { min-height: 0; }
+/* Sans bandeau, l'écran est le seul enfant : il doit quand même remplir la rangée 2. */
+.zone > :last-child { grid-row: 2; min-height: 0; }
 .erreur {
   display: flex;
   align-items: center;

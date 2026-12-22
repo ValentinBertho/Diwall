@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Politique de confidentialité · Diwall</title>
-<meta name="description" content="Ce que Diwall lit, ce qu'il enregistre sur votre PC, et la seule connexion qu'il peut faire : la mise à jour de la base de réputation, à votre demande.">
+<meta name="description" content="Ce que Diwall lit, ce qu'il enregistre sur votre PC, et la seule connexion qu'il peut faire : la mise à jour de la liste des logiciels signalés, à votre demande.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
 <link rel="alternate" hreflang="en" href="/en/privacy.html">
@@ -31,7 +31,7 @@
 <p class="discret">Version applicable à Diwall 0.x. Le même texte, résumé, est affiché dans l'application (lien « Confidentialité » en bas de la fenêtre), sans accès au réseau.</p>
 <h2>Résumé</h2>
 <p>Diwall analyse votre PC localement et n'envoie rien sur Internet. Il n'y a pas de compte, et Diwall ne transmet ni statistiques d'usage ni rapports de plantage. L'éditeur de Diwall ne reçoit aucune donnée vous concernant.</p>
-<p>Une seule fonction utilise le réseau, et <strong>seulement si vous la déclenchez</strong> : la mise à jour de la base de réputation (voir plus bas).</p>
+<p>Une seule fonction utilise le réseau, et <strong>seulement si vous la déclenchez</strong> : la mise à jour de la liste des logiciels signalés (voir plus bas).</p>
 <h2>Ce que Diwall lit</h2>
 <p>Pour répondre à « Qu'est-ce qui a changé sur mon PC, et est-ce que c'est normal ? », Diwall lit, en lecture seule :</p>
 <ul>
@@ -51,7 +51,7 @@
 <tbody>
 <tr><td>Historique des analyses</td><td><code>historique\scan-&lt;date&gt;.json</code></td><td>la liste des éléments relevés (noms, versions, emplacements, verdicts)</td><td>les 24 dernières analyses par défaut, plus celles que vous épinglez ; les plus anciennes sont supprimées automatiquement</td></tr>
 <tr><td>Préférences</td><td><code>preferences.json</code></td><td>par exemple « analyser au lancement », « mettre à jour la base au lancement »</td><td>jusqu'à effacement</td></tr>
-<tr><td>Base de réputation téléchargée</td><td><code>reputation\base.json</code></td><td>la dernière base signée, si vous l'avez mise à jour (aucune donnée vous concernant)</td><td>jusqu'à la mise à jour suivante ou la suppression du dossier</td></tr>
+<tr><td>Liste des logiciels signalés téléchargée</td><td><code>reputation\base.json</code></td><td>la dernière liste signée, si vous l'avez mise à jour (aucune donnée vous concernant)</td><td>jusqu'à la mise à jour suivante ou la suppression du dossier</td></tr>
 <tr><td>Retraits demandés</td><td><code>retraits.json</code></td><td>les extensions dont vous avez demandé le retrait, pour vérifier à l'analyse suivante qu'elles ont disparu</td><td>jusqu'à confirmation du retrait</td></tr>
 <tr><td>Rappel d'analyse</td><td><code>rappel.json</code></td><td>si vous l'avez activé, sa fréquence et l'emplacement de Diwall.exe visé par la tâche</td><td>jusqu'à désactivation ou effacement</td></tr>
 <tr><td>Nom du poste</td><td><code>poste-libelle.json</code></td><td>le nom que vous avez donné au PC, s'il y en a un</td><td>jusqu'à effacement</td></tr>
@@ -69,15 +69,15 @@
 <li>À la main : fermer Diwall, puis supprimer le dossier <code>%LOCALAPPDATA%\Diwall</code> (le coller dans la barre d'adresse de l'Explorateur). Supprimer ensuite l'exe suffit à retirer Diwall : il ne s'installe pas.</li>
 </ul>
 <h2>Actions sur votre PC</h2>
-<p>Diwall ne modifie rien de lui-même. Les seuls effets sont ceux que vous déclenchez : « Ouvrir la page des extensions » lance votre navigateur sur sa page de gestion des extensions (c'est vous qui retirez l'extension) ; « Désactiver au démarrage » et « Bloquer cette extension » écrivent une valeur dans le registre, après vous avoir montré exactement laquelle et avoir obtenu votre confirmation. Ces deux actions sont annulables depuis la vue « Actions » et n'envoient rien sur Internet.</p>
+<p>Diwall ne modifie rien de lui-même. Les seuls effets sont ceux que vous déclenchez : « Ouvrir la page des extensions » lance votre navigateur sur sa page de gestion des extensions (c'est vous qui retirez l'extension) ; « Ne plus l'ouvrir avec Windows » et « Bloquer cette extension » écrivent une valeur dans le registre, après vous avoir montré ce qui va changer (la valeur exacte est sous « Détails techniques ») et avoir obtenu votre confirmation. Ces deux actions sont annulables depuis « Mes décisions » et n'envoient rien sur Internet.</p>
 <p><strong>Rappel d'analyse</strong> (désactivé par défaut, absent en mode portable) : si vous l'activez, Diwall crée une tâche planifiée Windows à votre nom, <code>\Diwall\Diwall – rappel d'analyse</code>, qui relance Diwall une fois par mois ou par semaine. Elle reste sur votre PC, s'exécute sans droits administrateur et ne contacte aucun serveur. Elle est supprimée quand vous désactivez le rappel ou utilisez « Tout effacer » ; vous pouvez aussi la supprimer dans le Planificateur de tâches de Windows.</p>
 <h2>Mode parc</h2>
 <p>Si vous choisissez un dossier de rapports et activez « Déposer le rapport dans ce dossier après chaque analyse », Diwall y écrit après chaque analyse le rapport de ce PC (<code>diwall-poste-&lt;identifiant&gt;.json</code>, remplacé à chaque fois). Nom d'utilisateur, profils et comptes y sont masqués par défaut ; vos notes n'y figurent jamais. Le dossier est celui que vous avez choisi (réseau, OneDrive…) : Diwall ne contacte aucun serveur, ce sont les personnes ayant accès au dossier qui voient les rapports. L'accueil de Diwall le rappelle tant que le dépôt est actif. Un référentiel commun (<code>diwall-referentiel.json</code>) n'est écrit dans ce dossier que si vous cliquez sur « Publier mes éléments reconnus ».</p>
 <p>Ouvrir un rapport reçu ne copie rien : le fichier est lu puis affiché.</p>
 <h2>Signaler une erreur</h2>
 <p>Si un signalement vous semble erroné, « Signaler une erreur… » ouvre dans votre navigateur un formulaire GitHub pré-rempli. Diwall vous montre avant l'ouverture exactement ce qui y figure : type d'élément, identifiant public (celui de la boutique de l'extension ou de l'outil), codes des motifs, révision de la base et version de Diwall. Ni nom, ni chemin, ni nom de profil. Diwall n'envoie rien lui-même : c'est vous qui soumettez le formulaire, avec votre compte GitHub, et le contenu est alors visible des personnes qui ont accès au dépôt.</p>
-<h2>Mise à jour de la base de réputation</h2>
-<p>La base de réputation (extensions signalées, outils d'accès à distance, cycle de vie de Windows) est livrée dans l'exe. Vous pouvez la mettre à jour <strong>à la demande</strong> : bouton « Mettre à jour la base de réputation » dans les détails de l'analyse, ou option « Mettre à jour la base au lancement » du menu « … », <strong>désactivée par défaut</strong>.</p>
+<h2>Mise à jour de la liste des logiciels signalés</h2>
+<p>La liste des logiciels signalés (extensions signalées, outils d'accès à distance, cycle de vie de Windows) est livrée dans l'exe. Vous pouvez la mettre à jour <strong>à la demande</strong> : bouton « Mettre à jour la liste des logiciels signalés » dans le détail de l'analyse, ou option du même nom dans les réglages avancés du menu « … », <strong>désactivée par défaut</strong>.</p>
 <ul>
 <li>Diwall fait alors <strong>une seule requête</strong> <code>GET</code> vers <code>https://site-production-33e8e394.up.railway.app/reputation/v1/base.json</code>. Elle ne contient <strong>aucune donnée de votre PC</strong> : ni identifiant, ni version de Diwall, ni résultat d'analyse, ni cookie. Seuls les en-têtes imposés par le protocole sont envoyés (<code>Host</code>, <code>User-Agent: Diwall</code>, <code>Accept</code>, <code>Connection</code>).</li>
 <li>Le fichier reçu n'est utilisé que si sa <strong>signature</strong> est valide et s'il est plus récent que la base en service ; sinon il est ignoré.</li>

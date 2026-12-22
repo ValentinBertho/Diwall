@@ -101,20 +101,29 @@ impl ModuleVersionWindows {
         self
     }
 
+    /// La plus récente des deux tables : une base ancienne ne doit pas
+    /// annuler une correction livrée avec l'exe.
     fn table(&self, avert: &mut Vec<Avertissement>) -> Result<Table, ErreurModule> {
+        let embarquee = Table::embarquee().map_err(|detail| ErreurModule {
+            code: code::TABLE_ILLISIBLE.to_owned(),
+            detail,
+        });
         if let Some(json) = &self.table_base {
             match Table::depuis_json(json) {
-                Ok(t) => return Ok(t),
+                // Révisions au format AAAA-MM-JJ : l'ordre du texte suffit.
+                Ok(t) => {
+                    return Ok(match embarquee {
+                        Ok(e) if e.revision > t.revision => e,
+                        _ => t,
+                    });
+                }
                 Err(detail) => {
                     tracing::warn!(%detail, "table de cycle de vie de la base refusée");
                     avert.push(Avertissement::new(code::TABLE_BASE_REFUSEE, None, detail));
                 }
             }
         }
-        Table::embarquee().map_err(|detail| ErreurModule {
-            code: code::TABLE_ILLISIBLE.to_owned(),
-            detail,
-        })
+        embarquee
     }
 }
 
@@ -354,7 +363,9 @@ fn evaluer(
         };
         e = e.attribut(attr::FIN_ESU, fin_esu.to_string());
         if aujourdhui <= fin_esu {
-            e.motifs.push(motif(code::ESU_A_VERIFIER, table));
+            // Le PC est peut-être encore protégé : dire « ne reçoit plus de
+            // mises à jour » en même temps serait contradictoire.
+            e.motifs = vec![motif(code::ESU_A_VERIFIER, table)];
         }
     }
     e

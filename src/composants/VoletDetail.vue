@@ -7,13 +7,15 @@
 // (VIG-63). Actions sur le système (VIG-23, VIG-15) : voir BlocActions.
 // Non modal : Échap le ferme, le parent rend le focus.
 //
-// Ordre fixe des blocs (passation de design) : pourquoi c'est signalé, votre
-// avis (deux grands choix), comment faire, faits (autorisations, depuis la
+// Ordre fixe des blocs : pourquoi c'est signalé, une question (oui, non, je ne
+// sais pas ; corriger ou plus tard pour une protection), que faire une fois
+// « Non » choisi, faits (autorisations, depuis la
 // dernière analyse), puis les blocs repliés, et « Signaler une erreur… » en
 // dernier.
-import { computed, inject, ref, watch } from "vue";
+import { computed, inject, nextTick, ref, watch } from "vue";
 import { commands, type Ecart, type Element, type Revue } from "../bindings";
-import { CLE_APPROUVES, CLE_LECTURE_SEULE, CLE_NOUVEAUX, CLE_REFERENTIEL } from "../lib/approbations";
+import { CLE_A_SAVOIR, CLE_APPROUVES, CLE_LECTURE_SEULE, CLE_NOUVEAUX, CLE_REFERENTIEL } from "../lib/approbations";
+import { clesDuPoint, estProtection } from "../lib/bilan";
 import { contestable } from "../lib/contestation";
 import { changementsDe, texteDiff } from "../lib/ecart";
 import { attributsOrdonnes, libelleAttribut, motifsAffiches, texteValeur } from "../lib/elements";
@@ -26,6 +28,8 @@ import BlocActions from "./BlocActions.vue";
 import BlocEmmener from "./BlocEmmener.vue";
 import BlocRetrait from "./BlocRetrait.vue";
 import ChampNote from "./ChampNote.vue";
+import DialogueExport from "./DialogueExport.vue";
+import GuideFauxSupport from "./GuideFauxSupport.vue";
 import DialogueContestation from "./DialogueContestation.vue";
 import StatutVerdict from "./StatutVerdict.vue";
 
@@ -43,13 +47,21 @@ const lectureSeule = computed(() => lectureSeuleRef?.value ?? false);
 const accesDistance = computed(() => props.element.genre === "outilAccesDistance");
 /** Seul un élément « À vérifier » se reconnaît (un approuvé est affiché `ok`). */
 const reconnaissable = computed(() => props.element.verdict === "aVerifier");
-const guide = ref(false);
-/** Choix « Je ne le reconnais pas » : met en avant la marche à suivre. */
-const nonReconnu = ref(false);
-function pasReconnu() {
-  nonReconnu.value = true;
-  if (accesDistance.value) guide.value = true;
+const protection = computed(() => estProtection(props.element.cle));
+/** « Non » ou « Corriger » : la marche à suivre s'affiche dessous. */
+const agir = ref(false);
+const export_ = ref(false);
+const suite = ref<HTMLElement | null>(null);
+async function montrerAction() {
+  agir.value = true;
+  await nextTick();
+  suite.value?.scrollIntoView({ block: "start", behavior: "smooth" });
 }
+/** Tant que la question est posée, la réponse vient avant les étapes. */
+const montrerSuite = computed(() => lectureSeule.value || !reconnaissable.value || agir.value);
+const guide = computed(() => accesDistance.value && agir.value && !approuve.value);
+/** Nombre de profils où le même logiciel est signalé. */
+const nbProfils = computed(() => clesDuPoint(props.element.cle, props.elements).length);
 const nouveaux = inject(CLE_NOUVEAUX, null);
 const etiquette = computed(() => nouveaux?.value.get(props.element.cle) ?? null);
 
@@ -67,18 +79,18 @@ watch(
 );
 const contestation = ref(false);
 const peutContester = computed(() => !lectureSeule.value && contestable(props.element));
-const ETAPES_GUIDE = [1, 2, 3, 4, 5, 6];
-
-async function ouvrirCybermalveillance() {
-  // Seule ouverture réseau de Diwall, à la demande ; l'URL est fixée en Rust.
-  await commands.ouvrirLien("cybermalveillance");
-}
-
 const emmener = computed(() => !lectureSeule.value && afficherEmmener(props.element, approuve.value));
 const estExtension = computed(() => props.element.genre === "extensionChromium" || props.element.genre === "extensionFirefox");
 const capacites = computed(() => phrasesCapacites(props.element));
-/** Forme des libellés du choix : extension (féminin), accès à distance, autre. */
-const formeAvis = computed(() => (accesDistance.value ? "distance" : estExtension.value ? "extension" : "autre"));
+/** Question posée : programme, extension, compte ou réglage. */
+const formeAvis = computed(() => {
+  const g = props.element.genre;
+  if (estExtension.value) return "extension";
+  if (g === "compteWindows") return "compte";
+  return g === "reglageSysteme" || g === "reglagesNavigateur" || g === "raccourciNavigateur" ? "reglage" : "programme";
+});
+const savoirs = inject(CLE_A_SAVOIR, null);
+const savoir = computed(() => savoirs?.value.has(props.element.cle) ?? false);
 const entete = computed(() => [t(`genre.${props.element.genre}`), ou.value].filter(Boolean).join(" · "));
 const motifs = computed(() => motifsAffiches(props.element));
 const etapesMotifs = computed(() => motifs.value.flatMap((m) => m.etapes));
@@ -120,7 +132,7 @@ async function copier(nom: string, texte: string) {
     <div class="defile">
       <!-- 1. Pourquoi c'est signalé -->
       <section v-if="motifs.length > 0" class="bloc">
-        <h3>{{ t("detail.pourquoi") }}</h3>
+        <h3>{{ t(savoir ? "detail.aSavoir" : "detail.pourquoi") }}</h3>
         <div class="raison">
           <p v-for="(m, i) in motifs" :key="i">{{ m.texte }}</p>
         </div>
@@ -135,54 +147,60 @@ async function copier(nom: string, texte: string) {
       </section>
       <section v-else-if="approuve" class="bloc approuve">
         <h3>{{ t("approbation.actions") }}</h3>
-        <p role="status"><Icone nom="ok" />{{ t("approbation.approuve") }}</p>
+        <p role="status"><Icone nom="ok" />{{ t(protection ? "approbation.enAttente" : "approbation.approuve") }}</p>
         <button type="button" :disabled="occupe" @click="emit('retirerApprobation', element.cle)">
           <Icone nom="annuler" />{{ t("approbation.retirer") }}
         </button>
         <ChampNote :cle="element.cle" :note="note" @enregistree="note = $event" />
       </section>
-      <section v-else-if="reconnaissable && !lectureSeule" class="bloc">
-        <h3>{{ t("approbation.actions") }}</h3>
-        <div class="choix">
-          <button type="button" class="option" :disabled="occupe" @click="emit('approuver', element.cle)">
-            <span class="titre-option"><Icone nom="ok" class="ok" />{{ t(`avis.${formeAvis}.oui`) }}</span>
-            <span class="cap">{{ t(`avis.${formeAvis}.ouiAide`) }}</span>
+      <section v-else-if="reconnaissable && !lectureSeule" class="bloc" aria-labelledby="titre-question">
+        <h3 id="titre-question">{{ t(`avis.question.${protection ? "protection" : formeAvis}`) }}</h3>
+        <div v-if="protection" class="choix">
+          <button type="button" :class="['option', { active: agir }]" :aria-expanded="agir" aria-controls="suite-volet" @click="montrerAction">
+            <span class="titre-option"><Icone nom="bouclierOk" class="ok" />{{ t("avis.corriger") }}</span>
+            <span class="cap">{{ t("avis.corrigerAide") }}</span>
           </button>
-          <button
-            type="button"
-            :class="['option', { active: nonReconnu }]"
-            :aria-pressed="nonReconnu"
-            :aria-controls="accesDistance ? 'guide-arnaque' : undefined"
-            @click="pasReconnu"
-          >
-            <span class="titre-option"><Icone nom="fermer" class="non" />{{ t(`avis.${formeAvis}.non`) }}</span>
-            <span class="cap">{{ t(`avis.${formeAvis}.nonAide`) }}</span>
+          <button type="button" class="option" :disabled="occupe" @click="emit('approuver', element.cle)">
+            <span class="titre-option"><Icone nom="cloche" class="non" />{{ t("avis.plusTard") }}</span>
+            <span class="cap">{{ t("avis.plusTardAide") }}</span>
           </button>
         </div>
+        <div v-else class="choix">
+          <button type="button" class="option large" :disabled="occupe" @click="emit('approuver', element.cle)">
+            <span class="titre-option"><Icone nom="ok" class="ok" />{{ t(`avis.oui.${formeAvis}`) }}</span>
+            <span class="cap">{{ t("avis.ouiAide") }}</span>
+          </button>
+          <button type="button" :class="['option', { active: agir }]" :aria-expanded="agir" aria-controls="suite-volet" @click="montrerAction">
+            <span class="titre-option"><Icone nom="fermer" class="non" />{{ t("avis.non") }}</span>
+            <span class="cap">{{ t("avis.nonAide") }}</span>
+          </button>
+          <button type="button" class="option" @click="export_ = true">
+            <span class="titre-option"><Icone nom="verif" class="non" />{{ t("avis.nsp") }}</span>
+            <span class="cap">{{ t("avis.nspAide") }}</span>
+          </button>
+        </div>
+        <p v-if="nbProfils > 1" class="cap groupe">{{ t("avis.groupe", { n: nbProfils }) }}</p>
       </section>
 
-      <!-- 3. Comment faire -->
-      <section v-if="guide && accesDistance && !approuve" id="guide-arnaque" class="bloc" aria-labelledby="titre-guide">
-        <div class="guide">
-          <h3 id="titre-guide"><Icone nom="retirer" :taille="20" />{{ t("guide.titre") }}</h3>
-          <p>{{ t("guide.intro") }}</p>
+      <!-- 3. Que faire -->
+      <div v-if="montrerSuite" id="suite-volet" ref="suite">
+        <section v-if="guide" id="guide-arnaque" class="bloc" aria-labelledby="titre-guide">
+          <div class="guide">
+            <h3 id="titre-guide"><Icone nom="retirer" :taille="20" />{{ t("guide.titre") }}</h3>
+            <GuideFauxSupport :outils="[element]" />
+          </div>
+        </section>
+        <BlocActions v-if="!lectureSeule && !estExtension" :element="element" :elements="elements" :occupe="occupe" @revue="emit('revue', $event)" />
+        <section v-if="etapesMotifs.length > 0 && !estExtension && !guide" class="bloc">
+          <h3>{{ t("detail.commentFaire") }}</h3>
           <ol class="etapes-numerotees">
-            <li v-for="n in ETAPES_GUIDE" :key="n">{{ t(`guide.etape${n}`) }}</li>
+            <li v-for="(etape, n) in etapesMotifs" :key="n">{{ etape }}</li>
           </ol>
-          <button type="button" class="principal" @click="ouvrirCybermalveillance">
-            <Icone nom="externe" />{{ t("guide.lien") }}
-          </button>
-          <p class="cap">{{ t("guide.lienNote") }}</p>
-        </div>
-      </section>
-      <section v-if="etapesMotifs.length > 0 && !estExtension" :class="['bloc', { enAvant: nonReconnu }]">
-        <h3>{{ t("detail.commentFaire") }}</h3>
-        <ol class="etapes-numerotees">
-          <li v-for="(etape, n) in etapesMotifs" :key="n">{{ etape }}</li>
-        </ol>
-      </section>
-      <BlocRetrait v-if="estExtension && !lectureSeule" :element="element" :elements="elements" />
-      <BlocEmmener v-if="emmener" :element="element" :occupe="occupe" />
+        </section>
+        <BlocRetrait v-if="estExtension && !lectureSeule" :element="element" :elements="elements" />
+        <BlocEmmener v-if="emmener" :element="element" :occupe="occupe" />
+        <BlocActions v-if="!lectureSeule && estExtension" :element="element" :elements="elements" :occupe="occupe" @revue="emit('revue', $event)" />
+      </div>
 
       <!-- 4. Faits -->
       <section v-if="estExtension" class="bloc">
@@ -209,7 +227,6 @@ async function copier(nom: string, texte: string) {
       </section>
 
       <!-- 5. Repliés -->
-      <BlocActions v-if="!lectureSeule" :element="element" :elements="elements" :occupe="occupe" @revue="emit('revue', $event)" />
       <details class="bloc repli">
         <summary><Icone nom="chevronDroite" class="chevron" />{{ t("detail.proprietes") }}</summary>
         <dl class="proprietes">
@@ -235,6 +252,7 @@ async function copier(nom: string, texte: string) {
         {{ t("contestation.lien") }}…
       </button>
       <DialogueContestation v-if="contestation" :cle="element.cle" @fermer="contestation = false" />
+      <DialogueExport v-if="export_" @fermer="export_ = false" />
     </div>
   </aside>
 </template>
@@ -268,19 +286,19 @@ async function copier(nom: string, texte: string) {
   border-radius: var(--radius-card);
   font-weight: 400;
 }
+.option.large { grid-column: 1 / -1; }
+.groupe { margin-top: 8px; }
 .option.active { border: 2px solid var(--accent); padding: 11px; background: var(--accent-soft); }
 .titre-option { display: flex; align-items: center; gap: 8px; font-weight: 600; }
 .titre-option .ok { color: var(--ok); }
 .titre-option .non { color: var(--text-2); }
-.enAvant > h3 { color: var(--accent); }
 .approuve { display: grid; gap: 10px; justify-items: start; }
 .approuve p { display: flex; gap: 8px; align-items: flex-start; }
 .approuve p .icone { margin-top: 2px; color: var(--ok); flex: none; }
 .approuve :deep(.note) { width: 100%; }
-.guide { display: grid; gap: 12px; justify-items: start; padding: 16px; border-radius: var(--radius-card); background: var(--crit-soft); }
+.guide { display: grid; gap: 12px; padding: 16px; border-radius: var(--radius-card); background: var(--crit-soft); }
 .guide h3 { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 20px; }
 .guide h3 .icone { color: var(--crit); flex: none; }
-.guide .etapes-numerotees > li::before { border-color: var(--crit); color: var(--crit); }
 .capacites { list-style: none; margin: 0; padding: 0; }
 .capacites li { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; }
 .capacites li .icone { margin-top: 2px; color: var(--text-3); }

@@ -6,10 +6,15 @@ import type { Element, Genre } from "../bindings";
 import { estConteneur } from "./rapport";
 
 export type IdSection = "extensions" | "navigateurs" | "raccourcis" | "telechargements" | "demarrage" | "accesDistance" | "logiciels" | "comptes" | "reglages" | "systeme" | "autres";
-/** Vues de la barre latérale : vue d'ensemble, sections, changements,
- * éléments reconnus (cahier 1.3), actions faites sur le système (VIG-23,
- * VIG-15). */
-export type IdVue = "apercu" | IdSection | "changements" | "reconnus" | "actions";
+/** Vues : bilan, changements, détail de l'analyse (et ses sections),
+ * décisions (éléments reconnus et modifications faites par Diwall). La
+ * barre latérale n'a que les quatre premières. */
+export type IdVue = "apercu" | "changements" | "detail" | "decisions" | IdSection;
+
+const HORS_SECTION: ReadonlySet<string> = new Set(["apercu", "changements", "detail", "decisions"]);
+export function estSection(v: IdVue): v is IdSection {
+  return !HORS_SECTION.has(v);
+}
 
 export const ORDRE_SECTIONS: IdSection[] = ["extensions", "navigateurs", "raccourcis", "demarrage", "accesDistance", "logiciels", "telechargements", "comptes", "reglages", "systeme", "autres"];
 

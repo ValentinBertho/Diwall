@@ -32,13 +32,13 @@
     <p>From the first scan to following a fleet of PCs: Diwall's screens in the order you meet them, and what each button does. Screenshots show made-up data.</p>
   </div>
   <div class="guide">
-    <nav class="sommaire" aria-label="Guide contents"><p>Contents</p><p class="groupe">Getting started</p><ol><li><a href="#install">Download and start Diwall</a></li><li><a href="#first-scan">The first scan</a></li><li><a href="#overview">Reading the overview</a></li><li><a href="#statuses">The four statuses</a></li><li><a href="#details">Item details</a></li></ol><p class="groupe">Taking action</p><ol><li><a href="#recognise">Recognising an item</a></li><li><a href="#remove-extension">Removing an extension</a></li><li><a href="#take-me-there">“M'y emmener”: the right Windows screen</a></li><li><a href="#disable">Disabling a startup program</a></li><li><a href="#block">Blocking an extension for the whole PC</a></li><li><a href="#scam">A remote access tool you don't recognise</a></li><li><a href="#undo">Undoing an action</a></li></ol><p class="groupe">Over time</p><ol><li><a href="#changes">Seeing what changed</a></li><li><a href="#reminder">A monthly or weekly reminder</a></li><li><a href="#database">The reputation database</a></li></ol><p class="groupe">Sharing and beyond</p><ol><li><a href="#report">Sending a report to the person helping you</a></li><li><a href="#open-report">Opening a received report</a></li><li><a href="#report-mistake">Reporting a wrong verdict</a></li><li><a href="#menu">The “…” menu</a></li><li><a href="#portable">Portable mode (USB drive)</a></li><li><a href="#fleet">Fleet view: several PCs, no server</a></li><li><a href="#erase">Erasing everything, uninstalling</a></li></ol></nav>
+    <nav class="sommaire" aria-label="Guide contents"><p>Contents</p><p class="groupe">Getting started</p><ol><li><a href="#install">Download and start Diwall</a></li><li><a href="#first-scan">The first scan</a></li><li><a href="#overview">Reading the summary</a></li><li><a href="#statuses">The four statuses</a></li><li><a href="#details">Item details</a></li></ol><p class="groupe">Taking action</p><ol><li><a href="#recognise">Recognising an item</a></li><li><a href="#remove-extension">Removing an extension</a></li><li><a href="#take-me-there">Opening the right Windows setting</a></li><li><a href="#disable">Stopping a program from opening with Windows</a></li><li><a href="#block">Blocking an extension for the whole PC</a></li><li><a href="#scam">Someone took control of your PC</a></li><li><a href="#undo">Undoing an action</a></li></ol><p class="groupe">Over time</p><ol><li><a href="#changes">Seeing what changed</a></li><li><a href="#reminder">A monthly or weekly reminder</a></li><li><a href="#database">The list of reported software</a></li></ol><p class="groupe">Sharing and beyond</p><ol><li><a href="#report">Asking someone you trust</a></li><li><a href="#open-report">Opening a received report</a></li><li><a href="#report-mistake">Reporting a wrong verdict</a></li><li><a href="#menu">The “…” menu</a></li><li><a href="#portable">Portable mode (USB drive)</a></li><li><a href="#fleet">Fleet view: several PCs, no server</a></li><li><a href="#erase">Erasing everything, uninstalling</a></li></ol></nav>
     <div><section class="chapitre" id="install" aria-labelledby="t-install"><h2 id="t-install">Download and start Diwall</h2><div class="corps">
 <div class="encart conseil"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg><div><p>The interface is in French for now. Button names are given in French, followed by their meaning.</p></div></div>
 <p>Diwall is a single <code>.exe</code> file, with no installation. It runs on Windows 10 22H2 and Windows 11, 64-bit, and uses the WebView2 component already present in Windows.</p>
 <ol class="etapes">
   <li>Download the latest version from the <a href="/en/#telecharger">download section</a>. Put the file wherever you like: Desktop, Documents folder, USB drive.</li>
-  <li>Double-click it. On first launch, Windows may show “Windows protected your PC”: Diwall is not yet signed with a code signing certificate. Check the file checksum, then click “More info” and “Run anyway”.</li>
+  <li>Double-click it. On first launch, Windows may show “Windows protected your PC”: Diwall is not yet signed with a code signing certificate. Click “More info”, then “Run anyway”. You can <a href="/en/#telecharger">check the file</a> first.</li>
   <li>The home screen opens. Nothing has been read or changed yet.</li>
 </ol>
 <figure><picture><source srcset="/captures/accueil-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/accueil-clair.webp" width="1600" height="1000" loading="lazy" alt="Diwall home screen: the question “What changed on this PC, and is it normal?”, the “Lancer l'analyse” button, an example result and the three steps"></picture><figcaption>The home screen, before the first scan.</figcaption></figure>
@@ -47,125 +47,128 @@
 <section class="chapitre" id="first-scan" aria-labelledby="t-first-scan"><h2 id="t-first-scan">The first scan</h2><div class="corps">
 <p>Click <strong>Lancer l'analyse</strong> (start the scan), or <strong>Analyser</strong> at the top right. Without changing anything, Diwall reads your browser extensions, what starts with Windows, remote access tools, programs and services, accounts, protection settings and the Windows version. It usually takes a few seconds.</p>
 <figure><picture><source srcset="/captures/analyse-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/analyse-clair.webp" width="1600" height="1000" loading="lazy" alt="Scan in progress: each part of the scan with its state, done, running or waiting"></picture><figcaption>During the scan, each part shows its progress. “Annuler” (cancel) stops everything without leaving anything half done.</figcaption></figure>
-<p>This first scan is the <strong>baseline</strong>: the next ones are compared to it to show you what changed. A banner reminds you.</p>
-<p>A part of the scan may finish “with unreadable items”, for instance another account's scheduled tasks or Windows Defender exclusions, which need administrator rights. The rest of the results remain valid; details are in “Détails de l'analyse” (scan details), at the bottom of the overview.</p>
+<p>From this first scan, Diwall lists what was installed or updated in the last 30 days, from the dates found on the PC. The next scans are compared to it to show you what changed.</p>
+<p>A part of the scan may finish “with unreadable items”, for instance another account's scheduled tasks or Windows Defender exclusions, which need administrator rights. The rest of the results remain valid; the list is in “Ce qui a été lu” (what was read), at the bottom of the scan details screen.</p>
 </div></section>
-<section class="chapitre" id="overview" aria-labelledby="t-overview"><h2 id="t-overview">Reading the overview</h2><div class="corps">
-<p>The overview first answers with a sentence: “6 éléments à vérifier” (6 items to check), “1 élément à retirer” (1 item to remove) or “Aucun problème détecté” (no problem found). Below it:</p>
+<section class="chapitre" id="overview" aria-labelledby="t-overview"><h2 id="t-overview">Reading the summary</h2><div class="corps">
+<p>The summary (“Bilan”) first answers with a sentence: “Rien d'inquiétant, vous pouvez fermer Diwall” (nothing worrying, you can close Diwall), “2 points à regarder, sans urgence” (2 things to look at, not urgent) or “Un point à régler maintenant” (one thing to fix now). Below it, in this order:</p>
 <ul>
-  <li><strong>The status bar</strong> shows how many items are OK, to check, to remove or not evaluated. It is not a grade: a PC with ten items to check is not “60%”.</li>
-  <li><strong>À vérifier</strong> (to check) lists the items to look at, each with a one-line reason. Click a row to open its details.</li>
-  <li><strong>Par catégorie</strong> (by category) gives the number of items and points to check in each section.</li>
-  <li><strong>Depuis la dernière analyse</strong> (since the last scan) sums up the changes, with a link to the Changes screen.</li>
-  <li><strong>Faire vérifier par un proche</strong> (have someone check) prepares a report for the person helping you.</li>
+  <li><strong>À faire en premier</strong> (to do first): three items at most, the most worrying first, each with its reason. One click shows the others. Software found in several browser profiles counts once.</li>
+  <li><strong>Ce qui a changé</strong> (what changed) since the last scan, or over the last 30 days if this is the first one.</li>
+  <li><strong>Demander à un proche</strong> (ask someone you trust) prepares a page to send to the person helping you.</li>
+  <li><strong>À savoir</strong> (good to know), folded: common cases that need nothing from you, such as the certificate added by your antivirus.</li>
 </ul>
-<figure><picture><source srcset="/captures/vue-ensemble-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/vue-ensemble-clair.webp" width="1600" height="1000" loading="lazy" alt="Overview: summary sentence, status bar, list of six items to check, by-category column"></picture><figcaption>The overview after a scan.</figcaption></figure>
-<p>When there is nothing to look at, Diwall says so and you can close the window. It also offers a reminder to come back in a month.</p>
-<figure><picture><source srcset="/captures/tout-va-bien-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/tout-va-bien-clair.webp" width="1600" height="1000" loading="lazy" alt="“No problem found” screen: reassuring message, number of items per section, monthly reminder offer"></picture><figcaption>When everything is fine.</figcaption></figure>
+<figure><picture><source srcset="/captures/vue-ensemble-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/vue-ensemble-clair.webp" width="1600" height="1000" loading="lazy" alt="Summary: “One thing to fix now”, the To do first list with three items, then What changed"></picture><figcaption>The summary after a scan.</figcaption></figure>
+<p>If part of the PC could not be read, the sentence says so (“nothing worrying in what was read”) and names what is missing.</p>
+<figure><picture><source srcset="/captures/tout-va-bien-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/tout-va-bien-clair.webp" width="1600" height="1000" loading="lazy" alt="Summary “Nothing worrying, you can close Diwall”, with the monthly reminder offer"></picture><figcaption>When there is nothing to do.</figcaption></figure>
 <h3>The left column</h3>
-<p>It has two groups. <strong>Ce qui a été analysé</strong> (what was scanned) gives one entry per section (Extensions, Startup, Remote access, System, Programs and services, Settings, Windows accounts…), with a “2 to check” badge when relevant. <strong>Suivi</strong> (follow-up) groups Changes, Recognised items and Actions. On a narrow screen, the column shrinks to icons.</p>
+<p>It has four entries: <strong>Bilan</strong> (summary), <strong>Ce qui a changé</strong> (what changed), <strong>Détail de l'analyse</strong> (everything Diwall found, part by part) and <strong>Mes décisions</strong> (my decisions). On a narrow screen, it shrinks to icons.</p>
+<figure><picture><source srcset="/captures/detail-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/detail-clair.webp" width="1600" height="1000" loading="lazy" alt="Scan details screen: items by status and one tile per part"></picture><figcaption>The scan details, part by part.</figcaption></figure>
 </div></section>
 <section class="chapitre" id="statuses" aria-labelledby="t-statuses"><h2 id="t-statuses">The four statuses</h2><div class="corps">
 <div class="defile"><table>
 <thead><tr><th>Status</th><th>Shape</th><th>What it means</th><th>What to do</th></tr></thead>
 <tbody>
 <tr><td><span class="chip ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.8 2.8L16.2 9.8"/></svg>OK</span></td><td>Ticked circle</td><td>Known and fine: an extension from the official store, a program signed by a known publisher… or an item you recognised.</td><td>Nothing.</td></tr>
-<tr><td><span class="chip verif"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.7 9.4a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1.1.9-1.1 1.6v.3"/><path d="M12 16.6v.1"/></svg>À vérifier</span></td><td>Question mark</td><td>A question: the item is legitimate for many people, but is also misused. Only you know whether it is normal on this PC.</td><td>Open the details and answer “I recognise it” or “I don't recognise it”.</td></tr>
-<tr><td><span class="chip retirer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3z"/><path d="M12 7.6v5.2M12 16.3v.1"/></svg>À retirer</span></td><td>Octagon</td><td>Known to be unwanted: an extension pulled from the stores for malware, a protection setting turned off…</td><td>Follow the steps in the details.</td></tr>
-<tr><td><span class="chip na"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="2.6 2.6"/><path d="M8.6 12h6.8"/></svg>Non évalué</span></td><td>Dotted circle</td><td>Diwall could not conclude: unreadable file, version missing from its database, insufficient rights.</td><td>Nothing urgent. The reason is given in the details.</td></tr>
+<tr><td><span class="chip verif"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.7 9.4a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1.1.9-1.1 1.6v.3"/><path d="M12 16.6v.1"/></svg>À vérifier</span></td><td>Question mark</td><td>A question: the item is legitimate for many people, but is also misused. Only you know whether it is normal on this PC.</td><td>Open the details and answer the question: yes, no, or I don't know.</td></tr>
+<tr><td><span class="chip retirer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3z"/><path d="M12 7.6v5.2M12 16.3v.1"/></svg>À retirer</span></td><td>Octagon</td><td>Known to be unwanted: an extension pulled from the stores for malware.</td><td>Follow the steps in the details.</td></tr>
+<tr><td><span class="chip na"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="2.6 2.6"/><path d="M8.6 12h6.8"/></svg>Non évalué</span></td><td>Dotted circle</td><td>Diwall could not conclude: unreadable file, version missing from its list, insufficient rights.</td><td>Nothing urgent. The reason is given in the details.</td></tr>
 </tbody></table></div>
 <p>An item that is <strong>Nouveau</strong> (new) or <strong>Modifié</strong> (changed) since the last scan carries a tag next to its name. It is not a status: it is a fact.</p>
 </div></section>
 <section class="chapitre" id="details" aria-labelledby="t-details"><h2 id="t-details">Item details</h2><div class="corps">
 <p>Click an item to open its details pane. It always follows the same order:</p>
 <ol class="etapes">
-  <li><strong>Pourquoi c'est signalé</strong> (why it is flagged): one to three sentences, no jargon.</li>
-  <li><strong>Votre avis</strong> (your answer): two large buttons, “Je le reconnais” (I recognise it), or “Je l'utilise” (I use it) for a remote access tool, and “Je ne le reconnais pas” (I don't recognise it).</li>
-  <li><strong>Comment faire</strong> (how to): numbered steps, and a button that takes you to the right Windows or browser screen.</li>
+  <li><strong>Pourquoi c'est signalé</strong> (why it is reported): one to three sentences.</li>
+  <li><strong>A question</strong>, for instance “Connaissez-vous ce programme ?” (do you know this program?), with three answers: <strong>Oui, je l'utilise</strong> (yes, I use it), <strong>Non</strong> (no), <strong>Je ne sais pas</strong> (I don't know).</li>
+  <li><strong>Que faire</strong> (what to do), shown when you answer “Non”: the simplest action first, then the steps and a button to the right Windows or browser screen.</li>
   <li><strong>The facts</strong>: an extension's permissions, what changed since the last scan.</li>
   <li><strong>Détails techniques</strong> (technical details), folded: paths, versions, identifiers, publisher and signature, with a Copy button. Handy for the person helping you.</li>
 </ol>
-<figure><picture><source srcset="/captures/detail-extension-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/detail-extension-clair.webp" width="1600" height="1000" loading="lazy" alt="Details pane of the Coupons Malins extension: why it is flagged, your answer as two buttons, steps to remove it"></picture><figcaption>The details of an extension to check.</figcaption></figure>
+<figure><picture><source srcset="/captures/question-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/question-clair.webp" width="1600" height="1000" loading="lazy" alt="AnyDesk details pane: why it is reported, then the question “Do you know this program?” with three answers"></picture><figcaption>Three possible answers.</figcaption></figure>
+<p>“Je ne sais pas” is a good answer: it prepares a <a href="#report">page to send to someone you trust</a>.</p>
+<h3>Windows, firewall, antivirus</h3>
+<p>A protection that is off, or a Windows version that no longer gets updates, is not something to “recognise”. The pane offers <strong>Corriger</strong> (fix it), which shows the steps, or <strong>Me le rappeler plus tard</strong> (remind me later): Diwall reports it again after 30 days.</p>
 </div></section>
 <section class="chapitre" id="recognise" aria-labelledby="t-recognise"><h2 id="t-recognise">Recognising an item</h2><div class="corps">
-<p>An item to check is familiar? The extension comes from your password manager, the remote access tool was installed by your son to help you? Choose <strong>Je le reconnais</strong> (I recognise it).</p>
+<p>An item to check is familiar? The extension comes from your password manager, the remote access tool was installed by your son to help you? Answer <strong>Oui</strong> (yes).</p>
 <ul>
-  <li>The item no longer counts in “to check” and becomes <span class="chip ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.8 2.8L16.2 9.8"/></svg>OK</span>.</li>
+  <li>The item is no longer reported. Your answer applies to every browser profile where it is found.</li>
   <li>It <strong>goes back to “to check” if it changes</strong>: new version, new publisher, new permissions. Recognising an extension today does not give it a free pass tomorrow.</li>
   <li>You can add a <strong>note</strong> (“installed by me for the router”) to remember why.</li>
   <li>An item <span class="chip retirer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3z"/><path d="M12 7.6v5.2M12 16.3v.1"/></svg>À retirer</span> cannot be recognised.</li>
 </ul>
-<p>The <strong>Éléments reconnus</strong> (recognised items) screen lists them all, with date and note. You can undo a recognition there, and export the list to import it on another PC: an imported item is only recognised if it is identical (same version, same publisher).</p>
-<figure><picture><source srcset="/captures/reconnus-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/reconnus-clair.webp" width="1600" height="1000" loading="lazy" alt="Recognised items screen: table with item, date, editable note and state, including an item that changed since it was recognised"></picture><figcaption>Recognised items. “A changé” (has changed) flags an item to check again.</figcaption></figure>
+<p>The <strong>Mes décisions</strong> (my decisions) screen lists them all, with date and note. “Me le signaler à nouveau” (report it to me again) cancels your answer. You can also export the list to import it on another PC: an imported item is only recognised if it is identical (same version, same publisher).</p>
+<figure><picture><source srcset="/captures/decisions-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/decisions-clair.webp" width="1600" height="1000" loading="lazy" alt="My decisions screen: table of recognised items with date, note and state, including a firewall put on hold"></picture><figcaption>My decisions. “A changé” (has changed) flags an item to check again.</figcaption></figure>
 </div></section>
 <section class="chapitre" id="remove-extension" aria-labelledby="t-remove-extension"><h2 id="t-remove-extension">Removing an extension</h2><div class="corps">
-<p>For an extension you do not recognise, Diwall does not delete it itself: the browser does it, safely.</p>
+<p>Answer <strong>Non</strong> (no) to the question. Diwall does not delete the extension itself: the browser does it, safely.</p>
 <ol class="etapes">
   <li>In the details, click <strong>Ouvrir la page des extensions</strong> (open the extensions page) of Chrome, Edge, Brave or Firefox. For other browsers, the steps are shown.</li>
   <li>Find the extension by name, click <strong>Remove</strong> and confirm.</li>
-  <li>Come back to Diwall and click <strong>J'ai fait la manipulation</strong> (I did it).</li>
+  <li>Come back to Diwall and click <strong>C'est fait, vérifier à la prochaine analyse</strong> (done, check at the next scan).</li>
 </ol>
 <p>On the next scan, Diwall checks that the extension is gone and confirms it, or warns you if it is still there (an extension forced by a program can come back: that program must then be removed).</p>
 </div></section>
-<section class="chapitre" id="take-me-there" aria-labelledby="t-take-me-there"><h2 id="t-take-me-there">“M'y emmener”: the right Windows screen</h2><div class="corps">
+<section class="chapitre" id="take-me-there" aria-labelledby="t-take-me-there"><h2 id="t-take-me-there">Opening the right Windows setting</h2><div class="corps">
 <p>For most items, the details offer a button that opens the Windows screen where to act directly, with the step-by-step path if it cannot open:</p>
 <div class="cartes">
   <div class="carte"><h3>Startup</h3><p>Startup apps, Task Scheduler.</p></div>
   <div class="carte"><h3>Programs</h3><p>Installed apps, Services.</p></div>
   <div class="carte"><h3>Protection</h3><p>Windows Security virus protection, firewall, Windows Update.</p></div>
-  <div class="carte"><h3>Network</h3><p>Proxy, network connections (DNS), hosts file folder, certificates.</p></div>
+  <div class="carte"><h3>Network</h3><p>Proxy, network connections (DNS).</p></div>
   <div class="carte"><h3>Accounts</h3><p>Settings > Accounts > Other users.</p></div>
   <div class="carte"><h3>Browsers</h3><p>Home page, search engine, notifications, shortcut properties.</p></div>
 </div>
-<p>Afterwards, <strong>J'ai fait la manipulation</strong> (I did it) runs a targeted check: removed, fixed, changed but still flagged, or still present.</p>
-<figure><picture><source srcset="/captures/detail-demarrage-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/detail-demarrage-clair.webp" width="1600" height="1000" loading="lazy" alt="Details of the SysHelper startup program: unsigned, installed in the user folders, with the “Open startup apps” button and its steps"></picture><figcaption>“Take me there” for a program launched at startup.</figcaption></figure>
+<p>For the hosts file and certificates, where a mistake can cut off websites, Diwall suggests asking the person helping you. Once the setting is changed, <strong>C'est fait, vérifier</strong> (done, check it) runs a targeted check: removed, fixed, changed but still flagged, or still present.</p>
+<figure><picture><source srcset="/captures/detail-demarrage-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/detail-demarrage-clair.webp" width="1600" height="1000" loading="lazy" alt="Details of the SysHelper startup program: why it is reported and the question “Do you know this program?”"></picture><figcaption>A program launched at startup: answering “Non” shows what to do.</figcaption></figure>
 </div></section>
-<section class="chapitre" id="disable" aria-labelledby="t-disable"><h2 id="t-disable">Disabling a startup program</h2><div class="corps">
-<p>For a startup entry, Diwall can do what Task Manager does: <strong>Désactiver au démarrage</strong> (disable at startup). The entry stays in place; Windows just no longer launches it.</p>
+<section class="chapitre" id="disable" aria-labelledby="t-disable"><h2 id="t-disable">Stopping a program from opening with Windows</h2><div class="corps">
+<p>For a program launched at startup, Diwall can do what Task Manager does. The program stays installed; Windows no longer opens it.</p>
 <ol class="etapes">
-  <li>In the details, click <strong>Désactiver au démarrage</strong>.</li>
-  <li>A window shows <strong>exactly</strong> what will be written: the registry key, the value, its current and new state. Nothing is changed yet.</li>
-  <li>Confirm with <strong>Désactiver</strong>. The previous state is backed up; the action appears in the Actions view.</li>
+  <li>In the details, answer <strong>Non</strong>, then click <strong>Ne plus l'ouvrir avec Windows</strong> (stop opening it with Windows).</li>
+  <li>A window says what will change. <strong>Détails techniques</strong> shows exactly the registry key, the value, its current and new state. Nothing is changed yet.</li>
+  <li>Confirm with <strong>Désactiver</strong>. The previous state is backed up and the change appears in “Mes décisions”.</li>
 </ol>
-<figure><picture><source srcset="/captures/revue-desactivation-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/revue-desactivation-clair.webp" width="1600" height="1000" loading="lazy" alt="“Disable at startup” window: registry key, value, current and new state, reminder that the action can be undone"></picture><figcaption>Before any write, Diwall shows what it is going to do.</figcaption></figure>
-<div class="encart conseil"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg><div><p>An entry shared by all accounts of the PC needs administrator permission: Windows shows its usual prompt. If the state changed between display and confirmation, Diwall writes nothing.</p></div></div>
+<figure><picture><source srcset="/captures/revue-desactivation-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/revue-desactivation-clair.webp" width="1600" height="1000" loading="lazy" alt="Confirmation window: SysHelper will no longer open with Windows, it stays installed, and this can be undone"></picture><figcaption>Before any write, Diwall says what it is going to do.</figcaption></figure>
+<div class="encart conseil"><div><p>A program shared by all accounts of the PC needs administrator permission: Windows shows its usual prompt. If the state changed between display and confirmation, Diwall writes nothing.</p></div></div>
 </div></section>
 <section class="chapitre" id="block" aria-labelledby="t-block"><h2 id="t-block">Blocking an extension for the whole PC</h2><div class="corps">
 <p>In <strong>Options avancées</strong> (advanced options) of a Chrome, Edge or Brave extension, <strong>Bloquer cette extension</strong> (block this extension) adds it to the browser's block list, for every account on the PC. It is disabled in all profiles and cannot be reinstalled while the block exists.</p>
-<figure><picture><source srcset="/captures/revue-blocage-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/revue-blocage-clair.webp" width="1600" height="1000" loading="lazy" alt="“Block the extension” window: browser policy key, added value, warnings about “Managed by your organization” and administrator permission"></picture><figcaption>Blocking goes through a browser policy.</figcaption></figure>
-<p>Two things to know: the browser shows “Managed by your organization” while the block exists, and administrator permission is required. Like any action, the block can be undone from the Actions view.</p>
+<figure><picture><source srcset="/captures/revue-blocage-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/revue-blocage-clair.webp" width="1600" height="1000" loading="lazy" alt="“Block the extension” window: what the block changes, warnings about “Managed by your organization” and administrator permission"></picture><figcaption>Blocking goes through a browser policy.</figcaption></figure>
+<p>Two things to know: the browser shows “Managed by your organization” while the block exists, and administrator permission is required. Like any action, the block can be undone from “Mes décisions”.</p>
 </div></section>
-<section class="chapitre" id="scam" aria-labelledby="t-scam"><h2 id="t-scam">A remote access tool you don't recognise</h2><div class="corps">
-<p>AnyDesk, TeamViewer, RustDesk, ScreenConnect, UltraViewer, Quick Assist… These tools are useful to get help, but they are also the favourite tool of fake tech support scammers. Diwall flags them all as <span class="chip verif"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.7 9.4a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1.1.9-1.1 1.6v.3"/><path d="M12 16.6v.1"/></svg>À vérifier</span>.</p>
-<p>If you use it, or a trusted person installed it, choose <strong>Je l'utilise</strong> (I use it). Otherwise, <strong>Je ne le reconnais pas</strong> (I don't recognise it) opens the anti-scam guide:</p>
-<figure><picture><source srcset="/captures/arnaque-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/arnaque-clair.webp" width="1600" height="1000" loading="lazy" alt="Guide “You may have been the victim of a fake tech support scam”: six numbered steps and the button to cybermalveillance.gouv.fr"></picture><figcaption>The anti-scam guide, in the tool's details.</figcaption></figure>
+<section class="chapitre" id="scam" aria-labelledby="t-scam"><h2 id="t-scam">Someone took control of your PC</h2><div class="corps">
+<p>A fake alert, a call from “Microsoft” or “your bank”, and you were made to install some software. The <strong>Quelqu'un a pris la main sur mon PC</strong> (someone took control of my PC) button at the top of the window is visible on every screen, even before the first scan. It opens these six steps, to follow in order:</p>
 <ol class="etapes">
-  <li>Do not call back the number you were given and stop answering that person.</li>
-  <li>Unplug the Internet: network cable, or Wi-Fi off.</li>
-  <li>Uninstall the program (Settings > Apps > Installed apps); a copy without installation is deleted from where it is stored.</li>
-  <li>From another device, change your passwords: email first, then bank and shopping sites.</li>
-  <li>Warn your bank if you entered card details.</li>
-  <li>Report the scam and get help: in France, <a href="https://www.cybermalveillance.gouv.fr/">cybermalveillance.gouv.fr</a>; elsewhere, your national cybercrime or consumer protection service.</li>
+  <li><strong>Hang up and disconnect from the Internet.</strong> Unplug the cable or turn off Wi-Fi. Do not call back the number you were given.</li>
+  <li><strong>Call your bank on the number printed on your statements</strong>, if you paid, gave your card details or opened your account during the call.</li>
+  <li><strong>From another device, change your passwords</strong>: email first, then bank and shopping sites.</li>
+  <li><strong>Uninstall the software</strong>: Settings, Apps, Installed apps.</li>
+  <li><strong>Keep the evidence and report it to the police</strong>: phone number, messages, statements, screenshots.</li>
+  <li><strong>Get help</strong>: in France, <a href="https://17cyber.gouv.fr/">17Cyber</a>, the online service of the police, or Info Escroqueries on <a href="tel:+33805805817">0&nbsp;805&nbsp;805&nbsp;817</a>; elsewhere, your national cybercrime or consumer protection service.</li>
 </ol>
+<figure><picture><source srcset="/captures/faux-support-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/faux-support-clair.webp" width="1600" height="1000" loading="lazy" alt="“Someone took control of your PC” window: six numbered steps, buttons to installed apps and 17cyber.gouv.fr"></picture><figcaption>The guide, opened from the home screen.</figcaption></figure>
+<h3>A remote access tool you don't know</h3>
+<p>AnyDesk, TeamViewer, RustDesk, ScreenConnect, UltraViewer, Quick Assist… are used to get help, and by scammers too. Diwall reports them as <span class="chip verif"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.7 9.4a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1.1.9-1.1 1.6v.3"/><path d="M12 16.6v.1"/></svg>À vérifier</span>. If you use it, or someone you trust installed it, answer <strong>Oui</strong> (yes). If you answer <strong>Non</strong> (no), the same guide appears in the pane.</p>
 </div></section>
 <section class="chapitre" id="undo" aria-labelledby="t-undo"><h2 id="t-undo">Undoing an action</h2><div class="corps">
-<p>The <strong>Actions</strong> view lists everything Diwall changed on the PC at your request, most recent first.</p>
+<p>The <strong>Mes décisions</strong> screen also lists the changes Diwall made at your request, most recent first.</p>
 <ul>
   <li><strong>Voir ce qui a été écrit</strong> (see what was written) shows the key, the value, the before and after state, read from the action's backup.</li>
-  <li><strong>Annuler</strong> (undo) opens the same review window as the original action, then <strong>Restaurer</strong> (restore) puts back exactly the backed-up value. If another program changed the value meanwhile, nothing is written.</li>
+  <li><strong>Annuler</strong> (undo) asks for confirmation, then puts back exactly the backed-up value. If another program changed the value meanwhile, nothing is written.</li>
   <li>Backups are kept even after “Tout effacer” (erase everything): an action can always be undone.</li>
 </ul>
-<figure><picture><source srcset="/captures/actions-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/actions-clair.webp" width="1600" height="1000" loading="lazy" alt="Actions view: two actions in effect and one undone, details of what was written to disable Spotify"></picture><figcaption>The Actions view, with “See what was written” expanded.</figcaption></figure>
 </div></section>
 <section class="chapitre" id="changes" aria-labelledby="t-changes"><h2 id="t-changes">Seeing what changed</h2><div class="corps">
-<p>From the second scan on, the <strong>Changements</strong> (changes) screen compares the PC with the previous scan:</p>
+<p>The <strong>Ce qui a changé</strong> (what changed) screen starts with the answer, for instance “added since 12 December: 1 extension, 1 installed program”. On the first scan, it lists what was installed or updated in the last 30 days. Then come:</p>
 <ul>
   <li><strong>New and changed</strong>: an installed extension, a program that appeared at startup, a new version, an added permission, a different publisher or a lost signature.</li>
   <li><strong>Removed</strong>: what disappeared, with its former status. “Maybe just not read this time” flags an item that could not be read again (incomplete scan).</li>
 </ul>
-<figure><picture><source srcset="/captures/changements-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/changements-clair.webp" width="1600" height="1000" loading="lazy" alt="Changes screen: comparison with a previous scan, two new, one changed, one gone"></picture><figcaption>The Changes screen.</figcaption></figure>
-<h3>Comparing with another scan, pinning a baseline</h3>
-<p>“Comparer à” (compare with) lets you pick any kept scan. <strong>Épingler comme référence</strong> (pin as baseline) names a scan (“after reinstall”, “new PC”): it is never deleted and you can always compare with it. Diwall keeps the last 24 scans by default; this number is set in the same place.</p>
+<figure><picture><source srcset="/captures/changements-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/changements-clair.webp" width="1600" height="1000" loading="lazy" alt="What changed screen: the answer in one sentence, two new items, one changed, one gone"></picture><figcaption>What changed.</figcaption></figure>
+<h3>Comparing with another date</h3>
+<p>At the bottom of the screen, “Comparer avec une autre date” lets you pick any kept scan. <strong>Garder comme point de comparaison</strong> (keep as a comparison point) names a scan (“after reinstall”, “new PC”): it is never deleted. Diwall keeps the last 24 scans by default; this number is set in the same place.</p>
 </div></section>
 <section class="chapitre" id="reminder" aria-labelledby="t-reminder"><h2 id="t-reminder">A monthly or weekly reminder</h2><div class="corps">
 <p>Menu <strong>…</strong> > <strong>Rappel d'analyse</strong> (scan reminder). Diwall creates a Windows scheduled task under your name, “Diwall – rappel d'analyse”, that starts it every month or every week and shows you what changed.</p>
@@ -177,21 +180,21 @@
 <figure><picture><source srcset="/captures/rappel-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/rappel-clair.webp" width="1600" height="1000" loading="lazy" alt="“Scan reminder” window: explanations, choice between every month and every week, “Turn on reminder” button"></picture><figcaption>The scan reminder.</figcaption></figure>
 <p>The same menu also offers <strong>Analyser au lancement</strong> (scan on launch), to start the scan as soon as Diwall opens.</p>
 </div></section>
-<section class="chapitre" id="database" aria-labelledby="t-database"><h2 id="t-database">The reputation database</h2><div class="corps">
-<p>To judge an item, Diwall relies on a reputation database: extensions pulled from the stores for malware, remote access tools, Windows end-of-support dates… It is <strong>built into the exe</strong>: Diwall works entirely offline.</p>
-<p>A newer, signed database is published regularly. To get it: the <strong>Mettre à jour la base de réputation</strong> (update the reputation database) button in “Détails de l'analyse”, or the <strong>Mettre à jour la base au lancement</strong> (update on launch) menu option, off by default. No data from the PC is sent: Diwall downloads a file, checks its signature and ignores it if it is not valid.</p>
-<figure><picture><source srcset="/captures/mise-a-jour-base-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/mise-a-jour-base-clair.webp" width="1600" height="1000" loading="lazy" alt="Scan details: table of the scan parts with their state and duration, database update button and “Database updated” message"></picture><figcaption>Updating the database, in the scan details.</figcaption></figure>
+<section class="chapitre" id="database" aria-labelledby="t-database"><h2 id="t-database">The list of reported software</h2><div class="corps">
+<p>To judge an item, Diwall relies on a list: extensions pulled from the stores for malware, remote access tools, Windows end-of-support dates. It is <strong>built into the exe</strong>: Diwall works entirely offline.</p>
+<p>A newer, signed list is published regularly. To get it: the <strong>Mettre à jour la liste des logiciels signalés</strong> (update the list of reported software) button under “Ce qui a été lu”, at the bottom of the scan details screen, or the option of the same name in the menu's advanced settings, off by default. No data from the PC is sent: Diwall downloads a file, checks its signature and ignores it if it is not valid.</p>
+<figure><picture><source srcset="/captures/mise-a-jour-base-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/mise-a-jour-base-clair.webp" width="1600" height="1000" loading="lazy" alt="What was read: table of the scan parts with their state, update button and “List updated” message"></picture><figcaption>Updating the list.</figcaption></figure>
 </div></section>
-<section class="chapitre" id="report" aria-labelledby="t-report"><h2 id="t-report">Sending a report to the person helping you</h2><div class="corps">
-<p><strong>Exporter le rapport</strong> (export the report), from the overview or Changes, creates an HTML page readable in any browser, on a computer or a phone, and printable to PDF.</p>
+<section class="chapitre" id="report" aria-labelledby="t-report"><h2 id="t-report">Asking someone you trust</h2><div class="corps">
+<p><strong>Demander à un proche</strong> (from the summary, “Ce qui a changé” or the “Je ne sais pas” answer) saves a page readable in any browser, on a computer or a phone, and printable to PDF.</p>
 <ol class="etapes">
-  <li>Leave <strong>Masquer le nom d'utilisateur et le nom du PC</strong> (hide user and PC names) ticked: they are replaced by ‹utilisateur› and ‹poste› everywhere.</li>
+  <li>Leave <strong>Cacher votre nom d'utilisateur et le nom du PC</strong> (hide your user name and the PC name) ticked: they are replaced everywhere.</li>
   <li>Tick <strong>Inclure mes notes</strong> (include my notes) if your notes on recognised items can help.</li>
-  <li><strong>Enregistrer…</strong> (save): you choose where. Diwall sends nothing; you pass the file on, by email or chat.</li>
+  <li><strong>Enregistrer…</strong> (save): you choose where, then attach the file to an email or a message. Diwall sends nothing itself.</li>
 </ol>
-<figure><picture><source srcset="/captures/export-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/export-clair.webp" width="1600" height="1000" loading="lazy" alt="“Export the report” window: options to hide names and include notes, Save button"></picture><figcaption>The report options.</figcaption></figure>
-<p>The report starts with the PC and a summary sentence, then one card per item to review, with the reason, what to do and the values found. Items that could not be evaluated are listed apart with their reason, and an appendix describes how the scan went.</p>
-<figure><picture><img src="/captures/rapport-exporte-clair.webp" width="1600" height="1000" loading="lazy" alt="Top of an exported report: PC, summary sentence, scan date, “Unsigned report” box, figures and first item to review"></picture><figcaption>The exported report, opened in a browser.</figcaption></figure>
+<figure><picture><source srcset="/captures/export-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/export-clair.webp" width="1600" height="1000" loading="lazy" alt="“Ask someone you trust” window: options to hide names and include notes, Save button"></picture><figcaption>The page options.</figcaption></figure>
+<p>The page asks for an opinion on each point: keep, remove, or look at it together. Points are numbered, from most to least worrying. At the end, a ready-made text to copy lets the person answer you in a message. They do not need to install Diwall.</p>
+<figure><picture><img src="/captures/rapport-exporte-clair.webp" width="1600" height="1000" loading="lazy" alt="Top of the page received by a helper: the request for an opinion, the summary, the scan date and the first point to review"></picture><figcaption>The page, opened in a browser.</figcaption></figure>
 </div></section>
 <section class="chapitre" id="open-report" aria-labelledby="t-open-report"><h2 id="t-open-report">Opening a received report</h2><div class="corps">
 <p>Helping someone? Menu <strong>…</strong> > <strong>Ouvrir un rapport</strong> (open a report), or drag the received file onto the Diwall window. The report is shown in the usual views, <strong>read-only</strong>, under a “Report of PC X, scanned on…” banner. No action is offered: nothing concerns the PC you are reading it on. <strong>Revenir à ce PC</strong> (back to this PC) closes the report.</p>
@@ -199,22 +202,22 @@
 <div class="encart attention"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.7 9.4a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1.1.9-1.1 1.6v.3"/><path d="M12 16.6v.1"/></svg><div><p>A report is not signed: its content may have been changed after it was created. The banner says so.</p></div></div>
 </div></section>
 <section class="chapitre" id="report-mistake" aria-labelledby="t-report-mistake"><h2 id="t-report-mistake">Reporting a wrong verdict</h2><div class="corps">
-<p>An item flagged by mistake? At the bottom of the details, <strong>Signaler une erreur</strong> (report a mistake) shows what will be sent: the item type, its public identifier, the reasons, the database revision and the Diwall version. <strong>Nothing else</strong>: no name, no path, no profile, no list of your other extensions.</p>
+<p>An item flagged by mistake? At the bottom of the details, <strong>Signaler une erreur</strong> (report a mistake) shows what will be sent: the item type, its public identifier, the reasons, the list revision and the Diwall version. <strong>Nothing else</strong>: no name, no path, no profile, no list of your other extensions.</p>
 <figure><picture><source srcset="/captures/contestation-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/contestation-clair.webp" width="1600" height="1000" loading="lazy" alt="“Report a mistake” window: the five pieces of information sent and a reminder that nothing else is"></picture><figcaption>What goes with a report.</figcaption></figure>
 <p>Your browser then opens a pre-filled GitHub form. Nothing is sent until you submit it; a GitHub account is needed and the report is public.</p>
 </div></section>
 <section class="chapitre" id="menu" aria-labelledby="t-menu"><h2 id="t-menu">The “…” menu</h2><div class="corps">
-<p>The <strong>…</strong> button at the top right holds the options:</p>
-<figure><picture><source srcset="/captures/menu-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/menu-clair.webp" width="1600" height="1000" loading="lazy" alt="“More options” menu open: open a report, fleet view, name of this PC, scan on launch, update database on launch, scan reminder, test administrator access, erase everything"></picture><figcaption>The options menu.</figcaption></figure>
+<p>The <strong>…</strong> button at the top right holds the options. Fleet view, PC name, list update and administrator access are under <strong>Réglages avancés</strong> (advanced settings):</p>
+<figure><picture><source srcset="/captures/menu-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/menu-clair.webp" width="1600" height="1000" loading="lazy" alt="“More options” menu open: open a report, scan on launch, scan reminder, advanced settings, erase everything"></picture><figcaption>The options menu.</figcaption></figure>
 <div class="defile"><table>
 <thead><tr><th>Option</th><th>What it is for</th></tr></thead>
 <tbody>
 <tr><td>Ouvrir un rapport (open a report)</td><td>Read another PC's report, read-only.</td></tr>
-<tr><td>Vue parc (fleet view)</td><td>Gather the reports of several PCs in a shared folder.</td></tr>
-<tr><td>Nom de ce poste (name of this PC)</td><td>A free name (“Accounts PC”) used in reports and the fleet view.</td></tr>
 <tr><td>Analyser au lancement (scan on launch)</td><td>Start the scan as soon as Diwall opens.</td></tr>
-<tr><td>Mettre à jour la base au lancement</td><td>Download the signed reputation database on each launch (off by default).</td></tr>
 <tr><td>Rappel d'analyse (scan reminder)</td><td>Start Diwall every month or every week.</td></tr>
+<tr><td>Vue parc (fleet view)</td><td>Gather the reports of several PCs in a shared folder.</td></tr>
+<tr><td>Nom de ce PC (name of this PC)</td><td>A free name (“Accounts PC”) used in reports and the fleet view.</td></tr>
+<tr><td>Mettre à jour la liste des logiciels signalés</td><td>Download the signed list of reported software on each launch (off by default).</td></tr>
 <tr><td>Tester l'accès administrateur</td><td>Check that Windows' permission prompt works, without changing anything.</td></tr>
 <tr><td>Tout effacer (erase everything)</td><td>Delete history, recognised items and preferences.</td></tr>
 </tbody></table></div>
@@ -226,14 +229,14 @@
   <li>Create an empty file named <code>diwall.portable</code> next to it.</li>
   <li>Run Diwall from the drive on each PC.</li>
 </ol>
-<p>Scans are stored on the drive, one folder per PC (identified by a fingerprint, never by its name). When you come back to a PC, Diwall finds its scans and shows what changed. Name each PC with <strong>Nom de ce poste</strong>.</p>
+<p>Scans are stored on the drive, one folder per PC (identified by a fingerprint, never by its name). When you come back to a PC, Diwall finds its scans and shows what changed. Name each PC with <strong>Nom de ce PC</strong>.</p>
 <figure><picture><source srcset="/captures/portable-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/portable-clair.webp" width="1600" height="1000" loading="lazy" alt="“Name of this PC” window in portable mode: PC name, identifier, portable mode explanation and data folder on the drive"></picture><figcaption>Naming a PC in portable mode.</figcaption></figure>
 <p>The scan reminder is not offered in portable mode: the task would fail as soon as the drive is unplugged.</p>
 </div></section>
 <section class="chapitre" id="fleet" aria-labelledby="t-fleet"><h2 id="t-fleet">Fleet view: several PCs, no server</h2><div class="corps">
 <p>For a charity, a small business or a family, the fleet view gathers the reports of several PCs in a <strong>folder you choose</strong>: network share, OneDrive, synced SharePoint. No server: Diwall only drops files into that folder and reads them back.</p>
 <ol class="etapes">
-  <li>On each PC: menu <strong>…</strong> > <strong>Vue parc</strong> > <strong>Choisir le dossier</strong> (choose folder), then tick <strong>Déposer le rapport dans ce dossier après chaque analyse</strong> (drop the report after each scan). Leave the option to hide user names, profiles and accounts ticked.</li>
+  <li>On each PC: menu <strong>…</strong> > <strong>Réglages avancés</strong> (advanced settings) > <strong>Vue parc</strong> > <strong>Choisir le dossier</strong> (choose folder), then tick <strong>Déposer le rapport dans ce dossier après chaque analyse</strong> (drop the report after each scan). Leave the option to hide user names, profiles and accounts ticked.</li>
   <li>On the PC of the person in charge: the same view lists the PCs, sorted by urgency, with their summary and last scan date. A PC not scanned for more than 30 days is flagged; “doublon” (duplicate) spots PCs cloned from the same image.</li>
   <li><strong>Ouvrir</strong> (open) shows a PC's report read-only; <strong>Synthèse</strong> (summary) produces a printable page for the whole fleet.</li>
 </ol>
@@ -247,7 +250,7 @@
 <section class="chapitre" id="erase" aria-labelledby="t-erase"><h2 id="t-erase">Erasing everything, uninstalling</h2><div class="corps">
 <p>Menu <strong>…</strong> > <strong>Tout effacer</strong> (erase everything) deletes the scan history, recognised items and Diwall preferences. Nothing else is touched. Backups of actions made on the system are kept, so they can always be undone.</p>
 <figure><picture><source srcset="/captures/effacer-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/effacer-clair.webp" width="1600" height="1000" loading="lazy" alt="“Erase everything” window: what will be deleted, reminder that action backups are kept, “this cannot be undone” notice"></picture><figcaption>Erase everything.</figcaption></figure>
-<p>To uninstall completely: first undo the actions made on the system (Actions view), turn off the reminder if it is on, then close Diwall and delete the exe and the <code>%LOCALAPPDATA%\Diwall</code> folder.</p>
+<p>To uninstall completely: first undo the actions made on the system (“Mes décisions”), turn off the reminder if it is on, then close Diwall and delete the exe and the <code>%LOCALAPPDATA%\Diwall</code> folder.</p>
 </div></section></div>
   </div>
 </div>

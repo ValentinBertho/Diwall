@@ -181,3 +181,21 @@ fn rapprochement_des_membres() {
     );
     assert!(!d.locaux[0].courant);
 }
+
+#[test]
+fn anciennete_du_dossier_personnel() {
+    let d = tempfile::tempdir().unwrap();
+    std::fs::create_dir(d.path().join("anne")).unwrap();
+    std::fs::create_dir(d.path().join("recent")).unwrap();
+    let env = Environnement::sous_racine(&d.path().join("anne"), Arc::new(RegistreMemoire::new()));
+    // Dossier créé à l'instant, absent, ou nom qui sort du dossier : doute,
+    // donc l'alerte reste.
+    for nom in ["recent", "absent", "", "..", "../anne", r"a\b"] {
+        assert!(!utilise_depuis_longtemps(&env, nom), "{nom}");
+    }
+    assert!(assez_ancien(Some(
+        ANCIENNETE + std::time::Duration::from_secs(1)
+    )));
+    assert!(!assez_ancien(Some(ANCIENNETE)));
+    assert!(!assez_ancien(None));
+}

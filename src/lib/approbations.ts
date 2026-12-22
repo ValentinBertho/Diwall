@@ -12,6 +12,10 @@ export const CLE_APPROUVES: InjectionKey<Ref<ReadonlySet<string>>> = Symbol("app
  * localement (cahier 3.4) : elles ne se retirent pas depuis ce poste. */
 export const CLE_REFERENTIEL: InjectionKey<Ref<ReadonlySet<string>>> = Symbol("referentiel");
 
+/** Clés des éléments « À savoir » (voir `bilan.ts`) : le statut les
+ * distingue d'un simple « OK ». */
+export const CLE_A_SAVOIR: InjectionKey<Ref<ReadonlySet<string>>> = Symbol("aSavoir");
+
 /** Vrai quand l'écran affiche un rapport ouvert (cahier 3.2) : aucune
  * action, aucune écriture, rien ne vise ce PC. */
 /** Éléments apparus ou modifiés depuis l'analyse précédente : étiquette

@@ -435,6 +435,22 @@ l'utilisateur déplace lui-même.
   « rapport exporté » (le rapport HTML garde sa mise en page, à reprendre
   à part). Les trois questions ouvertes du design sont notées dans
   [`questions-ouvertes.md`](questions-ouvertes.md).
+- **D9 (22/12/2026) — parcours pour non-spécialistes.** À la suite d'un
+  audit du produit :
+  - la navigation passe à quatre entrées (Bilan, Ce qui a changé, Détail de
+    l'analyse, Mes décisions), plus la vue parc si elle est configurée ;
+  - le bilan montre au plus trois points d'abord, classés par danger. Ce
+    classement ne sert qu'à l'ordre et n'est jamais affiché comme une note ;
+  - un même élément présent dans plusieurs profils compte une fois, et la
+    réponse vaut pour tous ;
+  - des cas courants (certificat d'un antivirus installé, second
+    administrateur ancien, page Nouvel onglet d'une extension) passent en
+    « À savoir » : visibles, avec leur raison, sans alerte ;
+  - une protection coupée se corrige ou se reporte de 30 jours, elle ne se
+    reconnaît plus ;
+  - l'aide « Quelqu'un a pris la main sur mon PC » est accessible partout ;
+  - Diwall ne propose plus d'ouvrir le fichier hosts ni les certificats :
+    une erreur y coupe des sites, il renvoie vers la personne qui aide.
 
 ### Écarts et points à trancher (propositions)
 - **Référentiel commun (3.4).** Tranché (D7) : confirmation locale de

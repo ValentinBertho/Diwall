@@ -122,6 +122,16 @@ impl ModuleTelechargements {
             EtatSignature::Inconnue => (Verdict::NonEvalue, None),
         };
         e.verdict = verdict;
+        // Diwall n'est pas encore signé : il ne doit pas inviter à se
+        // supprimer lui-même.
+        if verdict != Verdict::Ok && ctx.env.est_diwall(fichier) {
+            e.verdict = Verdict::Ok;
+            e.motifs.push(Motif {
+                code: noyau::codes::DIWALL.to_owned(),
+                source: None,
+            });
+            return e;
+        }
         if let Some(code) = motif {
             e.motifs.push(Motif {
                 code: code.to_owned(),

@@ -14,14 +14,18 @@ use crate::erreur::{CodeErreur, ErreurCommande};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub enum LienExterne {
-    /// Assistance et signalement des victimes de cybermalveillance.
-    Cybermalveillance,
+    /// 17Cyber : diagnostic et échange avec la police ou la gendarmerie.
+    Dix7Cyber,
+    /// Paramètres de Windows, « Applications installées » (guide du faux
+    /// support, sans élément choisi).
+    ApplicationsInstallees,
 }
 
 impl LienExterne {
     pub fn url(self) -> &'static str {
         match self {
-            Self::Cybermalveillance => "https://www.cybermalveillance.gouv.fr/",
+            Self::Dix7Cyber => "https://17cyber.gouv.fr/",
+            Self::ApplicationsInstallees => "ms-settings:appsfeatures",
         }
     }
 }
@@ -40,7 +44,13 @@ mod tests {
 
     #[test]
     fn liste_blanche_en_https() {
-        assert!(LienExterne::Cybermalveillance.url().starts_with("https://"));
+        assert!(LienExterne::Dix7Cyber.url().starts_with("https://"));
+        // Écran local de Windows : aucun accès réseau.
+        assert!(
+            LienExterne::ApplicationsInstallees
+                .url()
+                .starts_with("ms-settings:")
+        );
         let lien: Result<LienExterne, _> = serde_json::from_str("\"https://exemple.org\"");
         assert!(lien.is_err());
     }

@@ -1,12 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { compteVerdicts, localisation, pointsAExaminer } from "./rapport";
+import { compteVerdicts, localisation } from "./rapport";
 import { el, elements } from "./fixtures.test-utils";
 
 describe("rapport", () => {
-  it("points à examiner : les plus graves en tête, puis par libellé", () => {
-    expect(pointsAExaminer(elements).map((e) => e.cle)).toEqual(["e:3", "e:2", "d:2", "windows:systeme"]);
-  });
-
   it("comptes par verdict sans les conteneurs (même un profil vide)", () => {
     expect(compteVerdicts(elements)).toEqual({ aRetirer: 1, aVerifier: 3, ok: 4, nonEvalue: 1 });
   });

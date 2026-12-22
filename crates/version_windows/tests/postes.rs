@@ -76,15 +76,12 @@ fn windows10_22h2_famille_hors_support() {
     assert_eq!(e.texte(attr::BUILD), Some("19045.6456"));
     assert_eq!(e.texte(attr::FIN_SUPPORT), Some("2025-10-14"));
     assert_eq!(e.texte(attr::ETAT_SUPPORT), Some("expire"));
-    assert_eq!(e.texte(attr::FIN_ESU), Some("2026-10-13"));
+    assert_eq!(e.texte(attr::FIN_ESU), Some("2027-10-12"));
     assert_eq!(e.verdict, Verdict::AVerifier);
-    assert_eq!(
-        codes_motifs(e),
-        [code::SUPPORT_EXPIRE, code::ESU_A_VERIFIER]
-    );
+    assert_eq!(codes_motifs(e), [code::ESU_A_VERIFIER]);
 
     // Après la fin de l'ESU grand public : plus de guide ESU.
-    let s = analyser(windows10_22h2_famille(), "2026-12-10");
+    let s = analyser(windows10_22h2_famille(), "2027-10-13");
     let e = seul(&s);
     assert_eq!(codes_motifs(e), [code::SUPPORT_EXPIRE]);
     assert!(e.attributs_suivis.contains(attr::ETAT_SUPPORT));
@@ -363,6 +360,20 @@ fn table_de_la_base_prioritaire() {
 }
 
 #[test]
+fn table_de_la_base_plus_ancienne_ignoree() {
+    // Une base ancienne ne doit pas ramener la fin de l'ESU à 2026.
+    let table = include_str!("../src/cycle-de-vie.json")
+        .replace("2026-12-22", "2026-12-10")
+        .replace(
+            "\"finGrandPublic\": \"2027-10-12\",\n    \"finE",
+            "\"finGrandPublic\": \"2026-10-13\",\n    \"finE",
+        );
+    let s = analyser_avec_table(windows10_22h2_famille(), "2026-12-22", &table);
+    assert_eq!(seul(&s).texte(attr::FIN_ESU), Some("2027-10-12"));
+    assert_eq!(codes_motifs(seul(&s)), [code::ESU_A_VERIFIER]);
+}
+
+#[test]
 fn table_de_la_base_refusee_repli_embarque() {
     for table in [
         "{}",
@@ -377,12 +388,17 @@ fn table_de_la_base_refusee_repli_embarque() {
 }
 
 #[test]
-fn table_embarquee_identique_a_celle_de_la_base_embarquee() {
-    // La base de réputation embarquée porte la même table que le repli de
-    // ce module : une mise à jour doit toucher les deux (voir
-    // crates/reputation/donnees/README.md).
+fn table_embarquee_jamais_en_retard_sur_la_base_embarquee() {
+    // La base embarquée est signée hors du dépôt : elle peut avoir une
+    // révision de retard, jamais d'avance. À révision égale, même contenu
+    // (voir crates/reputation/donnees/README.md).
     let base = reputation::charger(None, &|p| p.display().to_string());
     let embarquee: serde_json::Value =
         serde_json::from_str(include_str!("../src/cycle-de-vie.json")).unwrap_or_default();
-    assert_eq!(base.base.cycle_de_vie(), Some(&embarquee));
+    let table = base.base.cycle_de_vie().cloned().unwrap_or_default();
+    let revision = |t: &serde_json::Value| t["revision"].as_str().unwrap_or("").to_owned();
+    assert!(revision(&embarquee) >= revision(&table));
+    if revision(&embarquee) == revision(&table) {
+        assert_eq!(table, embarquee);
+    }
 }

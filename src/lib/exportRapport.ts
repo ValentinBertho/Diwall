@@ -6,13 +6,14 @@
 // JSON à la place du marqueur et refuse la page si une de ces règles n'est
 // pas tenue (`rapport_export::html::assembler`).
 import type { Changement, Element, RapportExport, ResultatModule, Verdict } from "../bindings";
-import { ICONE_SECTION, ICONE_VERDICT, TRACES, type NomIcone } from "../composants/icones/traces";
+import { ICONE_VERDICT, TRACES, type NomIcone } from "../composants/icones/traces";
+import { pointsDuBilan, type Point } from "./bilan";
 import { contexte, disparus, gravite, nouveautes, texteDiff } from "./ecart";
 import { attributsOrdonnes, libelleAttribut, motifsAffiches, resume, texteValeur } from "./elements";
 import { existe, t } from "./i18n";
 import { compteVerdicts, estConteneur, localisation, parLibelle } from "./rapport";
 import { libelleReglage } from "./reglages";
-import { ORDRE_SECTIONS, sectionDuGenre } from "./sections";
+import { sectionDuGenre } from "./sections";
 
 /** Doit rester identique à `rapport_export::html::MARQUEUR`. */
 export const MARQUEUR = "<!--DIWALL-DONNEES-->";
@@ -86,8 +87,9 @@ function valeursRelevees(x: Element): string {
   return lignes ? `<dl class="releve">${lignes}</dl>` : "";
 }
 
-function carteElement(x: Element, tous: Element[]): string {
-  const ou = localisation(x, tous);
+/** `numero` : repris dans la réponse à copier. */
+function carteElement({ tete: x, membres }: Point, numero: number, tous: Element[]): string {
+  const ou = membres.length > 1 ? t("apercu.dansProfils", { n: membres.length }) : localisation(x, tous);
   const motifs = motifsAffiches(x);
   const raisons = motifs.map((m) => `<p>${e(m.texte)}</p>`).join("");
   const etapes = motifs.flatMap((m) => m.etapes);
@@ -95,7 +97,7 @@ function carteElement(x: Element, tous: Element[]): string {
     etapes.length > 0
       ? `<p class="cap">${e(t("exportRapport.page.queFaire"))}</p><ol class="etapes">${etapes.map((s) => `<li>${e(s)}</li>`).join("")}</ol>`
       : "";
-  return `<article class="carte"><div class="carte-tete"><div><h4>${e(libelle(x))}</h4><p class="legende">${e(
+  return `<article class="carte"><div class="carte-tete"><div><h4>${numero}. ${e(libelle(x))}</h4><p class="legende">${e(
     [libelleGenre(x.genre), ou].filter(Boolean).join(" · "),
   )}</p></div>${pastille(x.verdict)}</div>${raisons}${queFaire}${valeursRelevees(x)}</article>`;
 }
@@ -104,17 +106,30 @@ function titreSection(titre: string, n: number | null, aide: string): string {
   return `<div class="titre-section"><h2>${e(titre)}${n === null ? "" : ` <span class="nb">${n}</span>`}</h2><p>${e(aide)}</p></div>`;
 }
 
+/** Points à donner à l'aidant, un par logiciel, du plus au moins
+ * préoccupant : même ordre et mêmes numéros que la réponse à copier. */
+function pointsDuRapport(r: RapportExport): Point[] {
+  return pointsDuBilan(elementsDuRapport(r));
+}
+
 function sectionElements(r: RapportExport): string {
   const tous = r.analyse.modules.flatMap((m) => m.elements);
-  const liste = elementsDuRapport(r).filter((x) => x.verdict !== "nonEvalue");
-  const titre = titreSection(t("exportRapport.page.aExaminer"), liste.length, t("exportRapport.page.aExaminerAide"));
-  if (liste.length === 0) return `<section>${titre}<p>${e(t("apercu.aucunAExaminer"))}</p></section>`;
-  const blocs = ORDRE_SECTIONS.map((id) => {
-    const lignes = liste.filter((x) => sectionDuGenre(x.genre) === id);
-    if (lignes.length === 0) return "";
-    return `<h3 class="cap">${svg(ICONE_SECTION[id])}${e(t(`section.${id}`))}</h3>${lignes.map((x) => carteElement(x, tous)).join("")}`;
-  }).join("");
-  return `<section>${titre}${blocs}</section>`;
+  const points = pointsDuRapport(r);
+  const titre = titreSection(t("exportRapport.page.aExaminer"), points.length, t("exportRapport.page.aExaminerAide"));
+  if (points.length === 0) return `<section>${titre}<p>${e(t("apercu.aucunAExaminer"))}</p></section>`;
+  return `<section>${titre}${points.map((p, i) => carteElement(p, i + 1, tous)).join("")}</section>`;
+}
+
+/** Réponse prête à copier (la page n'a pas de script : un clic sélectionne
+ * tout le bloc). L'aidant n'a que cette page, pas Diwall. */
+function sectionReponse(r: RapportExport): string {
+  const points = pointsDuRapport(r);
+  if (points.length === 0) return "";
+  const lignes = [
+    t("exportRapport.page.reponseEntete", { date: date(r.analyse.debutUnixMs, r.langue) }),
+    ...points.map((p, i) => t("exportRapport.page.reponseLigne", { n: i + 1, nom: libelle(p.tete) })),
+  ];
+  return `<section>${titreSection(t("exportRapport.page.reponseTitre"), null, t("exportRapport.page.reponseAide"))}<pre class="reponse">${e(lignes.join("\n"))}</pre></section>`;
 }
 
 /** Non évalués : à part, avec leur raison, pour ne pas les mélanger aux
@@ -186,8 +201,8 @@ function sectionReconnus(r: RapportExport): string {
 
 const LECTURE: Record<ResultatModule["statut"]["type"], Verdict> = { complet: "ok", partiel: "nonEvalue", echec: "aRetirer", annule: "nonEvalue" };
 
-/** Annexe pour l'aidant : ce qui a été lu, en combien de temps, et ce qui
- * ne l'a pas été. Les avertissements sont résumés par leur code traduit,
+/** Annexe pour l'aidant : ce qui a été lu et ce qui ne l'a pas
+ * été. Les avertissements sont résumés par leur code traduit,
  * sans chemin. */
 function annexe(r: RapportExport): string {
   const lignes = r.analyse.modules
@@ -200,12 +215,12 @@ function annexe(r: RapportExport): string {
       const releve = m.elements.length > 0 ? resume(m.elements) : t("exportRapport.page.aucun");
       return `<tr><td>${e(t(`module.${m.module}`))}</td><td>${pastille(LECTURE[m.statut.type], t(`exportRapport.page.lecture.${m.statut.type}`))}</td><td>${e(
         releve,
-      )}</td><td class="mono duree">${e(`${m.dureeMs} ms`)}</td><td>${avert}</td></tr>`;
+      )}</td><td>${avert}</td></tr>`;
     })
     .join("");
   return `<section>${titreSection(t("exportRapport.page.annexe"), null, t("exportRapport.page.annexeAide"))}<table><thead><tr><th>${e(
     t("exportRapport.page.colModule"),
-  )}</th><th>${e(t("exportRapport.page.colLecture"))}</th><th>${e(t("exportRapport.page.colReleve"))}</th><th>${e(t("exportRapport.page.colDuree"))}</th><th>${e(
+  )}</th><th>${e(t("exportRapport.page.colLecture"))}</th><th>${e(t("exportRapport.page.colReleve"))}</th><th>${e(
     t("exportRapport.page.colAvertissements"),
   )}</th></tr></thead><tbody>${lignes}</tbody></table><p class="legende">${e(t("exportRapport.page.donnees"))}</p></section>`;
 }
@@ -274,6 +289,8 @@ p{margin:6px 0}.mono,code{font-family:var(--mono);font-size:12.5px}
 .marque{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.marque span{display:flex;align-items:center;gap:10px;font-weight:600}
 .logo{width:22px;height:22px;border-radius:6px;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center}
 .bilan{font-size:16px;line-height:24px;color:var(--text-2);margin:0 0 16px}.bilan strong{color:var(--text)}
+.demande{font-size:18px;line-height:26px;font-weight:600;margin:0 0 12px}
+.reponse{white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;font-family:inherit;font-size:14px;line-height:1.7;background:var(--accent-soft);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:0}
 .meta{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin:0}
 .meta dt{color:var(--text-3);font-size:12.5px}.meta dd{margin:0}
 .encart{display:flex;gap:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:16px 0 0;font-size:13px;color:var(--text-2)}.encart b{color:var(--text)}
@@ -295,7 +312,7 @@ section{margin-top:36px}
 .releve code{display:inline-block;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:1px 6px;margin:0 2px 4px 0}
 table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:13.5px}
 th{background:var(--surface-2);text-align:left;font-size:12.5px;font-weight:600;color:var(--text-2);padding:10px 16px;border-bottom:1px solid var(--line)}
-td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:middle;overflow-wrap:anywhere}tr:last-child td{border-bottom:0}td.duree{white-space:nowrap}tr{break-inside:avoid}
+td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:middle;overflow-wrap:anywhere}tr:last-child td{border-bottom:0}tr{break-inside:avoid}
 ul.chgts,ul.reconnus{list-style:none;padding:0;margin:0}
 .chgt{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line);break-inside:avoid}.chgt:last-child{border-bottom:0}
 .rond{flex:none;width:26px;height:26px;border-radius:50%;background:var(--neutral-soft);color:var(--text-2);display:flex;align-items:center;justify-content:center}
@@ -317,10 +334,10 @@ export function rendreRapportHtml(r: RapportExport): string {
 
   const entete = `<header><div class="marque"><span><span class="logo">${svg("coche", 14)}</span>${e(t("exportRapport.page.titre"))}</span><span class="legende">${e(
     `${r.application.nom} ${r.application.version}`,
-  )}</span></div>${nomConnu ? `<p class="cap">${e(t("exportRapport.page.poste"))}</p>` : ""}<h1>${e(nomPoste)}</h1>${bilan(r)}<dl class="meta">
+  )}</span></div>${nomConnu ? `<p class="cap">${e(t("exportRapport.page.poste"))}</p>` : ""}<h1>${e(nomPoste)}</h1><p class="demande">${e(t("exportRapport.page.demande"))}</p>${bilan(r)}<dl class="meta">
 <div><dt>${e(t("exportRapport.page.analyse"))}</dt><dd><strong>${e(date(r.analyse.debutUnixMs, r.langue))}</strong></dd></div>
 <div><dt>${e(t("exportRapport.page.genere"))}</dt><dd>${e(date(r.genereLeUnixMs, r.langue))}</dd></div>
-<div><dt>${e(t("exportRapport.page.base"))}</dt><dd>${e(t("exportRapport.page.revision", { n: r.base.revision }))} · <span class="mono">${e(r.base.publieLe)}</span></dd></div>
+<div><dt>${e(t("exportRapport.page.base"))}</dt><dd><span class="mono">${e(r.base.publieLe)}</span></dd></div>
 <div><dt>${e(t("exportRapport.page.noms"))}</dt><dd>${e(t(r.masquage.actif ? "exportRapport.page.masques" : "exportRapport.page.nonMasques"))}</dd></div>
 </dl><p class="encart">${svg("info", 16)}<span><b>${e(t("exportRapport.page.nonSigneTitre"))}</b> ${e(t("exportRapport.page.nonSigneCourt"))} ${e(
     t("exportRapport.page.pied"),
@@ -342,8 +359,9 @@ export function rendreRapportHtml(r: RapportExport): string {
 </head>
 <body>
 ${entete}
-${resumeChiffres(r)}
 ${sectionElements(r)}
+${sectionReponse(r)}
+${resumeChiffres(r)}
 ${sectionNonEvalues(r)}
 ${sectionChangements(r)}
 ${sectionReconnus(r)}

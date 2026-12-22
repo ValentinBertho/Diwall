@@ -1,11 +1,10 @@
 <script setup lang="ts">
-// Détails de l'analyse, repliés : état de chaque module, durée,
+// Détails de l'analyse, repliés : état de chaque partie,
 // avertissements de lecture, base de réputation utilisée (révision, date,
 // origine). Utiles au support, pas à la lecture courante. On peut y mettre à
 // jour la base de réputation (VIG-61) : seul accès réseau de Diwall, à la
 // demande de l'utilisateur.
 import type { InfoBase, ResultatModule } from "../bindings";
-import { duree } from "../lib/format";
 import { existe, t } from "../lib/i18n";
 import { useMiseAJourBase } from "../composables/useMiseAJourBase";
 import Icone from "./icones/Icone.vue";
@@ -42,7 +41,6 @@ function texteAvertissement(code: string): string {
           <th scope="col">{{ t("apercu.colonneModule") }}</th>
           <th scope="col">{{ t("apercu.colonneEtat") }}</th>
           <th scope="col" class="nombre">{{ t("apercu.colonneElements") }}</th>
-          <th scope="col" class="nombre">{{ t("apercu.colonneDuree") }}</th>
           <th scope="col" class="nombre">{{ t("apercu.colonneAvertissements") }}</th>
         </tr>
       </thead>
@@ -51,7 +49,6 @@ function texteAvertissement(code: string): string {
           <td>{{ t(`module.${m.module}`) }}</td>
           <td>{{ t(`statut.${m.statut.type}`) }}</td>
           <td class="nombre chiffre">{{ m.elements.length }}</td>
-          <td class="nombre chiffre">{{ duree(m.dureeMs) }}</td>
           <td class="nombre chiffre">{{ m.avertissements.length }}</td>
         </tr>
       </tbody>
@@ -59,7 +56,7 @@ function texteAvertissement(code: string): string {
     <p v-if="reputation" class="base petit">
       <span class="secondaire">{{ t("apercu.base") }}</span>
       <span v-if="reputation.revision > 0" class="chiffre">
-        {{ t("apercu.baseRevision", { n: reputation.revision, date: reputation.publieLe }) }}
+        {{ t("apercu.baseRevision", { date: reputation.publieLe }) }}
       </span>
       <span class="secondaire">{{ t(ORIGINES[reputation.origine] ?? "apercu.baseAucune") }}</span>
     </p>
