@@ -16,9 +16,13 @@
 # permission Contents en lecture-écriture ; voir README, « Publier une
 # version »). Le GITHUB_TOKEN du workflow ne peut pas écrire ailleurs.
 #
-# Signature Authenticode et mise à jour automatique : étapes prévues mais
-# commentées tant que les secrets n'existent pas (voir
-# docs/faux-positifs-antivirus.md et docs/questions-ouvertes.md).
+# - signer : signature Authenticode par SignPath, seulement si la variable
+#   SIGNPATH_ORGANISATION du dépôt existe. Sans elle, le job est sauté et
+#   l'exe est publié non signé. Avec elle, une signature refusée ou absente
+#   arrête la release (voir docs/signature-de-code.md).
+#
+# Mise à jour automatique : étape prévue mais commentée tant que le secret
+# n'existe pas (voir docs/questions-ouvertes.md).
 name: release
 
 on:
@@ -36,6 +40,8 @@ jobs:
     runs-on: windows-latest
     permissions:
       contents: read
+    outputs:
+      paquet: ${{ steps.paquet.outputs.artifact-id }}
     steps:
       - name: Tag strict vX.Y.Z
         shell: bash
@@ -65,13 +71,6 @@ jobs:
       - run: npm ci
       - name: Build de l'exe portable
         run: npx tauri build --no-bundle
-      # - name: Signature Authenticode
-      #   env:
-      #     CERTIFICAT_PFX: ${{ secrets.CERTIFICAT_PFX }}
-      #     CERTIFICAT_MDP: ${{ secrets.CERTIFICAT_MDP }}
-      #   shell: pwsh
-      #   run: |
-      #     # signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 ...
       - name: Préparer l'exe
         shell: bash
         env:
@@ -80,14 +79,63 @@ jobs:
           mkdir sortie
           cp target/release/diwall.exe "sortie/diwall-${TAG#v}-windows-x64.exe"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: paquet
         with:
           name: diwall-windows-x64
           path: sortie/
           if-no-files-found: error
           retention-days: 7
 
-  publier:
+  # N'exécute aucun code du projet : envoie le paquet à SignPath, attend
+  # l'approbation donnée sur leur site, puis contrôle la signature reçue.
+  signer:
     needs: build
+    if: ${{ vars.SIGNPATH_ORGANISATION != '' }}
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Demander la signature
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANISATION }}
+          project-slug: ${{ vars.SIGNPATH_PROJET || 'diwall' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLITIQUE || 'release-signing' }}
+          github-artifact-id: ${{ needs.build.outputs.paquet }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: signe
+      - name: Contrôler la signature
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = "signe/diwall-$($env:TAG.Substring(1))-windows-x64.exe"
+          $fichiers = @(Get-ChildItem signe -Recurse -File)
+          if ($fichiers.Count -ne 1 -or -not (Test-Path $exe)) {
+            Write-Output "::error::Contenu inattendu dans le paquet signé"
+            exit 1
+          }
+          $s = Get-AuthenticodeSignature $exe
+          if ($s.Status -ne 'Valid' -or $null -eq $s.TimeStamperCertificate) {
+            Write-Output "::error::Signature non valide ou sans horodatage : $($s.Status)"
+            exit 1
+          }
+          "Signé par $($s.SignerCertificate.Subject)" >> $env:GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: diwall-windows-x64-signe
+          path: signe/
+          if-no-files-found: error
+          retention-days: 7
+
+  publier:
+    needs: [build, signer]
+    # « signer » sauté : exe non signé. « signer » en échec : rien n'est publié.
+    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.signer.result == 'success' || needs.signer.result == 'skipped') }}
     runs-on: ubuntu-24.04
     environment: release
     # Aucune écriture sur CE dépôt : le jeton dédié n'agit que sur Diwall-releases.
@@ -96,7 +144,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: diwall-windows-x64
+          name: ${{ needs.signer.result == 'success' && 'diwall-windows-x64-signe' || 'diwall-windows-x64' }}
           path: paquets
       - name: SHA256SUMS
         working-directory: paquets
@@ -142,7 +190,9 @@ jobs:
   # n'exécute que le script de mise à jour (bibliothèque standard Python) et
   # celui de déploiement, pris sur main, pas sur le tag.
   site:
-    needs: publier
+    needs: [signer, publier]
+    # Sans cette condition, un « signer » sauté ferait sauter ce job aussi.
+    if: ${{ !cancelled() && needs.publier.result == 'success' }}
     runs-on: ubuntu-24.04
     environment: release
     permissions:
@@ -155,7 +205,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: diwall-windows-x64
+          name: ${{ needs.signer.result == 'success' && 'diwall-windows-x64-signe' || 'diwall-windows-x64' }}
           path: ${{ runner.temp }}/paquets
       - name: Fiche de téléchargement
         env:

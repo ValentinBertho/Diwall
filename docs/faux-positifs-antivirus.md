@@ -21,10 +21,9 @@ et dit quoi faire quand ça arrive.
   client HTTP dans l'arbre de dépendances).
 - [ ] Compilation reproductible en CI (`.github/workflows/release.yml`),
   sans cache, à partir d'un tag ; `SHA256SUMS` publié avec l'exe.
-- [ ] Signature de code Authenticode (certificat OV ou EV) : prévue dans
-  `release.yml`, commentée tant qu'aucun certificat n'est disponible. Une
-  signature EV donne une réputation SmartScreen immédiate ; OV la construit
-  avec le nombre de téléchargements.
+- [ ] Signature de code Authenticode : prête dans `release.yml` (job
+  `signer`), inactive tant que SignPath n'a pas accepté le projet. Démarche
+  et réglages : [`signature-de-code.md`](signature-de-code.md).
 - [ ] Analyse VirusTotal de l'exe publié (à la main, par un humain : la
   CI n'envoie rien à un service tiers). Noter le résultat dans les notes de
   version.
