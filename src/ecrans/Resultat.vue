@@ -4,12 +4,12 @@
 import { computed, nextTick, provide, ref, watch } from "vue";
 import { CLE_NOUVEAUX } from "../lib/approbations";
 import type { Element, ResultatAnalyse, Resume, Revue } from "../bindings";
-import type { IdVue, ResumeSection } from "../lib/sections";
+import { estSection, type IdVue, type ResumeSection } from "../lib/sections";
 import VoletDetail from "../composants/VoletDetail.vue";
-import VueActions from "../vues/VueActions.vue";
 import VueChangements from "../vues/VueChangements.vue";
+import VueDecisions from "../vues/VueDecisions.vue";
+import VueDetail from "../vues/VueDetail.vue";
 import VueEnsemble from "../vues/VueEnsemble.vue";
-import VueReconnus from "../vues/VueReconnus.vue";
 import VueSection from "../vues/VueSection.vue";
 
 const props = defineProps<{
@@ -46,7 +46,7 @@ const nouveaux = computed(() => {
   return m;
 });
 provide(CLE_NOUVEAUX, nouveaux);
-const section = computed(() => (props.vue === "apercu" || props.vue === "changements" || props.vue === "reconnus" || props.vue === "actions" ? null : props.vue));
+const section = computed(() => (estSection(props.vue) ? props.vue : null));
 
 watch(
   () => props.vue,
@@ -77,7 +77,6 @@ async function fermer() {
         v-if="vue === 'apercu'"
         :resultat="resultat"
         :elements="elements"
-        :sections="sections"
         :selection="selection"
         @naviguer="$emit('naviguer', $event)"
         @selectionner="selectionner"
@@ -93,14 +92,16 @@ async function fermer() {
         @resultat="$emit('resultat', $event)"
         @conservation="$emit('conservation', $event)"
       />
-      <VueReconnus
-        v-else-if="vue === 'reconnus'"
+      <VueDetail v-else-if="vue === 'detail'" :resultat="resultat" :elements="elements" :sections="sections" @naviguer="$emit('naviguer', $event)" />
+      <VueDecisions
+        v-else-if="vue === 'decisions'"
         :resultat="resultat"
         :occupe="occupe"
+        :version-actions="versionActions"
         @retirer-approbation="$emit('retirerApprobation', $event)"
         @resultat="$emit('resultat', $event)"
+        @revue="$emit('revue', $event)"
       />
-      <VueActions v-else-if="vue === 'actions'" :version="versionActions" :occupe="occupe" @revue="$emit('revue', $event)" />
       <VueSection
         v-else-if="section"
         :key="section"
@@ -109,6 +110,7 @@ async function fermer() {
         :elements="elements"
         :selection="selection"
         @selectionner="selectionner"
+        @retour="$emit('naviguer', 'detail')"
       />
     </main>
     <VoletDetail
@@ -127,7 +129,7 @@ async function fermer() {
 </template>
 
 <style scoped>
-.resultat { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; height: 100%; }
+.resultat { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); min-height: 0; height: 100%; }
 .resultat.avecVolet { grid-template-columns: minmax(0, 1fr) var(--pane-w); }
 .contenu { overflow: auto; padding: 28px 32px 40px; min-width: 0; }
 @media (max-width: 1180px) {

@@ -43,7 +43,7 @@ async function preparer(genre: "desactivation" | "blocage") {
     <h3>{{ t("action.titre") }}</h3>
     <p v-if="desactivee" class="secondaire">{{ t("action.dejaDesactivee") }}</p>
     <template v-else>
-      <button type="button" :disabled="occupe || enCours" @click="preparer('desactivation')">
+      <button type="button" class="principal" :disabled="occupe || enCours" @click="preparer('desactivation')">
         <Icone :nom="eleve ? 'bouclier' : 'demarrage'" />{{ t("action.desactiver") }}
       </button>
       <p class="petit secondaire note">{{ t(eleve ? "action.desactiverNoteEleve" : "action.desactiverNote") }}</p>

@@ -56,7 +56,7 @@ describe("page du rapport", () => {
   it("traduit les réglages et affiche le poste masqué par son identifiant court", () => {
     const page = rendreRapportHtml(rapport(elements));
     expect(page).toContain("Serveur proxy");
-    expect(page).toContain("Poste 01234567");
+    expect(page).toContain("PC 01234567");
     expect(page).toContain("Masqués");
   });
 
@@ -101,11 +101,23 @@ describe("page du rapport", () => {
     expect(page.split('<article class="carte">').length - 1).toBe(3);
   });
 
-  it("joint une annexe par module avec l'état de la lecture et la durée", () => {
+  it("s'adresse au proche et lui prépare une réponse numérotée comme les cartes", () => {
+    const page = rendreRapportHtml(rapport(elements));
+    expect(page).toContain("On vous demande votre avis sur ce PC");
+    const reponse = /<pre class="reponse">([^]*?)<\/pre>/.exec(page)?.[1] ?? "";
+    expect(reponse.split("\n")).toHaveLength(4);
+    expect(reponse).toContain(`1. ${echapperHtml(hostile)} : garder / retirer`);
+    expect(page).toContain(`<h4>1. ${echapperHtml(hostile)}</h4>`);
+    // Boutons de Diwall : absents de cette page, donc jamais cités.
+    expect(page).not.toMatch(/Je ne le reconnais pas|Je l&#39;utilise/);
+    expect(rendreRapportHtml(rapport([elements[4]!]))).not.toContain('class="reponse"');
+  });
+
+  it("joint une annexe par partie avec l'état de la lecture, sans durée", () => {
     const page = rendreRapportHtml(rapport(elements));
     expect(page).toContain(echapperHtml("Annexe · déroulement de l'analyse"));
     expect(page).toContain("Extensions de navigateur");
     expect(page).toContain("Complète");
-    expect(page).toContain("10 ms");
+    expect(page).not.toContain("10 ms");
   });
 });

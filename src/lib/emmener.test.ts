@@ -19,8 +19,6 @@ const TOUTES: Destination[] = [
   "comptes",
   "proxy",
   "connexionsReseau",
-  "dossierHosts",
-  "certificats",
   "etapesSeulement",
 ];
 

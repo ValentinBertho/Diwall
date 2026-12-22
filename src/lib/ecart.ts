@@ -1,6 +1,7 @@
 // Fonctions pures autour de l'écart entre deux analyses (VIG-52).
 import type { Changement, DiffAttribut, Ecart, Element, Nature, Verdict } from "../bindings";
-import { libelleAttribut, texteValeur } from "./elements";
+import { libelleAttribut, nomConteneur, resume, texteValeur } from "./elements";
+import { jourMois } from "./format";
 import { t } from "./i18n";
 
 /** Gravité d'un verdict (plus grand = plus grave). Même échelle que Rust. */
@@ -45,6 +46,21 @@ export function disparus(e: Ecart): Changement[] {
     .sort((a, b) => Number(a.incertain) - Number(b.incertain) || comparerChangements(a, b));
 }
 
+/** La réponse en une phrase : « Ajoutés depuis le 12 décembre :
+ * 1 extension, 1 programme installé · 2 éléments modifiés ». */
+export function phraseChangements(e: Ecart): string {
+  const date = jourMois(e.precedentUnixMs, e.actuelUnixMs);
+  const de = (...n: Nature[]) => e.changements.filter((c) => n.includes(c.nature));
+  const ajouts = de("ajout");
+  const modifies = de("modification", "nouvellementSignale").length;
+  const partis = de("suppression").length;
+  return [
+    ajouts.length > 0 ? t("changements.phrase.ajoutes", { date, liste: resume(ajouts, ", ") }) : t("changements.phrase.aucunAjout", { date }),
+    ...(modifies > 0 ? [t("changements.phrase.modifies", { n: modifies })] : []),
+    ...(partis > 0 ? [t("changements.phrase.disparus", { n: partis })] : []),
+  ].join(" · ");
+}
+
 /** Une ligne lisible par attribut modifié : « Permissions : + cookies ;
  * − storage » pour un ensemble, « Version : 1.0 → 2.0 » sinon. */
 export function texteDiff(d: DiffAttribut): string {
@@ -72,7 +88,7 @@ export function contexte(c: Changement, elements: Element[]): string {
   while (parent !== null && chaine.length < 10) {
     const e = parLaCle.get(parent);
     if (!e) break;
-    chaine.unshift(e.libelle);
+    chaine.unshift(nomConteneur(e));
     parent = e.parent;
   }
   return chaine.join(" › ");

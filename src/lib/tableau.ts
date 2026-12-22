@@ -2,10 +2,10 @@
 // pures ; les textes viennent de l'i18n.
 import type { Element, Verdict } from "../bindings";
 import { gravite } from "./ecart";
-import { motifsAffiches, texteValeur } from "./elements";
+import { texteValeur } from "./elements";
 import { t } from "./i18n";
 import { ancetres, localisation, parLibelle } from "./rapport";
-import { sectionDuGenre, type IdSection } from "./sections";
+import type { IdSection } from "./sections";
 
 export interface Colonne {
   id: string;
@@ -37,7 +37,7 @@ const NOM_TYPE: Colonne = { ...NOM, legende: (e) => t(`genre.${e.genre}`) };
 const OU: Colonne = { id: "ou", titre: "colonne.ou", valeur: localisation, largeur: "minmax(120px, 1.1fr)" };
 const TYPE: Colonne = { id: "type", titre: "colonne.type", valeur: (e) => t(`genre.${e.genre}`), largeur: "92px" };
 
-const COLONNES: Record<IdSection | "apercu", Colonne[]> = {
+const COLONNES: Record<IdSection, Colonne[]> = {
   extensions: [
     STATUT,
     NOM_OU,
@@ -135,20 +135,9 @@ const COLONNES: Record<IdSection | "apercu", Colonne[]> = {
     { id: "fin", titre: "colonne.finSupport", valeur: (e) => texteAttribut(e, "finSupport"), mono: true, largeur: "120px" },
   ],
   autres: [STATUT, NOM_OU, TYPE],
-  // Vue d'ensemble : la raison courte sous le nom, le statut à droite.
-  apercu: [
-    { ...NOM, titre: "colonne.elementRaison", largeur: "minmax(220px, 1fr)", legende: (e, elements) => [raisonCourte(e), localisation(e, elements)].filter(Boolean).join(" · ") },
-    { id: "categorie", titre: "colonne.categorie", valeur: (e) => t(`section.${sectionDuGenre(e.genre)}`), largeur: "minmax(130px, 170px)" },
-    STATUT,
-  ],
 };
 
-/** Raison du signalement en une ligne : le premier motif, s'il y en a. */
-export function raisonCourte(e: Element): string {
-  return motifsAffiches(e)[0]?.texte ?? "";
-}
-
-export function colonnes(id: IdSection | "apercu"): Colonne[] {
+export function colonnes(id: IdSection): Colonne[] {
   return COLONNES[id];
 }
 

@@ -1,0 +1,179 @@
+// Ce que le bilan dit d'abord : conclusion, priorités, ajouts récents,
+// éléments « À savoir ». Fonctions pures.
+//
+// Le verdict dit si un élément est à vérifier ; le danger dit par lequel
+// commencer. Ce n'est pas une note : il ne sert qu'à l'ordre et au ton de
+// la conclusion, et n'est jamais affiché.
+import type { Element, Rapport } from "../bindings";
+import { gravite } from "./ecart";
+import { estConteneur, parLibelle } from "./rapport";
+
+/** Danger de chaque motif, du plus au moins pressant. À partir de
+ * `URGENT`, le PC est exposé ou compromis maintenant. */
+const DANGER: Record<string, number> = {
+  extSignalee: 100,
+  imitationWindows: 95,
+  accesDistancePortable: 92,
+  accesDistanceEditeurInattendu: 90,
+  accesDistanceNonSigne: 88,
+  antivirusInactif: 86,
+  defenderDesactive: 85,
+  hostsSecurite: 84,
+  hostsRedirection: 83,
+  antivirusEnPause: 82,
+  pareFeuDesactive: 80,
+  raccourciScript: 78,
+  cheminTemporaire: 76,
+  accesDistanceDetecte: 74,
+  scriptInterprete: 72,
+  signaturePerdue: 70,
+  telechargementSignatureInvalide: 69,
+  serviceSignatureInvalide: 68,
+  dnsInconnu: 66,
+  proxyActif: 64,
+  extStrategieTousSites: 62,
+  extHorsStoreTousSites: 61,
+  certificatRacineAjoute: 60,
+  exclusionLarge: 59,
+  autreAdministrateur: 58,
+  compteAdministrateurIntegreActif: 57,
+  compteInviteActif: 57,
+  supportExpire: 56,
+  raccourciOption: 55,
+  scriptProxy: 54,
+  extRisquee: 53,
+  extHorsStorePermissionSensible: 52,
+  programmeDossierExpose: 50,
+  pageImposee: 48,
+  strategiesNavigateurs: 47,
+  reglageImposeUserJs: 46,
+  nonSigneDossierUtilisateur: 45,
+  exclusionsDefender: 44,
+  finSupportJ30: 43,
+  esuAVerifier: 42,
+  editeurChange: 41,
+  raccourciAdresse: 40,
+};
+const DANGER_INCONNU = 30;
+export const URGENT = 80;
+
+export function danger(e: Element): number {
+  return Math.max(0, ...e.motifs.map((m) => DANGER[m.code] ?? DANGER_INCONNU));
+}
+
+/** Motif qui place l'élément à son rang : c'est lui qu'on affiche. */
+export function motifPrincipal(e: Element): Element["motifs"][number] | null {
+  return e.motifs.reduce<Element["motifs"][number] | null>((a, m) => (a === null || (DANGER[m.code] ?? DANGER_INCONNU) > (DANGER[a.code] ?? DANGER_INCONNU) ? m : a), null);
+}
+
+/** À régler maintenant, par opposition à « sans urgence ». */
+export function urgent(e: Element): boolean {
+  return e.verdict === "aRetirer" || (e.verdict === "aVerifier" && danger(e) >= URGENT);
+}
+
+/** Même liste que `historique::approbations::est_protection` : une
+ * protection ne se « reconnaît » pas, elle se corrige ou se reporte. */
+const PROTECTIONS = new Set(["windows:systeme", "reglage:defender", "reglage:pareFeu"]);
+
+export function estProtection(cle: string): boolean {
+  return PROTECTIONS.has(cle);
+}
+
+/** Même logiciel dans plusieurs profils de navigateur : même identité. */
+function identite(e: Element): string | null {
+  const motifs = e.motifs.map((m) => m.code).join(",");
+  if (e.genre === "extensionChromium" || e.genre === "extensionFirefox") {
+    const id = e.attributs["id"];
+    return id?.type === "texte" ? `${e.genre}|${id.valeur}|${motifs}` : null;
+  }
+  if (e.genre === "reglagesNavigateur" && e.motifs.length > 0) {
+    return `${e.genre}|${e.motifs.map((m) => `${m.code}:${m.source ?? ""}`).join(",")}`;
+  }
+  return null;
+}
+
+/** Une ligne du bilan : un élément, ou le même dans plusieurs profils. */
+export interface Point {
+  tete: Element;
+  membres: Element[];
+}
+
+/** Regroupe en gardant l'ordre ; seuls des verdicts égaux se regroupent. */
+export function grouper(liste: Element[]): Point[] {
+  const points = new Map<string, Point>();
+  for (const e of liste) {
+    const id = identite(e);
+    const cle = id === null ? e.cle : `${e.verdict}|${id}`;
+    const p = points.get(cle);
+    if (p) p.membres.push(e);
+    else points.set(cle, { tete: e, membres: [e] });
+  }
+  return [...points.values()];
+}
+
+/** Clés visées par une réponse donnée sur un élément : lui et ses jumeaux
+ * des autres profils. */
+export function clesDuPoint(cle: string, elements: Element[]): string[] {
+  const p = grouper(elements).find((x) => x.membres.some((m) => m.cle === cle));
+  return p ? p.membres.map((m) => m.cle) : [cle];
+}
+
+/** Points à regarder, le plus dangereux en tête, un par logiciel. */
+export function pointsDuBilan(elements: Element[]): Point[] {
+  return grouper(
+    elements
+      .filter((e) => gravite(e.verdict) > 0)
+      .sort((a, b) => gravite(b.verdict) - gravite(a.verdict) || danger(b) - danger(a) || parLibelle(a, b)),
+  );
+}
+
+/** « À savoir » : rien à faire, mais Diwall dit ce qu'il a trouvé. Un
+ * élément reconnu a aussi le verdict `ok` et des motifs : il est exclu. */
+export function aSavoir(e: Element, approuves: ReadonlySet<string>): boolean {
+  return e.verdict === "ok" && e.motifs.length > 0 && !approuves.has(e.cle);
+}
+
+/** Parties non lues et protections que Diwall n'a pas pu évaluer : tant
+ * qu'il y en a, on n'annonce pas « rien d'inquiétant » sans réserve. */
+export function nonLus(rapport: Rapport): { modules: string[]; protections: Element[] } {
+  const modules = rapport.modules.filter((m) => m.statut.type === "echec" || m.statut.type === "annule").map((m) => m.module);
+  const protections = rapport.modules.flatMap((m) => m.elements).filter((e) => estProtection(e.cle) && e.verdict === "nonEvalue");
+  return { modules, protections };
+}
+
+export type Ton = "calme" | "incomplet" | "sansUrgence" | "maintenant";
+
+/** La phrase du bilan : son ton et le nombre qu'elle annonce. */
+export function conclusion(points: Point[], incomplet: boolean): { ton: Ton; n: number; autres: number } {
+  const presses = points.filter((p) => urgent(p.tete)).length;
+  if (presses > 0) return { ton: "maintenant", n: presses, autres: points.length - presses };
+  if (points.length > 0) return { ton: "sansUrgence", n: points.length, autres: 0 };
+  return { ton: incomplet ? "incomplet" : "calme", n: 0, autres: 0 };
+}
+
+export const JOURS_RECENTS = 30;
+const JOUR_MS = 86_400_000;
+
+function dateDe(e: Element): string | null {
+  const v = e.attributs["dateInstallation"] ?? e.attributs["dateFichier"];
+  return v?.type === "texte" && /^\d{4}-\d{2}-\d{2}$/.test(v.valeur) ? v.valeur : null;
+}
+
+/** Installés ou mis à jour dans les 30 jours avant l'analyse, les plus
+ * récents d'abord : répond à « qu'est-ce qui a changé ? » dès la première
+ * analyse. La date est relevée sur le PC, sans analyse précédente. */
+export function ajoutsRecents(elements: Element[], analyseMs: number): { point: Point; date: string }[] {
+  const jour = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+  const debut = jour(analyseMs - JOURS_RECENTS * JOUR_MS);
+  // Un jour de marge : dates en UTC, horloge locale.
+  const fin = jour(analyseMs + JOUR_MS);
+  const recents = elements
+    .filter((e) => !estConteneur(e, elements))
+    .flatMap((e) => {
+      const date = dateDe(e);
+      return date !== null && date >= debut && date <= fin ? [{ e, date }] : [];
+    })
+    .sort((a, b) => b.date.localeCompare(a.date) || parLibelle(a.e, b.e));
+  const dates = new Map(recents.map((r) => [r.e.cle, r.date]));
+  return grouper(recents.map((r) => r.e)).map((point) => ({ point, date: dates.get(point.tete.cle) ?? "" }));
+}

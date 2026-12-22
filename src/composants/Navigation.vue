@@ -1,127 +1,65 @@
 <script setup lang="ts">
-// Barre latérale : vue d'ensemble, une entrée par section présente (avec le
-// nombre d'éléments à vérifier), changements. Désactivée tant qu'aucune
-// analyse n'est disponible.
+// Barre latérale : bilan, ce qui a changé, détail de l'analyse, mes
+// décisions. Désactivée tant qu'aucune analyse n'est disponible. « Vue
+// parc » s'ajoute seulement si un dossier de parc est configuré.
 import { computed } from "vue";
 import { t } from "../lib/i18n";
-import type { IdVue, ResumeSection } from "../lib/sections";
+import { estSection, type IdVue } from "../lib/sections";
 import Icone from "./icones/Icone.vue";
-import { ICONE_SECTION, type NomIcone } from "./icones/traces";
+import type { NomIcone } from "./icones/traces";
 
-/** `lectureSeule` : rapport ouvert (3.2), sans « Reconnus » ni « Actions »
- * (ils concernent ce PC). */
-/** `horsVues` : un écran hors des vues (vue parc) est affiché, aucune
- * entrée n'est courante. */
+type Entree = "apercu" | "changements" | "detail" | "decisions";
+
+/** `lectureSeule` : rapport ouvert (3.2), sans « Mes décisions » (elles
+ * concernent ce PC). `horsVues` : un écran hors des vues (vue parc) est
+ * affiché, aucune entrée n'est courante. */
 const props = defineProps<{
-  sections: ResumeSection[];
   vue: IdVue;
+  /** Points à regarder, et si l'un d'eux est à régler maintenant. */
+  points: number;
+  urgent: boolean;
   changements: number | null;
   active: boolean;
   lectureSeule?: boolean;
   horsVues?: boolean;
-  /** Un dossier de parc est configuré : entrée « Vue parc » dans « Suivi ». */
   parc?: boolean;
 }>();
-const courante = computed<IdVue | null>(() => (props.horsVues ? null : props.vue));
 defineEmits<{ choisir: [vue: IdVue]; parc: [] }>();
 
-const ICONES: Record<IdVue, NomIcone> = {
-  ...ICONE_SECTION,
-  apercu: "apercu",
-  changements: "historique",
-  reconnus: "bouclier",
-  actions: "annuler",
-};
+const courante = computed<Entree | null>(() => (props.horsVues ? null : estSection(props.vue) ? "detail" : (props.vue as Entree)));
+const ENTREES: { id: Entree; icone: NomIcone }[] = [
+  { id: "apercu", icone: "apercu" },
+  { id: "changements", icone: "historique" },
+  { id: "detail", icone: "autres" },
+  { id: "decisions", icone: "bouclier" },
+];
+const entrees = computed(() => ENTREES.filter((e) => !(props.lectureSeule && e.id === "decisions")));
 </script>
 
 <template>
   <nav :class="['navigation', { inactive: !active }]" :aria-label="t('vue.navigation')">
-    <p class="lbl titre">{{ t("vue.groupeAnalyse") }}</p>
     <ul>
-      <li>
+      <li v-for="e in entrees" :key="e.id">
         <button
           type="button"
-          :class="{ courante: courante === 'apercu' }"
-          :aria-current="courante === 'apercu' ? 'page' : undefined"
+          :class="{ courante: courante === e.id }"
+          :aria-current="courante === e.id ? 'page' : undefined"
           :disabled="!active"
-          :title="t('vue.apercu')"
-          @click="$emit('choisir', 'apercu')"
-        >
-          <span class="ic"><Icone :nom="ICONES.apercu" :taille="20" /></span>
-          <span class="libelle">{{ t("vue.apercu") }}</span>
-        </button>
-      </li>
-      <li v-for="s in sections" :key="s.id">
-        <button
-          type="button"
-          :class="{ courante: courante === s.id }"
-          :aria-current="courante === s.id ? 'page' : undefined"
-          :disabled="!active"
-          :title="t(`section.${s.id}`)"
-          @click="$emit('choisir', s.id)"
+          :title="t(`vue.${e.id}`)"
+          @click="$emit('choisir', e.id)"
         >
           <span class="ic">
-            <Icone :nom="ICONES[s.id]" :taille="20" />
-            <span v-if="active && s.attention > 0" :class="['compteur', 'attention', { critique: s.aRetirer > 0 }]">
-              {{ s.attention }}<span class="visuellement-masque"> {{ t("liste.statutAttention") }}</span>
+            <Icone :nom="e.icone" :taille="20" />
+            <span v-if="active && e.id === 'apercu' && points > 0" :class="['compteur', 'attention', { critique: urgent }]">
+              {{ points }}<span class="visuellement-masque"> {{ t("liste.statutAttention") }}</span>
             </span>
+            <span v-else-if="active && e.id === 'changements' && changements" class="compteur neutre chiffre">{{ changements }}</span>
           </span>
-          <span class="libelle">{{ t(`section.${s.id}`) }}</span>
-        </button>
-      </li>
-    </ul>
-    <p class="lbl titre">{{ t("vue.groupeSuivi") }}</p>
-    <ul>
-      <li>
-        <button
-          type="button"
-          :class="{ courante: courante === 'changements' }"
-          :aria-current="courante === 'changements' ? 'page' : undefined"
-          :disabled="!active"
-          :title="t('vue.changements')"
-          @click="$emit('choisir', 'changements')"
-        >
-          <span class="ic">
-            <Icone :nom="ICONES.changements" :taille="20" />
-            <span v-if="active && changements" class="compteur neutre chiffre">{{ changements }}</span>
-          </span>
-          <span class="libelle">{{ t("vue.changements") }}</span>
-        </button>
-      </li>
-      <li v-if="!lectureSeule">
-        <button
-          type="button"
-          :class="{ courante: courante === 'reconnus' }"
-          :aria-current="courante === 'reconnus' ? 'page' : undefined"
-          :disabled="!active"
-          :title="t('vue.reconnus')"
-          @click="$emit('choisir', 'reconnus')"
-        >
-          <span class="ic"><Icone :nom="ICONES.reconnus" :taille="20" /></span>
-          <span class="libelle">{{ t("vue.reconnus") }}</span>
-        </button>
-      </li>
-      <li v-if="!lectureSeule">
-        <button
-          type="button"
-          :class="{ courante: courante === 'actions' }"
-          :aria-current="courante === 'actions' ? 'page' : undefined"
-          :disabled="!active"
-          :title="t('vue.actions')"
-          @click="$emit('choisir', 'actions')"
-        >
-          <span class="ic"><Icone :nom="ICONES.actions" :taille="20" /></span>
-          <span class="libelle">{{ t("vue.actions") }}</span>
+          <span class="libelle">{{ t(`vue.${e.id}`) }}</span>
         </button>
       </li>
       <li v-if="parc && !lectureSeule">
-        <button
-          type="button"
-          :class="{ courante: horsVues }"
-          :aria-current="horsVues ? 'page' : undefined"
-          :title="t('barre.parc')"
-          @click="$emit('parc')"
-        >
+        <button type="button" :class="{ courante: horsVues }" :aria-current="horsVues ? 'page' : undefined" :title="t('barre.parc')" @click="$emit('parc')">
           <span class="ic"><Icone nom="parc" :taille="20" /></span>
           <span class="libelle">{{ t("barre.parc") }}</span>
         </button>
@@ -139,8 +77,6 @@ const ICONES: Record<IdVue, NomIcone> = {
   background: var(--bg);
   border-right: 1px solid var(--line);
 }
-.titre { padding: 8px 12px 6px; }
-.titre:not(:first-child) { margin-top: 12px; }
 ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 button {
   width: 100%;
@@ -177,9 +113,6 @@ button.courante::before {
 /* Fenêtre étroite : rail d'icônes, libellés en infobulle et en aria. */
 @media (max-width: 1180px) {
   .navigation { padding: 8px; align-items: center; }
-  .titre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  ul + .titre { margin-top: 0; }
-  ul + .titre + ul { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px; }
   button { width: 48px; min-height: 44px; justify-content: center; padding: 0; }
   .ic { display: block; position: relative; }
   .libelle { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

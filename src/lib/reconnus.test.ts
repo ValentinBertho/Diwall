@@ -9,6 +9,7 @@ const r = (cle: string, extra: Partial<ReconnuVue> = {}): ReconnuVue => ({
   dateUnixMs: 0,
   note: null,
   etat: "enVigueur",
+  rappelLeUnixMs: null,
   ...extra,
 });
 

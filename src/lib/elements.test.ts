@@ -35,6 +35,8 @@ describe("elements", () => {
     expect(texteMotif({ code: "scriptInterprete", source: "powershell.exe" })).toBe(
       "Lance un script, une technique fréquente des logiciels malveillants (powershell.exe)",
     );
+    // Un numéro de révision interne ne s'affiche pas.
+    expect(texteMotif({ code: "supportExpire", source: "cycleDeVie:2026-12-22" })).not.toContain("cycleDeVie");
     expect(texteMotif({ code: "inconnu.x", source: null })).toBe("inconnu.x");
   });
 

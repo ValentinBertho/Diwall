@@ -4,7 +4,7 @@
 // l'annulation, et l'export / import de la liste en JSON.
 import { computed, onMounted, ref, watch } from "vue";
 import { commands, type ImportPrepare, type ReconnuVue, type ResultatAnalyse, type Verdict } from "../bindings";
-import { dateCourte } from "../lib/format";
+import { dateCourte, jourMois } from "../lib/format";
 import { t } from "../lib/i18n";
 import { filtrer, libelleReconnu, sectionReconnu } from "../lib/reconnus";
 import StatutVerdict from "../composants/StatutVerdict.vue";
@@ -20,7 +20,7 @@ const recherche = ref("");
 const message = ref<{ texte: string; erreur: boolean } | null>(null);
 const importPrepare = ref<ImportPrepare | null>(null);
 /** Pastille de l'état d'une reconnaissance (forme d'un statut). */
-const VERDICT_ETAT: Record<ReconnuVue["etat"], Verdict> = { enVigueur: "ok", modifie: "aVerifier", absent: "nonEvalue", sansAnalyse: "nonEvalue" };
+const VERDICT_ETAT: Record<ReconnuVue["etat"], Verdict> = { enVigueur: "ok", modifie: "aVerifier", echu: "aVerifier", absent: "nonEvalue", sansAnalyse: "nonEvalue" };
 const affichee = computed(() => filtrer(liste.value ?? [], recherche.value));
 let jeton = 0;
 
@@ -64,7 +64,7 @@ function noteEnregistree(cle: string, note: string | null) {
   <div class="vue">
     <header class="tete">
       <div class="ligne-titre">
-        <h1>{{ t("reconnus.titre") }}</h1>
+        <h2>{{ t("reconnus.titre") }}</h2>
         <div class="outils">
           <button type="button" :disabled="!liste || liste.length === 0" @click="exporter">
             <Icone nom="document" />{{ t("reconnus.exporter") }}
@@ -111,7 +111,8 @@ function noteEnregistree(cle: string, note: string | null) {
             </td>
             <td>
               <div class="etat-cellule">
-                <StatutVerdict :verdict="VERDICT_ETAT[r.etat]" :libelle="t(`reconnus.etat.${r.etat}`)" />
+                <StatutVerdict :verdict="VERDICT_ETAT[r.etat]" :libelle="t(r.rappelLeUnixMs !== null && r.etat === 'enVigueur' ? 'reconnus.enAttente' : `reconnus.etat.${r.etat}`)" />
+                <span v-if="r.rappelLeUnixMs !== null && r.etat === 'enVigueur'" class="cap">{{ t("reconnus.rappelLe", { date: jourMois(r.rappelLeUnixMs) }) }}</span>
                 <button type="button" class="fantome" :disabled="occupe" @click="emit('retirerApprobation', r.cle)">
                   {{ t("reconnus.annuler") }}<span class="visuellement-masque"> : {{ libelleReconnu(r) }}</span>
                 </button>
@@ -130,7 +131,7 @@ function noteEnregistree(cle: string, note: string | null) {
 <style scoped>
 .vue { display: grid; gap: 20px; align-content: start; }
 .tete { display: grid; gap: 4px; }
-.tete h1 { font-size: 28px; line-height: 36px; }
+.tete h2 { font-size: 20px; line-height: 28px; }
 .tete > p { color: var(--text-2); font-size: 15px; line-height: 22px; max-width: 760px; }
 .ligne-titre { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .outils { display: flex; gap: 8px; }

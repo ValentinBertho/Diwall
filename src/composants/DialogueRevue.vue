@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// Revue d'une écriture sur le système (VIG-23, VIG-15) : Diwall montre
-// exactement ce qu'il va écrire (clé, valeur, ancienne → nouvelle) et
+// Revue d'une écriture sur le système (VIG-23, VIG-15) : ce que l'action
+// change pour l'utilisateur, puis, sous « Détails techniques », exactement
+// ce que Diwall va écrire (clé, valeur, ancienne → nouvelle). Il
 // n'écrit qu'après confirmation. Le bouton par défaut est « Annuler ».
 // Juste avant d'écrire, le Rust revérifie l'état : s'il a changé, rien
 // n'est écrit et l'erreur « écart » s'affiche ici.
@@ -19,6 +20,7 @@ const enCours = ref(false);
 const erreur = ref<string | null>(null);
 
 const titre = computed(() => t(cleTitreRevue(props.revue.genre, props.revue.annulation)));
+const phrase = computed(() => (props.revue.annulation ? "revue.phrase.annulation" : props.revue.genre === "bloquerExtension" ? "revue.phrase.blocage" : "revue.phrase.desactivation"));
 const confirmer = computed(() => {
   if (props.revue.annulation) return t("revue.confirmer.annulation");
   return props.revue.genre === "bloquerExtension" ? t("revue.confirmer.blocage") : t("revue.confirmer.desactivation");
@@ -48,10 +50,22 @@ function fermer() {
 <template>
   <dialog ref="dialogue" aria-labelledby="titre-revue" aria-describedby="intro-revue" @cancel.prevent="fermer" @close="emit('fermer')">
     <h2 id="titre-revue">{{ titre }}</h2>
-    <p id="intro-revue" class="intro">
-      {{ t(revue.annulation ? "revue.introAnnulation" : "revue.intro", { nom: revue.libelle }) }}
-    </p>
+    <p id="intro-revue" class="intro">{{ t(phrase, { nom: revue.libelle }) }}</p>
 
+
+    <ul v-if="revue.avertissements.length > 0 || revue.annulation" class="notes">
+      <li v-for="a in revue.avertissements" :key="a" :class="{ fort: a !== 'elevation' }">
+        <Icone :nom="a === 'elevation' ? 'cle' : 'info'" />
+        <span>{{ t(`revue.avertissement.${a}`) }}</span>
+      </li>
+      <li v-if="revue.annulation">
+        <Icone nom="annuler" />
+        <span>{{ t("revue.noteAnnulation") }}</span>
+      </li>
+    </ul>
+
+    <details class="technique">
+      <summary>{{ t("revue.details") }}</summary>
     <table class="lignes">
       <caption class="visuellement-masque">{{ t("revue.legende") }}</caption>
       <tbody>
@@ -75,17 +89,7 @@ function fermer() {
         </template>
       </tbody>
     </table>
-
-    <ul class="notes">
-      <li v-for="a in revue.avertissements" :key="a" :class="{ fort: a !== 'elevation' }">
-        <Icone :nom="a === 'elevation' ? 'cle' : 'info'" />
-        <span>{{ t(`revue.avertissement.${a}`) }}</span>
-      </li>
-      <li class="reversible">
-        <Icone nom="annuler" />
-        <span>{{ t(revue.annulation ? "revue.noteAnnulation" : "revue.noteSauvegarde") }}</span>
-      </li>
-    </ul>
+    </details>
 
     <p v-if="erreur" class="erreur" role="alert"><Icone nom="erreur" />{{ erreur }}</p>
     <p v-else-if="enCours" class="secondaire etat" role="status">{{ t(revue.eleve ? "revue.enCoursEleve" : "revue.enCours") }}</p>
@@ -111,7 +115,10 @@ dialog {
 }
 dialog::backdrop { background: rgb(0 0 0 / 0.35); }
 h2 { font-size: 20px; line-height: 28px; padding: 24px 24px 8px; }
-.intro { margin: 0 24px 16px; color: var(--texte-2); }
+.intro { margin: 0 24px 16px; font-size: 15px; line-height: 22px; overflow-wrap: anywhere; }
+.technique { margin: 0 24px 16px; color: var(--texte-2); }
+.technique summary { cursor: pointer; }
+.technique .lignes { margin: 8px 0 0; width: 100%; }
 .lignes {
   margin: 0 24px 16px;
   width: calc(100% - 48px);
@@ -129,8 +136,6 @@ h2 { font-size: 20px; line-height: 28px; padding: 24px 24px 8px; }
 .notes li .icone { flex: none; margin-top: 2px; }
 .notes li.fort { color: var(--texte); }
 .notes li.fort .icone { color: var(--text-2); }
-.notes li.reversible { padding: 10px 12px; border-radius: var(--radius-card); background: var(--accent-soft); }
-.notes li.reversible .icone { color: var(--accent); }
 .erreur {
   display: flex;
   gap: 8px;

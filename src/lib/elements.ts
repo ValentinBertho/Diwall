@@ -48,23 +48,34 @@ function rubrique(g: Element["genre"]): string {
 }
 
 /** Résumé « 3 navigateurs · 7 profils · 12 extensions » par rubrique. */
-export function resume(elements: Element[]): string {
+export function resume(elements: Pick<Element, "genre">[], separateur = " · "): string {
   const rubriques = [...new Set(elements.map((e) => rubrique(e.genre)))];
   return rubriques
     .map((r) => t(`resume.${r}`, { n: elements.filter((e) => rubrique(e.genre) === r).length }))
-    .join(" · ");
+    .join(separateur);
 }
 
 /** Genres qui regroupent d'autres éléments : pas de verdict propre affiché
  * tant qu'il n'est pas évalué. */
 const CONTENEURS = new Set<Element["genre"]>(["navigateur", "profilNavigateur", "emplacementDemarrage"]);
 
+/** Sources utiles au diagnostic seulement (« cycleDeVie:2026-12-22 ») : elles
+ * restent dans les données du rapport, pas à l'écran. */
+const SOURCE_INTERNE = /^cycleDeVie:/;
+
 /** Phrase expliquant un motif de verdict, avec sa source éventuelle
  * (« … (powershell.exe) »). Code inconnu : le code lui-même. */
-export function texteMotif(m: Element["motifs"][number]): string {
+export function texteMotif(m: Element["motifs"][number], nom?: string): string {
   const cle = `motif.${m.code}.texte`;
   const texte = existe(cle) ? t(cle) : m.code;
-  return m.source ? `${texte} (${m.source})` : texte;
+  return m.source && m.source !== nom && !SOURCE_INTERNE.test(m.source) ? `${texte} (${m.source})` : texte;
+}
+
+/** Nom d'un élément englobant. Un chemin du registre n'aide pas à répondre :
+ * il est remplacé par ce qu'il est, une liste de démarrage. */
+export function nomConteneur(e: Element): string {
+  const nature = e.attributs["nature"];
+  return e.genre === "emplacementDemarrage" && nature?.type === "texte" && nature.valeur === "registre" ? t("localisation.registre") : e.libelle;
 }
 
 export function afficherVerdict(e: Element): boolean {
@@ -93,6 +104,6 @@ export function motifsAffiches(e: Element): MotifAffiche[] {
     const base = `motif.${m.code}`;
     const etapes: string[] = [];
     for (let i = 1; existe(`${base}.etape${i}`); i++) etapes.push(t(`${base}.etape${i}`));
-    return { texte: texteMotif(m), etapes };
+    return { texte: texteMotif(m, e.libelle), etapes };
   });
 }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // Barre d'outils de l'application : nom, état de la dernière analyse,
+// bouton « Quelqu'un a pris la main sur mon PC » (toujours visible),
 // bouton « Analyser », menu « Plus d'options » (ouvrir un rapport, vue
 // parc, nom du poste, accès administrateur, analyse et mise à jour de la
 // base au lancement, rappel, « Tout effacer »).
@@ -18,14 +19,18 @@ const emit = defineEmits<{
   poste: [];
   basculerBaseAuLancement: [];
   effacer: [];
+  fauxSupport: [];
 }>();
 
 const menuOuvert = ref(false);
+/** Réglages rares, repliés à chaque ouverture du menu. */
+const avances = ref(false);
 const menu = ref<HTMLElement | null>(null);
 const bouton = ref<HTMLButtonElement | null>(null);
 
 function basculer() {
   menuOuvert.value = !menuOuvert.value;
+  avances.value = false;
   if (menuOuvert.value) requestAnimationFrame(() => menu.value?.querySelector<HTMLElement>("[role=menuitem]")?.focus());
 }
 
@@ -83,6 +88,9 @@ onUnmounted(() => document.removeEventListener("mousedown", clicDehors));
       <span class="nom">{{ t("app.nom") }}</span>
     </div>
     <span class="etat">{{ etatAnalyse }}</span>
+    <button type="button" class="secours" :title="t('barre.fauxSupport')" @click="emit('fauxSupport')">
+      <Icone nom="bouclierAlerte" />{{ t("barre.fauxSupport") }}
+    </button>
     <button type="button" class="principal" :disabled="enCours" @click="emit('analyser')">
       <Icone nom="actualiser" :class="{ tourne: enCours }" />
       {{ enCours ? t("barre.analyseEnCours") : t("barre.analyser") }}
@@ -107,14 +115,6 @@ onUnmounted(() => document.removeEventListener("mousedown", clicDehors));
             <Icone nom="document" />
             {{ t("barre.ouvrirRapport") }}…
           </button>
-          <button type="button" role="menuitem" class="discret" :disabled="enCours" @click="choisir('parc')">
-            <Icone nom="parc" />
-            {{ t("barre.parc") }}
-          </button>
-          <button type="button" role="menuitem" class="discret" @click="choisir('poste')">
-            <Icone nom="modifie" />
-            {{ t("barre.poste") }}…
-          </button>
         </div>
         <div class="groupe" role="group" :aria-labelledby="'menu-lancement'">
           <p id="menu-lancement" class="titre-groupe">{{ t("barre.groupeLancement") }}</p>
@@ -129,6 +129,25 @@ onUnmounted(() => document.removeEventListener("mousedown", clicDehors));
             <span class="texte">{{ t("barre.analyseAuLancement") }}</span>
             <span :class="['interrupteur', { actif: analyseAuLancement }]" aria-hidden="true" />
           </button>
+          <button type="button" role="menuitem" class="discret" @click="choisirRappel">
+            <Icone nom="cloche" />
+            {{ t("barre.rappel") }}…
+          </button>
+        </div>
+        <div class="groupe">
+          <button type="button" role="menuitem" class="discret" :aria-expanded="avances" @click="avances = !avances">
+            <Icone :nom="avances ? 'chevronBas' : 'chevronDroite'" />
+            {{ t("barre.avances") }}
+          </button>
+          <template v-if="avances">
+          <button type="button" role="menuitem" class="discret" :disabled="enCours" @click="choisir('parc')">
+            <Icone nom="parc" />
+            {{ t("barre.parc") }}
+          </button>
+          <button type="button" role="menuitem" class="discret" @click="choisir('poste')">
+            <Icone nom="modifie" />
+            {{ t("barre.poste") }}…
+          </button>
           <button
             type="button"
             role="menuitemcheckbox"
@@ -141,16 +160,11 @@ onUnmounted(() => document.removeEventListener("mousedown", clicDehors));
             <span class="texte">{{ t("barre.baseAuLancement") }}</span>
             <span :class="['interrupteur', { actif: baseAuLancement }]" aria-hidden="true" />
           </button>
-          <button type="button" role="menuitem" class="discret" @click="choisirRappel">
-            <Icone nom="cloche" />
-            {{ t("barre.rappel") }}…
-          </button>
-        </div>
-        <div class="groupe">
           <button type="button" role="menuitem" class="discret" @click="choisirElevation">
             <Icone nom="cle" />
             {{ t("barre.elevation") }}
           </button>
+          </template>
           <button type="button" role="menuitem" class="discret effacer" :disabled="enCours" @click="choisirEffacer">
             <Icone nom="retirer" />
             {{ t("barre.toutEffacer") }}…
@@ -192,7 +206,9 @@ onUnmounted(() => document.removeEventListener("mousedown", clicDehors));
   right: 0;
   top: 38px;
   z-index: 10;
-  width: 300px;
+  width: 340px;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
   padding: 4px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -211,6 +227,7 @@ onUnmounted(() => document.removeEventListener("mousedown", clicDehors));
 }
 .menu button { width: 100%; justify-content: flex-start; gap: 12px; font-weight: 400; white-space: normal; text-align: left; min-height: 36px; }
 .texte { flex: 1; }
+.secours { color: var(--crit); }
 .effacer { color: var(--crit); }
 /* Interrupteur : état oui / non lisible sans icône ambiguë. */
 .interrupteur {
@@ -234,4 +251,7 @@ onUnmounted(() => document.removeEventListener("mousedown", clicDehors));
 }
 .interrupteur.actif { background: var(--accent); border-color: var(--accent); }
 .interrupteur.actif::after { left: 20px; background: var(--on-accent); }
+@media (max-width: 1000px) {
+  .etat { display: none; }
+}
 </style>

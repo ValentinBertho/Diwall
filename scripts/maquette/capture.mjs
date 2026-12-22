@@ -45,10 +45,17 @@ const SUBSTITUTS_RAPPORT = `body { font-family: "Segoe UI Variable Text", "Segoe
 
 // DIWALL_TAILLES=site : une seule taille, celle des captures du site
 // (scripts/site/captures.py les convertit ensuite en WebP).
-const TAILLES = process.env.DIWALL_TAILLES === "site"
+const TAILLES = process.env.DIWALL_TAILLES === "controle" ? { large: { width: 1200, height: 720 } } : process.env.DIWALL_TAILLES === "site"
   ? { site: { width: 1280, height: 800 } }
   : { large: { width: 1440, height: 900 }, etroit: { width: 1100, height: 720 } };
 const nav = (nom) => async (p) => p.locator(".navigation button", { hasText: nom }).first().click();
+/** Une partie s'ouvre depuis « Détail de l'analyse ». */
+const partie = (nom) => async (p) => { await nav("Détail de l'analyse")(p); await p.locator(".tuile", { hasText: nom }).first().click(); };
+const option = async (p, nom, avance = false) => {
+  await p.getByRole("button", { name: "Plus d'options" }).click();
+  if (avance) await p.getByRole("menuitem", { name: "Réglages avancés" }).click();
+  await p.getByRole("menuitem", { name: nom }).click();
+};
 const premiereLigne = async (p) => p.locator(".donnee").first().click();
 
 const PLANS = [
@@ -60,62 +67,63 @@ const PLANS = [
     });
   } },
   { nom: "vue-ensemble", scenario: "resultat" },
-  { nom: "extensions", scenario: "resultat", apres: async (p) => { await nav("Extensions")(p); await premiereLigne(p); } },
-  { nom: "demarrage", scenario: "resultat", apres: async (p) => { await nav("Démarrage")(p); await premiereLigne(p); } },
-  { nom: "systeme", scenario: "resultat", apres: async (p) => { await nav("Système")(p); await premiereLigne(p); } },
-  { nom: "changements", scenario: "resultat", apres: nav("Changements") },
-  { nom: "acces-distance", scenario: "resultat", apres: async (p) => { await nav("Accès à distance")(p); await premiereLigne(p); } },
+  { nom: "extensions", scenario: "resultat", apres: async (p) => { await partie("Extensions")(p); await premiereLigne(p); } },
+  { nom: "demarrage", scenario: "resultat", apres: async (p) => { await partie("Démarrage")(p); await premiereLigne(p); } },
+  { nom: "systeme", scenario: "resultat", apres: async (p) => { await partie("Système")(p); await premiereLigne(p); } },
+  { nom: "changements", scenario: "resultat", apres: nav("Ce qui a changé") },
+  { nom: "acces-distance", scenario: "resultat", apres: async (p) => { await partie("Accès à distance")(p); await premiereLigne(p); } },
   { nom: "acces-distance-guide", scenario: "resultat", apres: async (p) => {
-    await nav("Accès à distance")(p);
+    await partie("Accès à distance")(p);
     await p.locator(".donnee", { hasText: "TeamViewer" }).first().click();
-    await p.getByRole("button", { name: "Je ne le reconnais pas" }).click();
+    await p.getByRole("button", { name: /^Non/ }).click();
     await p.locator("#guide-arnaque").scrollIntoViewIfNeeded();
   } },
   { nom: "acces-distance-approuve", scenario: "resultat", apres: async (p) => {
-    await nav("Accès à distance")(p);
+    await partie("Accès à distance")(p);
     await premiereLigne(p);
-    await p.getByRole("button", { name: "Je l'utilise" }).click();
+    await p.getByRole("button", { name: /^Oui/ }).click();
     await p.waitForSelector(".approuve");
   } },
   { nom: "tout-effacer", scenario: "resultat", apres: async (p) => {
-    await p.getByRole("button", { name: "Plus d'options" }).click();
-    await p.getByRole("menuitem", { name: /Tout effacer/ }).click();
+    await option(p, /Tout effacer/);
     await p.waitForSelector("dialog[open]");
   } },
   { nom: "rappel", scenario: "resultat", apres: async (p) => {
-    await p.getByRole("button", { name: "Plus d'options" }).click();
-    await p.getByRole("menuitem", { name: /Rappel d'analyse/ }).click();
+    await option(p, /Rappel d'analyse/);
     await p.waitForSelector("dialog[open]");
   } },
   { nom: "rappel-mensuel", scenario: "mensuel" },
   { nom: "contestation", scenario: "resultat", apres: async (p) => {
-    await nav("Extensions")(p);
+    await partie("Extensions")(p);
     await p.locator(".donnee", { hasText: "Coupons Malins" }).first().click();
     await p.getByRole("button", { name: /Signaler une erreur/ }).click();
     await p.waitForSelector("dialog[open] dd");
   } },
   { nom: "revue-desactivation", scenario: "resultat", apres: async (p) => {
-    await nav("Démarrage")(p);
+    await partie("Démarrage")(p);
     await p.locator(".donnee", { hasText: "SysHelper" }).first().click();
-    await p.getByRole("button", { name: "Désactiver au démarrage" }).click();
+    await p.getByRole("button", { name: /^Non/ }).click();
+    await p.getByRole("button", { name: "Ne plus l'ouvrir avec Windows" }).click();
     await p.waitForSelector("dialog[open]");
   } },
   { nom: "revue-blocage", scenario: "resultat", apres: async (p) => {
-    await nav("Extensions")(p);
+    await partie("Extensions")(p);
     await p.locator(".donnee", { hasText: "Coupons Malins" }).first().click();
+    await p.getByRole("button", { name: /^Non/ }).click();
     await p.getByText("Options avancées").click();
     await p.getByRole("button", { name: "Bloquer cette extension" }).click();
     await p.waitForSelector("dialog[open]");
   } },
-  { nom: "actions", scenario: "resultat", apres: async (p) => { await nav("Actions")(p); await p.waitForSelector(".liste"); } },
+  { nom: "decisions", scenario: "resultat", apres: async (p) => { await nav("Mes décisions")(p); await p.waitForSelector(".liste"); } },
   { nom: "actions-ecrit", scenario: "resultat", apres: async (p) => {
-    await nav("Actions")(p);
+    await nav("Mes décisions")(p);
     await p.getByRole("button", { name: "Voir ce qui a été écrit" }).first().click();
     await p.waitForSelector(".ecrit dl");
   } },
   { nom: "mise-a-jour-base", scenario: "resultat", apres: async (p) => {
+    await nav("Détail de l'analyse")(p);
     await p.locator(".journal summary").click();
-    await p.getByRole("button", { name: "Mettre à jour la base de réputation" }).click();
+    await p.getByRole("button", { name: "Mettre à jour la liste des logiciels signalés" }).click();
     await p.waitForSelector(".mise-a-jour .message");
     await p.locator(".journal").scrollIntoViewIfNeeded();
   } },
@@ -124,32 +132,36 @@ const PLANS = [
     await p.waitForSelector(".menu");
   } },
   { nom: "parc", scenario: "parc", apres: async (p) => {
-    await p.getByRole("button", { name: "Plus d'options" }).click();
-    await p.getByRole("menuitem", { name: /Vue parc/ }).click();
+    await option(p, /Vue parc/, true);
     await p.waitForSelector(".postes");
   } },
   { nom: "rapport-ouvert", scenario: "resultat", apres: async (p) => {
-    await p.getByRole("button", { name: "Plus d'options" }).click();
-    await p.getByRole("menuitem", { name: /Ouvrir un rapport/ }).click();
+    await option(p, /Ouvrir un rapport/);
     await p.waitForSelector(".bandeau");
   } },
   { nom: "poste-portable", scenario: "portable", apres: async (p) => {
-    await p.getByRole("button", { name: "Plus d'options" }).click();
-    await p.getByRole("menuitem", { name: /Nom de ce poste/ }).click();
+    await option(p, /Nom de ce PC/, true);
     await p.waitForSelector("dialog[open]");
   } },
   { nom: "transparence", scenario: "transparence" },
   { nom: "aucun-probleme", scenario: "rien" },
+  { nom: "detail", scenario: "resultat", apres: nav("Détail de l'analyse") },
+  { nom: "volet-question", scenario: "resultat", apres: async (p) => {
+    await p.locator(".points .donnee", { hasText: "AnyDesk" }).first().click();
+  } },
+  { nom: "faux-support", scenario: "accueil", apres: async (p) => {
+    await p.getByRole("button", { name: "Quelqu'un a pris la main sur mon PC" }).click();
+    await p.waitForSelector("dialog[open]");
+  } },
   { nom: "premiere-analyse", scenario: "premiere" },
-  { nom: "reconnus", scenario: "resultat", apres: nav("Éléments reconnus") },
   { nom: "export-rapport", scenario: "resultat", apres: async (p) => {
-    await p.getByRole("button", { name: "Exporter le rapport" }).first().click();
+    await p.getByRole("button", { name: "Préparer la page" }).first().click();
     await p.waitForSelector("dialog[open]");
   } },
   // La page exportée elle-même : thème clair seul (la page impose
   // color-scheme: light), en pleine hauteur.
   { nom: "rapport-exporte", scenario: "resultat", clair: true, pleinePage: true, apres: async (p) => {
-    await p.getByRole("button", { name: "Exporter le rapport" }).first().click();
+    await p.getByRole("button", { name: "Préparer la page" }).first().click();
     await p.waitForSelector("dialog[open]");
     await p.locator("dialog[open]").getByRole("button", { name: /^Enregistrer/ }).click();
     await p.waitForFunction(() => typeof window.__PAGE_RAPPORT__ === "string");
@@ -165,6 +177,7 @@ try {
     for (const [taille, vue] of Object.entries(TAILLES)) {
       for (const plan of PLANS.filter((x) => x.nom.startsWith(filtre) && (theme === "light" || !x.clair))) {
         const page = await navigateur.newPage({ viewport: vue, deviceScaleFactor: echelle, colorScheme: theme, reducedMotion: "reduce" });
+        page.setDefaultTimeout(8000);
         page.on("pageerror", (e) => { erreurs++; console.error(`[${plan.nom}] ${e.message}`); });
         page.on("console", (m) => m.type() === "error" && console.error(`[${plan.nom}] ${m.text()}`));
         await page.addInitScript(`window.__SCENARIO__ = ${JSON.stringify(plan.scenario)};`);

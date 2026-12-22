@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Changement, Ecart, Element } from "../bindings";
-import { contexte, disparus, gravite, ilYa, nouveautes, texteDiff } from "./ecart";
+import { contexte, disparus, gravite, ilYa, nouveautes, phraseChangements, texteDiff } from "./ecart";
 
 function changement(partiel: Partial<Changement> & Pick<Changement, "cle" | "nature">): Changement {
   return {
@@ -19,6 +19,20 @@ function changement(partiel: Partial<Changement> & Pick<Changement, "cle" | "nat
 function ecart(changements: Changement[]): Ecart {
   return { precedentUnixMs: 0, actuelUnixMs: 1, changements, modulesNonCompares: [] };
 }
+
+describe("phrase des changements", () => {
+  const dates = { precedentUnixMs: new Date(2026, 11, 12, 9).getTime(), actuelUnixMs: new Date(2026, 11, 22, 9).getTime() };
+  it("répond d'abord : ce qui a été ajouté, puis modifié et disparu", () => {
+    const e = { ...ecart([
+      changement({ cle: "a", nature: "ajout" }),
+      changement({ cle: "p", nature: "ajout", genre: "programmeInstalle" }),
+      changement({ cle: "m", nature: "modification" }),
+      changement({ cle: "s", nature: "suppression" }),
+    ]), ...dates };
+    expect(phraseChangements(e)).toBe("Ajoutés depuis le 12 décembre : 1 extension, 1 programme installé · 1 élément modifié · 1 disparu");
+    expect(phraseChangements({ ...ecart([]), ...dates })).toBe("Rien d'ajouté depuis le 12 décembre");
+  });
+});
 
 describe("tri des nouveautés", () => {
   it("met les plus graves en tête, puis signalés, ajouts, modifications", () => {

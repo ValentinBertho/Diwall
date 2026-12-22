@@ -61,6 +61,7 @@ async function enregistrer(): Promise<void> {
     </div>
     <p v-if="enCours" role="status">{{ t("exportRapport.enCours") }}</p>
     <p v-else-if="resultat?.type === 'fait'" role="status" class="statut-ok">{{ t("exportRapport.fait", { nom: resultat.nom }) }}</p>
+    <p v-if="resultat?.type === 'fait'" class="suite">{{ t("exportRapport.suite") }}</p>
     <p v-else-if="resultat?.type === 'annule'" role="status">{{ t("exportRapport.annule") }}</p>
     <p v-else-if="resultat?.type === 'erreur'" role="alert" class="erreur">{{ resultat.texte }}</p>
     <div class="boutons">
@@ -101,4 +102,5 @@ p { margin: 0 24px 12px; color: var(--texte-2); }
   border-top: 1px solid var(--bordure);
 }
 .boutons button { min-width: 120px; justify-content: center; }
+.suite { color: var(--texte); }
 </style>

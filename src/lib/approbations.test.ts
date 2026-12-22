@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { appliquerApprobations, effacerPreferences } from "./approbations";
-import { compteVerdicts, pointsAExaminer } from "./rapport";
+import { pointsDuBilan } from "./bilan";
+import { compteVerdicts } from "./rapport";
 import { resumerSections } from "./sections";
 import { el, elements } from "./fixtures.test-utils";
 
@@ -16,7 +17,7 @@ describe("approbations", () => {
     const apres = resumerSections(vus, ["accesDistance"]).find((s) => s.id === "accesDistance");
     expect(apres).toMatchObject({ total: 1, attention: 0, ok: 1 });
     expect(compteVerdicts(vus).aVerifier).toBe(compteVerdicts(tous).aVerifier - 1);
-    expect(pointsAExaminer(vus).map((e) => e.cle)).not.toContain("acces:anydesk");
+    expect(pointsDuBilan(vus).map((p) => p.tete.cle)).not.toContain("acces:anydesk");
     // Toujours visible dans sa section.
     expect(vus.some((e) => e.cle === "acces:anydesk")).toBe(true);
   });
