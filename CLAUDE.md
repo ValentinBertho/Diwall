@@ -320,6 +320,9 @@ créée `visible: false` puis affichée une fois l'état restauré. Variable
   d'une struct `Reglages` avec `Default`, pas de `static mut`.
 - Textes d'interface : pas de point final sur libellés courts, pas de point
   d'exclamation.
+- Commits et PR : aucune mention d'outil d'IA. Pas de ligne
+  `Co-Authored-By`, `Claude-Session` ni « Generated with Claude Code » dans
+  les messages de commit et les descriptions de PR.
 
 ## 11. Tests
 
