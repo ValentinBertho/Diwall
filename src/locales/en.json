@@ -1118,8 +1118,8 @@
       "texte": "The publisher of Diwall receives and processes no data about you: there is no processing of personal data on its side"
     },
     "avenir": {
-      "titre": "Reputation database update",
-      "texte": "Only if you ask for it (button in the scan details, or the « Update the list of reported software » option, off by default): Diwall downloads the signed database from its website. The request contains no data from this PC; the website host only sees your IP address, as for any web page. There are no usage statistics"
+      "titre": "Updating the list of reported software",
+      "texte": "Only if you ask for it (button in the scan details, or the « Update the list of reported software » option, off by default): Diwall downloads the signed list from its website. The request contains no data from this PC; the website host only sees your IP address, as for any web page. There are no usage statistics"
     }
   },
   "approbation": {

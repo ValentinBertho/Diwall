@@ -414,7 +414,8 @@ onUnmounted(() => clearInterval(minuteur));
   min-height: 0;
   background: var(--bg);
 }
-.zone > :last-child { min-height: 0; }
+/* Sans bandeau, l'écran est le seul enfant : il doit quand même remplir la rangée 2. */
+.zone > :last-child { grid-row: 2; min-height: 0; }
 .erreur {
   display: flex;
   align-items: center;
