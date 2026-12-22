@@ -147,7 +147,7 @@ trancher. La spec n'est pas modifiée ; ce fichier fait le lien.
   Windows 11 SE (`CloudEdition`…) n'est pas reconnu (calendrier grand
   public par prudence). À vérifier.
 - ESU organisations sur une édition Professionnel : traité comme grand
-  public (fin ESU 13/10/2026). Après cette date, le guide ESU disparaît alors
+  public (fin ESU 12/10/2027 depuis la prolongation annoncée par Microsoft). Après cette date, le guide ESU disparaît alors
   que le poste peut être couvert ; le verdict reste « À vérifier ».
 - Verdict d'un système hors support : « À vérifier » et non « À retirer »
   (on ne retire pas Windows). La spec ne précise pas le verdict d'un élément
@@ -313,8 +313,9 @@ les permissions (`crates/extensions/src/verdict.rs`). Choix à relire :
   et « © 2026 Diwall. Tous droits réservés. », provisoires faute de nom
   d'éditeur ou de licence (`Cargo.toml` : `UNLICENSED`). À remplacer.
 - Certificat de signature de code : non disponible ; sans lui,
-  SmartScreen et des antivirus continueront de signaler l'exe. Budget à
-  décider (OV ou EV).
+  SmartScreen et des antivirus continueront de signaler l'exe. Voie retenue :
+  SignPath Foundation, gratuit pour les projets libres. La demande est à
+  déposer par l'éditeur ([`signature-de-code.md`](signature-de-code.md)).
 - Politique de confidentialité : texte rédigé (`docs/`), résumé dans
   l'application. La mention « Tout effacer » suppose la fonction de l'epic
   E4 ; sinon, l'effacement manuel est décrit. Contact RGPD à préciser quand
@@ -566,8 +567,8 @@ Questions laissées ouvertes par la passation de design
   une même extension présente dans deux profils compte deux fois. Le
   rapport exporté garde lui aussi une carte par profil (la maquette n'en
   montrait qu'une, avec la liste des profils). Regrouper dans l'application changerait le
-  sens des chiffres de la navigation et de la vue d'ensemble ; laissé tel
-  quel en attendant une décision.
+  sens des chiffres de la navigation et de la vue d'ensemble. Tranché le
+  22/12/2026 (D9) : le bilan et le rapport regroupent les profils.
 - Entrée de démarrage renommée par une mise à jour. Une tâche dont seul
   le numéro de version change dans le nom (`GoogleUpdaterTaskUser159…` →
   `160…`) apparaît comme disparue puis nouvelle. Une règle de
@@ -579,3 +580,14 @@ Questions laissées ouvertes par la passation de design
   libellés au premier lancement tout en tenant sur un écran de 1366 × 768.
   À confirmer sur un écran réel en 125 et 150 %.
 
+## Bilan et parcours guidé, 22/12/2026
+
+- ESU de Windows 10. La date de fin (12 octobre 2027) est dans la table
+  embarquée. La base signée publiée contient encore l'ancienne ; Diwall prend
+  la plus récente des deux. À corriger à la prochaine signature de la base.
+- Autre administrateur ancien. Le seuil de 30 jours s'appuie sur la date
+  de création du dossier du profil. Il est couvert par un test, pas vérifié
+  sur un vrai PC à deux comptes.
+- État de l'antivirus. Lu auprès du Centre de sécurité de Windows ; à
+  vérifier sur des PC équipés d'un antivirus tiers.
+- Signature. Le job `signer` de la release n'a jamais tourné.

@@ -11,7 +11,7 @@ pas de compte, et Diwall ne transmet ni statistiques d'usage ni rapports de
 plantage. L'éditeur de Diwall ne reçoit aucune donnée vous concernant.
 
 Une seule fonction utilise le réseau, et seulement si vous la
-déclenchez : la mise à jour de la base de réputation (voir plus bas).
+déclenchez : la mise à jour de la liste des logiciels signalés (voir plus bas).
 
 ## Ce que Diwall lit
 
@@ -49,8 +49,8 @@ côté de l'exe), le même contenu est écrit sur la clé, dans
 | Élément | Emplacement | Contenu | Durée |
 |---|---|---|---|
 | Historique des analyses | `historique\scan-<date>.json` | la liste des éléments relevés (noms, versions, emplacements, verdicts) | les 24 dernières analyses ; les plus anciennes sont supprimées automatiquement |
-| Préférences | `preferences.json` | par exemple « analyser au lancement », « mettre à jour la base au lancement » | jusqu'à effacement |
-| Base de réputation téléchargée | `reputation\base.json` | la dernière base signée, si vous l'avez mise à jour (aucune donnée vous concernant) | jusqu'à la mise à jour suivante ou la suppression du dossier |
+| Préférences | `preferences.json` | par exemple « analyser au lancement », « mettre à jour la liste des logiciels signalés » | jusqu'à effacement |
+| Liste des logiciels signalés téléchargée | `reputation\base.json` | la dernière liste signée, si vous l'avez mise à jour (aucune donnée vous concernant) | jusqu'à la mise à jour suivante ou la suppression du dossier |
 | Retraits demandés | `retraits.json` | les extensions dont vous avez demandé le retrait, pour vérifier à l'analyse suivante qu'elles ont disparu | jusqu'à confirmation du retrait |
 | Rappel d'analyse | `rappel.json` | si vous l'avez activé, sa fréquence et l'emplacement de Diwall.exe visé par la tâche | jusqu'à désactivation ou effacement |
 | Nom du poste | `poste-libelle.json` | le nom que vous avez donné au PC, s'il y en a un | jusqu'à effacement |
@@ -77,10 +77,11 @@ Les emplacements relevés peuvent contenir votre nom d'utilisateur Windows
 Diwall ne modifie rien de lui-même. Les seuls effets sont ceux que vous
 déclenchez : « Ouvrir la page des extensions » lance votre navigateur sur sa
 page de gestion des extensions (c'est vous qui retirez l'extension) ;
-« Désactiver au démarrage » et « Bloquer cette extension » écrivent une
-valeur dans le registre, après vous avoir montré exactement laquelle et
-avoir obtenu votre confirmation. Ces deux actions sont annulables depuis la
-vue « Actions » et n'envoient rien sur Internet.
+« Ne plus l'ouvrir avec Windows » et « Bloquer cette extension » écrivent
+une valeur dans le registre, après vous avoir montré ce qui va changer (la
+valeur exacte est sous « Détails techniques ») et avoir obtenu votre
+confirmation. Ces deux actions sont annulables depuis « Mes décisions » et
+n'envoient rien sur Internet.
 
 Rappel d'analyse (désactivé par défaut, absent en mode portable) : si
 vous l'activez, Diwall crée une tâche planifiée Windows à votre nom,
@@ -116,12 +117,12 @@ profil. Diwall n'envoie rien lui-même : c'est vous qui soumettez le
 formulaire, avec votre compte GitHub, et le contenu est alors visible des
 personnes qui ont accès au dépôt.
 
-## Mise à jour de la base de réputation
+## Mise à jour de la liste des logiciels signalés
 
-La base de réputation (extensions signalées, outils d'accès à distance,
+La liste des logiciels signalés (extensions signalées, outils d'accès à distance,
 cycle de vie de Windows) est livrée dans l'exe. Vous pouvez la mettre à jour
-à la demande : bouton « Mettre à jour la base de réputation » dans les
-détails de l'analyse, ou option « Mettre à jour la base au lancement » du
+à la demande : bouton « Mettre à jour la liste des logiciels signalés » dans
+le détail de l'analyse, ou option du même nom dans les réglages avancés du
 menu « … », désactivée par défaut.
 
 - Diwall fait alors une seule requête `GET` vers

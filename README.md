@@ -38,7 +38,7 @@ donne un verdict par élément :
 
 | Verdict | Sens |
 |---|---|
-| **OK** | rien à signaler |
+| **OK** | rien à signaler ; certains cas courants portent une explication (« À savoir ») |
 | **À vérifier** | un signe mérite un coup d'œil ; la raison et la marche à suivre sont affichées |
 | **À retirer** | élément reconnu comme dangereux (aujourd'hui : extension signalée malveillante par la base de réputation) |
 | **Non évalué** | Diwall n'a pas pu conclure (fichier illisible, droits insuffisants…) |
@@ -71,14 +71,14 @@ Nightly, Vivaldi, Opera, Opera GX et Firefox du Microsoft Store)
   session…), moteur de recherche, sites autorisés à envoyer des
   notifications (Chrome, Edge, Brave). Les adresses sont gardées sans leur
   partie « ?… », qui porte souvent un identifiant.
-- Un changement apparaît dans Changements. « À vérifier » si une
+- Un changement apparaît dans « Ce qui a changé ». « À vérifier » si une
   extension impose l'un de ces réglages ou la page Nouvel onglet, ou si un
   fichier `user.js` de Firefox force la page d'accueil ou le moteur vers un
   site.
 
 **Raccourcis de navigateur** (Bureau, menu Démarrer, barre des tâches)
 - Raccourcis qui lancent un navigateur, avec leur cible et leurs arguments,
-  suivis dans Changements.
+  suivis dans « Ce qui a changé ».
 - « À vérifier » pour : adresse de site ajoutée à la cible, option qui
   charge une extension, change le proxy ou ouvre le pilotage à distance
   (`--load-extension`, `--proxy-server`, `--remote-debugging-port`…),
@@ -114,7 +114,7 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
 - Services Windows dont le programme est hors du dossier de Windows (pour un
   service hébergé par `svchost`, la DLL chargée) : programme, éditeur
   vérifié par la signature, type de démarrage, compte d'exécution.
-- Un nouveau programme ou service apparaît dans Changements ; il n'est
+- Un nouveau programme ou service apparaît dans « Ce qui a changé » ; il n'est
   « À vérifier » qu'avec un signe concret : service non signé ou à la
   signature invalide, lancé depuis les dossiers personnels ou le dossier
   temporaire, nom imitant un composant de Windows, programme installé dans
@@ -123,15 +123,16 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
 **Comptes Windows**
 - Comptes de ce PC (actifs ou non, administrateurs ou non) et membres du
   groupe Administrateurs (comptes Microsoft, de domaine ou d'organisation).
-- Un compte administrateur ajouté apparaît dans Changements.
+- Un compte administrateur ajouté apparaît dans « Ce qui a changé ».
   « À vérifier » pour : compte Administrateur intégré actif, compte Invité
-  actif, autre compte administrateur actif que celui de la session.
+  actif, autre compte administrateur actif créé depuis moins de 30 jours
+  (plus ancien : « À savoir »).
 - Les noms des comptes sont masqués dans le rapport exporté.
 
 **Réglages** (réglages qu'un logiciel indésirable détourne)
 - Pare-feu Windows désactivé sur un profil réseau (domaine, privé,
   public) ; règles entrantes ajoutées par un programme, suivies dans
-  Changements. Une règle qui ouvre l'entrée d'un logiciel d'accès à
+  « Ce qui a changé ». Une règle qui ouvre l'entrée d'un logiciel d'accès à
   distance est aussi relevée dans la section Accès à distance.
 - Windows Defender coupé par stratégie ; exclusions de Defender (une
   exclusion très large, comme le disque entier, Temp ou `.exe`, est signalée à part).
@@ -152,58 +153,62 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
 - Édition, version, build et date de fin des mises à jour de sécurité.
   « À vérifier » à 90 jours, à 30 jours et après l'échéance ; pour
   Windows 10 après octobre 2025, guide pour vérifier les mises à jour
-  étendues (ESU), que Diwall ne sait pas détecter.
+  étendues (ESU, jusqu'au 12 octobre 2027), que Diwall ne sait pas
+  détecter.
 
 ### Les écrans
 
-- Vue d'ensemble : une tuile par section, nombre d'éléments à vérifier,
-  résumé des changements depuis la dernière analyse.
-- Sections (Extensions, Démarrage, Accès à distance, Programmes et
-  services, Réglages, Système) :
-  tableau triable et filtrable (statut, navigateur ou emplacement,
-  recherche), volet de détail avec la raison du verdict et les étapes.
-- Changements : nouveautés, modifications et disparitions depuis
-  l'analyse précédente, les plus importantes d'abord. Un sélecteur permet
-  de comparer à n'importe quelle analyse conservée ; une analyse peut être
-  épinglée comme référence (« après réinstallation »), elle n'est alors
-  jamais supprimée. Le nombre d'analyses conservées se règle au même
-  endroit (24 par défaut, de 5 à 100).
-- Éléments reconnus : voir ci-dessous.
-- Vue parc (menu « … ») : dossier de rapports partagé, dépôt du
-  rapport de ce poste, liste des postes, synthèse à imprimer, référentiel
-  commun (voir « Mode aidant et mode parc »).
-- Actions : les modifications faites par Diwall à votre demande, avec
-  leur annulation.
-- Détails de l'analyse : durée, modules, avertissements (fichier ou clé
-  illisible), révision de la base de réputation et bouton de mise à jour.
+- Bilan : une phrase de conclusion, trois points au plus à regarder
+  d'abord, ce qui a changé (ou les ajouts des 30 derniers jours à la
+  première analyse), « Demander à un proche » et les cas « À savoir »
+  repliés.
+- Ce qui a changé : nouveautés, modifications et disparitions depuis
+  l'analyse précédente. « Comparer avec une autre date » permet de choisir
+  n'importe quelle analyse conservée, ou d'en garder une comme point de
+  comparaison (« après réinstallation ») : elle n'est alors jamais
+  supprimée. Le nombre d'analyses conservées se règle au même endroit (24
+  par défaut, de 5 à 100).
+- Détail de l'analyse : répartition par statut et une tuile par partie
+  (Extensions, Démarrage, Accès à distance, Programmes et services,
+  Réglages, Système). Chaque partie est un tableau triable et filtrable,
+  avec un volet de détail. En bas, ce qui a été lu : durée, modules,
+  avertissements, révision de la liste des logiciels signalés et bouton de
+  mise à jour.
+- Mes décisions : les éléments reconnus et les modifications faites par
+  Diwall à votre demande, avec leur annulation.
+- Vue parc (menu « … », Réglages avancés) : dossier de rapports partagé,
+  dépôt du rapport de ce PC, liste des postes, synthèse à imprimer,
+  référentiel commun (voir « Mode aidant et mode parc »).
 
 ### Ce que l'utilisateur peut faire
 
-- Reconnaître un élément (« Je reconnais cet élément ») : il ne compte
-  plus dans les éléments à vérifier, et redevient visible s'il change. Une
-  note libre peut l'accompagner (« installé par moi pour la box »). La vue
-  Éléments reconnus liste ces éléments, avec leur note et leur état
-  (reconnu, a changé, absent de la dernière analyse), permet d'annuler une
-  reconnaissance, et d'exporter ou importer la liste en JSON. Un import
-  est montré avant d'être appliqué, et ne peut masquer qu'un élément à
-  vérifier identique sur ce PC, jamais un élément à retirer.
+- Répondre à la question du volet (« Connaissez-vous ce programme ? ») :
+  - Oui, je l'utilise : l'élément n'est plus signalé, dans tous les profils
+    où il se trouve, et redevient visible s'il change. Une note libre peut
+    l'accompagner. « Mes décisions » liste ces éléments, permet de se les
+    faire signaler à nouveau, et d'exporter ou d'importer la liste en JSON.
+    Un import est montré avant d'être appliqué, et ne peut masquer qu'un
+    élément à vérifier identique sur ce PC, jamais un élément à retirer.
+  - Non : Diwall affiche quoi faire.
+  - Je ne sais pas : Diwall prépare une page à envoyer à un proche.
+- Corriger ou reporter une protection (Windows, antivirus, pare-feu) :
+  « Me le rappeler plus tard » la signale de nouveau après 30 jours.
 - Retirer une extension : Diwall ouvre la page des extensions du bon
   navigateur et du bon profil, affiche les étapes, et l'analyse suivante
   confirme la disparition.
-- M'y emmener : pour chaque élément à vérifier ou à retirer, un bouton
-  ouvre l'écran Windows où agir (applications au démarrage, Planificateur
-  de tâches, applications installées, Services, Windows Update, protection
-  antivirus, proxy, connexions réseau, dossier du fichier hosts,
-  certificats), avec le chemin pas à pas. Les écrans viennent d'une liste
-  fermée écrite dans le code. « J'ai fait la manipulation » relit ensuite
-  la seule partie concernée et affiche : retiré, corrigé, modifié ou
-  toujours présent.
-- Désactiver un programme au démarrage ou bloquer une extension :
+- Ouvrir le bon réglage de Windows (applications au démarrage,
+  Planificateur de tâches, applications installées, Services, Windows
+  Update, protection antivirus, proxy, connexions réseau), avec le chemin
+  pas à pas. Les écrans viennent d'une liste fermée écrite dans le code. Le
+  fichier hosts et les certificats n'en font pas partie : Diwall conseille
+  de demander de l'aide. « C'est fait, vérifier » relit ensuite la seule
+  partie concernée et affiche : retiré, corrigé, modifié ou toujours présent.
+- Empêcher un programme de s'ouvrir avec Windows ou bloquer une extension :
   seules écritures sur le système, toujours revues puis annulables (détail
   ci-dessous).
-- Exporter le rapport (Vue d'ensemble ou Changements) : une page HTML
-  lisible dans n'importe quel navigateur, imprimable en PDF, à envoyer à la
-  personne qui aide. Le nom d'utilisateur et le nom du PC sont masqués par
+- Demander à un proche (Bilan, Ce qui a changé ou volet) : une page HTML
+  lisible dans n'importe quel navigateur, imprimable en PDF, qui demande un
+  avis point par point et contient une réponse prête à copier. Le nom d'utilisateur et le nom du PC sont masqués par
   défaut. La page ne contient aucun script et embarque les données de
   l'analyse au format décrit dans
   [`docs/schema-rapport.md`](docs/schema-rapport.md). Diwall n'envoie rien :
@@ -217,10 +222,12 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
 - Ouvrir un rapport reçu (menu « … » ou glisser-déposer d'un `.html`
   ou `.json`) : affiché en lecture seule sous un bandeau « Rapport du PC X,
   analysé le… ».
-- Nommer ce poste (menu « … ») : nom libre repris dans les rapports et
+- Nommer ce PC (menu « … », Réglages avancés) : nom libre repris dans les rapports et
   la vue parc.
 - Rappel d'analyse (mensuel ou hebdomadaire), analyse au lancement,
   mise à jour de la base au lancement : préférences du menu « … ».
+- Quelqu'un a pris la main sur mon PC : bouton présent sur tous les
+  écrans, avec les étapes à suivre après une arnaque au faux support.
 - Tout effacer : historique, approbations, rappel et sa tâche planifiée,
   nom du poste, réglages du parc, identifiant de secours du poste.
 
@@ -283,14 +290,14 @@ En mode portable, tout ce qui précède est écrit sur la clé, dans
 seul l'identifiant de secours éventuel reste dans
 `%LOCALAPPDATA%\Diwall\`.
 
-### Désactiver au démarrage, bloquer une extension
+### Ne plus ouvrir un programme avec Windows, bloquer une extension
 
 Deux actions modifient le système, toujours en trois temps : Diwall montre
-exactement ce qu'il va écrire (clé, valeur, état actuel → nouvel état),
-écrit seulement après confirmation, et peut tout annuler depuis la vue
-Actions.
+ce qui va changer (clé, valeur, état actuel et nouvel état sous « Détails
+techniques »), écrit seulement après confirmation, et peut tout annuler
+depuis « Mes décisions ».
 
-- Désactiver au démarrage (volet d'une entrée de démarrage) : comme le
+- Ne plus l'ouvrir avec Windows (volet d'une entrée de démarrage) : comme le
   Gestionnaire des tâches, Diwall marque l'entrée désactivée
   (`…\Explorer\StartupApproved`) sans la supprimer. Entrées de votre compte :
   sans droits administrateur ; entrées communes (HKLM, dossier Démarrage
@@ -331,8 +338,9 @@ Aucune donnée ne quitte le PC : voir
 [`docs/politique-confidentialite.md`](docs/politique-confidentialite.md),
 résumée dans l'application (lien « Confidentialité ») et publiée sur le
 site. Seule connexion possible, à votre demande : la mise à jour de la
-base de réputation (bouton dans « Détails de l'analyse », ou « Mettre à
-jour la base au lancement » dans le menu « … », désactivé par défaut).
+base de réputation (bouton dans « Détail de l'analyse », ou
+« Mettre à jour la liste des logiciels signalés » dans les réglages avancés
+du menu « … », désactivé par défaut).
 
 ## Construire l'exe (Windows)
 
@@ -354,7 +362,8 @@ distribuer : le front est embarqué et le loader WebView2 est lié en statique
 
 L'exe n'est pas encore signé : Windows SmartScreen peut afficher « Windows a
 protégé votre ordinateur ». Cliquer sur « Informations complémentaires » puis
-« Exécuter quand même ».
+« Exécuter quand même ». La signature est prête dans la release mais
+inactive : [`docs/signature-de-code.md`](docs/signature-de-code.md).
 
 ## Publier une version
 
@@ -407,20 +416,19 @@ Interface d'application Windows classique, dans l'esprit de Paramètres de
 Windows 11 et de Sécurité Windows (conventions Fluent 2) :
 
 - barre du haut : nom de l'application, état de la dernière analyse,
-  bouton « Analyser » et menu d'options (test de l'accès administrateur) ;
-- colonne de gauche en deux groupes, « Ce qui a été analysé » (Vue
-  d'ensemble, une entrée par catégorie avec une pastille « N à vérifier »)
-  et « Suivi » (Changements, Éléments reconnus, Actions, Vue parc), repliée
-  en rail d'icônes sous 1180 px de large ;
-- vue d'ensemble : une phrase de bilan, une barre de répartition par
-  statut (pas de score), la liste des éléments à vérifier, les changements
-  depuis la dernière analyse ; quand tout va bien, un écran calme qui dit
-  qu'on peut fermer Diwall ;
-- vues de catégorie : un tableau par groupe de statut (nom en gras,
-  contexte en légende, étiquettes « Nouveau » et « Modifié »), recherche,
-  filtres, navigation au clavier ; volet de détail à droite dans un ordre
-  fixe : pourquoi c'est signalé, votre avis, comment faire, les faits, puis
-  les détails techniques repliés ;
+  boutons « Quelqu'un a pris la main sur mon PC » et « Analyser », menu
+  d'options ;
+- colonne de gauche à quatre entrées (Bilan, Ce qui a changé, Détail de
+  l'analyse, Mes décisions), plus la vue parc si elle est configurée,
+  repliée en rail d'icônes sous 1180 px de large ;
+- bilan : une phrase, trois points au plus, ce qui a changé, puis les cas
+  « À savoir » repliés ; pas de score ; quand tout va bien, un écran calme
+  qui dit qu'on peut fermer Diwall ;
+- parties : un tableau par groupe de statut (nom en gras, contexte en
+  légende, étiquettes « Nouveau » et « Modifié »), recherche, filtres,
+  navigation au clavier ; volet de détail à droite dans un ordre fixe :
+  pourquoi c'est signalé, une question, que faire, les faits, puis les
+  détails techniques repliés ;
 - statuts lus par la forme et le mot avant la couleur : cercle coché (OK),
   point d'interrogation (À vérifier), octogone (À retirer), cercle en
   pointillés (Non évalué).
@@ -492,7 +500,7 @@ unique, signé en Ed25519 (format et procédure :
 - une copie locale `%LOCALAPPDATA%\Diwall\reputation\base.json` est lue si
   elle existe ; elle n'est utilisée que si sa signature est valide et sa
   révision plus récente. Sinon Diwall garde la copie embarquée et l'indique
-  dans « Détails de l'analyse », avec la révision et la date de la base.
+  dans « Détail de l'analyse », avec la révision et la date de la liste.
 
 Mise à jour en ligne (VIG-61, `docs/adr/0003-mise-a-jour-base.md`) : à la
 demande de l'utilisateur seulement, la crate `telechargement` fait un `GET`
@@ -596,7 +604,7 @@ crates/noyau        éléments normalisés, interface des modules, orchestrateur
 crates/systeme      registre en lecture, dossiers connus, élévation à la demande (VIG-4)
 crates/ecriture     seules écritures hors du dossier de données : liste fermée de clés, plans, revue, écart, sauvegarde, annulation (VIG-23, VIG-15)
 crates/store        E/S confinées au dossier de données, écriture atomique
-crates/destinations  « M'y emmener » : écran Windows par élément (liste fermée), constat après manipulation (cahier 1.2)
+crates/destinations  « Ouvrir le bon réglage » : écran Windows par élément (liste fermée), constat après manipulation (cahier 1.2)
 crates/rapport_export  rapport partageable : structure, masquage, page HTML sans script, relecture (cahier 1.1)
 crates/historique   historique des analyses (JSON), écarts, approbations (VIG-50, VIG-51, VIG-53)
 crates/extensions   navigateurs, profils, extensions Chromium et Firefox, réglages des profils (VIG-10 à 12, lot 2)
