@@ -6,6 +6,9 @@ Remplace le contenu des éléments marqués `data-champ="…"` des pages du site
 - `version`, `fichier`, `taille`, `sha256` : fiche « Télécharger » (fr/en) ;
 - `sha256-vX.Y.Z` : empreinte de la version dans les notes de version.
 
+Les liens marqués `data-lien="exe"` pointent directement vers le fichier de
+la release : leur adresse est remplacée aussi.
+
 Le script ne touche qu'au texte entre la balise marquée et la balise
 suivante ; il n'ajoute ni ne retire aucun marqueur. Un marqueur attendu mais
 absent est signalé (code de sortie 1) pour qu'une release ne laisse jamais
@@ -23,6 +26,7 @@ import sys
 from pathlib import Path
 
 PAGES_FICHE = ("index.html", "en/index.html")
+DEPOT_RELEASES = "https://github.com/ValentinBertho/Diwall-releases/releases/download"
 PAGES_NOTES = ("versions.html", "en/releases.html")
 
 
@@ -36,6 +40,11 @@ def remplacer(html: str, champ: str, valeur: str) -> tuple[str, int]:
     """Remplace le texte de chaque élément `data-champ="champ"`."""
     motif = re.compile(r'(data-champ="' + re.escape(champ) + r'"[^>]*>)[^<]*(<)')
     return motif.subn(lambda m: m.group(1) + valeur + m.group(2), html)
+
+
+def remplacer_lien(html: str, adresse: str) -> tuple[str, int]:
+    """Remplace l'adresse de chaque lien `data-lien="exe" href="…"`."""
+    return re.subn(r'(data-lien="exe" href=")[^"]*(")', lambda m: m.group(1) + adresse + m.group(2), html)
 
 
 def mettre_a_jour(racine: Path, version: str, fichier: str, octets: int, sha256: str) -> list[str]:
@@ -64,6 +73,10 @@ def mettre_a_jour(racine: Path, version: str, fichier: str, octets: int, sha256:
             html, n = remplacer(html, champ, valeur)
             if n == 0:
                 problemes.append(f"{page} : marqueur data-champ=\"{champ}\" absent")
+        if page in PAGES_FICHE:
+            html, n = remplacer_lien(html, f"{DEPOT_RELEASES}/v{version}/{fichier}")
+            if n == 0:
+                problemes.append(f"{page} : lien data-lien=\"exe\" absent")
         chemin.write_text(html, encoding="utf-8")
     return problemes
 
