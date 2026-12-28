@@ -73,10 +73,10 @@ jobs:
           titre="Base de réputation : collecte du $DATE"
           if ! gh api "repos/$DEPOT/pulls" -f title="$titre" -f head="$branche" -f base=main \
                -F body=@"$RUNNER_TEMP/compte-rendu.md" --jq .html_url; then
-            # Réglage « Allow GitHub Actions to create and approve pull
-            # requests » désactivé : on prévient par une issue.
+            # Cause habituelle : réglage « Allow GitHub Actions to create and
+            # approve pull requests » désactivé. On prévient par une issue.
             lien="https://github.com/$DEPOT/compare/main...$branche?expand=1"
-            printf 'Les PR créées par GitHub Actions sont désactivées sur ce dépôt.\n\nOuvrir la PR : %s\n\n%s\n' \
+            printf 'GitHub Actions n'"'"'a pas pu ouvrir la PR (le réglage est peut-être désactivé ; voir le journal du workflow).\n\nOuvrir la PR : %s\n\n%s\n' \
               "$lien" "$(cat "$RUNNER_TEMP/compte-rendu.md")" > "$RUNNER_TEMP/issue.md"
             gh api "repos/$DEPOT/issues" -f title="$titre (PR à ouvrir)" -F body=@"$RUNNER_TEMP/issue.md" --jq .html_url
           fi
