@@ -42,6 +42,12 @@ SEUIL_GROS_LOT = 200
 ID_CHROMIUM = re.compile(r"(?<![a-z])([a-p]{32})(?![a-z])")
 EXTENSIONS_FICHIERS = (".json", ".csv", ".txt", ".md", ".tsv")
 MAX_FICHIERS_DEPOT = 60
+# GitHub refuse un corps de PR ou d'issue de plus de 65 536 caractères. La
+# marge laisse la place au texte que le workflow ajoute devant.
+RENDU_MAX = 60_000
+# Une ligne du compte rendu cite parfois du texte venu d'une source : bornée,
+# pour qu'un fichier au format inattendu ne remplisse pas tout le compte rendu.
+LIGNE_MAX = 600
 # Une preuve revue dans sa source n'est rafraîchie qu'au-delà de ce délai :
 # assez souvent pour rester loin de l'expiration (365 jours, compiler.rs),
 # assez rarement pour ne pas réécrire des milliers de lignes chaque semaine.
@@ -81,6 +87,12 @@ def telecharger(url: str) -> "tuple[int | None, str]":
 TITRES_GENERIQUES = {"", "Chrome Web Store", "Chrome Web Store - Google"}
 
 
+def abreger(texte: str, maximum: int = LIGNE_MAX) -> str:
+    """Texte d'une seule ligne, coupé au-delà de `maximum` caractères."""
+    texte = " ".join(texte.split())
+    return texte if len(texte) <= maximum else texte[: maximum - 2].rstrip() + " …"
+
+
 def titre_page(html: str) -> str:
     """Titre d'une page HTML, espaces normalisés ; vide si absent."""
     m = re.search(r"<title[^>]*>(.*?)</title>", html, re.I | re.S)
@@ -110,8 +122,14 @@ def lignes_detaillees(contenu: str) -> "tuple[list[dict], list[str]]":
     """Lit un CSV détaillé : (lignes {id, nom, motif, dateSource}, en-tête).
 
     Liste vide si aucune colonne d'identifiant n'est reconnue : l'appelant
-    revient alors à l'extraction simple des identifiants.
+    revient alors à l'extraction simple des identifiants. L'en-tête est vide
+    si le fichier n'en a pas (simple liste d'identifiants).
     """
+    # Marqueur UTF-8 (BOM) en tête : collé au premier nom de colonne, il
+    # empêchait de le reconnaître.
+    contenu = contenu.removeprefix("\ufeff")
+    if ids_chromium(contenu.partition("\n")[0]):
+        return [], []
     lecteur = csv.DictReader(io.StringIO(contenu))
     entete = [c or "" for c in (lecteur.fieldnames or [])]
     normal = {re.sub(r"[\s_\-]", "", c.lower()): c for c in entete}
@@ -311,9 +329,9 @@ class Collecte:
                     + ", ".join(f"{m} ({n})" for m, n in principaux)
                 )
             else:
-                if chemin.lower().endswith(".csv"):
+                if entete:
                     self.avertissements.append(
-                        f"{source['nom']} — {chemin} : aucune colonne d'identifiant reconnue ({', '.join(entete) or 'en-tête vide'}), extraction simple"
+                        f"{source['nom']} — {chemin} : aucune colonne d'identifiant reconnue ({abreger(', '.join(entete), 200)}), extraction simple"
                     )
                 for i in ids_chromium(contenu):
                     total += 1
@@ -410,7 +428,7 @@ class Collecte:
             alertes.append(f"- **Gros lot** : {len(signalements)} nouveaux signalements (seuil {SEUIL_GROS_LOT})")
         if alertes:
             lignes += ["### ⚠ Relecture approfondie", "", *alertes, ""]
-        lignes += ["### Sources", "", *[f"- {j}" for j in self.journal], ""]
+        lignes += ["### Sources", "", *[f"- {abreger(j)}" for j in self.journal], ""]
         if self.preuves.rafraichies or self.preuves.completees:
             lignes += [
                 f"Preuves existantes revues dans leur source : {self.preuves.rafraichies} rafraîchie(s) "
@@ -418,7 +436,7 @@ class Collecte:
                 "",
             ]
         if self.avertissements:
-            lignes += ["### Avertissements", "", *[f"- {a}" for a in self.avertissements], ""]
+            lignes += ["### Avertissements", "", *[f"- {abreger(a)}" for a in self.avertissements], ""]
         if verdicts:
             lignes += ["### Base qui serait publiée", "", "```", verdicts.strip(), "```", ""]
         if signalements:
@@ -429,14 +447,21 @@ class Collecte:
             if len(signalements) > 150:
                 lignes.append(f"| … | {len(signalements) - 150} de plus | |")
             lignes.append("")
-        lignes += [
+        relecture = [
             "### Relecture",
             "",
             "- Ouvrir quelques preuves, surtout pour les sources nouvelles et les extensions très répandues.",
             "- Un identifiant cité à tort : ajouter une ligne à `reputation/exceptions.jsonl` dans cette PR.",
             "- La fusion déclenche la signature et la publication (workflow « Base de réputation : publication »).",
         ]
-        return "\n".join(lignes) + "\n"
+        fin = "\n".join(relecture) + "\n"
+        rendu = "\n".join([*lignes, fin])
+        if len(rendu) > RENDU_MAX:
+            # Coupé à une fin de ligne ; les consignes de relecture restent.
+            note = "\n\n**Compte rendu coupé** : trop long pour GitHub. Le détail est dans les fichiers modifiés.\n\n"
+            debut = "\n".join(lignes)[: RENDU_MAX - len(note) - len(fin)]
+            rendu = debut.rpartition("\n")[0] + note + fin
+        return rendu
 
 
 def main(argv: list[str]) -> int:

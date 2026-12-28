@@ -136,6 +136,43 @@ class Tests(unittest.TestCase):
         # Sans colonne d'identifiant reconnue : liste vide, extraction simple.
         self.assertEqual(collecter.lignes_detaillees("foo,bar\n1,2\n")[0], [])
 
+    def test_csv_avec_marqueur_utf8(self):
+        lignes, entete = collecter.lignes_detaillees(f"\ufeffextension_id,name,reason\n{A},Outil,Malware\n")
+        self.assertEqual(entete[0], "extension_id")
+        self.assertEqual((lignes[0]["id"], lignes[0]["motif"]), (A, "Malware"))
+
+    def test_csv_liste_sur_une_ligne(self):
+        # Format de Malicious-Extensions.csv depuis décembre 2026 : tous les
+        # identifiants sur une ligne, sans en-tête.
+        alphabet = "abcdefghijklmnop"
+        ids = [f"{'a' * 28}{alphabet[n >> 12 & 15]}{alphabet[n >> 8 & 15]}{alphabet[n >> 4 & 15]}{alphabet[n & 15]}" for n in range(9000)]
+        pages = {
+            "https://api.github.com/repos/x/y": (200, json.dumps({"default_branch": "main", "license": {"spdx_id": "MIT"}})),
+            "https://api.github.com/repos/x/y/git/trees/main?recursive=1": (
+                200,
+                json.dumps({"tree": [{"type": "blob", "path": "data/ids.csv", "size": 10}]}),
+            ),
+            "https://raw.githubusercontent.com/x/y/main/data/ids.csv": (200, ",".join(ids)),
+        }
+        c = self.collecte(pages)
+        c.max_boutique = 0
+        c.executer()
+        self.assertEqual(len(c.preuves.ajouts), 9000)
+        self.assertFalse(any("colonne" in a for a in c.avertissements))
+        self.assertLess(len(c.compte_rendu()), collecter.RENDU_MAX)
+
+    def test_compte_rendu_borne(self):
+        c = self.collecte({})
+        c.avertissements = ["x" * 300_000]
+        rendu = c.compte_rendu()
+        self.assertLess(len(rendu), 5_000)
+        self.assertNotIn("Compte rendu coupé", rendu)
+        c.journal = ["mot " * 200] * 500
+        rendu = c.compte_rendu("verdict\n" * 10)
+        self.assertLessEqual(len(rendu), collecter.RENDU_MAX)
+        self.assertIn("Compte rendu coupé", rendu)
+        self.assertIn("### Relecture", rendu)  # les consignes restent
+
     def test_preuve_existante_completee_puis_rafraichie(self):
         preuves = collecter.Preuves(self.racine / "reputation" / "preuves")
         self.assertTrue(preuves.ajouter("chromium", A, "liste", "signalement", "2026-01-01", "u"))
