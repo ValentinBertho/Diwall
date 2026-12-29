@@ -50,6 +50,28 @@ impl PlanificateurWindows {
         Ok(statut.code().unwrap_or(-1))
     }
 
+    /// Écrit la définition dans un fichier temporaire et le **referme** :
+    /// `schtasks` refuse un fichier encore ouvert en écriture (« utilisé par
+    /// un autre processus »). Supprimé quand la valeur rendue disparaît.
+    fn ecrire_definition(
+        &self,
+        definition: &DefinitionTache,
+    ) -> Result<tempfile::TempPath, ErreurRappel> {
+        use std::io::Write;
+        let echec = |e: std::io::Error| ErreurRappel::Planificateur(e.kind().to_string());
+        std::fs::create_dir_all(&self.dossier).map_err(echec)?;
+        let mut fichier = tempfile::Builder::new()
+            .prefix("rappel-")
+            .suffix(".xml")
+            .tempfile_in(&self.dossier)
+            .map_err(echec)?;
+        fichier
+            .write_all(&definition.xml_utf16())
+            .and_then(|()| fichier.flush())
+            .map_err(echec)?;
+        Ok(fichier.into_temp_path())
+    }
+
     fn existe_nommee(&self, nom: &str) -> Result<bool, ErreurRappel> {
         // Code 0 : trouvée ; 1 : introuvable (schtasks ne distingue pas
         // davantage sans analyser une sortie localisée).
@@ -80,25 +102,14 @@ impl Planificateur for PlanificateurWindows {
     }
 
     fn creer(&self, definition: &DefinitionTache) -> Result<(), ErreurRappel> {
-        use std::io::Write;
-        std::fs::create_dir_all(&self.dossier)
-            .map_err(|e| ErreurRappel::Planificateur(e.kind().to_string()))?;
-        let mut fichier = tempfile::Builder::new()
-            .prefix("rappel-")
-            .suffix(".xml")
-            .tempfile_in(&self.dossier)
-            .map_err(|e| ErreurRappel::Planificateur(e.kind().to_string()))?;
-        fichier
-            .write_all(&definition.xml_utf16())
-            .and_then(|()| fichier.flush())
-            .map_err(|e| ErreurRappel::Planificateur(e.kind().to_string()))?;
+        let fichier = self.ecrire_definition(definition)?;
         // `/F` remplace la tâche du même nom : uniquement la nôtre.
         let code = self.executer(&[
             "/Create".as_ref(),
             "/TN".as_ref(),
             NOM_TACHE.as_ref(),
             "/XML".as_ref(),
-            fichier.path().as_os_str(),
+            fichier.as_os_str(),
             "/F".as_ref(),
         ])?;
         // Le fichier temporaire est supprimé à la sortie de portée.
@@ -116,5 +127,46 @@ impl Planificateur for PlanificateurWindows {
     fn supprimer(&self) -> Result<(), ErreurRappel> {
         self.supprimer_nommee(NOM_TACHE)?;
         self.supprimer_nommee(ANCIEN_NOM_TACHE)
+    }
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod tests {
+    use std::io::Read;
+    use std::os::windows::fs::OpenOptionsExt;
+
+    use super::*;
+    use crate::{Date, Frequence};
+
+    /// Lecture partagée en lecture seule, comme `schtasks` : refusée si nous
+    /// gardons le fichier ouvert en écriture. Aucune tâche n'est créée.
+    #[test]
+    fn definition_lisible_par_un_autre_programme() {
+        const FILE_SHARE_READ: u32 = 1;
+        let tmp = tempfile::tempdir().unwrap();
+        let p = PlanificateurWindows::new(None, tmp.path().join("données"));
+        let d = DefinitionTache {
+            executable: r"C:\Outils\Diwall.exe".into(),
+            debut: Date {
+                annee: 2026,
+                mois: 12,
+                jour: 29,
+            },
+            frequence: Frequence::Hebdomadaire,
+        };
+        let chemin = p.ecrire_definition(&d).unwrap();
+        let mut lu = Vec::new();
+        std::fs::OpenOptions::new()
+            .read(true)
+            .share_mode(FILE_SHARE_READ)
+            .open(&chemin)
+            .unwrap()
+            .read_to_end(&mut lu)
+            .unwrap();
+        assert_eq!(lu, d.xml_utf16());
+        let garde = chemin.to_path_buf();
+        drop(chemin);
+        assert!(!garde.exists());
     }
 }
