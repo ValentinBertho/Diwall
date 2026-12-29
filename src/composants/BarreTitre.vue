@@ -5,7 +5,7 @@
 // parc, nom du poste, accès administrateur, analyse et mise à jour de la
 // base au lancement, rappel, « Tout effacer »).
 import { onMounted, onUnmounted, ref } from "vue";
-import { t } from "../lib/i18n";
+import { langueCourante, t, type Langue } from "../lib/i18n";
 import Icone from "./icones/Icone.vue";
 
 defineProps<{ etatAnalyse: string; enCours: boolean; analyseAuLancement: boolean; baseAuLancement: boolean }>();
@@ -20,7 +20,14 @@ const emit = defineEmits<{
   basculerBaseAuLancement: [];
   effacer: [];
   fauxSupport: [];
+  langue: [langue: Langue];
 }>();
+
+/** Chaque langue porte son propre nom : reconnaissable sans lire l'autre. */
+const LANGUES: { code: Langue; nom: string }[] = [
+  { code: "fr", nom: "Français" },
+  { code: "en", nom: "English" },
+];
 
 const menuOuvert = ref(false);
 /** Réglages rares, repliés à chaque ouverture du menu. */
@@ -54,6 +61,11 @@ function choisirElevation() {
 function basculerAnalyseAuLancement() {
   fermer();
   emit("basculerAnalyseAuLancement");
+}
+
+function choisirLangue(l: Langue) {
+  fermer(true);
+  if (l !== langueCourante()) emit("langue", l);
 }
 
 function choisirRappel() {
@@ -134,6 +146,22 @@ onUnmounted(() => document.removeEventListener("mousedown", clicDehors));
             {{ t("barre.rappel") }}…
           </button>
         </div>
+        <div class="groupe" role="group" aria-labelledby="menu-langue">
+          <p id="menu-langue" class="titre-groupe">{{ t("barre.groupeLangue") }}</p>
+          <button
+            v-for="l in LANGUES"
+            :key="l.code"
+            type="button"
+            role="menuitemradio"
+            class="discret"
+            :lang="l.code"
+            :aria-checked="langueCourante() === l.code"
+            @click="choisirLangue(l.code)"
+          >
+            <Icone nom="coche" :class="{ invisible: langueCourante() !== l.code }" />
+            {{ l.nom }}
+          </button>
+        </div>
         <div class="groupe">
           <button type="button" role="menuitem" class="discret" :aria-expanded="avances" @click="avances = !avances">
             <Icone :nom="avances ? 'chevronBas' : 'chevronDroite'" />
@@ -197,6 +225,7 @@ onUnmounted(() => document.removeEventListener("mousedown", clicDehors));
   justify-content: center;
 }
 .nom { font-weight: 600; font-size: 14px; }
+.invisible { visibility: hidden; }
 .etat { font-size: 13px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tourne { animation: tourner 1s linear infinite; }
 @keyframes tourner { to { transform: rotate(360deg); } }

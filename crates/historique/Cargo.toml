@@ -20,6 +20,7 @@ tracing.workspace = true
 specta = { workspace = true, optional = true }
 
 [dev-dependencies]
+extensions.workspace = true
 tempfile.workspace = true
 proptest.workspace = true
 

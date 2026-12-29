@@ -1123,6 +1123,7 @@ publieLe: string;
  * `embarquee`, `locale` ou `aucune`.
  */
 origine: string; avertissements: Avertissement[] }
+export type Langue = "fr" | "en"
 /**
  * Liste blanche : le type lui-même.
  */
@@ -1292,7 +1293,12 @@ verifierBaseAuLancement: boolean;
  * Nombre d'analyses conservées (cahier 1.4), borné de 5 à 100 par
  * `historique`. 24 par défaut (spec HIS-03).
  */
-conservation: number }
+conservation: number; 
+/**
+ * Langue de l'interface. Absente : celle de Windows, résolue par le
+ * front (français si Windows est en français, anglais sinon).
+ */
+langue: Langue | null }
 /**
  * Avancement de l'analyse, module par module.
  */

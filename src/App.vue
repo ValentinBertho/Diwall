@@ -3,7 +3,7 @@
 // d'état. Aiguillage selon `commands.etat()` : accueil (aucune analyse),
 // analyse en cours, résultat, vue parc (3.3). Un rapport ouvert (3.2)
 // s'affiche à la place du résultat, en lecture seule. Pas de routeur.
-import { computed, onMounted, onUnmounted, provide, ref } from "vue";
+import { computed, onMounted, onUnmounted, provide, ref, watch } from "vue";
 import { commands, type EtatApp, type FrequenceRappel, type ResultatAnalyse, type Revue } from "./bindings";
 import { useMiseAJourBase } from "./composables/useMiseAJourBase";
 import { useRapportOuvert } from "./composables/useRapportOuvert";
@@ -15,7 +15,7 @@ import { aSavoir, clesDuPoint, pointsDuBilan, urgent } from "./lib/bilan";
 import { nouveautes } from "./lib/ecart";
 import { localiserReglages } from "./lib/reglages";
 import { depuis } from "./lib/format";
-import { t } from "./lib/i18n";
+import { definirLangue, langueCourante, langueSysteme, t, type Langue } from "./lib/i18n";
 import { resumerSections, type IdVue } from "./lib/sections";
 import Accueil from "./ecrans/Accueil.vue";
 import Analyse from "./ecrans/Analyse.vue";
@@ -39,7 +39,9 @@ type Ecran = "chargement" | "accueil" | "analyse" | "resultat" | "parc";
 
 const ecran = ref<Ecran>("chargement");
 const etat = ref<EtatApp | null>(null);
-const resultat = ref<ResultatAnalyse | null>(null);
+/** Résultat reçu du back, et sa version aux libellés traduits (suit la langue). */
+const brut = ref<ResultatAnalyse | null>(null);
+const resultat = computed(() => brut.value && localiserReglages(brut.value));
 const erreur = ref<string | null>(null);
 const dialogueElevation = ref(false);
 const dialogueEffacer = ref(false);
@@ -80,6 +82,14 @@ const retraits = useRetraits();
 const analyseAuLancement = computed(() => etat.value?.preferences.analyseAuLancement ?? true);
 const baseAuLancement = computed(() => etat.value?.preferences.verifierBaseAuLancement ?? false);
 const miseAJourBase = useMiseAJourBase();
+watch(
+  () => etat.value?.preferences.langue,
+  (l) => {
+    definirLangue(l ?? langueSysteme());
+    document.documentElement.lang = langueCourante();
+  },
+  { immediate: true, flush: "sync" },
+);
 
 // Horloge pour « il y a 2 min » : rafraîchie toutes les 30 s.
 const maintenant = ref(Date.now());
@@ -123,7 +133,7 @@ const outilsDistance = computed(() => resultat.value?.rapport.modules.flatMap((m
  * inchangé. */
 async function rafraichir() {
   etat.value = await commands.etat();
-  resultat.value = etat.value.dernierResultat && localiserReglages(etat.value.dernierResultat);
+  brut.value = etat.value.dernierResultat;
 }
 
 /** Une vue choisie depuis la vue parc ramène au résultat. */
@@ -146,7 +156,7 @@ function fermerRapport() {
 
 async function recharger() {
   etat.value = await commands.etat();
-  resultat.value = etat.value.dernierResultat && localiserReglages(etat.value.dernierResultat);
+  brut.value = etat.value.dernierResultat;
   retraits.definir(etat.value.retraitsDemandes);
   if (etat.value.analyseEnCours) ecran.value = "analyse";
   else ecran.value = resultat.value ? "resultat" : "accueil";
@@ -186,6 +196,11 @@ async function changerConservation(n: number) {
   await enregistrerPreferences({ ...etat.value.preferences, conservation: n });
 }
 
+async function changerLangue(langue: Langue) {
+  if (!etat.value) return;
+  await enregistrerPreferences({ ...etat.value.preferences, langue });
+}
+
 async function basculerBaseAuLancement() {
   if (!etat.value) return;
   await enregistrerPreferences({
@@ -213,7 +228,7 @@ async function analyser(garderVue = false) {
   ecran.value = "analyse";
   const r = await commands.analyser();
   if (r.status === "ok") {
-    resultat.value = localiserReglages(r.data);
+    brut.value = r.data;
     retraits.definir(demandesRestantes(retraits.demandes.value, r.data.retraits));
     bandeauRetraits.value = aSignaler(r.data.retraits);
     maintenant.value = Date.now();
@@ -238,7 +253,7 @@ async function changerApprobation(cle: string, approuver: boolean) {
   for (const c of clesDuPoint(cle, bruts)) {
     if (c !== cle && reconnus.has(c) === approuver) continue;
     const r = approuver ? await commands.approuver(c) : await commands.retirerApprobation(c);
-    if (r.status === "ok") resultat.value = localiserReglages(r.data);
+    if (r.status === "ok") brut.value = r.data;
     else {
       erreur.value = t(`erreur.${r.error.code}`);
       break;
@@ -288,6 +303,7 @@ onUnmounted(() => clearInterval(minuteur));
       @elevation="dialogueElevation = true"
       @basculer-analyse-au-lancement="basculerAnalyseAuLancement"
       @basculer-base-au-lancement="basculerBaseAuLancement"
+      @langue="changerLangue"
       @rappel="
         erreurRappel = null;
         dialogueRappel = true;
@@ -364,7 +380,7 @@ onUnmounted(() => clearInterval(minuteur));
           @naviguer="vue = $event"
           @approuver="changerApprobation($event, true)"
           @retirer-approbation="changerApprobation($event, false)"
-          @resultat="resultat = localiserReglages($event)"
+          @resultat="brut = $event"
           @conservation="changerConservation"
           @revue="revue = $event"
         />

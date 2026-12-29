@@ -35,6 +35,16 @@ pub struct Preferences {
     /// Nombre d'analyses conservées (cahier 1.4), borné de 5 à 100 par
     /// `historique`. 24 par défaut (spec HIS-03).
     pub conservation: u32,
+    /// Langue de l'interface. Absente : celle de Windows, résolue par le
+    /// front (français si Windows est en français, anglais sinon).
+    pub langue: Option<Langue>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub enum Langue {
+    Fr,
+    En,
 }
 
 impl Default for Preferences {
@@ -43,6 +53,7 @@ impl Default for Preferences {
             analyse_au_lancement: true,
             verifier_base_au_lancement: false,
             conservation: 24,
+            langue: None,
         }
     }
 }
@@ -290,12 +301,14 @@ mod tests {
             analyse_au_lancement: false,
             verifier_base_au_lancement: true,
             conservation: 50,
+            langue: Some(Langue::En),
         })
         .unwrap();
         let relues = Travail::new(tmp.path()).preferences();
         assert!(!relues.analyse_au_lancement);
         assert!(relues.verifier_base_au_lancement);
         assert_eq!(relues.conservation, 50);
+        assert_eq!(relues.langue, Some(Langue::En));
     }
 
     #[test]

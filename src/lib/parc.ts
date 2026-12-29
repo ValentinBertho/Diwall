@@ -3,7 +3,7 @@
 // fichiers sont faites en Rust ; ici, on ne fait que présenter.
 import type { ListeParc, PosteParc, RapportExport, ResultatAnalyse } from "../bindings";
 import { CSP, STYLE, echapperHtml as e } from "./exportRapport";
-import { t } from "./i18n";
+import { region, t } from "./i18n";
 
 /** Sans analyse depuis ce nombre de jours, un poste est signalé (3.3). */
 export const JOURS_ALERTE = 30;
@@ -43,7 +43,7 @@ export function trierPostes(postes: PosteParc[], maintenantMs: number): PostePar
 }
 
 function date(unixMs: number, langue: string): string {
-  return new Date(unixMs).toLocaleDateString(langue === "en" ? "en-GB" : "fr-FR", { dateStyle: "long" });
+  return new Date(unixMs).toLocaleDateString(region(langue), { dateStyle: "long" });
 }
 
 /** Synthèse mensuelle du parc (3.3) : page HTML statique, sans script,

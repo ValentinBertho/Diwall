@@ -257,7 +257,7 @@
     dernierResultat: scenario === "accueil" || scenario === "analyse" || scenario === "transparence" ? null : dernierResultat,
     historique: scenario === "accueil" || scenario === "transparence" ? null : { nombreAnalyses: 6, derniereUnixMs: maintenant },
     estEleve: false,
-    preferences: { analyseAuLancement: true, verifierBaseAuLancement: false },
+    preferences: { analyseAuLancement: true, verifierBaseAuLancement: false, conservation: 24, langue: window.__langue === undefined ? "fr" : window.__langue },
     retraitsDemandes: [],
     poste: { id: "0123456789abcdef", libelle: parcActif ? "Accueil" : null, nomPc: "PC-SALON", portable: scenario === "portable", dossierPortable: scenario === "portable" ? "E:\\Diwall\\data" : null },
     parc: {

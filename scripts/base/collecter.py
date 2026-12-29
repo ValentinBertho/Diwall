@@ -424,6 +424,10 @@ class Collecte:
         vus = sorted({p["id"] for p in signalements if p["id"] in self.vigilance})
         for i in vus:
             alertes.append(f"- **Extension très répandue citée** : {self.vigilance[i]} (`{i}`) — vérifier la preuve avant de fusionner")
+        # Une source forte suffit pour « À retirer » : chaque identifiant se relit.
+        for p in [p for p in signalements if self.sources.get(p["source"], {}).get("confiance") == "forte"][:50]:
+            nom = abreger(p.get("nom") or "nom inconnu")
+            alertes.append(f"- **Passera « À retirer »** : {nom} (`{p['id']}`), [preuve]({p['url']})")
         if len(signalements) > SEUIL_GROS_LOT:
             alertes.append(f"- **Gros lot** : {len(signalements)} nouveaux signalements (seuil {SEUIL_GROS_LOT})")
         if alertes:

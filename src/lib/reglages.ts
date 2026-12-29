@@ -12,8 +12,16 @@ export function libelleReglage(libelle: string): string {
   return existe(cle) ? t(cle) : libelle;
 }
 
+/** Libellé affiché d'un élément. Le Bureau à distance est le seul outil nommé
+ * en toutes lettres par le module Rust : les autres portent leur marque. */
+export function libelleAffiche(genre: Genre | null, libelle: string): string {
+  if (genre === GENRE) return libelleReglage(libelle);
+  return genre === "outilAccesDistance" && libelle === "Bureau à distance" ? t("reglage.bureauADistance") : libelle;
+}
+
 function localiser<T extends { genre: Genre; libelle: string }>(x: T): T {
-  return x.genre === GENRE ? { ...x, libelle: libelleReglage(x.libelle) } : x;
+  const libelle = libelleAffiche(x.genre, x.libelle);
+  return libelle === x.libelle ? x : { ...x, libelle };
 }
 
 export function localiserReglages(r: ResultatAnalyse): ResultatAnalyse {

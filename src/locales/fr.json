@@ -26,7 +26,8 @@
     "groupeRapports": "Rapports",
     "groupeLancement": "Au lancement",
     "fauxSupport": "Quelqu'un a pris la main sur mon PC",
-    "avances": "Réglages avancés"
+    "avances": "Réglages avancés",
+    "groupeLangue": "Langue / Language"
   },
   "vue": {
     "navigation": "Navigation",
@@ -963,6 +964,16 @@
       "etape1": "Une mise à jour ratée ou un certificat expiré peut l'expliquer : réinstallez le logiciel depuis le site officiel de l'éditeur",
       "etape2": "Si le problème persiste ou si vous ne connaissez pas ce programme, faites analyser le PC par votre antivirus"
     },
+    "extGagneTousSites": {
+      "texte": "Cette extension peut maintenant lire et modifier toutes les pages que vous visitez. Elle ne le pouvait pas lors d'une analyse précédente",
+      "etape1": "Demandez-vous si ce nouvel accès correspond à ce que fait l'extension",
+      "etape2": "Sinon, retirez-la, ou limitez-la à certains sites dans les réglages du navigateur"
+    },
+    "extGagnePermissionSensible": {
+      "texte": "Cette extension a obtenu une permission puissante qu'elle n'avait pas lors d'une analyse précédente",
+      "etape1": "Lisez ce que permet cette permission dans la page de l'extension, dans votre navigateur",
+      "etape2": "Si elle ne correspond pas à ce que fait l'extension, retirez-la"
+    },
     "editeurChange": {
       "texte": "L'éditeur ou l'auteur a changé depuis une analyse précédente. Une extension revendue à un autre éditeur peut se mettre à collecter des données ou à afficher de la publicité",
       "etape1": "Vérifiez sur la page de l'extension (ou du logiciel) qui la publie désormais",
@@ -1305,6 +1316,7 @@
     }
   },
   "reglage": {
+    "bureauADistance": "Bureau à distance",
     "defender": "Protection Windows Defender",
     "exclusionsDefender": "Exclusions de Windows Defender",
     "proxy": "Serveur proxy",

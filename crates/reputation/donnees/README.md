@@ -3,8 +3,9 @@
 - `charge.json` : charge de la base (format décrit dans
   `crates/reputation/src/modele.rs`). La section `extensions` est
   **calculée** à partir de `reputation/preuves/` (voir
-  `docs/base-reputation.md`) : ne pas l'éditer à la main. `accesDistance`
-  et `cycleDeVie` restent édités à la main.
+  `docs/base-reputation.md`) : ne pas l'éditer à la main. `cycleDeVie` est
+  **repris** de `crates/version_windows/src/cycle-de-vie.json` à chaque
+  publication. `accesDistance` reste édité à la main.
 - `base.json` : enveloppe **signée** de `charge.json`, embarquée dans l'exe
   (`include_bytes!`). Ne jamais l'éditer à la main.
 
@@ -28,9 +29,9 @@ supérieure : seule la copie du site est alors re-signée (`--copie` seul
 n'est pas prévu : signer vers `site/www/reputation/v1/base.json`
 directement).
 
-`cycleDeVie` doit rester identique à
-`crates/version_windows/src/cycle-de-vie.json` (repli embarqué du module
-Version de Windows) ; un test du module le vérifie.
+Pour corriger une date de fin de support, modifier seulement
+`crates/version_windows/src/cycle-de-vie.json` (et sa `revision`) : la
+fusion dans main publie une nouvelle base avec cette table.
 
 Règles de contenu :
 - `extensions` : uniquement des signalements vérifiés, avec leur source.

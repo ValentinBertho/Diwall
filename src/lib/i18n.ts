@@ -4,19 +4,31 @@
 // Repli : langue courante → français → la clé elle-même.
 import fr from "../locales/fr.json";
 import en from "../locales/en.json";
+import { ref } from "vue";
 
 export type Langue = "fr" | "en";
 type Arbre = { [cle: string]: string | Arbre };
 
 const catalogues: Record<Langue, Arbre> = { fr, en };
-let langue: Langue = "fr";
+// Réactive : changer de langue redessine tout l'écran, sans relancer.
+const langue = ref<Langue>("fr");
 
 export function definirLangue(l: Langue): void {
-  langue = l;
+  langue.value = l;
 }
 
 export function langueCourante(): Langue {
-  return langue;
+  return langue.value;
+}
+
+/** Langue de Windows, quand rien n'est choisi : anglais sauf en français. */
+export function langueSysteme(locale: string = navigator.language): Langue {
+  return locale.toLowerCase().split("-")[0] === "fr" ? "fr" : "en";
+}
+
+/** Code régional pour les dates et les nombres. */
+export function region(l: string = langue.value): string {
+  return l === "en" ? "en-GB" : "fr-FR";
 }
 
 function chercher(arbre: Arbre, cle: string): string | Arbre | undefined {
@@ -43,11 +55,11 @@ function choisir(v: string | Arbre, l: Langue, params: Record<string, string | n
 }
 
 export function existe(cle: string): boolean {
-  return chercher(catalogues[langue], cle) !== undefined || chercher(catalogues.fr, cle) !== undefined;
+  return chercher(catalogues[langue.value], cle) !== undefined || chercher(catalogues.fr, cle) !== undefined;
 }
 
 export function t(cle: string, params: Record<string, string | number> = {}): string {
-  for (const l of [langue, "fr"] as const) {
+  for (const l of [langue.value, "fr"] as const) {
     const v = chercher(catalogues[l], cle);
     const texte = v === undefined ? undefined : choisir(v, l, params);
     if (texte !== undefined) {
