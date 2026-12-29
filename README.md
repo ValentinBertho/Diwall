@@ -65,6 +65,8 @@ Nightly, Vivaldi, Opera, Opera GX et Firefox du Microsoft Store)
   la boutique avec un accès à tous les sites ou une permission sensible
   (proxy, dialogue avec un programme du PC…), ou si une stratégie l'impose
   avec un accès à tous les sites.
+- « À vérifier » aussi si une extension déjà installée obtient l'accès à
+  tous les sites ou une permission sensible depuis l'analyse précédente.
 
 **Réglages des navigateurs** (par profil)
 - Page d'accueil, ouverture au démarrage (pages choisies, reprise de la
@@ -623,7 +625,7 @@ crates/parc            mode parc : dépôt et lecture des rapports d'un dossier 
 crates/telechargement  mise à jour en ligne de la base : un GET HTTPS, rustls, seul code réseau (VIG-61)
 site                site statique et base publiée, servis par Caddy (VIG-83)
 src-tauri           application Tauri : commandes, événements, journal (VIG-2)
-src                 interface Vue en français (anglais tenu à jour)
+src                 interface Vue, en français et en anglais (choix dans le menu)
 ```
 
 ## Mesures

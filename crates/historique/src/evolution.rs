@@ -5,7 +5,10 @@
 //!   modifié, certificat expiré sans horodatage) ;
 //! - **éditeur changé** : l'éditeur vérifié d'un programme, ou l'auteur
 //!   déclaré d'une extension, n'est plus le même (extension revendue,
-//!   programme remplacé par un autre portant le même nom).
+//!   programme remplacé par un autre portant le même nom) ;
+//! - **droits gagnés** : une extension déjà installée obtient l'accès à tous
+//!   les sites, ou une permission sensible qu'elle n'avait pas. Son verdict
+//!   seul resterait « OK » si elle vient de la boutique.
 //!
 //! Le motif est ajouté à l'élément de l'analyse **avant** son
 //! enregistrement, puis reporté aux analyses suivantes tant que la
@@ -16,7 +19,7 @@
 //!
 //! Ce module ne lit rien : il compare deux rapports en mémoire.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use noyau::{CleElement, Element, Genre, Motif, Rapport, Valeur, Verdict};
 
@@ -25,6 +28,8 @@ use crate::ecart::gravite;
 pub mod motifs {
     pub const SIGNATURE_PERDUE: &str = "signaturePerdue";
     pub const EDITEUR_CHANGE: &str = "editeurChange";
+    pub const TOUS_SITES_GAGNE: &str = "extGagneTousSites";
+    pub const PERMISSION_SENSIBLE_GAGNEE: &str = "extGagnePermissionSensible";
 }
 
 /// Attribut de signature (codes de `noyau::EtatSignature` et de Firefox).
@@ -34,16 +39,69 @@ const NON_SIGNEE: &[&str] = &["nonSigne", "invalide", "absente"];
 /// Éditeur vérifié par la signature, auteur déclaré d'une extension.
 const EDITEURS: &[&str] = &["editeur", "auteur"];
 
+/// Accès effectif à tous les sites et permissions d'une extension.
+const ACCES_TOUS_SITES: &str = "accesTousSites";
+const PERMISSIONS: &str = "permissions";
+/// Même liste que `extensions::verdict::PERMISSIONS_SENSIBLES` (un test le
+/// vérifie) : cette crate ne dépend d'aucun module d'analyse.
+const PERMISSIONS_SENSIBLES: &[&str] = &["debugger", "nativeMessaging", "proxy", "management"];
+
+fn est_extension(genre: Genre) -> bool {
+    matches!(genre, Genre::ExtensionChromium | Genre::ExtensionFirefox)
+}
+
 /// `auteur` ne vaut que pour les extensions : celui d'une tâche planifiée
 /// est souvent un nom de session, qu'aucun motif ne doit recopier.
 fn compare(genre: Genre, nom: &str) -> bool {
-    nom != "auteur" || matches!(genre, Genre::ExtensionChromium | Genre::ExtensionFirefox)
+    nom != "auteur" || est_extension(genre)
 }
 
 fn texte<'a>(e: &'a Element, nom: &str) -> Option<&'a str> {
     match e.attributs.get(nom) {
         Some(Valeur::Texte(t)) => Some(t.trim()).filter(|t| !t.is_empty()),
         _ => None,
+    }
+}
+
+fn booleen(e: &Element, nom: &str) -> Option<bool> {
+    match e.attributs.get(nom) {
+        Some(Valeur::Booleen(b)) => Some(*b),
+        _ => None,
+    }
+}
+
+fn ensemble<'a>(e: &'a Element, nom: &str) -> Option<&'a BTreeSet<String>> {
+    match e.attributs.get(nom) {
+        Some(Valeur::Ensemble(s)) => Some(s),
+        _ => None,
+    }
+}
+
+/// Droits gagnés par une extension, ou gardés depuis le gain signalé. Une
+/// valeur inconnue d'un côté ne permet aucune conclusion.
+fn evoluer_droits(avant: &Element, apres: &mut Element) {
+    if booleen(apres, ACCES_TOUS_SITES) == Some(true)
+        && (booleen(avant, ACCES_TOUS_SITES) == Some(false)
+            || a_motif(avant, motifs::TOUS_SITES_GAGNE))
+    {
+        signaler(apres, motifs::TOUS_SITES_GAGNE, None);
+    }
+    let Some(n) = ensemble(apres, PERMISSIONS) else {
+        return;
+    };
+    let deja: BTreeSet<&str> = reporter_motif(avant, motifs::PERMISSION_SENSIBLE_GAGNEE)
+        .and_then(|m| m.source.as_deref())
+        .map(|s| s.split(", ").collect())
+        .unwrap_or_default();
+    let v = ensemble(avant, PERMISSIONS);
+    let gagnees: Vec<&str> = PERMISSIONS_SENSIBLES
+        .iter()
+        .copied()
+        .filter(|p| n.contains(*p) && (deja.contains(p) || v.is_some_and(|v| !v.contains(*p))))
+        .collect();
+    if !gagnees.is_empty() {
+        let source = Some(gagnees.join(", "));
+        signaler(apres, motifs::PERMISSION_SENSIBLE_GAGNEE, source);
     }
 }
 
@@ -86,6 +144,9 @@ pub fn evoluer_element(avant: &Element, apres: &mut Element) {
             let source = m.source.clone();
             signaler(apres, motifs::SIGNATURE_PERDUE, source);
         }
+    }
+    if est_extension(apres.genre) {
+        evoluer_droits(avant, apres);
     }
     // Éditeur changé, ou inchangé depuis le changement signalé.
     let genre = apres.genre;
@@ -231,6 +292,82 @@ mod tests {
         let mut d = rapport(vec![ext("acheteur ltd")]);
         let a2 = rapport(vec![ext("Acheteur Ltd")]);
         assert_eq!(appliquer(&a2, &mut d), 0);
+    }
+
+    fn ext_droits(tous_sites: Option<bool>, permissions: &[&str]) -> Element {
+        let ens: BTreeSet<String> = permissions.iter().map(|p| (*p).to_owned()).collect();
+        let mut e = Element::nouveau(
+            CleElement::nouvelle(Genre::ExtensionChromium, &["chrome", "Default", "a"]),
+            Genre::ExtensionChromium,
+            "A",
+        )
+        .attribut_suivi("permissions", ens)
+        .attribut(
+            "accesTousSites",
+            tous_sites.map_or(Valeur::Inconnu, Valeur::Booleen),
+        );
+        e.verdict = Verdict::Ok;
+        e
+    }
+
+    #[test]
+    fn acces_a_tous_les_sites_gagne_puis_reporte() {
+        let a = rapport(vec![ext_droits(Some(false), &["storage"])]);
+        let mut b = rapport(vec![ext_droits(Some(true), &["storage"])]);
+        assert_eq!(appliquer(&a, &mut b), 1);
+        assert_eq!(el(&b).verdict, Verdict::AVerifier);
+        assert_eq!(codes(el(&b)), [motifs::TOUS_SITES_GAGNE]);
+        let mut c = rapport(vec![ext_droits(Some(true), &["storage"])]);
+        appliquer(&b, &mut c);
+        assert_eq!(codes(el(&c)), [motifs::TOUS_SITES_GAGNE]);
+        // Accès de nouveau restreint : le motif tombe.
+        let mut d = rapport(vec![ext_droits(Some(false), &["storage"])]);
+        assert_eq!(appliquer(&c, &mut d), 0);
+        assert_eq!(el(&d).verdict, Verdict::Ok);
+    }
+
+    #[test]
+    fn permission_sensible_gagnee_puis_reportee() {
+        let a = rapport(vec![ext_droits(Some(false), &["storage"])]);
+        let mut b = rapport(vec![ext_droits(Some(false), &["storage", "proxy"])]);
+        appliquer(&a, &mut b);
+        assert_eq!(codes(el(&b)), [motifs::PERMISSION_SENSIBLE_GAGNEE]);
+        assert_eq!(el(&b).motifs[0].source.as_deref(), Some("proxy"));
+        // Une seconde s'ajoute à la première, déjà signalée.
+        let mut c = rapport(vec![ext_droits(Some(false), &["debugger", "proxy"])]);
+        appliquer(&b, &mut c);
+        assert_eq!(el(&c).motifs[0].source.as_deref(), Some("debugger, proxy"));
+        let mut d = rapport(vec![ext_droits(Some(false), &["storage"])]);
+        assert_eq!(appliquer(&c, &mut d), 0);
+    }
+
+    #[test]
+    fn droits_deja_la_inconnus_ou_ordinaires_rien_a_dire() {
+        for (avant, apres) in [
+            // Droits larges dès le départ : le choix a été fait à l'installation.
+            (
+                ext_droits(Some(true), &["proxy"]),
+                ext_droits(Some(true), &["proxy"]),
+            ),
+            (ext_droits(None, &[]), ext_droits(Some(true), &[])),
+            (
+                ext_droits(Some(false), &[]),
+                ext_droits(Some(false), &["tabs", "cookies"]),
+            ),
+        ] {
+            let a = rapport(vec![avant]);
+            let mut b = rapport(vec![apres]);
+            assert_eq!(appliquer(&a, &mut b), 0);
+            assert_eq!(el(&b).verdict, Verdict::Ok);
+        }
+    }
+
+    #[test]
+    fn permissions_sensibles_identiques_au_verdict() {
+        assert_eq!(
+            PERMISSIONS_SENSIBLES,
+            extensions::verdict::PERMISSIONS_SENSIBLES
+        );
     }
 
     #[test]

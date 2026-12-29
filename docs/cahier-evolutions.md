@@ -451,6 +451,13 @@ l'utilisateur déplace lui-même.
   - l'aide « Quelqu'un a pris la main sur mon PC » est accessible partout ;
   - Diwall ne propose plus d'ouvrir le fichier hosts ni les certificats :
     une erreur y coupe des sites, il renvoie vers la personne qui aide.
+- **D10 (29/12/2026) — trois défauts corrigés.** « À retirer » ne
+  s'affichait jamais, faute d'entrée malveillante dans la base : une source
+  forte suffit désormais (22 extensions). Une extension de la boutique qui
+  gagne l'accès à tous les sites ou une permission sensible passe « À
+  vérifier », et le reste tant qu'elle garde ce droit. L'interface se choisit
+  en français ou en anglais dans le menu ; sans choix, elle suit Windows
+  (anglais si Windows n'est pas en français).
 
 ### Écarts et points à trancher (propositions)
 - **Référentiel commun (3.4).** Tranché (D7) : confirmation locale de

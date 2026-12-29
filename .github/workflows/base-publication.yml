@@ -1,7 +1,8 @@
 # Base de réputation : compilation, signature et publication.
 #
 # Déclenché par une fusion dans main qui touche reputation/ (en pratique,
-# une PR de collecte relue) ou la liste des clés de confiance, ou à la main
+# une PR de collecte relue), la liste des clés de confiance, la table de fin
+# de support de Windows ou les règles de compilation, ou à la main
 # (« forcer » : nouvelle révision même sans changement). Si la clé du
 # secret n'est pas celle qui a signé la base actuelle (nouvelle clé,
 # rotation), la base est re-signée d'office.
@@ -20,6 +21,9 @@ on:
       - "reputation/**"
       # Tout le code de la crate : ses tests conditionnent la publication.
       - "crates/reputation/src/**"
+      # Table de fin de support reprise dans la base, et règles de compilation.
+      - "crates/version_windows/src/cycle-de-vie.json"
+      - "outils/publier-base/src/**"
   workflow_dispatch:
     inputs:
       forcer:

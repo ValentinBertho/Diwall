@@ -6,7 +6,7 @@ import { computed, onMounted, ref, watch } from "vue";
 import { commands, type Action, type LigneRevue, type Revue, type Verdict } from "../bindings";
 import { actionsTriees, annulable } from "../lib/actions";
 import { dateHeure } from "../lib/format";
-import { langueCourante, t } from "../lib/i18n";
+import { region, t } from "../lib/i18n";
 import type { NomIcone } from "../composants/icones/traces";
 import StatutVerdict from "../composants/StatutVerdict.vue";
 import Icone from "../composants/icones/Icone.vue";
@@ -20,8 +20,8 @@ const liste = computed(() => actionsTriees(actions.value ?? []));
 const enCours = computed(() => liste.value.filter((a) => a.etat === "appliquee").length);
 const VERDICT: Record<Action["etat"], Verdict> = { appliquee: "ok", annulee: "nonEvalue", preparee: "aVerifier" };
 const ICONE: Record<Action["plan"]["genre"], NomIcone> = { desactiverDemarrage: "demarrage", bloquerExtension: "extension" };
-const jour = (ms: number) => new Date(ms).toLocaleDateString(langueCourante(), { day: "numeric", month: "short" });
-const heure = (ms: number) => new Date(ms).toLocaleTimeString(langueCourante(), { hour: "2-digit", minute: "2-digit" });
+const jour = (ms: number) => new Date(ms).toLocaleDateString(region(), { day: "numeric", month: "short" });
+const heure = (ms: number) => new Date(ms).toLocaleTimeString(region(), { hour: "2-digit", minute: "2-digit" });
 
 async function charger() {
   actions.value = await commands.actions();

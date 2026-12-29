@@ -33,8 +33,10 @@ la copie embarquée suit au prochain exe.
 
 ## Règles de verdict (`outils/publier-base/src/compiler.rs`, testées)
 
-- Malveillante (« À retirer ») : au moins une source forte et un
-  retrait observé du Chrome Web Store, ou deux sources fortes distinctes.
+- Malveillante (« À retirer ») : au moins une source forte, c'est-à-dire un
+  rapport d'analyse qui nomme l'extension. Jusqu'au 29/12/2026 il fallait
+  en plus un retrait observé de la boutique ou une seconde source forte :
+  aucune entrée ne remplissait la condition.
 - Risquée (« À vérifier ») : tout autre signalement.
 - Une entrée risquée sans nouvelle observation depuis 365 jours disparaît ;
   une entrée malveillante n'expire jamais. Une preuve encore présente dans
@@ -82,8 +84,9 @@ sécurité, chercheur reconnu).
 - La collecte ne signe rien et n'a pas accès à la clé ; la publication ne
   s'exécute que sur `main`, dans l'environnement « publication ».
 - Une source en panne produit un avertissement dans la PR, jamais un échec.
-- Relecture approfondie demandée en tête de PR : extension de
-  `vigilance.json` citée, ou plus de 200 nouveaux signalements d'un coup.
+- Relecture approfondie demandée en tête de PR : extension citée par une
+  source forte (elle passera « À retirer »), extension de `vigilance.json`
+  citée, ou plus de 200 nouveaux signalements d'un coup.
 - La révision augmente toujours ; Diwall refuse une base plus ancienne que
   la sienne.
 - La signature est revérifiée avec les clés de confiance de l'application

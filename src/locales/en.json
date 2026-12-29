@@ -26,7 +26,8 @@
     "groupeRapports": "Reports",
     "groupeLancement": "At startup",
     "fauxSupport": "Someone took control of my PC",
-    "avances": "Advanced settings"
+    "avances": "Advanced settings",
+    "groupeLangue": "Langue / Language"
   },
   "vue": {
     "navigation": "Navigation",
@@ -963,6 +964,16 @@
       "etape1": "A failed update or an expired certificate can explain it: reinstall the software from the publisher's official website",
       "etape2": "If the problem persists or you do not know this program, have the PC scanned by your antivirus"
     },
+    "extGagneTousSites": {
+      "texte": "This extension can now read and change every page you visit. It could not at a previous scan",
+      "etape1": "Ask yourself whether this new access fits what the extension does",
+      "etape2": "If not, remove it, or limit it to specific sites in the browser settings"
+    },
+    "extGagnePermissionSensible": {
+      "texte": "This extension has obtained a powerful permission it did not have at a previous scan",
+      "etape1": "Check what this permission allows on the extension's page in your browser",
+      "etape2": "If it does not fit what the extension does, remove it"
+    },
     "editeurChange": {
       "texte": "The publisher or author changed since a previous scan. An extension sold to another publisher may start collecting data or showing ads",
       "etape1": "Check on the extension's (or software's) page who publishes it now",
@@ -1305,6 +1316,7 @@
     }
   },
   "reglage": {
+    "bureauADistance": "Remote Desktop",
     "defender": "Windows Defender protection",
     "exclusionsDefender": "Windows Defender exclusions",
     "proxy": "Proxy server",

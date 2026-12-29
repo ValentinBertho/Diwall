@@ -6,9 +6,10 @@
 //! testé, pour qu'aucun verdict ne dépende d'une décision prise à la main au
 //! moment de la publication :
 //!
-//! - **malveillante** : au moins une source de confiance « forte » et une
-//!   observation du retrait de la boutique, ou deux sources fortes
-//!   distinctes ;
+//! - **malveillante** : au moins une source de confiance « forte », c'est-à-
+//!   dire un rapport d'analyse qui nomme l'extension. Le retrait de la
+//!   boutique n'est pas exigé : il ne désinstalle rien chez l'utilisateur,
+//!   et la boutique n'est pas toujours joignable par la collecte ;
 //! - **risquée** : tout autre signalement ;
 //! - une entrée risquée dont le signalement le plus récent a plus de
 //!   [`EXPIRATION_RISQUEE_JOURS`] jours disparaît ; une entrée malveillante
@@ -185,15 +186,10 @@ pub fn compiler(
             // Un retrait de la boutique seul ne dit rien de la raison.
             continue;
         }
-        let fortes: BTreeSet<&str> = signalements
+        let forte = signalements
             .iter()
-            .filter(|(_, s, _)| s.confiance == Confiance::Forte)
-            .map(|(_, s, _)| s.id.as_str())
-            .collect();
-        let retiree = liste
-            .iter()
-            .any(|(p, _, _)| p.signal == Signal::RetireeBoutique);
-        let niveau = if fortes.len() >= 2 || (!fortes.is_empty() && retiree) {
+            .any(|(_, s, _)| s.confiance == Confiance::Forte);
+        let niveau = if forte {
             Niveau::Malveillante
         } else {
             Niveau::Risquee
@@ -256,6 +252,10 @@ fn lire_jsonl<T: for<'de> Deserialize<'de>>(chemin: &Path) -> Result<Vec<T>, Str
         .collect()
 }
 
+/// Table de fin de support de Windows, celle que l'application embarque :
+/// une seule source, pour que la base publiée ne garde pas d'anciennes dates.
+const CYCLE_DE_VIE: &str = include_str!("../../../crates/version_windows/src/cycle-de-vie.json");
+
 /// Contenu comparé d'une révision à l'autre : tout sauf `revision` et
 /// `publieLe`.
 fn contenu(charge: &serde_json::Value) -> serde_json::Value {
@@ -301,6 +301,10 @@ pub fn commande(
     obj.insert(
         "extensions".into(),
         serde_json::json!({ "chromium": c.chromium, "firefox": c.firefox }),
+    );
+    obj.insert(
+        "cycleDeVie".into(),
+        serde_json::from_str(CYCLE_DE_VIE).map_err(|e| format!("cycle-de-vie.json : {e}"))?,
     );
 
     let actuelle: serde_json::Value = {
@@ -391,7 +395,7 @@ mod tests {
     }
 
     #[test]
-    fn une_source_forte_seule_donne_risquee() {
+    fn une_source_forte_seule_donne_malveillante() {
         let c = compiler(
             &sources(),
             &[p(A, "koi", Signal::Signalement, "2026-12-01")],
@@ -400,7 +404,7 @@ mod tests {
         )
         .unwrap();
         let e = &c.chromium[A];
-        assert_eq!(e.niveau, Niveau::Risquee);
+        assert_eq!(e.niveau, Niveau::Malveillante);
         assert_eq!(e.source, "Nom koi");
         assert_eq!(e.depuis.as_deref(), Some("2026-12-01"));
     }
@@ -430,33 +434,14 @@ mod tests {
     }
 
     #[test]
-    fn forte_et_retrait_donne_malveillante() {
+    fn source_forte_affichee_avant_une_faible_plus_ancienne() {
         let pr = [
+            p(A, "liste", Signal::Signalement, "2026-11-01"),
             p(A, "koi", Signal::Signalement, "2026-12-01"),
-            p(A, "boutique", Signal::RetireeBoutique, "2026-12-08"),
         ];
         let c = compiler(&sources(), &pr, &[], AUJ).unwrap();
         assert_eq!(c.chromium[A].niveau, Niveau::Malveillante);
-    }
-
-    #[test]
-    fn deux_fortes_donnent_malveillante_mais_pas_deux_fois_la_meme() {
-        let deux = [
-            p(A, "koi", Signal::Signalement, "2026-12-01"),
-            p(A, "layerx", Signal::Signalement, "2026-12-02"),
-        ];
-        assert_eq!(
-            compiler(&sources(), &deux, &[], AUJ).unwrap().chromium[A].niveau,
-            Niveau::Malveillante
-        );
-        let meme = [
-            p(A, "koi", Signal::Signalement, "2026-12-01"),
-            p(A, "koi", Signal::Signalement, "2026-12-02"),
-        ];
-        assert_eq!(
-            compiler(&sources(), &meme, &[], AUJ).unwrap().chromium[A].niveau,
-            Niveau::Risquee
-        );
+        assert_eq!(c.chromium[A].source, "Nom koi");
     }
 
     #[test]
@@ -525,6 +510,47 @@ mod tests {
         let c = compiler(&s, &pr, &[], AUJ).unwrap();
         assert!(c.chromium.is_empty());
         assert_eq!(c.ecartees, 4);
+    }
+
+    #[test]
+    fn cycle_de_vie_repris_de_l_application() {
+        let d = tempfile::tempdir().unwrap();
+        let rep = d.path().join("reputation");
+        std::fs::create_dir_all(rep.join("preuves")).unwrap();
+        for (nom, texte) in [
+            ("sources.json", "[]"),
+            ("exceptions.jsonl", ""),
+            ("preuves/chromium.jsonl", ""),
+            ("preuves/firefox.jsonl", ""),
+        ] {
+            std::fs::write(rep.join(nom), texte).unwrap();
+        }
+        // Charge publiée avec une ancienne date de fin de l'ESU.
+        let mut ancienne: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../crates/reputation/donnees/charge.json"
+        ))
+        .unwrap();
+        ancienne["extensions"] = serde_json::json!({ "chromium": {}, "firefox": {} });
+        ancienne["cycleDeVie"]["revision"] = "2026-12-10".into();
+        ancienne["cycleDeVie"]["esuWindows10"]["finGrandPublic"] = "2026-10-13".into();
+        let charge = d.path().join("charge.json");
+        let base = d.path().join("base.json");
+        std::fs::write(&charge, ancienne.to_string()).unwrap();
+        let signee = serde_json::json!({ "charge": ancienne.to_string() });
+        std::fs::write(&base, signee.to_string()).unwrap();
+
+        let rendu = commande(&rep, &charge, &base, "2026-12-29", false).unwrap();
+        assert!(rendu.ends_with("changement=oui"), "{rendu}");
+        let sortie: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&charge).unwrap()).unwrap();
+        let table: serde_json::Value = serde_json::from_str(CYCLE_DE_VIE).unwrap();
+        assert_eq!(sortie["cycleDeVie"], table);
+
+        // Une fois publiée, la même table ne crée pas de nouvelle révision.
+        let signee = serde_json::json!({ "charge": sortie.to_string() });
+        std::fs::write(&base, signee.to_string()).unwrap();
+        let rendu = commande(&rep, &charge, &base, "2026-12-30", false).unwrap();
+        assert!(rendu.ends_with("changement=non"), "{rendu}");
     }
 
     #[test]

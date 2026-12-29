@@ -13,7 +13,7 @@ use serde::Serialize;
 
 use crate::commandes::rapport::{SourcesRapport, construire};
 use crate::suivi::{ResultatAnalyse, Suivi};
-use crate::travail::{ReglagesParc, Travail};
+use crate::travail::{Langue, ReglagesParc, Travail};
 
 /// Résultat du dernier dépôt (gardé en mémoire, affiché par la vue parc).
 #[derive(Debug, Clone, PartialEq, Serialize, specta::Type)]
@@ -112,12 +112,17 @@ pub fn deposer_apres_analyse(
     resultat: &ResultatAnalyse,
     maintenant_unix_ms: f64,
 ) -> Option<DepotVue> {
-    let r = travail?.parc();
+    let travail = travail?;
+    let r = travail.parc();
     let dossier = r.dossier.as_deref().filter(|_| r.deposer)?;
     if resultat.suivi == Suivi::NonEnregistree {
         return None;
     }
-    let depot = construire(sources, resultat, r.masquer, false, "fr")
+    let langue = match travail.preferences().langue {
+        Some(Langue::En) => "en",
+        Some(Langue::Fr) | None => "fr",
+    };
+    let depot = construire(sources, resultat, r.masquer, false, langue)
         .map_err(|e| e.detail)
         .and_then(|rapport| parc::deposer(Path::new(dossier), &rapport).map_err(|e| e.to_string()));
     Some(match depot {

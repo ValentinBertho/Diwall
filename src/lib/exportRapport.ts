@@ -10,9 +10,9 @@ import { ICONE_VERDICT, TRACES, type NomIcone } from "../composants/icones/trace
 import { pointsDuBilan, type Point } from "./bilan";
 import { contexte, disparus, gravite, nouveautes, texteDiff } from "./ecart";
 import { attributsOrdonnes, libelleAttribut, motifsAffiches, resume, texteValeur } from "./elements";
-import { existe, t } from "./i18n";
+import { region, existe, t } from "./i18n";
 import { compteVerdicts, estConteneur, localisation, parLibelle } from "./rapport";
-import { libelleReglage } from "./reglages";
+import { libelleAffiche } from "./reglages";
 import { sectionDuGenre } from "./sections";
 
 /** Doit rester identique à `rapport_export::html::MARQUEUR`. */
@@ -32,11 +32,11 @@ export function echapperHtml(s: string): string {
 const e = echapperHtml;
 
 function libelle(x: { genre: Element["genre"]; libelle: string }): string {
-  return x.genre === "reglageSysteme" ? libelleReglage(x.libelle) : x.libelle;
+  return libelleAffiche(x.genre, x.libelle);
 }
 
 function date(unixMs: number, langue: string): string {
-  return new Date(unixMs).toLocaleString(langue === "en" ? "en-GB" : "fr-FR", { dateStyle: "medium", timeStyle: "short" });
+  return new Date(unixMs).toLocaleString(region(langue), { dateStyle: "medium", timeStyle: "short" });
 }
 
 /** Éléments à faire figurer : ceux qui demandent une action ou qui n'ont
@@ -330,7 +330,7 @@ export function rendreRapportHtml(r: RapportExport): string {
   const nomPoste = r.poste.libelle ?? r.poste.nom ?? t("exportRapport.page.posteId", { id: idCourt });
   // Nom masqué : le titre « Poste 7f3a9c1e » dit déjà ce que c'est.
   const nomConnu = (r.poste.libelle ?? r.poste.nom) !== null;
-  const jour = new Date(r.genereLeUnixMs).toLocaleDateString(r.langue === "en" ? "en-GB" : "fr-FR", { dateStyle: "long" });
+  const jour = new Date(r.genereLeUnixMs).toLocaleDateString(region(r.langue), { dateStyle: "long" });
 
   const entete = `<header><div class="marque"><span><span class="logo">${svg("coche", 14)}</span>${e(t("exportRapport.page.titre"))}</span><span class="legende">${e(
     `${r.application.nom} ${r.application.version}`,

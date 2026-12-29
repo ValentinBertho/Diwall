@@ -1,13 +1,12 @@
 // Liste des éléments reconnus (cahier 1.3) : logique pure.
 import type { EtatReconnu, ReconnuVue } from "../bindings";
-import { libelleReglage } from "./reglages";
+import { libelleAffiche } from "./reglages";
 import { sectionDuGenre } from "./sections";
 import { t } from "./i18n";
 
 /** Libellé affiché : traduit pour un réglage, sinon le libellé gardé, sinon la clé. */
 export function libelleReconnu(r: ReconnuVue): string {
-  const l = r.libelle ?? r.cle;
-  return r.genre === "reglageSysteme" ? libelleReglage(l) : l;
+  return libelleAffiche(r.genre, r.libelle ?? r.cle);
 }
 
 /** Section d'origine (« Extensions », « Démarrage »…), vide si inconnue. */

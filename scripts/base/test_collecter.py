@@ -84,6 +84,7 @@ class Tests(unittest.TestCase):
         self.assertFalse(rapports[1]["traite"])  # en panne : réessayé plus tard
         rendu = c.compte_rendu()
         self.assertIn("Extension très répandue citée", rendu)
+        self.assertEqual(rendu.count("Passera « À retirer »"), 2)
         self.assertIn("inaccessible", rendu)
         self.assertIn("dépôt inaccessible", rendu)
 

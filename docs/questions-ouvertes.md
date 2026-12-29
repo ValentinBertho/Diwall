@@ -583,11 +583,19 @@ Questions laissées ouvertes par la passation de design
 ## Bilan et parcours guidé, 22/12/2026
 
 - ESU de Windows 10. La date de fin (12 octobre 2027) est dans la table
-  embarquée. La base signée publiée contient encore l'ancienne ; Diwall prend
-  la plus récente des deux. À corriger à la prochaine signature de la base.
+  embarquée. Diwall prend la plus récente de cette table et de celle de la
+  base publiée ; la publication reprend désormais la table embarquée.
 - Autre administrateur ancien. Le seuil de 30 jours s'appuie sur la date
   de création du dossier du profil. Il est couvert par un test, pas vérifié
   sur un vrai PC à deux comptes.
 - État de l'antivirus. Lu auprès du Centre de sécurité de Windows ; à
   vérifier sur des PC équipés d'un antivirus tiers.
 - Signature. Le job `signer` de la release n'a jamais tourné.
+
+## Langue et base, 29/12/2026
+
+- Textes hors de l'interface. Le nom et la description de la tâche de rappel,
+  le filtre des boîtes de fichiers et le message de démarrage impossible
+  restent en français. Les noms d'extensions sont lus d'abord en français.
+- Retraits de la boutique. La base ne contient encore aucune observation de
+  retrait. Elles ne servent plus au verdict « À retirer ».
