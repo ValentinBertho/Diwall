@@ -235,7 +235,7 @@
       "aVerifier": true,
       "build": 19045,
       "finEntreprise": "2028-10-10",
-      "finGrandPublic": "2026-10-13"
+      "finGrandPublic": "2027-10-12"
     },
     "format": 1,
     "ltsc": [
@@ -272,7 +272,7 @@
         "nom": "LTSC 2024"
       }
     ],
-    "revision": "2026-12-10",
+    "revision": "2026-12-22",
     "versions": [
       {
         "aVerifier": true,
@@ -1227,7 +1227,7 @@
       },
       "aeibljandkelbcaaemkdnbaacppjdmom": {
         "depuis": "2026-12-15",
-        "niveau": "risquee",
+        "niveau": "malveillante",
         "source": "DomainTools"
       },
       "aejcbcadmiafphdhhiombgilhpfpebna": {
@@ -6447,7 +6447,7 @@
       },
       "caibdnkmpnjhjdfnomfhijhmebigcelo": {
         "depuis": "2026-12-15",
-        "niveau": "risquee",
+        "niveau": "malveillante",
         "source": "Malwarebytes"
       },
       "caiefmpbohoambhdmbgkejacmipnkomb": {
@@ -6557,7 +6557,7 @@
       },
       "cbajickflblmpjodnjoldpiicfmecmif": {
         "depuis": "2026-12-15",
-        "niveau": "risquee",
+        "niveau": "malveillante",
         "source": "Malwarebytes"
       },
       "cbamelhjgjgaidncdjcgfoaompcgibdp": {
@@ -6987,7 +6987,7 @@
       },
       "ccollcihnnpcbjcgcjfmabegkpbehnip": {
         "depuis": "2026-12-15",
-        "niveau": "risquee",
+        "niveau": "malveillante",
         "source": "DomainTools"
       },
       "ccomccogicclmdabkdblhimkkoljidjb": {
@@ -11982,7 +11982,7 @@
       },
       "dpdibkjjgbaadnnjhkmmnenkmbnhpobj": {
         "depuis": "2026-12-15",
-        "niveau": "risquee",
+        "niveau": "malveillante",
         "source": "Malwarebytes"
       },
       "dpdnlbbmiicmpbfoaoenncjjcbphldbc": {
@@ -12552,7 +12552,7 @@
       },
       "eckokfcjbjbgjifpcbdmengnabecdakp": {
         "depuis": "2026-12-15",
-        "niveau": "risquee",
+        "niveau": "malveillante",
         "source": "Malwarebytes"
       },
       "eckplichifnddmbfifagafahcfpngajp": {
@@ -14732,7 +14732,7 @@
       },
       "eokjikchkppnkdipbiggnmlkahcdkikp": {
         "depuis": "2026-12-15",
-        "niveau": "risquee",
+        "niveau": "malveillante",
         "source": "Malwarebytes"
       },
       "eokkbmoflgpfigececbpdndmfjilhgoo": {
@@ -15397,7 +15397,7 @@
       },
       "fcfmhlijjmckglejcgdclfneafoehafm": {
         "depuis": "2026-12-15",
-        "niveau": "risquee",
+        "niveau": "malveillante",
         "source": "DomainTools"
       },
       "fcgdejjichpgfaaafflplhfijcnieopb": {
@@ -18022,7 +18022,7 @@
       },
       "gaiceihehajjahakcglkhmdbbdclbnlf": {
         "depuis": "2026-12-15",
-        "niveau": "risquee",
+        "niveau": "malveillante",
         "source": "Malwarebytes"
       },
       "gaijfdefjhclenikcaggjoblodfchmge": {
@@ -19002,7 +19002,7 @@
       },
       "gflkbgebojohihfnnplhbdakoipdbpdm": {
         "depuis": "2026-12-15",
-        "niveau": "risquee",
+        "niveau": "malveillante",
         "source": "Malwarebytes"
       },
       "gfmailogjfodiganpgkjbmecakdnigej": {
@@ -22872,7 +22872,7 @@
       },
       "hkjagicdaogfgdifaklcgajmgefjllmd": {
         "depuis": "2026-12-15",
-        "niveau": "risquee",
+        "niveau": "malveillante",
         "source": "Malwarebytes"
       },
       "hkjbiplfbhmakfgpicbdkpkbbniknpcc": {
@@ -25147,7 +25147,7 @@
       },
       "ihbiedpeaicgipncdnnkikeehnjiddck": {
         "depuis": "2026-12-15",
-        "niveau": "risquee",
+        "niveau": "malveillante",
         "source": "Malwarebytes"
       },
       "ihbjcknlahfdjfeocieomaljgplkdndf": {
@@ -28457,7 +28457,7 @@
       },
       "jjdajogomggcjifnjgkpghcijgkbcjdi": {
         "depuis": "2026-12-15",
-        "niveau": "risquee",
+        "niveau": "malveillante",
         "source": "Malwarebytes"
       },
       "jjddkcchgfebpakoodmamlngbnmciofa": {
@@ -30882,7 +30882,7 @@
       },
       "kgmeffmlnkfnjpgmdndccklfigfhajen": {
         "depuis": "2026-12-15",
-        "niveau": "risquee",
+        "niveau": "malveillante",
         "source": "Malwarebytes"
       },
       "kgmlodoegkmpfkbepkfhgeldidodgohd": {
@@ -32382,7 +32382,7 @@
       },
       "kpilmncnoafddjpnbhepaiilgkdcieaf": {
         "depuis": "2026-12-15",
-        "niveau": "risquee",
+        "niveau": "malveillante",
         "source": "Malwarebytes"
       },
       "kpjbfhnijdofpoffcdaglfbjmjlamidk": {
@@ -35097,7 +35097,7 @@
       },
       "lodeighbngipjjedfelnboplhgediclp": {
         "depuis": "2026-12-15",
-        "niveau": "risquee",
+        "niveau": "malveillante",
         "source": "Malwarebytes"
       },
       "lodjjbffjlooamdhkgjpkfgmhcdomfma": {
@@ -36397,7 +36397,7 @@
       },
       "mgbhdehiapbjamfgekfpebmhmnmcmemg": {
         "depuis": "2026-12-15",
-        "niveau": "risquee",
+        "niveau": "malveillante",
         "source": "Malwarebytes"
       },
       "mgbkajajjhgmhchoajmomhcdmlndkofc": {
@@ -37192,7 +37192,7 @@
       },
       "mlgbkfnjdmaoldgagamcnommbbnhfnhf": {
         "depuis": "2026-12-15",
-        "niveau": "risquee",
+        "niveau": "malveillante",
         "source": "Malwarebytes"
       },
       "mlgeagloiiedmbjneohajmgcaakajbak": {
@@ -37367,7 +37367,7 @@
       },
       "mmcnmppeeghenglmidpmjkaiamcacmgm": {
         "depuis": "2026-12-15",
-        "niveau": "risquee",
+        "niveau": "malveillante",
         "source": "Malwarebytes"
       },
       "mmcpfohhfeomglnlfilelojkchefajip": {
@@ -42302,7 +42302,7 @@
       },
       "ojdkklpgpacpicaobnhankbalkkgaafp": {
         "depuis": "2026-12-15",
-        "niveau": "risquee",
+        "niveau": "malveillante",
         "source": "Malwarebytes"
       },
       "ojdnigegmbfgkdeapmhaepcmffmapkjl": {
@@ -44112,7 +44112,7 @@
       },
       "pdbfcnhlobhoahcamoefbfodpmklgmjm": {
         "depuis": "2026-12-15",
-        "niveau": "risquee",
+        "niveau": "malveillante",
         "source": "Malwarebytes"
       },
       "pdbffgkchhompfokkolgodgodaconnne": {
@@ -46157,7 +46157,7 @@
       },
       "pocfdebmmcmfanifcfeeiafokecfkikj": {
         "depuis": "2026-12-15",
-        "niveau": "risquee",
+        "niveau": "malveillante",
         "source": "DomainTools"
       },
       "podahboddjjbggldcbiigapfjdcemmdd": {
@@ -46468,7 +46468,7 @@
     },
     "firefox": {}
   },
-  "publieLe": "2026-12-28",
-  "revision": 4,
+  "publieLe": "2026-12-29",
+  "revision": 5,
   "versionFormat": 1
 }
