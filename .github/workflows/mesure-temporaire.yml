@@ -6,6 +6,11 @@ permissions:
   contents: read
 jobs:
   mesure:
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [avant, apres]
+        copie: [1, 2, 3]
     runs-on: windows-latest
     timeout-minutes: 40
     env:
@@ -23,12 +28,7 @@ jobs:
         run: |
           cp apres/crates/systeme/tests/windows_duree.rs avant/crates/systeme/tests/
           cp apres/crates/systeme/Cargo.toml avant/crates/systeme/Cargo.toml
-          for v in avant apres; do (cd $v && cargo test --release -p systeme --test windows_duree --no-run); done
-      - name: Mesure
+          cd ${{ matrix.version }} && cargo test --release -p systeme --test windows_duree --no-run
+      - name: Premier passage, puis deux à chaud
         run: |
-          for tour in 1 2 3; do
-            for v in avant apres apres avant; do
-              echo "== $v (tour $tour)"
-              (cd $v && cargo test -q --release -p systeme --test windows_duree -- --ignored --nocapture | grep essai)
-            done
-          done
+          cd ${{ matrix.version }} && cargo test -q --release -p systeme --test windows_duree -- --ignored --nocapture | grep essai

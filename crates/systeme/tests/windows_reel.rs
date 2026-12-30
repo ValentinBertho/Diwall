@@ -135,6 +135,9 @@ fn demarrage_et_services_de_windows_sans_bruit() {
             Verdict::NonEvalue if e.attributs.get("fichierPresent") == Some(&false.into()) => {
                 disparus.push(cle)
             }
+            // Docker, tiers et non signé, est installé sur la machine de la
+            // CI : le signaler est le comportement voulu.
+            Verdict::AVerifier if cle == "service:docker" => {}
             Verdict::AVerifier | Verdict::NonEvalue => bruit.push(cle),
             _ => {}
         }
