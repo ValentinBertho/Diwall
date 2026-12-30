@@ -93,6 +93,7 @@ pub fn changer(
                 cible: Some(cible),
                 frequence,
                 version_tache: VERSION_TACHE_RAPPEL,
+                pas_avant_unix_ms: None,
             })
             .map_err(interne)?;
         tracing::info!(?frequence, "rappel activé");

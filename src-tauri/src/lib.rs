@@ -12,10 +12,12 @@
 mod actions;
 mod commandes;
 mod contestation;
+mod discret;
 mod emplacement;
 mod erreur;
 mod etat;
 mod evenements;
+mod execution;
 mod parc;
 mod rappel;
 mod reputation;
@@ -157,11 +159,17 @@ fn plugin_journal(dossier: Option<PathBuf>) -> tauri::plugin::TauriPlugin<tauri:
         .build()
 }
 
+/// Lancé par la tâche du rappel discret ?
+fn lance_discretement() -> bool {
+    std::env::args_os().any(|a| a == ::rappel::ARGUMENT_DISCRET)
+}
+
 /// Planificateur réel sous Windows avec un dossier de données ; factice
 /// sinon (le rappel est alors présenté comme indisponible). En mode
 /// portable aussi : une tâche vers une clé débranchée échouerait.
 fn contexte_rappel(dossier: Option<&std::path::Path>, portable: bool) -> etat::ContexteRappel {
-    let lance_par_rappel = std::env::args_os().any(|a| a == ::rappel::ARGUMENT_RAPPEL);
+    let lance_par_rappel =
+        std::env::args_os().any(|a| a == ::rappel::ARGUMENT_RAPPEL) || lance_discretement();
     #[cfg(windows)]
     if let Some(d) = dossier.filter(|_| !portable) {
         let racine = std::env::var("SystemRoot").ok();
@@ -169,6 +177,7 @@ fn contexte_rappel(dossier: Option<&std::path::Path>, portable: bool) -> etat::C
             planificateur: std::sync::Arc::new(::rappel::PlanificateurWindows::new(
                 racine.as_deref(),
                 d.to_path_buf(),
+                systeme::sid_compte(),
             )),
             disponible: true,
             lance_par_rappel,
@@ -229,7 +238,79 @@ fn fichier_depose(fenetre: &tauri::Window, evenement: &tauri::WindowEvent) {
     }
 }
 
+/// État et emplacements, établis avant la fenêtre : l'analyse discrète en a
+/// besoin et peut se terminer sans jamais en ouvrir.
+struct Prepare {
+    etat: etat::Etat,
+    emplacement: Option<emplacement::Emplacement>,
+    dossier: Option<PathBuf>,
+    portable: bool,
+    taille_texte: travail::TailleTexte,
+}
+
+fn preparer(local: Option<PathBuf>) -> Prepare {
+    // Identifiant calculé une fois : le repli (MachineGuid illisible)
+    // est conservé dans le dossier local, jamais sur la clé.
+    let poste_id = commandes::rapport::identifiant_poste(
+        systeme::registre_systeme().as_ref(),
+        local.as_deref(),
+    );
+    let exe = std::env::current_exe().ok();
+    let emplacement = emplacement::resoudre(
+        exe.as_deref(),
+        local.clone(),
+        |p| p.is_file(),
+        || poste_id.clone(),
+    );
+    let dossier = emplacement.as_ref().map(|e| e.donnees.clone());
+    let portable = emplacement.as_ref().and_then(|e| e.portable.clone());
+    // Historique sous %LOCALAPPDATA%\Diwall\historique : indépendant
+    // de l'emplacement de l'exe (VIG-50).
+    let historique = dossier
+        .clone()
+        .map(|d| historique::Historique::new(d, historique::Reglages::default()));
+    let travail = dossier.clone().map(travail::Travail::new);
+    let approbations = dossier
+        .clone()
+        .map(historique::approbations::Approbations::new);
+    let contexte_rappel = contexte_rappel(dossier.as_deref(), portable.is_some());
+    let taille_texte = travail
+        .as_ref()
+        .map(|t| t.preferences().taille_texte)
+        .unwrap_or_default();
+    let mut etat = etat::Etat::new(
+        historique,
+        travail,
+        dossier.clone(),
+        approbations,
+        contexte_rappel,
+    );
+    etat.poste = etat::Poste {
+        id: poste_id,
+        portable: portable.clone(),
+        dossier_local: local,
+    };
+    Prepare {
+        etat,
+        emplacement,
+        dossier,
+        portable: portable.is_some(),
+        taille_texte,
+    }
+}
+
 pub fn run() {
+    let mut prepare = None;
+    // Hors Windows, pas de tâche : l'argument ouvre Diwall normalement.
+    if cfg!(windows) && lance_discretement() {
+        let local =
+            std::env::var_os("LOCALAPPDATA").map(|d| PathBuf::from(d).join(DOSSIER_DONNEES));
+        let p = preparer(local);
+        match discret::executer(&p.etat, env!("CARGO_PKG_VERSION").to_owned()) {
+            Some(raison) => prepare = Some((p, raison)),
+            None => return,
+        }
+    }
     let specta = constructeur_specta();
     let resultat = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
@@ -237,58 +318,30 @@ pub fn run() {
         .invoke_handler(specta.invoke_handler())
         .on_window_event(fichier_depose)
         .setup(move |app| {
-            let local = dossier_local(app);
-            // Identifiant calculé une fois : le repli (MachineGuid illisible)
-            // est conservé dans le dossier local, jamais sur la clé.
-            let poste_id = commandes::rapport::identifiant_poste(
-                systeme::registre_systeme().as_ref(),
-                local.as_deref(),
-            );
-            let exe = std::env::current_exe().ok();
-            let emplacement = emplacement::resoudre(
-                exe.as_deref(),
-                local.clone(),
-                |p| p.is_file(),
-                || poste_id.clone(),
-            );
-            let dossier = emplacement.as_ref().map(|e| e.donnees.clone());
-            let portable = emplacement.as_ref().and_then(|e| e.portable.clone());
-            // Historique sous %LOCALAPPDATA%\Diwall\historique : indépendant
-            // de l'emplacement de l'exe (VIG-50).
-            let historique = dossier
-                .clone()
-                .map(|d| historique::Historique::new(d, historique::Reglages::default()));
-            let travail = dossier.clone().map(travail::Travail::new);
-            let approbations = dossier
-                .clone()
-                .map(historique::approbations::Approbations::new);
-            let contexte_rappel = contexte_rappel(dossier.as_deref(), portable.is_some());
-            let taille_texte = travail
-                .as_ref()
-                .map(|t| t.preferences().taille_texte)
-                .unwrap_or_default();
-            let mut etat = etat::Etat::new(
-                historique,
-                travail,
-                dossier.clone(),
-                approbations,
-                contexte_rappel,
-            );
-            etat.poste = etat::Poste {
-                id: poste_id,
-                portable: portable.clone(),
-                dossier_local: local,
+            let (prepare, discret) = match prepare {
+                Some((p, raison)) => (p, Some(raison)),
+                None => (preparer(dossier_local(app)), None),
             };
+            let Prepare {
+                etat,
+                emplacement,
+                dossier,
+                portable,
+                taille_texte,
+            } = prepare;
             app.manage(etat);
-            app.handle().plugin(plugin_journal(dossier.clone()))?;
+            app.handle().plugin(plugin_journal(dossier))?;
             specta.mount_events(app);
             verifier_rappel(app.handle().clone());
             tracing::info!(
                 version = %app.package_info().version,
                 eleve = systeme::elevation::est_eleve(),
-                portable = portable.is_some(),
+                portable,
                 "démarrage"
             );
+            if let Some(raison) = discret {
+                tracing::info!(raison, "rappel discret : fenêtre ouverte");
+            }
 
             let mut fenetre = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
                 .title("Diwall")

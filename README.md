@@ -19,8 +19,14 @@ navigateur.
 Rappel d'analyse (désactivé par défaut, menu « … › Rappel d'analyse… ») :
 Diwall crée alors une tâche planifiée Windows à votre nom,
 `\Diwall\Diwall – rappel d'analyse`, sans droits administrateur, qui le
-relance une fois par mois ou par semaine. Si vous déplacez l'exe, la tâche est corrigée au lancement
-suivant ; « Tout effacer » la supprime.
+relance une fois par mois ou par semaine. Si vous déplacez l'exe, la tâche
+est corrigée au lancement suivant ; « Tout effacer » la supprime.
+
+Pour un PC souvent éteint ou en veille, le rappel peut aussi partir à
+l'ouverture de session ou au déverrouillage, si la dernière analyse a plus
+de 7 jours. Diwall ne s'affiche alors que s'il y a un nouvel élément à
+vérifier ou à retirer, ou si l'analyse a échoué ; sinon il se referme. À
+activer dans chaque compte Windows du PC.
 
 - Spec produit : [`spec-v1-outil-securite-windows.md`](spec-v1-outil-securite-windows.md)
 - Règles techniques : [`CLAUDE.md`](CLAUDE.md), choix de pile : [`docs/adr/0001-stack.md`](docs/adr/0001-stack.md)
@@ -226,7 +232,7 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
   analysé le… ».
 - Nommer ce PC (menu « … », Réglages avancés) : nom libre repris dans les rapports et
   la vue parc.
-- Rappel d'analyse (mensuel ou hebdomadaire), analyse au lancement,
+- Rappel d'analyse (mensuel, hebdomadaire ou discret), analyse au lancement,
   mise à jour de la base au lancement : préférences du menu « … ».
 - Quelqu'un a pris la main sur mon PC : bouton présent sur tous les
   écrans, avec les étapes à suivre après une arnaque au faux support.
@@ -622,7 +628,7 @@ crates/historique   historique des analyses (JSON), écarts, approbations (VIG-5
 crates/extensions   navigateurs, profils, extensions Chromium et Firefox, réglages des profils (VIG-10 à 12, lot 2)
 crates/demarrage    clés Run/RunOnce, dossiers Démarrage, tâches planifiées, règles de suspicion (VIG-20 à 22)
 crates/reputation   base de réputation signée : format, signature, copie embarquée ou locale (VIG-60)
-crates/rappel       rappel d'analyse (mensuel ou hebdomadaire) : tâche planifiée de l'utilisateur, réparation si l'exe a bougé (VIG-70)
+crates/rappel       rappel d'analyse (mensuel, hebdomadaire ou discret) : tâche planifiée de l'utilisateur, réparation si l'exe a bougé (VIG-70)
 outils/publier-base outil interne : générer la clé, signer, vérifier la base (VIG-62)
 
 crates/acces_distance  outils de prise de contrôle à distance : installés, services, copies portables (VIG-30)

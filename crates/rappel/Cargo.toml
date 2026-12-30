@@ -13,5 +13,9 @@ thiserror.workspace = true
 # Fichier XML temporaire de la définition, dans notre dossier de données.
 tempfile.workspace = true
 
+[target.'cfg(windows)'.dev-dependencies]
+# Compte courant, pour le test sur un vrai Windows.
+systeme.workspace = true
+
 [lints]
 workspace = true

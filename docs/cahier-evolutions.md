@@ -489,6 +489,24 @@ l'utilisateur déplace lui-même.
   - Version dépassée : annoncée par la liste signée, donc visible seulement
     après une mise à jour de cette liste. Diwall ne télécharge pas l'exe.
   - Taille du texte : 100, 125, 150 ou 200 %, au menu ou au clavier.
+- **D13 (30/12/2026) — rappel discret, pour les PC souvent éteints.**
+  - Troisième choix du rappel, désactivé par défaut. La tâche se déclenche à
+    l'ouverture de session, au déverrouillage et chaque jour à 11 h (PC en
+    veille sans mot de passe). Aucun programme ne reste en mémoire.
+  - Une analyse par semaine au plus, quelle que soit la façon dont la
+    précédente a été lancée. PC éteint pendant l'analyse : nouvel essai le
+    lendemain.
+  - La décision est prise avant de créer la fenêtre. Elle s'ouvre pour un
+    nouvel élément à vérifier ou à retirer, un élément reconnu qui a changé,
+    une première analyse, ou une analyse incomplète ou en échec. Un élément
+    déjà signalé et simplement mis à jour ne l'ouvre pas.
+  - Pas de réseau, même si la mise à jour de la liste au lancement est
+    activée. Les retraits d'extension en attente ne sont confirmés qu'à une
+    analyse visible.
+  - Sans droits administrateur, Windows refuse ces déclencheurs s'ils valent
+    pour tous les comptes et les accepte pour le compte courant (essayé avec
+    un compte standard). La tâche porte donc le SID du compte : à activer
+    dans chaque compte Windows.
 
 ### Écarts et points à trancher (propositions)
 - **Référentiel commun (3.4).** Tranché (D7) : confirmation locale de

@@ -1223,13 +1223,14 @@
   },
   "rappel": {
     "titre": "Rappel d'analyse",
-    "texte": "Diwall créera une tâche planifiée Windows à votre nom, « Diwall – rappel d'analyse », qui le relancera chaque mois ou chaque semaine, pour vérifier ce qui a changé sur ce PC",
+    "texte": "Diwall créera une tâche planifiée Windows à votre nom, « Diwall – rappel d'analyse », qui le relancera au rythme choisi ci-dessous, pour vérifier ce qui a changé sur ce PC",
     "sansAdmin": "Sans droits administrateur : la tâche s'exécute avec votre compte, comme si vous lanciez Diwall vous-même",
     "deplacement": "Si vous déplacez Diwall.exe, la tâche est mise à jour au lancement suivant",
     "desactivation": "Vous pouvez le désactiver ici à tout moment ; « Tout effacer » supprime aussi la tâche",
     "etatActif": {
       "mensuelle": "Rappel mensuel activé",
-      "hebdomadaire": "Rappel hebdomadaire activé"
+      "hebdomadaire": "Rappel hebdomadaire activé",
+      "discrete": "Rappel discret activé, une analyse par semaine au plus"
     },
     "etatInactif": "Rappel désactivé",
     "indisponible": "Rappel indisponible sur ce système",
@@ -1249,7 +1250,13 @@
     "frequence": "Fréquence",
     "frequences": {
       "mensuelle": "Chaque mois",
-      "hebdomadaire": "Chaque semaine"
+      "hebdomadaire": "Chaque semaine",
+      "discrete": "Chaque semaine, dès que vous utilisez le PC"
+    },
+    "discret": {
+      "quand": "Pour un PC souvent éteint ou en veille : l'analyse part à l'ouverture de session ou au déverrouillage, si la dernière a plus de 7 jours",
+      "fenetre": "Diwall s'affiche seulement s'il y a un nouvel élément à vérifier ou à retirer, ou si l'analyse a échoué",
+      "compte": "Vaut pour votre compte Windows : sur un PC partagé, activez-le dans chaque compte"
     },
     "modifier": "Changer la fréquence"
   },
