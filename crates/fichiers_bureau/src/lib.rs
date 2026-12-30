@@ -60,6 +60,36 @@ pub fn dossier_utilisateur(
     env.profil_utilisateur.as_ref().map(|p| p.join(defaut))
 }
 
+/// Nom de Téléchargements dans `User Shell Folders`.
+pub const TELECHARGEMENTS: &str = "{374DE290-123F-4565-9164-39C4925E467B}";
+
+/// Le vrai dossier, puis celui du profil s'il est ailleurs : après un
+/// déplacement vers OneDrive, l'ancien peut encore servir.
+fn emplacements(
+    env: &Environnement,
+    nom_valeur: &str,
+    defaut: &str,
+    avert: &mut Vec<Avertissement>,
+) -> Vec<PathBuf> {
+    let mut d: Vec<PathBuf> = dossier_utilisateur(env, nom_valeur, defaut, avert)
+        .into_iter()
+        .collect();
+    d.extend(env.profil_utilisateur.as_ref().map(|p| p.join(defaut)));
+    d.dedup();
+    d
+}
+
+pub fn emplacements_telechargements(
+    env: &Environnement,
+    avert: &mut Vec<Avertissement>,
+) -> Vec<PathBuf> {
+    emplacements(env, TELECHARGEMENTS, "Downloads", avert)
+}
+
+pub fn emplacements_bureau(env: &Environnement, avert: &mut Vec<Avertissement>) -> Vec<PathBuf> {
+    emplacements(env, "Desktop", "Desktop", avert)
+}
+
 /// Fichiers d'un dossier jusqu'à `profondeur` niveaux (1 = le dossier
 /// seul), au plus `max` ; `None` si le dossier n'existe pas.
 pub fn fichiers(

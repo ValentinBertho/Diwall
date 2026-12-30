@@ -9,6 +9,7 @@
 //! à jour de la base de réputation (crate `telechargement`), sur demande de
 //! l'utilisateur.
 
+mod accord;
 mod actions;
 mod commandes;
 mod contestation;
@@ -19,6 +20,8 @@ mod etat;
 mod evenements;
 mod execution;
 mod parc;
+#[cfg(test)]
+mod pieges;
 mod rappel;
 mod reputation;
 mod suivi;

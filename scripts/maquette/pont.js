@@ -117,6 +117,7 @@
       verdict: "aVerifier", motifs: ["nonSigneDossierUtilisateur"],
       attributs: { editeurDeclare: txt("SysHelper Software") },
     });
+    entree("emplacement:hkcu-run", "demarrage:run/hkcu/suiviencre", "SuiviEncre", "\"%ProgramFiles%\\SuiviEncre\\encre.exe\"", "%ProgramFiles%\\SuiviEncre\\encre.exe", "nonSigne", null);
   }
   entree("emplacement:demarrage-utilisateur", "demarrage:dossier/utilisateur/notion.lnk", "Notion.lnk", "%LOCALAPPDATA%\\Programs\\Notion\\Notion.exe", "%LOCALAPPDATA%\\Programs\\Notion\\Notion.exe", "valide", "Notion Labs, Inc.");
   const tache = (cle, libelle, programme, editeur, declencheurs, auteur) =>

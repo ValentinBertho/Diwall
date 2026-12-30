@@ -63,7 +63,7 @@
     "systeme": "Version de Windows et fin du support",
     "autres": "Autres éléments analysés",
     "accesDistance": "Logiciels permettant de contrôler ce PC à distance",
-    "logiciels": "Programmes installés et services Windows hors du dossier de Windows. Un nouveau programme apparaît dans « Ce qui a changé » ; il n'est signalé que s'il présente un signe concret",
+    "logiciels": "Programmes installés et services Windows, sauf ceux de Windows signés par Microsoft. Un nouveau programme apparaît dans « Ce qui a changé » ; il n'est signalé que s'il présente un signe concret",
     "reglages": "Protection, réseau et navigateurs : réglages qu'un logiciel indésirable modifie pour se protéger ou détourner votre trafic",
     "comptes": "Comptes de ce PC et membres du groupe Administrateurs. Un compte administrateur ajouté apparaît dans « Ce qui a changé » ; les comptes intégrés Administrateur et Invité sont signalés s'ils sont actifs",
     "navigateurs": "Page d'accueil, moteur de recherche, pages ouvertes au démarrage et sites autorisés à envoyer des notifications, par profil. Un changement apparaît dans « Ce qui a changé » ; un réglage imposé par une extension est signalé",
@@ -138,6 +138,15 @@
       "other": "{n} parties n'ont été lues qu'en partie : {noms}"
     },
     "voirLu": "Voir ce qui manque",
+    "lancesNonEvalues": {
+      "one": "Un programme lancé avec Windows n'a pas pu être évalué : {noms}",
+      "other": "{n} programmes lancés avec Windows n'ont pas pu être évalués : {noms}"
+    },
+    "nomsEtAutres": {
+      "one": "{noms} et {n} autre",
+      "other": "{noms} et {n} autres"
+    },
+    "voirNonEvalues": "Voir le détail",
     "aFaire": "À faire en premier",
     "voirAutres": {
       "one": "Voir l'autre point",
@@ -796,6 +805,10 @@
       "texte": "L'auteur de ce programme n'est pas vérifiable, et il est rangé là où n'importe quel logiciel peut s'installer sans autorisation",
       "etape1": "Si personne sur ce PC ne le reconnaît, empêchez-le de s'ouvrir avec Windows, puis désinstallez-le"
     },
+    "nonSigneHorsProgrammes": {
+      "texte": "L'auteur de ce programme n'est pas vérifiable, et il n'est rangé ni avec les logiciels installés ni avec Windows",
+      "etape1": "Si personne sur ce PC ne le reconnaît, empêchez-le de s'ouvrir avec Windows, puis désinstallez-le"
+    },
     "cheminTemporaire": {
       "texte": "Lancé depuis le dossier temporaire, ce que ne fait normalement aucun logiciel installé"
     },
@@ -804,6 +817,10 @@
     },
     "imitationWindows": {
       "texte": "Porte le nom d'un composant de Windows sans en être un"
+    },
+    "nomProcheWindows": {
+      "texte": "Son nom ressemble à celui d'un composant de Windows. Il est signé par un éditeur : c'est peut-être une coïncidence",
+      "etape1": "Regardez l'éditeur dans les Détails techniques : si vous connaissez ce logiciel, vous pouvez le garder"
     },
     "extHorsStoreTousSites": {
       "texte": "Cette extension peut lire et modifier tous les sites que vous visitez, et elle n'a pas été installée depuis la boutique officielle du navigateur",
@@ -839,7 +856,7 @@
       "etape2": "Si un inconnu vous l'a fait installer au téléphone, coupez Internet, appelez votre banque et changez vos mots de passe depuis un autre appareil"
     },
     "accesDistancePortable": {
-      "texte": "Lancé sans installation depuis Téléchargements, le Bureau ou les fichiers temporaires, comme le font les escrocs au faux support"
+      "texte": "Rangé dans Téléchargements, sur le Bureau ou dans les fichiers temporaires : il s'ouvre sans installation, ce que demandent souvent les escrocs au faux support"
     },
     "accesDistanceSignataire": {
       "texte": "Reconnu à la signature d'un fichier, dont le nom n'est pas celui du logiciel : un installateur, ou une copie renommée"

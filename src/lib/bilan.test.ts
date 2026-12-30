@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Element, Rapport, Valeur } from "../bindings";
-import { ajoutsRecents, aSavoir, clesDuPoint, conclusion, estProtection, motifPrincipal, nonLus, pointsDuBilan } from "./bilan";
+import { ajoutsRecents, aSavoir, clesDuPoint, conclusion, estProtection, lanceNonEvalue, motifPrincipal, nombreProfils, nonLus, pointsDuBilan, urgent } from "./bilan";
 import { el } from "./fixtures.test-utils";
 
 const txt = (valeur: string): Valeur => ({ type: "texte", valeur });
@@ -16,7 +16,7 @@ describe("bilan", () => {
       signale("z", "outilAccesDistance", "Zoho", "accesDistancePortable"),
       avec(el("r", "extensionChromium", null, "zzz", "aRetirer"), "extSignalee"),
     ];
-    expect(pointsDuBilan(l).map((p) => p.tete.cle)).toEqual(["r", "z", "reglage:pareFeu", "a"]);
+    expect(pointsDuBilan(l).map((p) => p.tete.cle)).toEqual(["r", "reglage:pareFeu", "z", "a"]);
   });
 
   it("la raison affichée est la plus grave, pas la première relevée", () => {
@@ -41,6 +41,48 @@ describe("bilan", () => {
     expect(conclusion([], true).ton).toBe("incomplet");
     expect(conclusion(banal, false)).toEqual({ ton: "sansUrgence", n: 1, autres: 0 });
     expect(conclusion([...urgentP, ...banal], false)).toEqual({ ton: "maintenant", n: 1, autres: 1 });
+  });
+
+  it("accès à distance : en tête et urgent s'il démarre avec Windows, sans urgence s'il est seulement présent", () => {
+    const outil = (cle: string, ...codes: string[]) =>
+      avec(el(cle, "outilAccesDistance", null, cle, "aVerifier"), "accesDistanceDetecte", ...codes);
+    const auto = outil("auto", "accesDistanceDemarrageAuto");
+    const imite = signale("imite", "service", "svchost", "imitationWindows");
+    const pose = outil("pose", "accesDistancePortable");
+    const renomme = outil("renomme", "accesDistanceSignataire");
+    expect(pointsDuBilan([pose, imite, renomme, auto]).map((p) => p.tete.cle)).toEqual(["auto", "imite", "pose", "renomme"]);
+    expect([auto, imite, pose, renomme].map(urgent)).toEqual([true, true, false, false]);
+    expect(conclusion(pointsDuBilan([auto]), false).ton).toBe("maintenant");
+    expect(conclusion(pointsDuBilan([pose]), false).ton).toBe("sansUrgence");
+    // Non signé : l'exception ne vaut pas.
+    expect(urgent(outil("x", "accesDistancePortable", "accesDistanceNonSigne"))).toBe(true);
+  });
+
+  it("programme signé au nom proche d'un composant de Windows : sans urgence", () => {
+    expect(urgent(signale("s", "service", "service.exe", "nomProcheWindows"))).toBe(false);
+  });
+
+  it("l'outil et son fichier téléchargé : une seule ligne, une seule réponse", () => {
+    const m = [{ code: "accesDistanceDetecte", source: "AnyDesk" }];
+    const outil = { ...el("acces:anydesk", "outilAccesDistance", null, "AnyDesk", "aVerifier"), motifs: [...m, { code: "accesDistancePortable", source: "AnyDesk" }] };
+    const fichier = { ...el("telecharge:anydesk.exe", "fichierTelecharge", null, "AnyDesk.exe", "aVerifier"), motifs: m };
+    const p = pointsDuBilan([fichier, outil]);
+    expect(p).toHaveLength(1);
+    expect(p[0]!.tete.cle).toBe("acces:anydesk");
+    expect(nombreProfils(p[0]!)).toBe(1);
+    expect(clesDuPoint("telecharge:anydesk.exe", [fichier, outil])).toEqual(["telecharge:anydesk.exe", "acces:anydesk"]);
+  });
+
+  it("programmes lancés avec Windows et non évalués", () => {
+    const e = (genre: Element["genre"], attributs: Record<string, Valeur> = {}) => el("x", genre, null, "x", "nonEvalue", attributs);
+    for (const g of ["entreeDemarrage", "tachePlanifiee", "service"] as const) expect(lanceNonEvalue(e(g))).toBe(true);
+    expect(lanceNonEvalue(e("service", { fichierPresent: { type: "booleen", valeur: true } }))).toBe(true);
+    // Ne lance rien : désactivé, ou fichier disparu.
+    expect(lanceNonEvalue(e("tachePlanifiee", { etat: txt("desactivee") }))).toBe(false);
+    expect(lanceNonEvalue(e("service", { typeDemarrage: txt("desactive") }))).toBe(false);
+    expect(lanceNonEvalue(e("entreeDemarrage", { fichierPresent: { type: "booleen", valeur: false } }))).toBe(false);
+    expect(lanceNonEvalue(e("profilNavigateur"))).toBe(false);
+    expect(lanceNonEvalue(el("x", "service", null, "x", "ok"))).toBe(false);
   });
 
   it("non lus : modules en échec, lus en partie, et protections non évaluées", () => {

@@ -12,9 +12,9 @@ import { estConteneur, parLibelle } from "./rapport";
  * `URGENT`, le PC est exposé ou compromis maintenant. */
 const DANGER: Record<string, number> = {
   extSignalee: 100,
+  // Joignable à tout moment, sans que personne ne l'ait ouvert.
+  accesDistanceDemarrageAuto: 97,
   imitationWindows: 95,
-  accesDistancePortable: 92,
-  accesDistanceSignataire: 91,
   accesDistanceEditeurInattendu: 90,
   accesDistanceNonSigne: 88,
   antivirusInactif: 86,
@@ -23,7 +23,10 @@ const DANGER: Record<string, number> = {
   hostsRedirection: 83,
   antivirusEnPause: 82,
   pareFeuDesactive: 80,
+  // Fichier signé, présent mais rien ne dit qu'il a servi.
+  accesDistancePortable: 79,
   raccourciScript: 78,
+  accesDistanceSignataire: 77,
   cheminTemporaire: 76,
   accesDistanceDetecte: 74,
   chargeExtension: 73,
@@ -33,6 +36,7 @@ const DANGER: Record<string, number> = {
   telechargementSignatureInvalide: 69,
   serviceSignatureInvalide: 68,
   dnsInconnu: 66,
+  nomProcheWindows: 65,
   proxyActif: 64,
   extGagneTousSites: 63,
   extStrategieTousSites: 62,
@@ -55,6 +59,7 @@ const DANGER: Record<string, number> = {
   strategiesNavigateurs: 47,
   reglageImposeUserJs: 46,
   nonSigneDossierUtilisateur: 45,
+  nonSigneHorsProgrammes: 45,
   exclusionsDefender: 44,
   finSupportJ30: 43,
   esuAVerifier: 42,
@@ -86,8 +91,13 @@ export function estProtection(cle: string): boolean {
   return PROTECTIONS.has(cle);
 }
 
-/** Même logiciel dans plusieurs profils de navigateur : même identité. */
+/** Même logiciel dans plusieurs profils de navigateur, ou outil d'accès à
+ * distance et son fichier dans Téléchargements : même identité. */
 function identite(e: Element): string | null {
+  if (e.genre === "outilAccesDistance" || e.genre === "fichierTelecharge") {
+    const m = e.motifs.find((x) => x.code === "accesDistanceDetecte");
+    return m?.source ? `accesDistance|${m.source}` : null;
+  }
   const motifs = e.motifs.map((m) => m.code).join(",");
   if (e.genre === "extensionChromium" || e.genre === "extensionFirefox") {
     const id = e.attributs["id"];
@@ -103,6 +113,11 @@ function identite(e: Element): string | null {
 export interface Point {
   tete: Element;
   membres: Element[];
+}
+
+/** Nombre de profils de navigateur concernés ; 1 pour tout autre élément. */
+export function nombreProfils(p: Point): number {
+  return p.tete.genre === "outilAccesDistance" || p.tete.genre === "fichierTelecharge" ? 1 : p.membres.length;
 }
 
 /** Regroupe en gardant l'ordre ; seuls des verdicts égaux se regroupent. */
@@ -147,6 +162,20 @@ export function nonLus(rapport: Rapport): { modules: string[]; partiels: string[
   const partiels = rapport.modules.filter((m) => m.statut.type === "partiel").map((m) => m.module);
   const protections = rapport.modules.flatMap((m) => m.elements).filter((e) => estProtection(e.cle) && e.verdict === "nonEvalue");
   return { modules, partiels, protections };
+}
+
+const LANCES: ReadonlySet<Element["genre"]> = new Set(["entreeDemarrage", "tachePlanifiee", "service"]);
+
+/** Programme lancé avec Windows que Diwall n'a pas su juger : il est nommé
+ * dans le bilan. Une entrée désactivée ou dont le fichier n'existe plus ne
+ * lance rien. */
+export function lanceNonEvalue(e: Element): boolean {
+  if (e.verdict !== "nonEvalue" || !LANCES.has(e.genre)) return false;
+  const vaut = (nom: string, valeur: string | boolean) => {
+    const v = e.attributs[nom];
+    return (v?.type === "texte" || v?.type === "booleen") && v.valeur === valeur;
+  };
+  return !vaut("etat", "desactivee") && !vaut("typeDemarrage", "desactive") && !vaut("fichierPresent", false);
 }
 
 export type Ton = "calme" | "incomplet" | "sansUrgence" | "maintenant";

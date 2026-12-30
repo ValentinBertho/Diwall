@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { elementsDeSection, resumerSections, sectionDuGenre, sectionDuModule } from "./sections";
-import { elements } from "./fixtures.test-utils";
+import { el, elements } from "./fixtures.test-utils";
 
 describe("sections", () => {
   it("genre → section, repli « autres » pour un genre inconnu", () => {
@@ -33,7 +33,7 @@ describe("sections", () => {
   it("résumé : ordre fixe, comptes par statut, sections des modules même vides", () => {
     const r = resumerSections(elements, ["extensions", "demarrage", "versionWindows"]);
     expect(r.map((s) => s.id)).toEqual(["extensions", "demarrage", "systeme", "autres"]);
-    expect(r[0]).toEqual({ id: "extensions", total: 4, attention: 2, aRetirer: 1, ok: 1, nonEvalue: 1 });
+    expect(r[0]).toEqual({ id: "extensions", total: 4, attention: 2, aRetirer: 1, ok: 1, nonEvalue: 1, lancesNonEvalues: 0 });
     expect(r[1]?.attention).toBe(1);
     expect(resumerSections([], ["extensions"]).map((s) => [s.id, s.total])).toEqual([["extensions", 0]]);
     // Accès à distance entre Démarrage et Système.
@@ -54,5 +54,11 @@ describe("sections", () => {
       "comptes",
       "reglages",
     ]);
+  });
+
+  it("compte à part les programmes lancés avec Windows et non évalués", () => {
+    const l = [el("a", "service", null, "A", "ok"), el("b", "service", null, "B", "nonEvalue")];
+    const r = resumerSections(l, ["logiciels"]);
+    expect(r[0]).toMatchObject({ id: "logiciels", ok: 1, nonEvalue: 1, lancesNonEvalues: 1 });
   });
 });

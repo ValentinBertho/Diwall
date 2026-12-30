@@ -506,3 +506,134 @@ fn outil_renomme_reconnu_a_son_signataire() {
     assert!(trouve("chrome-remote-desktop").is_none());
     assert!(trouve("getscreen").is_none(), "signature invalide");
 }
+
+/// Le nom d'un service se choisit : le fichier et son signataire comptent
+/// autant.
+#[test]
+fn service_reconnu_a_son_fichier_ou_a_son_signataire() {
+    let temp = tempfile::tempdir().unwrap_or_else(|e| panic!("{e}"));
+    let racine = temp.path();
+    let mut r = RegistreMemoire::new();
+    let mut v = VerificateurMemoire::new();
+    for (nom, relatif, signataire, demarrage) in [
+        // Nom de fichier du catalogue.
+        ("MajAudio", "Program Files/X/rutserv.exe", None, 2),
+        // Signataire qui ne fait que cela.
+        (
+            "MajVideo",
+            "Windows/aide/hote.exe",
+            Some("Action1 Corporation"),
+            3,
+        ),
+        // Même éditeur, et le programme de l'outil à côté.
+        (
+            "RCService",
+            "Program Files (x86)/AnyViewer/RCService.exe",
+            Some("AOMEI International Network Limited"),
+            2,
+        ),
+        // Même éditeur, autre logiciel : ce n'est pas l'outil.
+        (
+            "Sauvegarde",
+            "Program Files (x86)/Backupper/ABService.exe",
+            Some("AOMEI International Network Limited"),
+            2,
+        ),
+    ] {
+        let p = racine.join(relatif);
+        ecrire(&p);
+        let cle = format!(r"{SERVICES}\{nom}");
+        r = r
+            .avec_entier(Ruche::Machine, &cle, "Type", 0x10)
+            .avec_entier(Ruche::Machine, &cle, "Start", demarrage)
+            .avec_valeur(
+                Ruche::Machine,
+                &cle,
+                "ImagePath",
+                &format!("\"{}\"", p.display()),
+            );
+        v = match signataire {
+            Some(s) => v.signe(p, s),
+            None => v.non_signe(p, None),
+        };
+    }
+    let voisin = racine.join("Program Files (x86)/AnyViewer/AnyViewer.exe");
+    ecrire(&voisin);
+    let ctx = Contexte {
+        env: Environnement::sous_racine(racine, Arc::new(r)),
+        annulation: Annulation::new(),
+    };
+    let s = ModuleAccesDistance::new(Arc::new(v), Arc::new(Catalogue::embarque()))
+        .analyser(&ctx)
+        .unwrap_or_else(|e| panic!("{e}"));
+    let vus: BTreeMap<_, _> = s
+        .elements
+        .iter()
+        .map(|e| (e.texte("id").unwrap_or_default(), motifs(e)))
+        .collect();
+    assert_eq!(
+        vus,
+        BTreeMap::from([
+            (
+                "action1",
+                vec!["accesDistanceDetecte", "accesDistanceSignataire"]
+            ),
+            (
+                "anyviewer",
+                vec!["accesDistanceDetecte", "accesDistanceDemarrageAuto"]
+            ),
+            (
+                "remote-utilities",
+                vec![
+                    "accesDistanceDetecte",
+                    "accesDistanceNonSigne",
+                    "accesDistanceDemarrageAuto"
+                ]
+            ),
+        ])
+    );
+}
+
+/// Bureau et Téléchargements déplacés : les vrais dossiers sont lus, ceux du
+/// profil aussi.
+#[test]
+fn dossiers_deplaces_dans_onedrive() {
+    let temp = tempfile::tempdir().unwrap_or_else(|e| panic!("{e}"));
+    let racine = temp.path();
+    for f in [
+        "OneDrive/Bureau/AnyDesk.exe",
+        "OneDrive/Recus/todesk.exe",
+        "Desktop/rustdesk.exe",
+    ] {
+        ecrire(&racine.join(f));
+    }
+    let cle = r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders";
+    let r = RegistreMemoire::new()
+        .avec_valeur(
+            Ruche::Utilisateur,
+            cle,
+            "Desktop",
+            r"%USERPROFILE%\OneDrive\Bureau",
+        )
+        .avec_valeur(
+            Ruche::Utilisateur,
+            cle,
+            "{374DE290-123F-4565-9164-39C4925E467B}",
+            r"%USERPROFILE%\OneDrive\Recus",
+        );
+    let ctx = Contexte {
+        env: Environnement::sous_racine(racine, Arc::new(r)),
+        annulation: Annulation::new(),
+    };
+    let s = ModuleAccesDistance::new(
+        Arc::new(VerificateurMemoire::new()),
+        Arc::new(Catalogue::embarque()),
+    )
+    .analyser(&ctx)
+    .unwrap_or_else(|e| panic!("{e}"));
+    let ids: BTreeSet<_> = s.elements.iter().filter_map(|e| e.texte("id")).collect();
+    assert_eq!(ids, BTreeSet::from(["anydesk", "rustdesk", "todesk"]));
+    for e in &s.elements {
+        assert!(motifs(e).contains(&"accesDistancePortable"));
+    }
+}

@@ -22,7 +22,7 @@ use noyau::{
 };
 
 use crate::activation::{self, Activation};
-use crate::ligne_commande::{decouper, developper, nom_fichier, vers_chemin};
+use crate::ligne_commande::{decouper, developper, existe, nom_fichier, vers_chemin};
 use crate::lnk;
 use crate::regles::{self, Lancement};
 use crate::relais;
@@ -202,10 +202,6 @@ struct Analyse<'a> {
     verificateur: &'a dyn Verificateur,
     cache: HashMap<PathBuf, InfoFichier>,
     sortie: SortieModule,
-}
-
-fn existe(p: &Path) -> bool {
-    p.is_file()
 }
 
 impl Analyse<'_> {
@@ -696,10 +692,7 @@ impl Analyse<'_> {
 
         let signe_microsoft = |r: &Resolution| {
             r.signature_jugee() == EtatSignature::Valide
-                && r.info
-                    .signataire
-                    .as_deref()
-                    .is_some_and(|s| s.to_lowercase().contains("microsoft"))
+                && regles::signataire_microsoft(r.info.signataire.as_deref())
         };
         let toutes_resolues = lignes.iter().all(|(_, r)| r.is_some());
         if sous_microsoft && toutes_resolues && resolutions.iter().all(signe_microsoft) {

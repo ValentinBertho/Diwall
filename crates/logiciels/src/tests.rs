@@ -296,9 +296,11 @@ fn services_hors_du_dossier_de_windows() {
         0x10,
     );
 
+    let spouleur = fichier(racine, r"Windows\System32\spoolsv.exe");
     let v = VerificateurMemoire::new()
         .signe(&agent, "Éditeur SA")
-        .signe(&dll, "Autre éditeur");
+        .signe(&dll, "Autre éditeur")
+        .signe(&spouleur, "Microsoft Windows");
     let elements = analyser(racine, r, v);
     let noms: Vec<_> = elements
         .iter()
@@ -329,6 +331,101 @@ fn services_hors_du_dossier_de_windows() {
     assert_eq!(h.texte(attr::EDITEUR), Some("Autre éditeur"));
 }
 
+/// Décision D14 : le dossier de Windows ne suffit plus, il faut aussi la
+/// signature de Microsoft.
+#[test]
+fn services_ranges_dans_windows() {
+    let temp = tempfile_racine();
+    let racine = temp.path();
+    let action1 = fichier(racine, r"Windows\Action1\action1_agent.exe");
+    let pirate = fichier(racine, r"Windows\Temp\syscache.exe");
+    let dll = fichier(racine, r"Windows\System32\normale.dll");
+    let cmd = fichier(racine, r"Windows\System32\cmd.exe");
+    let r = RegistreMemoire::new();
+    let r = service(r, "A1Agent", 0x10, &action1.display().to_string(), 2);
+    let r = service(r, "SysCache", 0x10, &pirate.display().to_string(), 2);
+    // Un relais signé par Microsoft ne blanchit pas ce qu'il lance.
+    let r = service(
+        r,
+        "Relais",
+        0x10,
+        &format!("{} /c {}", cmd.display(), pirate.display()),
+        2,
+    );
+    let r = service(
+        r,
+        "Normal",
+        0x20,
+        r"%SystemRoot%\System32\svchost.exe -k netsvcs",
+        2,
+    )
+    .avec_valeur(
+        Ruche::Machine,
+        &format!(r"{CLE_SERVICES}\Normal\Parameters"),
+        "ServiceDll",
+        r"%SystemRoot%\System32\normale.dll",
+    );
+    let r = service(r, "Disparu", 0x10, r"%SystemRoot%\absent.exe", 2);
+    let v = VerificateurMemoire::new()
+        .signe(&action1, "Action1 Corporation")
+        .signe(&dll, "Microsoft Windows")
+        .signe(&cmd, "Microsoft Windows")
+        .non_signe(&pirate, None);
+    let elements = analyser(racine, r, v);
+    let cles: Vec<_> = elements.iter().map(|e| e.cle.as_str()).collect();
+    assert_eq!(
+        cles,
+        [
+            "service:a1agent",
+            "service:disparu",
+            "service:relais",
+            "service:syscache"
+        ]
+    );
+    assert_eq!(elements[0].verdict, Verdict::Ok);
+    assert_eq!(elements[1].verdict, Verdict::NonEvalue);
+    for e in &elements[2..] {
+        assert_eq!(e.verdict, Verdict::AVerifier, "{}", e.cle.as_str());
+        assert_eq!(e.motifs[0].code, motifs::SERVICE_NON_SIGNE);
+    }
+}
+
+/// Téléchargements déplacé dans OneDrive : le vrai dossier compte, l'ancien
+/// aussi.
+#[test]
+fn programme_installe_dans_telechargements_deplace() {
+    let racine = Path::new("/r");
+    let mut r = RegistreMemoire::new().avec_valeur(
+        Ruche::Utilisateur,
+        r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders",
+        "{374DE290-123F-4565-9164-39C4925E467B}",
+        r"%USERPROFILE%\OneDrive\Telechargements",
+    );
+    for (nom, dossier) in [
+        ("A", r"OneDrive\Telechargements\A"),
+        ("B", r"Downloads\B"),
+        ("C", r"OneDrive\C"),
+    ] {
+        let cle = format!(r"{UNINSTALL}\{nom}");
+        r = r
+            .avec_valeur(Ruche::Machine, &cle, "DisplayName", nom)
+            .avec_valeur(
+                Ruche::Machine,
+                &cle,
+                "InstallLocation",
+                &texte(racine, dossier),
+            );
+    }
+    let verdicts: Vec<_> = analyser(racine, r, VerificateurMemoire::new())
+        .iter()
+        .map(|e| e.verdict)
+        .collect();
+    assert_eq!(
+        verdicts,
+        [Verdict::AVerifier, Verdict::AVerifier, Verdict::NonEvalue]
+    );
+}
+
 #[test]
 fn verdicts_des_services() {
     let racine = Path::new("/r");
@@ -340,6 +437,7 @@ fn verdicts_des_services() {
         programme: Some(sous(racine, relatif)),
         cible: Some(sous(racine, relatif)),
         detour: None,
+        dans_windows: false,
         type_demarrage: "automatique",
         compte: None,
     };

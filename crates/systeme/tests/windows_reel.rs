@@ -83,7 +83,7 @@ fn demarrage_et_services_de_windows_sans_bruit() {
     reserve_a_la_ci();
     let v = systeme::verificateur_systeme();
     let demarrage = analyser(&demarrage::ModuleDemarrage::new(v.clone()));
-    let logiciels = analyser(&logiciels::ModuleLogiciels::new(v));
+    let logiciels = analyser(&logiciels::ModuleLogiciels::new(v.clone()));
     let mut bruit = Vec::new();
     let mut absentes = Vec::new();
     for e in demarrage.iter().chain(&logiciels) {
@@ -110,7 +110,45 @@ fn demarrage_et_services_de_windows_sans_bruit() {
             }
         }
     }
+    // Services rangés sous C:\Windows : ceux de Microsoft sont reconnus à
+    // leur signature et ne sont pas listés, aucun autre n'est écarté.
+    let env = systeme::environnement_systeme();
+    let internes: Vec<_> = logiciels::services::lire(&env, &mut Vec::new())
+        .into_iter()
+        .filter(|s| s.dans_windows)
+        .collect();
+    let mut disparus = Vec::new();
+    let mut montres = 0;
+    for s in &internes {
+        let cle = format!("service:{}", s.nom.to_lowercase());
+        let Some(e) = logiciels.iter().find(|e| e.cle.as_str() == cle) else {
+            let cible = s.cible.as_deref().unwrap();
+            assert!(
+                logiciels::services::composant_de_windows(s, &v.verifier(cible)),
+                "écarté sans la signature de Microsoft : {cle}"
+            );
+            continue;
+        };
+        montres += 1;
+        println!("service sous Windows montré : {cle} {:?}", e.attributs);
+        match e.verdict {
+            Verdict::NonEvalue if e.attributs.get("fichierPresent") == Some(&false.into()) => {
+                disparus.push(cle)
+            }
+            Verdict::AVerifier | Verdict::NonEvalue => bruit.push(cle),
+            _ => {}
+        }
+    }
+    println!(
+        "{} services sous Windows, {montres} montrés",
+        internes.len()
+    );
+    assert!(internes.len() > 50, "{}", internes.len());
     assert!(!demarrage.is_empty());
-    assert!(bruit.is_empty(), "tâches de Windows signalées : {bruit:#?}");
+    assert!(
+        bruit.is_empty(),
+        "composants de Windows signalés : {bruit:#?}"
+    );
     assert!(absentes.len() <= 5, "cibles non trouvées : {absentes:#?}");
+    assert!(disparus.len() <= 5, "services sans fichier : {disparus:#?}");
 }

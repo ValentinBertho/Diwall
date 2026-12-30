@@ -3,8 +3,10 @@
 //! Sources lues, toutes en **lecture seule** :
 //! - programmes installés : clés `Uninstall` de HKLM (vues 64 et 32 bits)
 //!   et de HKCU ;
-//! - services : `HKLM\SYSTEM\CurrentControlSet\Services` ;
-//! - exécutables portables : Téléchargements, Bureau, `%APPDATA%`,
+//! - services : `HKLM\SYSTEM\CurrentControlSet\Services`, reconnus à leur
+//!   nom, à leur fichier ou au signataire de ce fichier ;
+//! - exécutables portables : Téléchargements et Bureau (là où l'utilisateur
+//!   les a déplacés, et dans le profil), `%APPDATA%`,
 //!   `%LOCALAPPDATA%` et `%TEMP%`, profondeur et nombre de fichiers bornés,
 //!   sans suivre les liens ;
 //! - exécutables au nom inconnu de Téléchargements, du Bureau et de
@@ -214,6 +216,7 @@ impl Module for ModuleAccesDistance {
             detections: BTreeMap::new(),
             inconnus: Vec::new(),
             lances: BTreeSet::new(),
+            services_inconnus: Vec::new(),
             sortie: SortieModule::default(),
         };
         a.programmes_installes();
@@ -234,6 +237,7 @@ impl Module for ModuleAccesDistance {
                 .or_insert_with(|| self.verificateur.verifier(p))
                 .clone()
         };
+        a.services_signes(ctx, &mut verifier);
         a.signataires(ctx, &mut verifier);
         let detections = std::mem::take(&mut a.detections);
         for (id, d) in detections {
@@ -256,6 +260,8 @@ struct Analyse<'a> {
     inconnus: Vec<(SystemTime, PathBuf)>,
     /// Programmes des clés `Run` au nom inconnu.
     lances: BTreeSet<PathBuf>,
+    /// Services dont ni le nom ni le fichier ne sont au catalogue.
+    services_inconnus: Vec<(PathBuf, Service)>,
     sortie: SortieModule,
 }
 
@@ -350,8 +356,6 @@ impl Analyse<'_> {
             }
         };
         for nom in sous {
-            // Seuls les services du catalogue sont relus : des centaines
-            // d'autres ne nous concernent pas.
             let Some(outil) = self.catalogue.par_service(&nom) else {
                 continue;
             };
@@ -373,6 +377,33 @@ impl Analyse<'_> {
                 image,
                 automatique,
             });
+        }
+        // Le nom d'un service se choisit à l'installation : les autres sont
+        // jugés sur le fichier qu'ils lancent (avertissements déjà émis par
+        // le module Programmes et services).
+        for s in logiciels::services::lire(self.env, &mut Vec::new()) {
+            if self.catalogue.par_service(&s.nom).is_some() {
+                continue;
+            }
+            let Some(fichier) = s.cible else {
+                continue;
+            };
+            let service = Service {
+                nom: s.nom,
+                image: Some(fichier.clone()),
+                automatique: matches!(
+                    s.type_demarrage,
+                    logiciels::type_demarrage::AUTOMATIQUE
+                        | logiciels::type_demarrage::AUTOMATIQUE_DIFFERE
+                ),
+            };
+            let outil = nom_fichier(&fichier)
+                .and_then(|n| self.catalogue.par_executable(&n))
+                .map(|o| o.id.clone());
+            match outil {
+                Some(id) => self.detection(&id).services.push(service),
+                None => self.services_inconnus.push((fichier, service)),
+            }
         }
     }
 
@@ -405,10 +436,17 @@ impl Analyse<'_> {
     fn dossiers_fouilles(&self) -> Vec<(PathBuf, bool, usize)> {
         let p = self.reglages.profondeur;
         let mut d = Vec::new();
-        if let Some(profil) = &self.env.profil_utilisateur {
-            d.push((profil.join("Downloads"), true, p));
-            d.push((profil.join("Desktop"), true, p));
-        }
+        // Registre illisible : signalé par les modules Raccourcis et
+        // Téléchargements.
+        let mut ignores = Vec::new();
+        let telechargements = fichiers_bureau::emplacements_telechargements(self.env, &mut ignores);
+        let bureau = fichiers_bureau::emplacements_bureau(self.env, &mut ignores);
+        d.extend(
+            telechargements
+                .into_iter()
+                .chain(bureau)
+                .map(|x| (x, true, p)),
+        );
         if let Some(t) = &self.env.systeme.temp {
             d.push((t.clone(), true, p));
         }
@@ -482,6 +520,61 @@ impl Analyse<'_> {
     }
 
     // --------------------------------------------------- Signataires --
+
+    /// Outil d'un service inconnu, d'après le signataire de son fichier :
+    /// éditeur qui ne fait que cela, ou éditeur d'un outil dont un programme
+    /// est rangé dans le même dossier (`AnyViewer\RCService.exe` à côté de
+    /// `AnyViewer.exe`). Le booléen : le signataire a suffi.
+    fn outil_du_service(&self, fichier: &Path, signataire: &str) -> Option<(&Outil, bool)> {
+        if let Some(o) = self.catalogue.par_signataire(signataire) {
+            return Some((o, true));
+        }
+        let nom = signataire.trim();
+        let candidats: Vec<&Outil> = self
+            .catalogue
+            .outils
+            .iter()
+            .filter(|o| !o.integre_windows)
+            .filter(|o| o.editeurs.iter().any(|e| e.eq_ignore_ascii_case(nom)))
+            .collect();
+        if candidats.is_empty() {
+            return None;
+        }
+        std::fs::read_dir(fichier.parent()?)
+            .ok()?
+            .flatten()
+            .take(self.reglages.max_entrees)
+            .filter_map(|e| {
+                self.catalogue
+                    .par_executable(&e.file_name().to_string_lossy())
+            })
+            .find(|o| candidats.iter().any(|c| c.id == o.id))
+            .map(|o| (o, false))
+    }
+
+    fn services_signes(&mut self, ctx: &Contexte, verifier: &mut dyn FnMut(&Path) -> InfoFichier) {
+        for (fichier, service) in std::mem::take(&mut self.services_inconnus) {
+            if ctx.annulation.est_annulee() {
+                return;
+            }
+            let info = verifier(&fichier);
+            if info.signature != EtatSignature::Valide {
+                continue;
+            }
+            let Some((id, suffit)) = info
+                .signataire
+                .and_then(|s| self.outil_du_service(&fichier, &s))
+                .map(|(o, suffit)| (o.id.clone(), suffit))
+            else {
+                continue;
+            };
+            let d = self.detection(&id);
+            d.services.push(service);
+            if suffit && !d.signes.contains(&fichier) {
+                d.signes.push(fichier);
+            }
+        }
+    }
 
     /// Outils renommés, reconnus à leur signataire. Seulement ceux dont
     /// aucune autre trace n'a été trouvée : un installateur oublié dans

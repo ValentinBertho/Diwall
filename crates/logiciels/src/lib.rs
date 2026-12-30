@@ -6,8 +6,8 @@
 //! - les **programmes installés** déclarés dans les clés `Uninstall` (ce que
 //!   montre Paramètres > Applications installées) : nom, éditeur, version,
 //!   date d'installation ;
-//! - les **services Windows** dont le programme est hors du dossier de
-//!   Windows : programme réellement lancé, signature, éditeur, type de
+//! - les **services Windows**, sauf ceux dont le programme est à la fois dans
+//!   le dossier de Windows et signé par Microsoft : programme réellement lancé, signature, éditeur, type de
 //!   démarrage.
 //!
 //! Règle de verdict (décision D6 du cahier) : un élément **nouveau** apparaît
@@ -28,10 +28,7 @@
 //!   [`noyau::Environnement::chemin_affiche`].
 //!
 //! Ce que ce module ne fait PAS : il ne lit pas les applications du Store
-//! (paquets MSIX), ni les pilotes, ni les services dont le programme est
-//! dans le dossier de Windows (composants du système : en installer un
-//! demande déjà les droits administrateur). Il ne désinstalle et n'arrête
-//! rien.
+//! (paquets MSIX), ni les pilotes. Il ne désinstalle et n'arrête rien.
 
 pub mod module;
 pub mod programmes;

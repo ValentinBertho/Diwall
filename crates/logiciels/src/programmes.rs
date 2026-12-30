@@ -6,7 +6,7 @@
 //! et les mises à jour rattachées à un autre programme (`ParentKeyName`,
 //! `ReleaseType`).
 
-use std::path::Path;
+use std::path::PathBuf;
 
 use demarrage::ligne_commande::{est_sous, vers_chemin};
 use noyau::{
@@ -56,18 +56,19 @@ pub fn date_installation(brute: &str) -> Option<String> {
         .then(|| format!("{a}-{m}-{j}"))
 }
 
-/// Dossier où un programme normal ne s'installe pas : le dossier temporaire
-/// ou Téléchargements.
-fn dossier_expose(dossier: &Path, env: &Environnement) -> bool {
-    let temp = env.systeme.temp.as_deref();
-    let telechargements = env.profil_utilisateur.as_ref().map(|p| p.join("Downloads"));
-    temp.is_some_and(|t| est_sous(dossier, t))
-        || telechargements.is_some_and(|t| est_sous(dossier, &t))
+/// Dossiers où un programme normal ne s'installe pas : le dossier temporaire
+/// et Téléchargements.
+fn dossiers_exposes(env: &Environnement) -> Vec<PathBuf> {
+    // Registre illisible : déjà signalé par le module Téléchargements.
+    let mut d = fichiers_bureau::emplacements_telechargements(env, &mut Vec::new());
+    d.extend(env.systeme.temp.clone());
+    d
 }
 
 /// Inventaire des programmes installés.
 pub fn inventorier(env: &Environnement, avertissements: &mut Vec<Avertissement>) -> Vec<Element> {
     let mut elements = Vec::new();
+    let exposes = dossiers_exposes(env);
     for &(ruche, base, segment, portee) in CLES {
         let ruche_affichee = match ruche {
             Ruche::Machine => "HKLM",
@@ -145,7 +146,10 @@ pub fn inventorier(env: &Environnement, avertissements: &mut Vec<Avertissement>)
             if let Some(d) = &dossier {
                 e = e.attribut(attr::DOSSIER, env.chemin_affiche(d));
             }
-            if dossier.as_deref().is_some_and(|d| dossier_expose(d, env)) {
+            if dossier
+                .as_deref()
+                .is_some_and(|d| exposes.iter().any(|x| est_sous(d, x)))
+            {
                 e.motifs.push(Motif {
                     code: motifs::PROGRAMME_DOSSIER_EXPOSE.to_owned(),
                     source: None,

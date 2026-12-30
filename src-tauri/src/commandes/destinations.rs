@@ -156,6 +156,7 @@ pub async fn verifier_element(
         // Signature perdue, éditeur changé : reportés depuis l'élément
         // signalé tant que la situation dure.
         historique::evolution::evoluer_element(&avant, &mut e);
+        crate::accord::reporter(&avant, &mut e);
         e
     });
     let constat = destinations::constater(&avant, apres.as_ref(), complet);

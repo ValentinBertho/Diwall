@@ -153,12 +153,8 @@ impl Module for ModuleTelechargements {
         let mut sortie = SortieModule::default();
         let mut avert = Vec::new();
         let maintenant = self.reglages.maintenant.unwrap_or_else(SystemTime::now);
-        let dossier = crate::dossier_utilisateur(
-            &ctx.env,
-            "{374DE290-123F-4565-9164-39C4925E467B}",
-            "Downloads",
-            &mut avert,
-        );
+        let dossier =
+            crate::dossier_utilisateur(&ctx.env, crate::TELECHARGEMENTS, "Downloads", &mut avert);
         let liste = dossier
             .as_deref()
             .and_then(|d| crate::fichiers(d, 1, self.reglages.fichiers_max, &ctx.env, &mut avert))

@@ -507,6 +507,22 @@ l'utilisateur déplace lui-même.
     pour tous les comptes et les accepte pour le compte courant (essayé avec
     un compte standard). La tâche porte donc le SID du compte : à activer
     dans chaque compte Windows.
+- **D14 (30/12/2026) — verdicts du démarrage, des services et du bilan.**
+  - Un programme non signé lancé au démarrage, hors de Program Files et de
+    Windows, passe « À vérifier », où qu'il soit rangé.
+  - Un service rangé sous `C:\Windows` n'est ignoré que s'il est signé par
+    Microsoft, comme les tâches planifiées. Un fichier introuvable n'est donc
+    pas ignoré : le service est listé « Non évalué ».
+  - Une lecture refusée faute de droits n'interdit plus la phrase de fin. Ce
+    qui n'a pas été lu est nommé juste en dessous. (À faire au lot suivant.)
+  - Un programme de démarrage ou un service actif resté « Non évalué » est
+    nommé sous la phrase de fin, sans la changer. Une entrée désactivée ou dont
+    le fichier n'existe plus ne lance rien : elle n'est pas nommée.
+  - Un accès à distance qui démarre avec Windows passe devant tous les autres
+    points « À vérifier », et il est à régler maintenant. Un fichier signé
+    seulement présent (Téléchargements, Bureau) est à regarder sans urgence.
+  - Un programme signé dont le nom est à une lettre d'un composant de Windows
+    reste signalé, sans urgence. Le nom exact hors de Windows reste urgent.
 
 ### Écarts et points à trancher (propositions)
 - **Référentiel commun (3.4).** Tranché (D7) : confirmation locale de
