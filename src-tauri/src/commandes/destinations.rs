@@ -127,13 +127,14 @@ pub async fn verifier_element(
     }
     let dossier = etat.dossier_donnees.clone();
     let travail = etat.travail.clone();
+    let journal = etat.journal.clone();
     let relu = tauri::async_runtime::spawn_blocking(move || {
         let ctx = Contexte {
             env: systeme::environnement_systeme(),
             annulation,
         };
         let base = crate::reputation::charger(dossier.as_deref(), &|p| ctx.env.chemin_affiche(p));
-        let modules: Vec<_> = crate::reputation::modules_avec(&base.base)
+        let modules: Vec<_> = crate::reputation::modules_avec(&base.base, journal.as_ref())
             .into_iter()
             .filter(|m| m.id() == module)
             .collect();

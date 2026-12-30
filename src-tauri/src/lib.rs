@@ -48,7 +48,7 @@ pub fn modules() -> Vec<Box<dyn Module>> {
         Box::new(comptes_locaux::ModuleComptes::new(systeme::source_comptes())),
         Box::new(fichiers_bureau::ModuleRaccourcis),
         Box::new(fichiers_bureau::ModuleTelechargements::new(verificateur)),
-        Box::new(reglages::ModuleReglages),
+        Box::new(reglages::ModuleReglages::default()),
     ]
 }
 

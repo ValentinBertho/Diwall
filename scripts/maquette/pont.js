@@ -173,12 +173,12 @@
     modules: [
       { module: "versionWindows", statut: { type: "complet" }, elements: elements.filter(parModule.versionWindows), avertissements: [], dureeMs: 1 },
       {
-        module: "extensions", statut: { type: "partiel" }, elements: elements.filter(parModule.extensions), dureeMs: 18,
-        avertissements: [{ code: "manifestIntrouvable", chemin: "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\Profile 1\\Extensions\\hhgjkmbdkjgmhgdfgkkmldfpmgdbjnci", detail: "manifest.json absent" }],
+        module: "extensions", statut: { type: rien ? "complet" : "partiel" }, elements: elements.filter(parModule.extensions), dureeMs: 18,
+        avertissements: rien ? [] : [{ code: "manifestIntrouvable", chemin: "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\Profile 1\\Extensions\\hhgjkmbdkjgmhgdfgkkmldfpmgdbjnci", detail: "manifest.json absent" }],
       },
       {
-        module: "demarrage", statut: { type: "partiel" }, elements: elements.filter(parModule.demarrage), dureeMs: 195,
-        avertissements: [{ code: "tachesIllisibles", chemin: null, detail: "3 tâches" }],
+        module: "demarrage", statut: { type: rien ? "complet" : "partiel" }, elements: elements.filter(parModule.demarrage), dureeMs: 195,
+        avertissements: rien ? [] : [{ code: "tachesIllisibles", chemin: null, detail: "3 tâches" }],
       },
       { module: "accesDistance", statut: { type: "complet" }, elements: elements.filter(parModule.accesDistance), avertissements: [], dureeMs: 41 },
     ],
@@ -244,14 +244,14 @@
     },
   };
   const rapportExterne = {
-    schema: "diwall.rapport", schemaVersion: 1, genereLeUnixMs: maintenant, application: { nom: "Diwall", version: "0.1.8" }, langue: "fr",
+    schema: "diwall.rapport", schemaVersion: 1, genereLeUnixMs: maintenant, application: { nom: "Diwall", version: "0.1.9" }, langue: "fr",
     masquage: { actif: true, categories: ["utilisateur"] }, poste: { id: "1111222233334444", nom: null, libelle: "Comptabilité" },
     base: { revision: 1, publieLe: "2026-12-11", origine: "embarquee" }, resume: resume(5, 0),
     analyse: rapport, comparaison: { referenceUnixMs: maintenant - 7 * jour, epinglee: null, ecart },
     acceptes: [{ cle: "acces:anydesk", empreinte: "e", dateUnixMs: maintenant - 12 * jour, note: "Installé par mon fils pour m'aider" }],
   };
   const etat = {
-    version: "0.1.8",
+    version: "0.1.9",
     modules: ["versionWindows", "extensions", "demarrage", "accesDistance"],
     analyseEnCours: scenario === "analyse",
     dernierResultat: scenario === "accueil" || scenario === "analyse" || scenario === "transparence" ? null : dernierResultat,
@@ -317,7 +317,7 @@
               { champ: "identifiant", valeur: id },
               { champ: "motifs", valeur: (el?.motifs ?? []).map((m) => m.code).join(", ") },
               { champ: "revision", valeur: "1" },
-              { champ: "version", valeur: "0.1.8" },
+              { champ: "version", valeur: "0.1.9" },
             ],
             url: "https://github.com/ValentinBertho/Diwall/issues/new?template=contestation.yml",
           };

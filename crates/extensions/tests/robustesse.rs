@@ -137,6 +137,7 @@ proptest! {
         let source = [Source::Store, Source::ModeDeveloppeur, Source::Strategie, Source::Externe, Source::Inconnue][n];
         let d = decider(Entree {
             source,
+            depuis_store: n == 0,
             permissions: perms.as_ref(),
             hotes_declares: hotes.as_ref(),
             hotes_accordes: accordes.as_ref(),

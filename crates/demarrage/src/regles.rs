@@ -27,12 +27,19 @@ pub mod code {
     /// Nom d'un composant de Windows hors du dossier de Windows, ou nom à
     /// une lettre près d'un composant de Windows.
     pub const IMITATION_WINDOWS: &str = "imitationWindows";
+    /// Un programme connu est lancé pour ouvrir ou télécharger une adresse.
+    pub const LANCE_ADRESSE: &str = "lanceAdresse";
+    /// La commande lance autre chose que Diwall ne sait pas lire : seul, ce
+    /// motif donne « Non évalué », pas « À vérifier ».
+    pub const LANCEMENT_OPAQUE: &str = "lancementOpaque";
+    /// Le navigateur est lancé avec une extension prise dans un dossier.
+    pub const CHARGE_EXTENSION: &str = "chargeExtension";
 }
 
 /// Ce qu'une entrée lance, une fois la ligne de commande résolue.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Lancement {
-    /// Programme lancé (peut être un interpréteur).
+    /// Programme lancé (peut être un interpréteur ou un relais).
     pub programme: Option<PathBuf>,
     /// Interpréteur de script reconnu (nom de fichier en minuscules).
     pub interpreteur: Option<String>,
@@ -41,6 +48,23 @@ pub struct Lancement {
     pub cible: Option<PathBuf>,
     /// Signature de la cible.
     pub signature: Option<EtatSignature>,
+    /// Programme par lequel passe la commande (`cmd.exe`), si la cible n'est
+    /// pas lancée directement ([`crate::relais`]).
+    pub relais: Option<String>,
+    /// La commande ouvre ou télécharge une adresse Internet.
+    pub adresse: bool,
+    /// Navigateur lancé avec une extension prise dans un dossier.
+    pub extension: bool,
+    /// Le programme lance autre chose, que Diwall ne sait pas lire : jamais
+    /// « OK ».
+    pub opaque: bool,
+}
+
+impl Lancement {
+    /// La signature de la cible suffit-elle à juger ce lancement ?
+    pub fn direct(&self) -> bool {
+        !(self.adresse || self.extension || self.opaque)
+    }
 }
 
 /// Interpréteurs dont on signale l'usage au démarrage.
@@ -172,6 +196,35 @@ pub fn script_interprete(l: &Lancement) -> Option<Motif> {
     })
 }
 
+/// Règle « ouvre ou télécharge une adresse Internet ».
+pub fn lance_adresse(l: &Lancement) -> Option<Motif> {
+    l.adresse.then(|| Motif {
+        code: code::LANCE_ADRESSE.into(),
+        source: l.programme.as_deref().and_then(nom_fichier),
+    })
+}
+
+/// Règle « navigateur lancé avec une extension hors de la boutique ».
+pub fn charge_extension(l: &Lancement) -> Option<Motif> {
+    l.extension.then(|| Motif {
+        code: code::CHARGE_EXTENSION.into(),
+        source: l.programme.as_deref().and_then(nom_fichier),
+    })
+}
+
+/// Règle « ce qui est lancé n'a pas pu être lu ».
+pub fn lancement_opaque(l: &Lancement) -> Option<Motif> {
+    l.opaque.then(|| Motif {
+        code: code::LANCEMENT_OPAQUE.into(),
+        source: l.programme.as_deref().and_then(nom_fichier),
+    })
+}
+
+/// Y a-t-il un motif de méfiance, et pas seulement un lancement illisible ?
+pub fn suspect(motifs: &[Motif]) -> bool {
+    motifs.iter().any(|m| m.code != code::LANCEMENT_OPAQUE)
+}
+
 /// Distance de Damerau-Levenshtein restreinte, bornée à `max + 1`.
 fn distance(a: &str, b: &str, max: usize) -> usize {
     let a: Vec<char> = a.chars().collect();
@@ -264,7 +317,10 @@ pub fn evaluer(l: &Lancement, env: &Environnement) -> Vec<Motif> {
         non_signe_dossier_utilisateur(l, env),
         chemin_temporaire(l, env),
         script_interprete(l),
+        lance_adresse(l),
+        charge_extension(l),
         imitation_windows(l, env),
+        lancement_opaque(l),
     ]
     .into_iter()
     .flatten()
@@ -287,6 +343,7 @@ mod tests {
             interpreteur: None,
             cible: Some(cible.into()),
             signature: Some(signature),
+            ..Lancement::default()
         }
     }
 
@@ -325,6 +382,7 @@ mod tests {
             interpreteur: Some("powershell.exe".into()),
             cible: Some("/r/AppData/x.ps1".into()),
             signature: Some(EtatSignature::NonSigne),
+            ..Lancement::default()
         };
         let m = evaluer(&l, &env());
         assert_eq!(m.len(), 1);

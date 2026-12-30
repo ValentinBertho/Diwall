@@ -22,11 +22,10 @@ use noyau::{
 };
 
 use crate::activation::{self, Activation};
-use crate::ligne_commande::{
-    arguments, decouper, developper, est_absolu, nom_fichier, resoudre_programme, vers_chemin,
-};
+use crate::ligne_commande::{decouper, developper, nom_fichier, vers_chemin};
 use crate::lnk;
-use crate::regles::{self, INTERPRETEURS, Lancement};
+use crate::regles::{self, Lancement};
+use crate::relais;
 use crate::taches::{self, Action};
 
 pub const ID_MODULE: &str = "demarrage";
@@ -42,6 +41,8 @@ pub mod attr {
     pub const ETAT: &str = "etat";
     // Informatifs.
     pub const PROGRAMME: &str = "programme";
+    /// Programme par lequel passe la commande (`cmd.exe`).
+    pub const RELAIS: &str = "relais";
     pub const ARGUMENTS: &str = "arguments";
     pub const FICHIER_PRESENT: &str = "fichierPresent";
     pub const EDITEUR_DECLARE: &str = "editeurDeclare";
@@ -184,6 +185,18 @@ struct Resolution {
     fichier_present: bool,
 }
 
+impl Resolution {
+    /// Signature retenue pour le verdict : celle d'un relais ne dit rien de
+    /// ce qu'il lance.
+    fn signature_jugee(&self) -> EtatSignature {
+        if self.lancement.direct() {
+            self.info.signature
+        } else {
+            EtatSignature::Inconnue
+        }
+    }
+}
+
 struct Analyse<'a> {
     env: &'a Environnement,
     verificateur: &'a dyn Verificateur,
@@ -193,13 +206,6 @@ struct Analyse<'a> {
 
 fn existe(p: &Path) -> bool {
     p.is_file()
-}
-
-/// Option de ligne de commande (`-File`, `/s`, `//B`) plutôt que fichier.
-/// Un `/` suivi d'un autre séparateur est un chemin (tests sous Linux).
-fn est_option(a: &str) -> bool {
-    a.starts_with('-')
-        || (a.starts_with('/') && !a[1..].trim_start_matches('/').contains(['/', '\\']))
 }
 
 impl Analyse<'_> {
@@ -218,66 +224,48 @@ impl Analyse<'_> {
         i
     }
 
-    /// Chemin d'un argument désignant un fichier (script, DLL).
-    fn chemin_argument(&self, texte: &str) -> Option<PathBuf> {
-        let texte = texte.trim();
-        if est_absolu(texte) {
-            Some(vers_chemin(texte))
-        } else {
-            resoudre_programme(texte, self.env, &existe)
-        }
-    }
-
-    /// Résout une ligne de commande brute (avec `%VAR%`).
+    /// Résout une ligne de commande brute (avec `%VAR%`) jusqu'au fichier
+    /// réellement lancé ([`relais`]). Si elle lance plusieurs programmes, le
+    /// plus douteux est retenu.
     fn resoudre(&mut self, ligne: &str) -> Resolution {
-        let developpee = developper(ligne, self.env);
-        let commande = decouper(&developpee, &existe);
-        let programme = resoudre_programme(&commande.programme, self.env, &existe);
-        let nom = programme
-            .as_deref()
-            .and_then(nom_fichier)
-            .or_else(|| nom_fichier(Path::new(&commande.programme.replace('\\', "/"))))
-            .unwrap_or_default();
-        let args = arguments(&commande.arguments);
-        let mut interpreteur = None;
-        let cible = if INTERPRETEURS.contains(&nom.as_str()) {
-            interpreteur = Some(nom.clone());
-            let script = match nom.as_str() {
-                "powershell.exe" | "pwsh.exe" => args
-                    .iter()
-                    .position(|a| {
-                        let a = a.to_ascii_lowercase();
-                        a == "-file" || a == "-f" || a == "/file"
-                    })
-                    .and_then(|i| args.get(i + 1)),
-                _ => args.iter().find(|a| !est_option(a)),
+        let arguments = decouper(&developper(ligne, self.env), &existe).arguments;
+        let mut retenue: Option<(u8, Resolution)> = None;
+        for mut lancement in relais::denouer(ligne, self.env, &existe) {
+            let cible = lancement.cible.clone();
+            let fichier_present = cible.as_deref().is_some_and(existe);
+            let info = match (&cible, fichier_present) {
+                (Some(c), true) => self.info(c),
+                _ => InfoFichier::inconnu(),
             };
-            script.and_then(|s| self.chemin_argument(s))
-        } else if matches!(nom.as_str(), "rundll32.exe" | "regsvr32.exe") {
-            args.iter()
-                .find(|a| !est_option(a))
-                .map(|a| a.split(',').next().unwrap_or(a))
-                .and_then(|dll| self.chemin_argument(dll))
-                .or_else(|| programme.clone())
-        } else {
-            programme.clone()
-        };
-        let fichier_present = cible.as_deref().is_some_and(existe);
-        let info = match (&cible, fichier_present) {
-            (Some(c), true) => self.info(c),
-            _ => InfoFichier::inconnu(),
-        };
-        Resolution {
-            lancement: Lancement {
-                programme,
-                interpreteur,
-                cible,
-                signature: Some(info.signature),
-            },
-            arguments: (!commande.arguments.is_empty()).then_some(commande.arguments),
-            info,
-            fichier_present,
+            lancement.signature = Some(info.signature);
+            let doute = if regles::suspect(&regles::evaluer(&lancement, self.env)) {
+                2
+            } else {
+                u8::from(!lancement.direct() || info.signature != EtatSignature::Valide)
+            };
+            if retenue.as_ref().is_none_or(|(d, _)| doute > *d) {
+                retenue = Some((
+                    doute,
+                    Resolution {
+                        lancement,
+                        arguments: None,
+                        info,
+                        fichier_present,
+                    },
+                ));
+            }
         }
+        let mut r = retenue.map_or_else(
+            || Resolution {
+                lancement: Lancement::default(),
+                arguments: None,
+                info: InfoFichier::inconnu(),
+                fichier_present: false,
+            },
+            |(_, r)| r,
+        );
+        r.arguments = (!arguments.is_empty()).then_some(arguments);
+        r
     }
 
     /// Attributs et verdict communs à une entrée lancée par `r`.
@@ -313,6 +301,9 @@ impl Analyse<'_> {
         {
             e = e.attribut(attr::PROGRAMME, env.chemin_affiche(p));
         }
+        if let Some(relais) = &r.lancement.relais {
+            e = e.attribut(attr::RELAIS, relais.as_str());
+        }
         if let Some(a) = &r.arguments {
             e = e.attribut(attr::ARGUMENTS, a.as_str());
         }
@@ -328,7 +319,7 @@ impl Analyse<'_> {
         let diwall_seul = !e.motifs.is_empty() && e.motifs.iter().all(|m| m.code == codes::DIWALL);
         e.verdict = if diwall_seul {
             Verdict::Ok
-        } else if !e.motifs.is_empty() {
+        } else if regles::suspect(&e.motifs) {
             Verdict::AVerifier
         } else if !signatures.is_empty() && signatures.iter().all(|s| *s == EtatSignature::Valide) {
             Verdict::Ok
@@ -392,7 +383,7 @@ impl Analyse<'_> {
             let mut element =
                 Self::avec_activation(self.decrire(element, &commande, &r), activation);
             let motifs = regles::evaluer(&r.lancement, self.env);
-            Self::conclure(&mut element, motifs, &[r.info.signature]);
+            Self::conclure(&mut element, motifs, &[r.signature_jugee()]);
             self.sortie.elements.push(element);
         }
     }
@@ -467,7 +458,7 @@ impl Analyse<'_> {
             let mut element =
                 Self::avec_activation(self.decrire(element, &commande, &r), activation);
             let motifs = regles::evaluer(&r.lancement, self.env);
-            Self::conclure(&mut element, motifs, &[r.info.signature]);
+            Self::conclure(&mut element, motifs, &[r.signature_jugee()]);
             self.sortie.elements.push(element);
         }
     }
@@ -678,7 +669,7 @@ impl Analyse<'_> {
         }
 
         let signe_microsoft = |r: &Resolution| {
-            r.info.signature == EtatSignature::Valide
+            r.signature_jugee() == EtatSignature::Valide
                 && r.info
                     .signataire
                     .as_deref()
@@ -732,7 +723,10 @@ impl Analyse<'_> {
             .iter()
             .flat_map(|r| regles::evaluer(&r.lancement, self.env))
             .collect();
-        let signatures: Vec<EtatSignature> = resolutions.iter().map(|r| r.info.signature).collect();
+        let signatures: Vec<EtatSignature> = resolutions
+            .iter()
+            .map(Resolution::signature_jugee)
+            .collect();
         Self::conclure(&mut e, motifs, &signatures);
         Some(e)
     }

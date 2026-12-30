@@ -26,7 +26,7 @@ fn analyser_avec(
         env,
         annulation: Annulation::new(),
     };
-    let sortie = ModuleReglages
+    let sortie = ModuleReglages::default()
         .analyser(&ctx)
         .unwrap_or_else(|e| panic!("{e}"));
     (dossier, sortie)
@@ -395,7 +395,7 @@ fn annulation_arrete_l_analyse() {
         annulation,
     };
     assert!(
-        ModuleReglages
+        ModuleReglages::default()
             .analyser(&ctx)
             .unwrap_or_else(|e| panic!("{e}"))
             .elements
@@ -421,6 +421,35 @@ fn motifs_regroupes_et_tronques() {
     motif_groupe(&mut e, "vide", &Vec::new());
     assert_eq!(e.motifs.len(), 1);
     assert_eq!(e.motifs[0].source.as_deref(), Some("c1, c2, c3 (+2)"));
+}
+
+#[test]
+fn blocage_pose_par_diwall_non_signale() {
+    const CLE: &str = r"SOFTWARE\Policies\Google\Chrome\ExtensionInstallBlocklist";
+    const ID: &str = "abcdefghijklmnopabcdefghijklmnop";
+    let verdict = |reg: RegistreMemoire, blocages: &[(&str, &str)]| {
+        let dossier = tempfile::tempdir().unwrap_or_else(|e| panic!("{e}"));
+        let ctx = Contexte {
+            env: Environnement::sous_racine(dossier.path(), Arc::new(reg)),
+            annulation: Annulation::new(),
+        };
+        let sortie = ModuleReglages::default()
+            .avec_blocages(blocages.iter().map(|(c, i)| ((*c).into(), (*i).into())))
+            .analyser(&ctx)
+            .unwrap_or_else(|e| panic!("{e}"));
+        sortie
+            .elements
+            .iter()
+            .find(|e| e.cle.as_str() == "reglage:strategiesNavigateurs")
+            .unwrap_or_else(|| panic!("réglage absent"))
+            .verdict
+    };
+    let seul = || RegistreMemoire::new().avec_valeur(Ruche::Machine, CLE, "1", ID);
+    assert_ne!(verdict(seul(), &[(CLE, ID)]), Verdict::AVerifier);
+    // Posé par un autre, ou accompagné d'une autre règle : signalé.
+    assert_eq!(verdict(seul(), &[]), Verdict::AVerifier);
+    let autre = seul().avec_valeur(Ruche::Machine, CLE, "2", "*");
+    assert_eq!(verdict(autre, &[(CLE, ID)]), Verdict::AVerifier);
 }
 
 #[test]

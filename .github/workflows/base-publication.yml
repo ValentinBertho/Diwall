@@ -24,6 +24,8 @@ on:
       # Table de fin de support reprise dans la base, et règles de compilation.
       - "crates/version_windows/src/cycle-de-vie.json"
       - "outils/publier-base/src/**"
+      # Outils de prise en main à distance repris dans la base.
+      - "crates/acces_distance/src/catalogue.json"
   workflow_dispatch:
     inputs:
       forcer:

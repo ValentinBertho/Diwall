@@ -3,7 +3,7 @@
     "nom": "Diwall",
     "promesse": "Qu'est-ce qui a changé sur mon PC, et est-ce que c'est normal ?",
     "version": "Version {v}",
-    "local": "Analyse locale, aucune donnée ne quitte ce PC",
+    "local": "Diwall n'envoie aucune donnée",
     "lectureSeule": "Aucune modification sans votre accord",
     "portable": "Mode portable",
     "depot": "Rapport déposé dans le dossier du parc après chaque analyse"
@@ -125,6 +125,11 @@
       "one": "Une partie n'a pas été lue : {noms}. Relancez une analyse ; si cela continue, demandez à un proche",
       "other": "{n} parties n'ont pas été lues : {noms}. Relancez une analyse ; si cela continue, demandez à un proche"
     },
+    "luEnPartie": {
+      "one": "Une partie n'a été lue qu'en partie : {noms}",
+      "other": "{n} parties n'ont été lues qu'en partie : {noms}"
+    },
+    "voirLu": "Voir ce qui manque",
     "aFaire": "À faire en premier",
     "voirAutres": {
       "one": "Voir l'autre point",
@@ -495,7 +500,8 @@
     "emplacementRaccourci": "Emplacement",
     "dateFichier": "Date",
     "tailleKo": "Taille (Kio)",
-    "etatAntivirus": "Antivirus"
+    "etatAntivirus": "Antivirus",
+    "relais": "Lancé par l'intermédiaire de"
   },
   "code": {
     "etat": {
@@ -999,6 +1005,31 @@
     "antivirusEnPause": {
       "texte": "L'antivirus est en pause : ce PC n'est pas protégé en ce moment",
       "etape1": "Ouvrez Sécurité Windows, puis Protection contre les virus et menaces, et réactivez la protection"
+    },
+    "lanceAdresse": {
+      "texte": "Ouvre une adresse Internet ou télécharge quelque chose à chaque démarrage",
+      "etape1": "Si vous n'avez pas réglé cela vous-même, désactivez cette entrée : une publicité ou un programme indésirable s'installe souvent ainsi",
+      "etape2": "Si vous reconnaissez le site ou le logiciel, vous pouvez la garder"
+    },
+    "chargeExtension": {
+      "texte": "Ouvre le navigateur avec une extension chargée depuis un dossier, sans passer par la boutique officielle",
+      "etape1": "Si vous ne développez pas d'extension, désactivez cette entrée",
+      "etape2": "En cas de doute, demandez à un proche avant de saisir un mot de passe dans ce navigateur"
+    },
+    "lancementOpaque": {
+      "texte": "Ce programme en lance un autre que Diwall n'a pas pu identifier. Il ne peut pas dire si c'est normal",
+      "etape1": "Si vous connaissez ce logiciel, il n'y a rien à faire",
+      "etape2": "Sinon, montrez la commande (Détails techniques) à un proche"
+    },
+    "extSansRaison": {
+      "texte": "Cette extension figure sur une liste publique d'extensions à surveiller, sans que la raison soit précisée",
+      "etape1": "Si vous ne vous en servez pas, retirez-la depuis la page des extensions du navigateur",
+      "etape2": "Si vous y tenez, vérifiez ses avis récents et ce qu'elle peut faire"
+    },
+    "extPoseeParLogiciel": {
+      "texte": "Cette extension vient de la boutique officielle, mais c'est un logiciel de ce PC qui l'a ajoutée, et elle peut lire et modifier tous les sites que vous visitez",
+      "etape1": "Si vous connaissez le logiciel qui l'a ajoutée (antivirus, lecteur PDF…) et l'utilisez, vous pouvez la garder",
+      "etape2": "Sinon, retirez-la depuis la page des extensions du navigateur"
     }
   },
   "ecart": {
@@ -1110,7 +1141,7 @@
     "fermer": "Fermer",
     "envoi": {
       "titre": "Aucune donnée envoyée",
-      "texte": "Diwall analyse ce PC localement. Il n'envoie rien sur Internet : ni résultat d'analyse, ni statistique, ni identifiant"
+      "texte": "Diwall analyse ce PC localement. Il n'envoie rien sur Internet : ni résultat d'analyse, ni statistique, ni identifiant. Ses fenêtres sont affichées par WebView2, un composant de Windows : Microsoft peut recevoir de lui des données de diagnostic, selon vos réglages de confidentialité Windows. Diwall ne lui transmet aucun résultat"
     },
     "stockage": {
       "titre": "Ce qui est conservé sur ce PC",
@@ -1147,23 +1178,25 @@
     "etape1": "Raccrochez et coupez Internet",
     "etape2": "Appelez votre banque au numéro de vos relevés",
     "etape3": "Depuis un autre appareil, changez vos mots de passe",
-    "etape4": "Désinstallez le logiciel",
-    "etape5": "Gardez les preuves et portez plainte",
-    "etape6": "Faites-vous aider",
+    "etape4": "Gardez les preuves et portez plainte",
+    "etape5": "Lancez une analyse avec Diwall",
+    "etape6": "Désinstallez le logiciel",
+    "etape7": "Faites-vous aider",
     "lien": "Ouvrir 17cyber.gouv.fr",
     "lienNote": "S'ouvre dans votre navigateur, si Internet est rétabli. Un autre appareil ou votre téléphone convient aussi",
     "aide1": "Débranchez le câble ou désactivez le Wi-Fi. Ne rappelez pas le numéro donné",
     "aide2": "Si vous avez payé, donné votre carte ou ouvert votre compte pendant l'appel",
     "aide3": "La messagerie d'abord, puis la banque et les sites marchands",
-    "aide4": "Paramètres, Applications, Applications installées",
-    "aide5": "Numéro de téléphone, messages, relevés, captures d'écran. Ne supprimez rien avant de les avoir notés",
-    "aide6": "17Cyber (police et gendarmerie, en ligne, jour et nuit) ou Info Escroqueries : 0 805 805 817, gratuit, du lundi au vendredi de 9 h à 18 h 30",
+    "aide4": "Numéro de téléphone, messages, relevés, captures d'écran. Notez-les avant de supprimer quoi que ce soit",
+    "aide5": "Elle fonctionne sans Internet et garde la trace du logiciel utilisé. « Demander à un proche » l'enregistre dans une page à joindre à la plainte",
+    "aide6": "Paramètres, Applications, Applications installées. Un logiciel lancé sans installation se supprime du dossier Téléchargements",
+    "aide7": "17Cyber (police et gendarmerie, en ligne, jour et nuit) ou Info Escroqueries : 0 805 805 817, gratuit, du lundi au vendredi de 9 h à 18 h 30",
     "trouves": {
       "one": "Diwall a trouvé un logiciel qui permet de contrôler ce PC à distance :",
       "other": "Diwall a trouvé {n} logiciels qui permettent de contrôler ce PC à distance :"
     },
     "rienTrouve": "Diwall n'a trouvé aucun logiciel de contrôle à distance connu. Suivez quand même ces étapes : il a pu être supprimé depuis",
-    "sansAnalyse": "Lancez une analyse après ces étapes : Diwall cherchera le logiciel utilisé",
+    "sansAnalyse": "Pas encore d'analyse sur ce PC : fermez ce guide, puis cliquez sur « Analyser »",
     "desinstaller": "Ouvrir les applications installées",
     "fermer": "Fermer"
   },

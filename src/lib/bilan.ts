@@ -25,7 +25,9 @@ const DANGER: Record<string, number> = {
   raccourciScript: 78,
   cheminTemporaire: 76,
   accesDistanceDetecte: 74,
+  chargeExtension: 73,
   scriptInterprete: 72,
+  lanceAdresse: 71,
   signaturePerdue: 70,
   telechargementSignatureInvalide: 69,
   serviceSignatureInvalide: 68,
@@ -43,6 +45,8 @@ const DANGER: Record<string, number> = {
   raccourciOption: 55,
   scriptProxy: 54,
   extRisquee: 53,
+  extPoseeParLogiciel: 53,
+  extSansRaison: 45,
   extHorsStorePermissionSensible: 52,
   extGagnePermissionSensible: 51,
   programmeDossierExpose: 50,
@@ -135,12 +139,13 @@ export function aSavoir(e: Element, approuves: ReadonlySet<string>): boolean {
   return e.verdict === "ok" && e.motifs.length > 0 && !approuves.has(e.cle);
 }
 
-/** Parties non lues et protections que Diwall n'a pas pu évaluer : tant
+/** Parties non lues, parties lues en partie et protections que Diwall n'a pas pu évaluer : tant
  * qu'il y en a, on n'annonce pas « rien d'inquiétant » sans réserve. */
-export function nonLus(rapport: Rapport): { modules: string[]; protections: Element[] } {
+export function nonLus(rapport: Rapport): { modules: string[]; partiels: string[]; protections: Element[] } {
   const modules = rapport.modules.filter((m) => m.statut.type === "echec" || m.statut.type === "annule").map((m) => m.module);
+  const partiels = rapport.modules.filter((m) => m.statut.type === "partiel").map((m) => m.module);
   const protections = rapport.modules.flatMap((m) => m.elements).filter((e) => estProtection(e.cle) && e.verdict === "nonEvalue");
-  return { modules, protections };
+  return { modules, partiels, protections };
 }
 
 export type Ton = "calme" | "incomplet" | "sansUrgence" | "maintenant";

@@ -30,6 +30,17 @@
       <h1>Release notes</h1>
       <p class="discret">Each published version is listed here with its SHA-256 checksum. Any change to the privacy policy is announced here.</p>
 
+      <h2 id="v0.1.9">0.1.9 · beta</h2>
+      <ul>
+        <li>Startup programs, tasks and services: when a command goes through another program (<code>cmd</code>, <code>msiexec</code>, a browser…), Diwall judges what is actually launched. If it cannot read it, it shows “Not rated” instead of “OK”.</li>
+        <li>Summary: if a part of the PC was only partly read, the final sentence says so and names that part.</li>
+        <li>Remote access tools: TeamViewer QuickSupport, HopToDesk, LogMeIn Rescue, Zoho Assist, Getscreen, Iperius Remote and DWService are recognised, as well as copies such as “AnyDesk (1).exe”.</li>
+        <li>“Someone took control of my PC” guide: keep the evidence and scan before uninstalling.</li>
+        <li>Corrected messages: an extension listed with no published reason is no longer called “risky (advertising, data collection…)”; a store extension added by software is no longer said to come from outside the store; a block made by Diwall is no longer reported; a download older than 30 days is no longer announced as deleted.</li>
+        <li>Privacy policy: note about WebView2, the Windows component that displays the window and may send diagnostic data to Microsoft. Diwall still sends nothing.</li>
+      </ul>
+      <p>SHA-256 checksum: <code data-champ="sha256-v0.1.9">coming</code></p>
+
       <h2 id="v0.1.8">0.1.8 · beta</h2>
       <ul>
         <li>Scan reminder fixed: turning it on always failed, saying that the Windows Task Scheduler had refused the operation, with or without administrator rights. If you tried it, turn it on again in the “…” menu.</li>

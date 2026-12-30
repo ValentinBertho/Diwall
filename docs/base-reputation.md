@@ -5,6 +5,14 @@ publiée aussi sur le site) est produite automatiquement à partir de
 preuves versionnées. La seule étape humaine est la relecture d'une PR par
 semaine.
 
+Les outils d'accès à distance ont une seule source,
+`crates/acces_distance/src/catalogue.json`, recopiée dans la base à la
+compilation. Fusionner un ajout dans ce fichier suffit à publier une nouvelle
+révision, que les versions déjà installées peuvent télécharger. Les noms de
+fichiers viennent des documentations des éditeurs et de LOLRMM. Avant de
+compiler une release, `liste_livree_a_jour` vérifie que la base embarquée
+contient tout le catalogue.
+
 ```
 lundi 05:17 UTC — workflow « Base de réputation : collecte »
   scripts/base/collecter.py : sources → reputation/preuves/*.jsonl

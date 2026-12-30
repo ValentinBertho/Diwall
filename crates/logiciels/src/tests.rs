@@ -339,6 +339,7 @@ fn verdicts_des_services() {
         commande: relatif.into(),
         programme: Some(sous(racine, relatif)),
         cible: Some(sous(racine, relatif)),
+        detour: None,
         type_demarrage: "automatique",
         compte: None,
     };

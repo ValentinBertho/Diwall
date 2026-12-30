@@ -6,15 +6,18 @@
 //! fichier jugé est le programme lancé, ou la DLL chargée pour un service
 //! hébergé par `svchost.exe` (`Parameters\ServiceDll`). Un service dont ce
 //! fichier est dans le dossier de Windows est un composant du système : il
-//! n'est pas listé.
+//! n'est pas listé, sauf s'il passe par un relais (`cmd /c …`, PowerShell)
+//! pour lancer autre chose qu'un composant de Windows.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use demarrage::ligne_commande::{
-    chemin_de_service, developper, est_absolu, est_sous, nom_fichier, vers_chemin,
+    chemin_de_service, developper, est_absolu, est_sous, nom_fichier, normaliser_service,
+    vers_chemin,
 };
 use demarrage::regles::{self, Lancement};
+use demarrage::relais;
 use noyau::{
     Avertissement, CleElement, Element, Environnement, EtatSignature, Genre, InfoFichier, Motif,
     Ruche, Valeur, Verdict, codes,
@@ -39,6 +42,9 @@ pub struct ServiceLu {
     pub programme: Option<PathBuf>,
     /// Fichier jugé : DLL d'un service `svchost`, sinon le programme.
     pub cible: Option<PathBuf>,
+    /// Lancement réel, si la commande passe par un relais ou un
+    /// interpréteur.
+    pub detour: Option<Lancement>,
     pub type_demarrage: &'static str,
     pub compte: Option<String>,
 }
@@ -57,6 +63,26 @@ fn type_demarrage(start: Option<u64>, differe: bool) -> &'static str {
 fn chemin_dll(valeur: &str, env: &Environnement) -> Option<PathBuf> {
     let developpee = developper(valeur.trim().trim_matches('"'), env);
     est_absolu(&developpee).then(|| vers_chemin(&developpee))
+}
+
+/// Lancement réel d'un service qui passe par un relais ou un interpréteur,
+/// s'il sort de Windows ou ne peut pas être suivi. `None` : service
+/// ordinaire, ou relais utilisé par Windows pour lui-même.
+fn detour(commande: &str, env: &Environnement) -> Option<Lancement> {
+    let windows = env.systeme.windows.as_deref();
+    let commande = normaliser_service(commande);
+    relais::denouer(&commande, env, &existe)
+        .into_iter()
+        .filter(|l| {
+            let suivi = l.relais.is_some() || l.interpreteur.is_some() || !l.direct();
+            let interne = l.interpreteur.is_none()
+                && l.direct()
+                && l.cible
+                    .as_deref()
+                    .is_some_and(|c| windows.is_some_and(|w| est_sous(c, w)));
+            suivi && !interne
+        })
+        .max_by_key(|l| regles::suspect(&regles::evaluer(l, env)))
 }
 
 /// Services Win32 hors du dossier de Windows, triés par nom.
@@ -128,13 +154,23 @@ pub fn lire(env: &Environnement, avertissements: &mut Vec<Avertissement>) -> Vec
             })
             .flatten()
             .and_then(|v| chemin_dll(&v, env));
-        let cible = dll.or_else(|| programme.clone());
-        // Composant de Windows, ou chemin relatif au lanceur : non listé.
-        let Some(fichier) = &cible else {
-            continue;
+        // Service qui passe par `cmd`, PowerShell… : ce qui est lancé
+        // compte, pas le relais de Windows. Le plus douteux est retenu.
+        let detour = (dll.is_none() && programme.is_some())
+            .then(|| detour(&commande, env))
+            .flatten();
+        let cible = match &detour {
+            Some(l) => l.cible.clone(),
+            None => dll.or_else(|| programme.clone()),
         };
-        if windows.is_some_and(|w| est_sous(fichier, w)) {
-            continue;
+        if detour.is_none() {
+            // Composant de Windows, ou chemin relatif au lanceur : non listé.
+            let Some(fichier) = &cible else {
+                continue;
+            };
+            if windows.is_some_and(|w| est_sous(fichier, w)) {
+                continue;
+            }
         }
         // Un nom affiché en ressource (`@%SystemRoot%\…dll,-100`) ne se
         // résout pas sans charger la DLL : on garde le nom du service.
@@ -146,6 +182,7 @@ pub fn lire(env: &Environnement, avertissements: &mut Vec<Avertissement>) -> Vec
             commande,
             programme,
             cible,
+            detour,
             type_demarrage: type_demarrage(entier("Start"), entier("DelayedAutostart") == Some(1)),
             compte: texte("ObjectName"),
             nom,
@@ -165,11 +202,17 @@ pub fn lire(env: &Environnement, avertissements: &mut Vec<Avertissement>) -> Vec
 /// suspicion du démarrage (dossier personnel, dossier temporaire, script,
 /// imitation d'un composant de Windows).
 pub fn juger(s: &ServiceLu, info: &InfoFichier, env: &Environnement) -> (Verdict, Vec<Motif>) {
-    let lancement = Lancement {
-        programme: s.programme.clone(),
-        interpreteur: None,
-        cible: s.cible.clone(),
-        signature: Some(info.signature),
+    let lancement = match &s.detour {
+        Some(l) => Lancement {
+            signature: Some(info.signature),
+            ..l.clone()
+        },
+        None => Lancement {
+            programme: s.programme.clone(),
+            cible: s.cible.clone(),
+            signature: Some(info.signature),
+            ..Lancement::default()
+        },
     };
     let mut liste = regles::evaluer(&lancement, env);
     // La règle « non signé dans un dossier personnel » dit déjà l'essentiel.
@@ -192,9 +235,9 @@ pub fn juger(s: &ServiceLu, info: &InfoFichier, env: &Environnement) -> (Verdict
     }
     let mut vus = BTreeSet::new();
     liste.retain(|m| vus.insert(m.code.clone()));
-    let verdict = if !liste.is_empty() {
+    let verdict = if regles::suspect(&liste) {
         Verdict::AVerifier
-    } else if info.signature == EtatSignature::Valide {
+    } else if info.signature == EtatSignature::Valide && lancement.direct() {
         Verdict::Ok
     } else {
         Verdict::NonEvalue

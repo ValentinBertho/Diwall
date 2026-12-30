@@ -36,11 +36,13 @@ const savoir = computed(() => {
   const reconnus = approuves?.value ?? new Set<string>();
   return grouper(props.elements.filter((e) => aSavoir(e, reconnus)));
 });
+const nonLu = computed(() => nonLus(props.resultat.rapport));
+const partiels = computed(() => nonLu.value.partiels.map((m) => t(`module.${m}`)));
 const manques = computed(() => {
-  const n = nonLus(props.resultat.rapport);
+  const n = nonLu.value;
   return [...n.modules.map((m) => t(`module.${m}`)), ...n.protections.map((e) => e.libelle)];
 });
-const bilan = computed(() => conclusion(points.value, manques.value.length > 0));
+const bilan = computed(() => conclusion(points.value, manques.value.length + partiels.value.length > 0));
 const ALLURE: Record<Ton, { classe: string; icone: NomIcone }> = {
   calme: { classe: "succes", icone: "coche" },
   incomplet: { classe: "neutre", icone: "info" },
@@ -72,6 +74,10 @@ const nbChangements = computed(() => (ecart.value ? nouveautes(ecart.value).leng
         <h1>{{ t(`apercu.conclusion.${bilan.ton}`, { n: bilan.n }) }}</h1>
         <p v-if="sousTitre" class="sous-titre">{{ sousTitre }}</p>
         <p v-if="manques.length > 0" class="sous-titre">{{ t("apercu.nonLu", { n: manques.length, noms: manques.join(", ") }) }}</p>
+        <p v-if="partiels.length > 0" class="sous-titre">
+          {{ t("apercu.luEnPartie", { n: partiels.length, noms: partiels.join(", ") }) }}
+          <button type="button" class="lien" @click="$emit('naviguer', 'detail')">{{ t("apercu.voirLu") }}</button>
+        </p>
         <p class="cap">{{ meta }}</p>
       </div>
     </header>

@@ -52,6 +52,11 @@ pub struct EntreeExtension {
     /// Date du signalement (AAAA-MM-JJ), informative.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub depuis: Option<String>,
+    /// La source signale l'extension sans dire ce qu'elle fait (« Policy
+    /// Violation », raison inconnue) : l'interface ne lui reproche alors
+    /// aucun comportement précis. Ignoré jusqu'à la version 0.1.8.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub sans_raison: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

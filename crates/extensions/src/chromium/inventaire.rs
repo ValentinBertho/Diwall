@@ -44,6 +44,8 @@ pub struct ExtensionInventoriee {
     pub etat: Option<EtatActivation>,
     pub raisons_desactivation: BTreeSet<i64>,
     pub source: Source,
+    /// Servie par la boutique, quel que soit le logiciel qui l'a ajoutée.
+    pub depuis_store: bool,
     pub chemin: Option<PathBuf>,
     pub url_mise_a_jour: Option<String>,
     pub acces_sites_restreint: Option<bool>,
@@ -63,6 +65,10 @@ const URLS_STORES: &[&str] = &[
     "https://extension-updates.opera.com/api/omaha/update/",
 ];
 
+fn est_url_store(url: Option<&str>) -> bool {
+    url.is_some_and(|u| URLS_STORES.contains(&u))
+}
+
 fn source(reglage: Option<&Reglage>, url_maj: Option<&str>, imposee: bool) -> Source {
     if imposee {
         return Source::Strategie;
@@ -72,8 +78,7 @@ fn source(reglage: Option<&Reglage>, url_maj: Option<&str>, imposee: bool) -> So
     };
     match r.location {
         Some(emplacement::INTERNE) => {
-            let url_store = url_maj.is_some_and(|u| URLS_STORES.contains(&u));
-            if r.depuis_store != Some(false) || url_store {
+            if r.depuis_store != Some(false) || est_url_store(url_maj) {
                 Source::Store
             } else {
                 Source::Inconnue
@@ -317,6 +322,10 @@ pub fn inventorier_avec(
                 url_mise_a_jour.as_deref(),
                 ids_strategie.contains(id),
             ),
+            depuis_store: reglage
+                .as_ref()
+                .is_some_and(|r| r.depuis_store == Some(true))
+                || est_url_store(url_mise_a_jour.as_deref()),
             chemin,
             url_mise_a_jour,
             acces_sites_restreint: reglage.as_ref().and_then(|r| r.acces_sites_restreint),

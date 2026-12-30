@@ -1,0 +1,104 @@
+//! Lectures sur un vrai Windows : registre, signatures, démarrage et
+//! services. Rien n'est écrit. Réservé aux machines jetables de la CI (les
+//! tests ne lisent jamais les vrais profils d'un utilisateur) : ignoré par
+//! défaut, et refusé sans `DIWALL_TESTS_REELS=1`.
+#![cfg(windows)]
+#![allow(clippy::unwrap_used)]
+
+use noyau::{Annulation, Contexte, Element, EtatSignature, Module, Ruche, Verdict};
+
+fn reserve_a_la_ci() {
+    assert_eq!(
+        std::env::var("DIWALL_TESTS_REELS").as_deref(),
+        Ok("1"),
+        "réservé à la CI"
+    );
+}
+
+#[test]
+#[ignore = "lit le vrai registre"]
+fn registre_lu() {
+    reserve_a_la_ci();
+    let r = systeme::registre_systeme();
+    let cle = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion";
+    let build = r
+        .valeur_texte(Ruche::Machine, cle, "CurrentBuildNumber")
+        .unwrap()
+        .unwrap();
+    assert!(build.parse::<u32>().unwrap() >= 19045, "{build}");
+    assert_eq!(
+        r.valeur_texte(Ruche::Machine, cle, "DiwallAbsent").unwrap(),
+        None
+    );
+    assert_eq!(
+        r.noms_valeurs(Ruche::Machine, r"SOFTWARE\DiwallAbsent")
+            .unwrap(),
+        None
+    );
+    let services = r
+        .sous_cles(Ruche::Machine, r"SYSTEM\CurrentControlSet\Services")
+        .unwrap()
+        .unwrap();
+    assert!(services.len() > 50);
+}
+
+#[test]
+#[ignore = "lit de vrais fichiers de Windows"]
+fn signatures_lues() {
+    reserve_a_la_ci();
+    let v = systeme::verificateur_systeme();
+    let systeme32 = std::path::Path::new(&std::env::var("SystemRoot").unwrap()).join("System32");
+    // Signés par catalogue pour la plupart.
+    for nom in ["cmd.exe", "notepad.exe", "kernel32.dll"] {
+        let info = v.verifier(&systeme32.join(nom));
+        assert_eq!(info.signature, EtatSignature::Valide, "{nom}");
+        assert!(info.signataire.unwrap().contains("Microsoft"), "{nom}");
+    }
+    let dossier = tempfile::tempdir().unwrap();
+    // Copie modifiée d'un programme signé : plus jamais « valide ».
+    let copie = dossier.path().join("modifie.exe");
+    let mut octets = std::fs::read(systeme32.join("cmd.exe")).unwrap();
+    let milieu = octets.len() / 2;
+    octets[milieu] ^= 0xff;
+    std::fs::write(&copie, octets).unwrap();
+    assert_ne!(v.verifier(&copie).signature, EtatSignature::Valide);
+    let absent = dossier.path().join("absent.exe");
+    assert_eq!(v.verifier(&absent).signature, EtatSignature::Inconnue);
+}
+
+fn analyser(module: &dyn Module) -> Vec<Element> {
+    let ctx = Contexte {
+        env: systeme::environnement_systeme(),
+        annulation: Annulation::new(),
+    };
+    module.analyser(&ctx).unwrap().elements
+}
+
+/// Un Windows neuf ne doit pas crouler sous les alertes : les commandes de
+/// Microsoft qui passent par un relais (`rundll32`, `cmd`…) sont suivies
+/// jusqu'à leur cible.
+#[test]
+#[ignore = "lit les vraies tâches et les vrais services"]
+fn demarrage_et_services_de_windows_sans_bruit() {
+    reserve_a_la_ci();
+    let v = systeme::verificateur_systeme();
+    let demarrage = analyser(&demarrage::ModuleDemarrage::new(v.clone()));
+    let logiciels = analyser(&logiciels::ModuleLogiciels::new(v));
+    let mut bruit = Vec::new();
+    for e in demarrage.iter().chain(&logiciels) {
+        println!(
+            "{:?} | {} | {:?}",
+            e.verdict,
+            e.cle.as_str(),
+            e.motifs.iter().map(|m| &m.code).collect::<Vec<_>>()
+        );
+        let cle = e.cle.as_str().to_lowercase();
+        if cle.contains(r"microsoft\windows\") || cle.contains("microsoft/windows/") {
+            if matches!(e.verdict, Verdict::AVerifier | Verdict::NonEvalue) {
+                bruit.push(cle);
+            }
+        }
+    }
+    assert!(!demarrage.is_empty());
+    assert!(bruit.is_empty(), "tâches de Windows signalées : {bruit:#?}");
+}

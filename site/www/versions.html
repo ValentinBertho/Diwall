@@ -30,6 +30,17 @@
       <h1>Notes de version</h1>
       <p class="discret">Chaque version publiée est listée ici avec son empreinte SHA-256. Toute modification de la politique de confidentialité y est signalée.</p>
 
+      <h2 id="v0.1.9">0.1.9 · bêta</h2>
+      <ul>
+        <li>Programmes au démarrage, tâches et services : quand une commande passe par un autre programme (<code>cmd</code>, <code>msiexec</code>, navigateur…), Diwall juge ce qui est réellement lancé. S'il ne peut pas le lire, il affiche « Non évalué » au lieu de « OK ».</li>
+        <li>Bilan : si une partie du PC n'a été lue qu'en partie, la phrase finale le dit et nomme cette partie.</li>
+        <li>Outils d'accès à distance : TeamViewer QuickSupport, HopToDesk, LogMeIn Rescue, Zoho Assist, Getscreen, Iperius Remote et DWService sont reconnus, ainsi que les copies comme « AnyDesk (1).exe ».</li>
+        <li>Guide « Quelqu'un a pris la main sur mon PC » : garder les preuves et analyser avant de désinstaller.</li>
+        <li>Messages corrigés : une extension listée sans raison publiée n'est plus dite « risquée (publicité, collecte…) » ; une extension de la boutique ajoutée par un logiciel n'est plus dite hors boutique ; un blocage fait par Diwall n'est plus signalé ; un téléchargement de plus de 30 jours n'est plus annoncé comme supprimé.</li>
+        <li>Politique de confidentialité : précision sur WebView2, le composant de Windows qui affiche la fenêtre et peut envoyer des données de diagnostic à Microsoft. Diwall n'envoie toujours rien.</li>
+      </ul>
+      <p>Empreinte SHA-256 : <code data-champ="sha256-v0.1.9">à venir</code></p>
+
       <h2 id="v0.1.8">0.1.8 · bêta</h2>
       <ul>
         <li>Correction du rappel d'analyse : « Activer le rappel » échouait toujours avec le message « Le Planificateur de tâches de Windows a refusé l'opération », avec ou sans droits administrateur. Si vous l'aviez essayé, activez-le de nouveau dans le menu « … ».</li>

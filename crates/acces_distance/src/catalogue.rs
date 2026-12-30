@@ -1,9 +1,9 @@
 //! Catalogue des outils d'accès à distance connus (VIG-30).
 //!
-//! Provisoirement embarqué dans la crate (`catalogue.json`) ; il est conçu
-//! pour être remplacé par la section `accesDistance` de la base de réputation
-//! signée (VIG-60) sans toucher à la détection : le module reçoit un
-//! [`Catalogue`] injecté.
+//! `catalogue.json` est la **seule** liste à modifier. `publier-base` la
+//! recopie dans la section `accesDistance` de la base signée (VIG-60), que
+//! l'application utilise ; la copie de la crate ne sert que si la base n'en
+//! contient aucune. Le module reçoit un [`Catalogue`] injecté.
 //!
 //! Le catalogue ne contient que des attributs vérifiables (noms de fichier,
 //! nom affiché dans « Programmes et fonctionnalités », nom de service,
@@ -28,7 +28,9 @@ pub struct Outil {
     /// inconnu, aucune vérification d'éditeur.
     #[serde(default)]
     pub editeurs: Vec<String>,
-    /// Noms de fichier des exécutables, en minuscules.
+    /// Noms de fichier des exécutables, en minuscules. Un `*` accepte une
+    /// suite quelconque (`rustdesk-*.exe`). Les versions jusqu'à la 0.1.8
+    /// ne le comprennent pas : garder aussi les noms exacts courants.
     #[serde(default)]
     pub executables: Vec<String>,
     /// Début du nom affiché (`DisplayName`) dans la liste des programmes
@@ -43,6 +45,10 @@ pub struct Outil {
     /// d'information, jamais « À vérifier ».
     #[serde(default)]
     pub integre_windows: bool,
+    /// Entrée tirée de la documentation, pas encore confirmée sur un vrai
+    /// poste : recopiée telle quelle dans la base.
+    #[serde(default)]
+    pub a_verifier: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -78,10 +84,10 @@ impl Catalogue {
 
     /// Outil dont un exécutable porte ce nom de fichier.
     pub fn par_executable(&self, nom_fichier: &str) -> Option<&Outil> {
-        let nom = nom_fichier.to_lowercase();
+        let nom = sans_marque_de_copie(&nom_fichier.to_lowercase());
         self.outils
             .iter()
-            .find(|o| o.executables.iter().any(|e| e.eq_ignore_ascii_case(&nom)))
+            .find(|o| o.executables.iter().any(|e| correspond(&nom, e)))
     }
 
     /// Outil dont le nom affiché d'un programme installé commence par l'un
@@ -109,13 +115,39 @@ impl Catalogue {
             })
         })
     }
+}
 
-    /// Tous les noms d'exécutables connus (minuscules).
-    pub fn executables(&self) -> impl Iterator<Item = (&Outil, &str)> {
-        self.outils
-            .iter()
-            .flat_map(|o| o.executables.iter().map(move |e| (o, e.as_str())))
+/// `nom` suit-il `motif` (au plus un `*`) ? Les deux en minuscules.
+fn correspond(nom: &str, motif: &str) -> bool {
+    match motif.split_once('*') {
+        Some((debut, fin)) => {
+            nom.len() >= debut.len() + fin.len() && nom.starts_with(debut) && nom.ends_with(fin)
+        }
+        None => nom == motif,
     }
+}
+
+/// Nom d'origine d'un fichier téléchargé ou copié plusieurs fois :
+/// `anydesk (1).exe` et `anydesk - copie.exe` → `anydesk.exe`.
+fn sans_marque_de_copie(nom: &str) -> String {
+    let Some((base, ext)) = nom.rsplit_once('.') else {
+        return nom.to_owned();
+    };
+    let mut base = base.trim_end();
+    loop {
+        let numero = base.strip_suffix(')').and_then(|b| {
+            let (avant, n) = b.rsplit_once('(')?;
+            (!n.is_empty() && n.bytes().all(|c| c.is_ascii_digit())).then(|| avant.trim_end())
+        });
+        let copie = [" - copie", " - copy"]
+            .iter()
+            .find_map(|s| base.strip_suffix(s));
+        match numero.or(copie) {
+            Some(b) if !b.is_empty() => base = b.trim_end(),
+            _ => break,
+        }
+    }
+    format!("{base}.{ext}")
 }
 
 fn commence_par_mot(texte: &str, motif: &str) -> bool {
@@ -147,6 +179,7 @@ mod tests {
             for e in &o.executables {
                 assert_eq!(e, &e.to_lowercase(), "{} : exécutable en minuscules", o.id);
                 assert!(e.ends_with(".exe"));
+                assert!(e.matches('*').count() <= 1, "{e}");
             }
         }
     }
@@ -165,6 +198,38 @@ mod tests {
         assert_eq!(c.par_service("anydesk").unwrap().id, "anydesk");
         assert!(c.par_service("AnyDeskX").is_none());
         assert!(c.par_executable("notepad.exe").is_none());
+    }
+
+    #[test]
+    fn noms_de_fichier_telecharges() {
+        let c = Catalogue::embarque();
+        let id = |n: &str| c.par_executable(n).map(|o| o.id.as_str());
+        for (nom, attendu) in [
+            ("AnyDesk (1).exe", "anydesk"),
+            ("AnyDesk(2).exe", "anydesk"),
+            ("AnyDesk - Copie (3).exe", "anydesk"),
+            ("rustdesk-1.4.4-x86_64.exe", "rustdesk"),
+            ("TeamViewerQS.exe", "teamviewer"),
+            ("TeamViewerQS_x64.exe", "teamviewer"),
+            ("TeamViewerQS_fr (1).exe", "teamviewer"),
+            ("Support-LogMeInRescue_123.exe", "logmein-rescue"),
+        ] {
+            assert_eq!(id(nom), Some(attendu), "{nom}");
+        }
+        for nom in [
+            "(1).exe",
+            "monanydesk.exe",
+            "anydesk.txt",
+            "iperius.exe",
+            "",
+        ] {
+            assert_eq!(id(nom), None, "{nom}");
+        }
+        assert_eq!(
+            c.par_programme("LogMeIn Rescue Technician").unwrap().id,
+            "logmein-rescue"
+        );
+        assert_eq!(c.par_programme("LogMeIn").unwrap().id, "logmein");
     }
 
     #[test]

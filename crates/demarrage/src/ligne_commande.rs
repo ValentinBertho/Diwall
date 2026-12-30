@@ -150,17 +150,23 @@ pub fn decouper(ligne: &str, existe: &dyn Fn(&Path) -> bool) -> Commande {
     couper(espaces.first().copied().unwrap_or(ligne.len()))
 }
 
-/// Chemin d'exécutable tiré d'une ligne de commande de service
-/// (`"C:\…\AnyDesk.exe" --service`, `\SystemRoot\…`, `\??\C:\…`).
-pub fn chemin_de_service(ligne: &str, env: &Environnement) -> Option<PathBuf> {
+/// Ligne de commande d'un service sans les préfixes du noyau
+/// (`\SystemRoot\…`, `\??\C:\…`).
+pub fn normaliser_service(ligne: &str) -> String {
     let ligne = ligne.trim();
     let ligne = ligne.strip_prefix(r"\??\").unwrap_or(ligne);
-    let ligne = match ligne.get(..12) {
+    match ligne.get(..12) {
         Some(debut) if debut.eq_ignore_ascii_case(r"\SystemRoot\") => {
             format!("%SystemRoot%\\{}", &ligne[12..])
         }
         _ => ligne.to_owned(),
-    };
+    }
+}
+
+/// Chemin d'exécutable tiré d'une ligne de commande de service
+/// (`"C:\…\AnyDesk.exe" --service`, `\SystemRoot\…`, `\??\C:\…`).
+pub fn chemin_de_service(ligne: &str, env: &Environnement) -> Option<PathBuf> {
+    let ligne = normaliser_service(ligne);
     let developpee = developper(&ligne, env);
     let commande = decouper(&developpee, &|p: &Path| p.is_file());
     let programme = commande.programme.trim();
