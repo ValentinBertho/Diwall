@@ -10,7 +10,7 @@ checksum = "fe438c63458706e03479442743baae6c88256498e6431708f6dfc520a26515d3"
 
 [[package]]
 name = "acces_distance"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "demarrage",
  "noyau",
@@ -553,7 +553,7 @@ dependencies = [
 
 [[package]]
 name = "comptes_locaux"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "noyau",
  "tempfile",
@@ -751,7 +751,7 @@ dependencies = [
 
 [[package]]
 name = "demarrage"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "noyau",
  "proptest",
@@ -792,7 +792,7 @@ dependencies = [
 
 [[package]]
 name = "destinations"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "noyau",
  "serde",
@@ -856,7 +856,7 @@ dependencies = [
 
 [[package]]
 name = "diwall"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "acces_distance",
  "comptes_locaux",
@@ -968,7 +968,7 @@ checksum = "d0881ea181b1df73ff77ffaaf9c7544ecc11e82fba9b5f27b262a3c73a332555"
 
 [[package]]
 name = "ecriture"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "demarrage",
  "noyau",
@@ -1073,7 +1073,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1098,7 +1098,7 @@ dependencies = [
 
 [[package]]
 name = "extensions"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "noyau",
  "proptest",
@@ -1137,7 +1137,7 @@ dependencies = [
 
 [[package]]
 name = "fichiers_bureau"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "demarrage",
  "noyau",
@@ -1467,7 +1467,7 @@ dependencies = [
  "gobject-sys",
  "libc",
  "system-deps 9.0.1",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1613,7 +1613,7 @@ checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
 
 [[package]]
 name = "historique"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "extensions",
  "noyau",
@@ -2270,7 +2270,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "logiciels"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "demarrage",
  "noyau",
@@ -2402,7 +2402,7 @@ checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
 
 [[package]]
 name = "noyau"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "serde",
  "serde_json",
@@ -2730,7 +2730,7 @@ dependencies = [
 
 [[package]]
 name = "parc"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "historique",
  "noyau",
@@ -2746,7 +2746,7 @@ dependencies = [
 
 [[package]]
 name = "pare_feu"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "demarrage",
  "noyau",
@@ -2986,7 +2986,7 @@ dependencies = [
 
 [[package]]
 name = "publier-base"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "ed25519-compact",
  "reputation",
@@ -3058,7 +3058,7 @@ dependencies = [
 
 [[package]]
 name = "rappel"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "tempfile",
  "thiserror 2.0.21",
@@ -3066,7 +3066,7 @@ dependencies = [
 
 [[package]]
 name = "rapport_export"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "historique",
  "noyau",
@@ -3153,7 +3153,7 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
 name = "reglages"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "noyau",
  "pare_feu",
@@ -3164,7 +3164,7 @@ dependencies = [
 
 [[package]]
 name = "reputation"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "ed25519-compact",
  "noyau",
@@ -3275,7 +3275,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3331,7 +3331,7 @@ dependencies = [
  "security-framework",
  "security-framework-sys",
  "webpki-root-certs",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3824,7 +3824,7 @@ checksum = "ff7589a1859b09232522bb9edf076ca7fcf14ded96685d3fa629db73023ffbb7"
 
 [[package]]
 name = "store"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "tempfile",
  "thiserror 2.0.21",
@@ -3947,7 +3947,7 @@ dependencies = [
 
 [[package]]
 name = "systeme"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "comptes_locaux",
  "noyau",
@@ -4355,7 +4355,7 @@ dependencies = [
 
 [[package]]
 name = "telechargement"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "ed25519-compact",
  "noyau",
@@ -4376,10 +4376,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.4",
  "once_cell",
  "rustix",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -4774,7 +4774,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "version_windows"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "noyau",
  "proptest",
@@ -5056,7 +5056,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -5483,9 +5483,9 @@ dependencies = [
 
 [[package]]
 name = "zbus"
-version = "5.19.1"
+version = "5.19.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2da099b19fd41254aef284ef9072100ec53f8f456bad64bd819155c333253b0b"
+checksum = "ab2f4ff70bd33dde7eeb4f4cc8d227d919fdbb45227c26ea72e4e343fb9ffd7b"
 dependencies = [
  "async-broadcast",
  "async-executor",
@@ -5518,9 +5518,9 @@ dependencies = [
 
 [[package]]
 name = "zbus_macros"
-version = "5.19.1"
+version = "5.19.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6dc816465340e04d4ee24d162b2884cc783a034fa2ab235a7542a6cc6250abdb"
+checksum = "c7c03dd632319a517712c52b4839b3ea69b4fe702dc4d695886db808dc5307bd"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
@@ -5625,9 +5625,9 @@ checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
 
 [[package]]
 name = "zvariant"
-version = "5.15.1"
+version = "5.15.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "80bf6d6cd6a4b601acb64cfb8284cdc643fcfa75ef26ae3c46ec8aa4e8a1fbb7"
+checksum = "e00fd8728c81d48b67a05acc60dae50faeefd3e22affd54593d1012f6d766346"
 dependencies = [
  "endi",
  "enumflags2",
@@ -5653,9 +5653,9 @@ dependencies = [
 
 [[package]]
 name = "zvariant_utils"
-version = "4.2.0"
+version = "4.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bad0294361a320b694a328460dc73add56c306150f5cb6bfafc44446120008a3"
+checksum = "4ffb822eb6f6c1e6270fb5b36ed350e44ac6ae864ac333f9e055d72007b507da"
 dependencies = [
  "proc-macro2",
  "quote",
