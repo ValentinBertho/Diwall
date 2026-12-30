@@ -69,6 +69,7 @@ jobs:
           DIWALL_TESTS_REELS: "1"
         run: cargo test -p systeme -p rappel --no-fail-fast --test windows_reel -- --ignored --nocapture --test-threads=1
       - name: Ouvrir l'exe
+        if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           $p = Start-Process target/release/diwall.exe -PassThru

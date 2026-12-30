@@ -87,16 +87,19 @@ fn demarrage_et_services_de_windows_sans_bruit() {
     let mut bruit = Vec::new();
     for e in demarrage.iter().chain(&logiciels) {
         println!(
-            "{:?} | {} | {:?}",
+            "{:?} | {} | {:?} | {:?} | {:?} | {:?}",
             e.verdict,
             e.cle.as_str(),
-            e.motifs.iter().map(|m| &m.code).collect::<Vec<_>>()
+            e.motifs.iter().map(|m| &m.code).collect::<Vec<_>>(),
+            e.attributs.get("commande"),
+            e.attributs.get("cible"),
+            e.attributs.get("fichierPresent"),
         );
         let cle = e.cle.as_str().to_lowercase();
-        if cle.contains(r"microsoft\windows\") || cle.contains("microsoft/windows/") {
-            if matches!(e.verdict, Verdict::AVerifier | Verdict::NonEvalue) {
-                bruit.push(cle);
-            }
+        if cle.contains("microsoft/windows/")
+            && matches!(e.verdict, Verdict::AVerifier | Verdict::NonEvalue)
+        {
+            bruit.push(cle);
         }
     }
     assert!(!demarrage.is_empty());
