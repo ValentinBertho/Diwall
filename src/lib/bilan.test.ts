@@ -43,13 +43,14 @@ describe("bilan", () => {
     expect(conclusion([...urgentP, ...banal], false)).toEqual({ ton: "maintenant", n: 1, autres: 1 });
   });
 
-  it("non lus : modules en échec et protections non évaluées", () => {
+  it("non lus : modules en échec, lus en partie, et protections non évaluées", () => {
     const module = (nom: string, type: string, elements: Element[] = []) => ({ module: nom, statut: { type }, elements, avertissements: [], dureeMs: 0 });
     const r = {
       modules: [module("comptes", "echec"), module("demarrage", "partiel"), module("reglages", "complet", [el("reglage:defender", "reglageSysteme", null, "defender", "nonEvalue")])],
     } as unknown as Rapport;
     const n = nonLus(r);
     expect(n.modules).toEqual(["comptes"]);
+    expect(n.partiels).toEqual(["demarrage"]);
     expect(n.protections.map((e) => e.cle)).toEqual(["reglage:defender"]);
   });
 

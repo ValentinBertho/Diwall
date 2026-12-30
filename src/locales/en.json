@@ -3,7 +3,7 @@
     "nom": "Diwall",
     "promesse": "What changed on my PC, and is it normal?",
     "version": "Version {v}",
-    "local": "Local analysis, no data leaves this PC",
+    "local": "Diwall sends no data",
     "lectureSeule": "No change without your consent",
     "portable": "Portable mode",
     "depot": "Report dropped in the fleet folder after each scan"
@@ -125,6 +125,11 @@
       "one": "One part was not read: {noms}. Scan again; if it keeps happening, ask someone you trust",
       "other": "{n} parts were not read: {noms}. Scan again; if it keeps happening, ask someone you trust"
     },
+    "luEnPartie": {
+      "one": "One part was only partly read: {noms}",
+      "other": "{n} parts were only partly read: {noms}"
+    },
+    "voirLu": "See what is missing",
     "aFaire": "To do first",
     "voirAutres": {
       "one": "Show the other one",
@@ -495,7 +500,8 @@
     "emplacementRaccourci": "Location",
     "dateFichier": "Date",
     "tailleKo": "Size (KiB)",
-    "etatAntivirus": "Antivirus"
+    "etatAntivirus": "Antivirus",
+    "relais": "Launched through"
   },
   "code": {
     "etat": {
@@ -999,6 +1005,31 @@
     "antivirusEnPause": {
       "texte": "The antivirus is paused: this PC is not protected right now",
       "etape1": "Open Windows Security, then Virus & threat protection, and turn protection back on"
+    },
+    "lanceAdresse": {
+      "texte": "Opens a web address or downloads something at every startup",
+      "etape1": "If you did not set this up yourself, turn this entry off: ads and unwanted programs often settle in this way",
+      "etape2": "If you recognise the site or the software, you can keep it"
+    },
+    "chargeExtension": {
+      "texte": "Opens the browser with an extension loaded from a folder, bypassing the official store",
+      "etape1": "If you do not develop extensions, turn this entry off",
+      "etape2": "If in doubt, ask someone you trust before typing a password in this browser"
+    },
+    "lancementOpaque": {
+      "texte": "This program launches another one that Diwall could not identify. It cannot tell whether this is normal",
+      "etape1": "If you know this software, there is nothing to do",
+      "etape2": "Otherwise, show the command (Technical details) to someone you trust"
+    },
+    "extSansRaison": {
+      "texte": "This extension is on a public list of extensions to watch, with no reason given",
+      "etape1": "If you do not use it, remove it from the browser's extensions page",
+      "etape2": "If you want to keep it, check its recent reviews and what it can do"
+    },
+    "extPoseeParLogiciel": {
+      "texte": "This extension comes from the official store, but software on this PC added it, and it can read and change every site you visit",
+      "etape1": "If you know the software that added it (antivirus, PDF reader…) and use it, you can keep it",
+      "etape2": "Otherwise, remove it from the browser's extensions page"
     }
   },
   "ecart": {
@@ -1110,7 +1141,7 @@
     "fermer": "Close",
     "envoi": {
       "titre": "No data sent",
-      "texte": "Diwall scans this PC locally. It sends nothing over the Internet: no scan results, no statistics, no identifiers"
+      "texte": "Diwall scans this PC locally. It sends nothing over the Internet: no scan results, no statistics, no identifiers. Its windows are displayed by WebView2, a Windows component: Microsoft may receive diagnostic data from it, depending on your Windows privacy settings. Diwall passes no results to it"
     },
     "stockage": {
       "titre": "What is kept on this PC",
@@ -1147,23 +1178,25 @@
     "etape1": "Hang up and disconnect from the Internet",
     "etape2": "Call your bank on the number printed on your statements",
     "etape3": "From another device, change your passwords",
-    "etape4": "Uninstall the software",
-    "etape5": "Keep the evidence and report it to the police",
-    "etape6": "Get help",
+    "etape4": "Keep the evidence and report it to the police",
+    "etape5": "Run a scan with Diwall",
+    "etape6": "Uninstall the software",
+    "etape7": "Get help",
     "lien": "Open 17cyber.gouv.fr",
     "lienNote": "Opens in your browser, if you are back online. Another device or your phone works too",
     "aide1": "Unplug the cable or turn off Wi-Fi. Do not call back the number you were given",
     "aide2": "If you paid, gave your card details or opened your account during the call",
     "aide3": "Email first, then bank and shopping sites",
-    "aide4": "Settings, Apps, Installed apps",
-    "aide5": "Phone number, messages, statements, screenshots. Note them down before deleting anything",
-    "aide6": "In France: 17Cyber (police, online, day and night) or Info Escroqueries: 0 805 805 817, free, Monday to Friday 9:00 to 18:30",
+    "aide4": "Phone number, messages, statements, screenshots. Note them down before deleting anything",
+    "aide5": "It works offline and keeps a record of the software used. “Ask someone you trust” saves it as a page you can attach to your report",
+    "aide6": "Settings, Apps, Installed apps. Software run without installation is deleted from the Downloads folder",
+    "aide7": "In France: 17Cyber (police, online, day and night) or Info Escroqueries: 0 805 805 817, free, Monday to Friday 9:00 to 18:30",
     "trouves": {
       "one": "Diwall found software that can control this PC remotely:",
       "other": "Diwall found {n} programs that can control this PC remotely:"
     },
     "rienTrouve": "Diwall found no known remote control software. Follow these steps anyway: it may have been removed since",
-    "sansAnalyse": "Run a scan after these steps: Diwall will look for the software used",
+    "sansAnalyse": "No scan on this PC yet: close this guide, then click “Scan”",
     "desinstaller": "Open installed apps",
     "fermer": "Close"
   },

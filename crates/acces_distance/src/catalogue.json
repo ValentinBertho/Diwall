@@ -1,12 +1,12 @@
 {
   "versionFormat": 1,
-  "revision": "2026-12-11",
+  "revision": "2026-12-30",
   "outils": [
     {
       "id": "anydesk",
       "nom": "AnyDesk",
       "editeurs": ["AnyDesk Software GmbH", "philandro Software GmbH"],
-      "executables": ["anydesk.exe"],
+      "executables": ["anydesk.exe", "anydesk-*.exe"],
       "programmes": ["AnyDesk"],
       "services": ["AnyDesk"]
     },
@@ -14,7 +14,7 @@
       "id": "teamviewer",
       "nom": "TeamViewer",
       "editeurs": ["TeamViewer Germany GmbH", "TeamViewer GmbH"],
-      "executables": ["teamviewer.exe", "teamviewerqs.exe", "teamviewer_service.exe"],
+      "executables": ["teamviewer.exe", "teamviewerqs.exe", "teamviewerqs_x64.exe", "teamviewerqs*.exe", "teamviewer_desktop.exe", "teamviewer_service.exe"],
       "programmes": ["TeamViewer"],
       "services": ["TeamViewer"]
     },
@@ -22,13 +22,14 @@
       "id": "rustdesk",
       "nom": "RustDesk",
       "editeurs": ["Purslane Ltd"],
-      "executables": ["rustdesk.exe"],
+      "executables": ["rustdesk.exe", "rustdesk-*.exe"],
       "programmes": ["RustDesk"],
-      "services": ["RustDesk"]
+      "services": ["RustDesk"],
+      "aVerifier": true
     },
     {
-      "id": "chromeRemoteDesktop",
-      "nom": "Chrome Remote Desktop",
+      "id": "chrome-remote-desktop",
+      "nom": "Bureau à distance Chrome",
       "editeurs": ["Google LLC"],
       "executables": ["remoting_host.exe"],
       "programmes": ["Chrome Remote Desktop Host"],
@@ -37,26 +38,35 @@
     {
       "id": "ultraviewer",
       "nom": "UltraViewer",
-      "editeurs": [],
-      "executables": ["ultraviewer_desktop.exe"],
+      "executables": ["ultraviewer_desktop.exe", "ultraviewer_service.exe"],
       "programmes": ["UltraViewer"],
-      "services": []
+      "aVerifier": true
     },
     {
       "id": "supremo",
       "nom": "Supremo",
       "editeurs": ["Nanosystems S.r.l."],
-      "executables": ["supremo.exe"],
+      "executables": ["supremo.exe", "supremoservice.exe"],
       "programmes": ["Supremo"],
-      "services": []
+      "services": ["SupremoService"],
+      "aVerifier": true
     },
     {
       "id": "splashtop",
       "nom": "Splashtop",
       "editeurs": ["Splashtop Inc."],
-      "executables": [],
-      "programmes": ["Splashtop Streamer", "Splashtop Business", "Splashtop Personal"],
-      "services": ["SplashtopRemoteService"]
+      "executables": ["srmanager.exe", "srserver.exe", "srservice.exe"],
+      "programmes": ["Splashtop Streamer"],
+      "services": ["SplashtopRemoteService"],
+      "aVerifier": true
+    },
+    {
+      "id": "logmein-rescue",
+      "nom": "LogMeIn Rescue",
+      "editeurs": ["LogMeIn, Inc.", "GoTo Technologies USA, LLC"],
+      "executables": ["support-logmeinrescue.exe", "support-logmeinrescue*.exe", "lmi_rescue.exe", "lmi_rescue_srv.exe"],
+      "programmes": ["LogMeIn Rescue"],
+      "aVerifier": true
     },
     {
       "id": "logmein",
@@ -64,64 +74,107 @@
       "editeurs": ["LogMeIn, Inc."],
       "executables": ["logmein.exe"],
       "programmes": ["LogMeIn"],
-      "services": ["LogMeIn"]
+      "services": ["LogMeIn"],
+      "aVerifier": true
     },
     {
       "id": "screenconnect",
-      "nom": "ScreenConnect",
+      "nom": "ConnectWise ScreenConnect",
       "editeurs": ["ConnectWise, LLC", "ConnectWise, Inc."],
       "executables": ["screenconnect.clientservice.exe", "screenconnect.windowsclient.exe"],
       "programmes": ["ScreenConnect Client", "ConnectWise Control Client"],
-      "services": ["ScreenConnect Client*"]
+      "services": ["ScreenConnect Client*"],
+      "aVerifier": true
     },
     {
-      "id": "ammyy",
+      "id": "ammyy-admin",
       "nom": "Ammyy Admin",
-      "editeurs": [],
-      "executables": ["aa_v3.exe"],
+      "executables": ["aa_v3.exe", "ammyy_admin.exe"],
       "programmes": ["Ammyy Admin"],
-      "services": []
+      "aVerifier": true
     },
     {
       "id": "aeroadmin",
       "nom": "AeroAdmin",
-      "editeurs": [],
       "executables": ["aeroadmin.exe"],
       "programmes": ["AeroAdmin"],
-      "services": []
+      "aVerifier": true
+    },
+    {
+      "id": "quick-assist",
+      "nom": "Assistance rapide (Windows)",
+      "editeurs": ["Microsoft Corporation"],
+      "executables": ["quickassist.exe"],
+      "integreWindows": true
     },
     {
       "id": "realvnc",
-      "nom": "RealVNC",
+      "nom": "RealVNC Server",
       "editeurs": ["RealVNC Ltd"],
-      "executables": ["vncserver.exe", "vncviewer.exe"],
-      "programmes": ["VNC Server", "VNC Viewer", "RealVNC"],
-      "services": ["vncserver"]
+      "executables": ["vncserver.exe"],
+      "programmes": ["VNC Server"],
+      "services": ["vncserver"],
+      "aVerifier": true
     },
     {
       "id": "tightvnc",
       "nom": "TightVNC",
-      "editeurs": ["GlavSoft LLC."],
-      "executables": ["tvnserver.exe", "tvnviewer.exe"],
+      "editeurs": ["GlavSoft LLC", "GlavSoft LLC."],
+      "executables": ["tvnserver.exe"],
       "programmes": ["TightVNC"],
-      "services": ["tvnserver"]
+      "services": ["tvnserver"],
+      "aVerifier": true
     },
     {
       "id": "ultravnc",
       "nom": "UltraVNC",
-      "editeurs": [],
       "executables": ["winvnc.exe"],
       "programmes": ["UltraVNC"],
-      "services": ["uvnc_service"]
+      "services": ["uvnc_service"],
+      "aVerifier": true
     },
     {
-      "id": "assistanceRapide",
-      "nom": "Assistance rapide (Quick Assist)",
-      "editeurs": ["Microsoft Corporation"],
-      "executables": ["quickassist.exe"],
-      "programmes": [],
-      "services": [],
-      "integreWindows": true
+      "id": "hoptodesk",
+      "nom": "HopToDesk",
+      "editeurs": ["Begonia Holdings LLC"],
+      "executables": ["hoptodesk.exe", "hoptodesk-standalone.exe", "hoptodesk-*.exe"],
+      "programmes": ["HopToDesk"],
+      "services": ["HopToDesk"],
+      "aVerifier": true
+    },
+    {
+      "id": "zoho-assist",
+      "nom": "Zoho Assist",
+      "editeurs": ["ZOHO Corporation Private Limited"],
+      "executables": ["za_connect.exe", "za_access.exe", "zaservice.exe", "zohours.exe", "zohoursservice.exe"],
+      "programmes": ["Zoho Assist"],
+      "aVerifier": true
+    },
+    {
+      "id": "getscreen",
+      "nom": "Getscreen.me",
+      "editeurs": ["Kopetra Ltd."],
+      "executables": ["getscreen.exe", "getscreen-x86.exe", "getscreen-*.exe"],
+      "programmes": ["Getscreen.me"],
+      "services": ["GetscreenSV"],
+      "aVerifier": true
+    },
+    {
+      "id": "iperius-remote",
+      "nom": "Iperius Remote",
+      "editeurs": ["ENTER S.R.L."],
+      "executables": ["iperiusremote.exe"],
+      "programmes": ["Iperius Remote"],
+      "aVerifier": true
+    },
+    {
+      "id": "dwservice",
+      "nom": "DWService (DWAgent)",
+      "editeurs": ["DWSNET srl"],
+      "executables": ["dwagent.exe", "dwaglnc.exe", "dwagsvc.exe"],
+      "programmes": ["DWAgent"],
+      "services": ["DWAgent"],
+      "aVerifier": true
     }
   ]
 }

@@ -64,6 +64,25 @@ jobs:
         run: npx tauri build --no-bundle
       - name: Tests (dont registre et élévation réels compilés)
         run: cargo test --workspace --exclude diwall --no-fail-fast
+      - name: Tests sur ce Windows (registre, signatures, rappel, démarrage)
+        env:
+          DIWALL_TESTS_REELS: "1"
+        run: cargo test -p systeme -p rappel --no-fail-fast --test windows_reel -- --ignored --nocapture --test-threads=1
+      - name: Ouvrir l'exe
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          $p = Start-Process target/release/diwall.exe -PassThru
+          $fin = (Get-Date).AddSeconds(60)
+          do { Start-Sleep 1; $p.Refresh() } until ($p.HasExited -or $p.MainWindowHandle -ne 0 -or (Get-Date) -gt $fin)
+          if ($p.HasExited) { throw "Diwall s'est fermé, code $($p.ExitCode)" }
+          if ($p.MainWindowHandle -eq 0) { throw "aucune fenêtre après 60 s" }
+          Start-Sleep 5
+          $p.Refresh()
+          if ($p.HasExited) { throw "Diwall s'est fermé après l'ouverture, code $($p.ExitCode)" }
+          "Fenêtre ouverte : $($p.MainWindowTitle)"
+          Get-Content "$env:LOCALAPPDATA/Diwall/journal/diwall.log" -ErrorAction SilentlyContinue
+          Stop-Process -Id $p.Id
       - name: Taille et dépendances de l'exe
         shell: pwsh
         run: |

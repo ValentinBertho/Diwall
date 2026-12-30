@@ -336,7 +336,9 @@ l'extension a disparu.
 
 ### Confidentialité
 
-Aucune donnée ne quitte le PC : voir
+Diwall n'envoie aucune donnée. WebView2, le composant de Windows qui
+affiche sa fenêtre, peut envoyer des données de diagnostic à Microsoft
+selon les réglages de confidentialité de Windows. Voir
 [`docs/politique-confidentialite.md`](docs/politique-confidentialite.md),
 résumée dans l'application (lien « Confidentialité ») et publiée sur le
 site. Seule connexion possible, à votre demande : la mise à jour de la
@@ -366,6 +368,10 @@ L'exe n'est pas encore signé : Windows SmartScreen peut afficher « Windows a
 protégé votre ordinateur ». Cliquer sur « Informations complémentaires » puis
 « Exécuter quand même ». La signature est prête dans la release mais
 inactive : [`docs/signature-de-code.md`](docs/signature-de-code.md).
+
+Sur certains Windows 11, le contrôle intelligent des applications (Smart App
+Control) bloque l'exe sans proposer « Exécuter quand même ». Il n'y a pas
+d'exception par programme ; ne pas conseiller de le désactiver pour Diwall.
 
 ## Publier une version
 

@@ -458,6 +458,22 @@ l'utilisateur déplace lui-même.
   vérifier », et le reste tant qu'elle garde ce droit. L'interface se choisit
   en français ou en anglais dans le menu ; sans choix, elle suit Windows
   (anglais si Windows n'est pas en français).
+- **D11 (30/12/2026) — « OK » veut dire « vérifié ».** Une entrée de
+  démarrage, une tâche ou un service qui passe par un relais (`cmd`,
+  `msiexec`, `rundll32`, navigateur…) est jugé sur ce qui est réellement
+  lancé (`crates/demarrage/src/relais.rs`). Si la cible n'a pas pu être
+  lue : « Non évalué ». Une partie lue en partie seulement interdit la
+  phrase « Rien d'inquiétant, vous pouvez fermer Diwall ». Par ailleurs :
+  - `crates/acces_distance/src/catalogue.json` est la seule liste d'outils
+    d'accès à distance ; la base signée en est tirée ;
+  - une extension listée sans raison publiée le dit (`extSansRaison`) ;
+  - Diwall ne signale plus les blocages qu'il a écrits lui-même ;
+  - un téléchargement de plus de 30 jours n'est plus dit « supprimé » ;
+  - le guide d'arnaque garde les preuves et analyse avant de désinstaller.
+
+  Limite assumée : les relais de Windows ne sont pas tous connus. Une
+  commande signée Microsoft est jugée sur sa signature si elle ne figure pas
+  dans la liste des relais.
 
 ### Écarts et points à trancher (propositions)
 - **Référentiel commun (3.4).** Tranché (D7) : confirmation locale de

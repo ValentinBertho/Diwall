@@ -82,6 +82,9 @@ pub struct Preuve {
     #[serde(default)]
     #[allow(dead_code)]
     pub url: String,
+    /// Raison donnée par la source (« Adware », « Policy Violation »…).
+    #[serde(default)]
+    pub motif: Option<String>,
     /// Dernière fois que la collecte a revu la preuve dans sa source
     /// (rafraîchie au plus tous les 90 jours) : repousse l'expiration.
     #[serde(default)]
@@ -121,6 +124,21 @@ fn id_valide(f: Famille, id: &str) -> bool {
         Famille::Chromium => est_id_chromium(id),
         Famille::Firefox => est_id_firefox(id),
     }
+}
+
+/// Raisons qui ne disent pas ce que fait l'extension.
+const MOTIFS_SANS_RAISON: &[&str] = &[
+    "policy violation",
+    "removal reason unknown",
+    "in store but not whitelisted",
+];
+
+/// La source nomme l'extension sans dire pourquoi. Un signalement sans motif
+/// vient d'un article ou d'un rapport, dont le texte donne la raison.
+fn sans_raison(p: &Preuve) -> bool {
+    p.motif
+        .as_deref()
+        .is_some_and(|m| MOTIFS_SANS_RAISON.contains(&m.trim().to_lowercase().as_str()))
 }
 
 /// Résultat de la compilation : entrées par famille, et preuves écartées
@@ -226,6 +244,8 @@ pub fn compiler(
             niveau,
             source: source.nom.clone(),
             depuis,
+            sans_raison: niveau == Niveau::Risquee
+                && signalements.iter().all(|(p, _, _)| sans_raison(p)),
         };
         match famille {
             Famille::Chromium => c.chromium.insert(id.to_owned(), entree),
@@ -255,6 +275,43 @@ fn lire_jsonl<T: for<'de> Deserialize<'de>>(chemin: &Path) -> Result<Vec<T>, Str
 /// Table de fin de support de Windows, celle que l'application embarque :
 /// une seule source, pour que la base publiée ne garde pas d'anciennes dates.
 const CYCLE_DE_VIE: &str = include_str!("../../../crates/version_windows/src/cycle-de-vie.json");
+
+/// Catalogue des outils de prise en main, celui de la crate
+/// `acces_distance` : la base publiée ne peut donc plus s'en écarter.
+const CATALOGUE: &str = include_str!("../../../crates/acces_distance/src/catalogue.json");
+
+/// Section `accesDistance` de la base, tirée du catalogue. Dans la base, un
+/// nom de service est toujours un préfixe : le `*` final disparaît.
+fn outils_distance(catalogue: &str) -> Result<Vec<reputation::OutilDistance>, String> {
+    #[derive(Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Outil {
+        #[serde(flatten)]
+        commun: reputation::OutilDistance,
+        #[serde(default)]
+        programmes: Vec<String>,
+        #[serde(default)]
+        integre_windows: bool,
+    }
+    #[derive(Deserialize)]
+    struct Catalogue {
+        outils: Vec<Outil>,
+    }
+    let c: Catalogue =
+        serde_json::from_str(catalogue).map_err(|e| format!("catalogue.json : {e}"))?;
+    Ok(c.outils
+        .into_iter()
+        .map(|o| {
+            let mut d = o.commun;
+            d.desinstallation = o.programmes;
+            d.systeme = o.integre_windows;
+            for s in &mut d.services {
+                *s = s.trim_end_matches('*').to_owned();
+            }
+            d
+        })
+        .collect())
+}
 
 /// Contenu comparé d'une révision à l'autre : tout sauf `revision` et
 /// `publieLe`.
@@ -305,6 +362,10 @@ pub fn commande(
     obj.insert(
         "cycleDeVie".into(),
         serde_json::from_str(CYCLE_DE_VIE).map_err(|e| format!("cycle-de-vie.json : {e}"))?,
+    );
+    obj.insert(
+        "accesDistance".into(),
+        serde_json::to_value(outils_distance(CATALOGUE)?).map_err(|e| e.to_string())?,
     );
 
     let actuelle: serde_json::Value = {
@@ -367,6 +428,7 @@ mod tests {
             signal,
             date: date.into(),
             url: String::new(),
+            motif: None,
             vu: None,
             date_source: None,
         }
@@ -545,6 +607,17 @@ mod tests {
             serde_json::from_str(&std::fs::read_to_string(&charge).unwrap()).unwrap();
         let table: serde_json::Value = serde_json::from_str(CYCLE_DE_VIE).unwrap();
         assert_eq!(sortie["cycleDeVie"], table);
+        let outils = sortie["accesDistance"].as_array().unwrap();
+        let tv = outils.iter().find(|o| o["id"] == "teamviewer").unwrap();
+        assert!(
+            tv["executables"]
+                .as_array()
+                .unwrap()
+                .contains(&"teamviewerqs.exe".into())
+        );
+        assert_eq!(tv["desinstallation"][0], "TeamViewer");
+        let sc = outils.iter().find(|o| o["id"] == "screenconnect").unwrap();
+        assert_eq!(sc["services"][0], "ScreenConnect Client");
 
         // Une fois publiée, la même table ne crée pas de nouvelle révision.
         let signee = serde_json::json!({ "charge": sortie.to_string() });
@@ -554,9 +627,44 @@ mod tests {
     }
 
     #[test]
+    fn raison_inconnue_seulement_si_aucune_source_ne_la_donne() {
+        let motif = |m: &str| Preuve {
+            motif: Some(m.into()),
+            ..p(A, "liste", Signal::Signalement, "2026-12-01")
+        };
+        let rendu = |pr: &[Preuve]| {
+            let c = compiler(&sources(), pr, &[], AUJ).unwrap();
+            (c.chromium[A].niveau, c.chromium[A].sans_raison)
+        };
+        assert_eq!(rendu(&[motif("Policy Violation")]), (Niveau::Risquee, true));
+        assert_eq!(rendu(&[motif("Adware")]), (Niveau::Risquee, false));
+        assert_eq!(
+            rendu(&[motif("Policy Violation"), motif("Spyware")]),
+            (Niveau::Risquee, false)
+        );
+        let forte = p(A, "koi", Signal::Signalement, "2026-12-01");
+        assert_eq!(
+            rendu(&[motif("Policy Violation"), forte]),
+            (Niveau::Malveillante, false)
+        );
+    }
+
+    #[test]
     fn jamais_saine() {
         let pr = [p(A, "liste", Signal::Signalement, "2026-12-01")];
         let c = compiler(&sources(), &pr, &[], AUJ).unwrap();
         assert!(c.chromium.values().all(|e| e.niveau != Niveau::Saine));
+    }
+    /// Lancé par la release (`--ignored`) : entre la fusion d'un outil et
+    /// la publication de la liste, l'écart est normal.
+    #[test]
+    #[ignore = "contrôle de release : la liste livrée suit le catalogue"]
+    fn liste_livree_a_jour() {
+        let livree = reputation::charger(None, &|p| p.display().to_string());
+        assert_eq!(
+            livree.base.acces_distance(),
+            outils_distance(CATALOGUE).unwrap(),
+            "publier la base avant de poser le tag"
+        );
     }
 }

@@ -12,6 +12,8 @@
 //!   ou permission sensible) → `À vérifier` ;
 //! - hors boutique et permissions illisibles → `À vérifier` (on ne peut pas
 //!   conclure, et l'origine n'est pas rassurante) ;
+//! - servie par la boutique mais ajoutée par un autre logiciel, avec un accès
+//!   étendu → `À vérifier`, avec un motif qui ne la dit pas « hors boutique » ;
 //! - imposée par une stratégie **et** accès à tous les sites → `À vérifier` :
 //!   normal sur un PC d'entreprise, mais une stratégie imposée est aussi un
 //!   procédé connu des logiciels publicitaires sur un PC personnel ;
@@ -39,6 +41,10 @@ pub mod code {
     pub const STRATEGIE_ACCES_TOUS_SITES: &str = "extStrategieTousSites";
     pub const SIGNALEE: &str = "extSignalee";
     pub const RISQUEE: &str = "extRisquee";
+    /// Signalée ou retirée de la boutique, sans que la source dise pourquoi.
+    pub const SANS_RAISON: &str = "extSansRaison";
+    /// De la boutique, mais ajoutée par un autre logiciel.
+    pub const POSEE_PAR_LOGICIEL: &str = "extPoseeParLogiciel";
 }
 
 /// Permissions d'API qui donnent, seules, un pouvoir étendu sur le
@@ -63,6 +69,8 @@ pub enum Reputation {
     /// Comportement douteux signalé (publicité injectée, collecte
     /// excessive…) ; `source` = origine du signalement.
     Risquee { source: String },
+    /// Signalée sans raison connue : aucun comportement n'est reproché.
+    SansRaison { source: String },
     /// Connue mais sans signalement : n'influence pas le verdict.
     Connue,
 }
@@ -72,6 +80,8 @@ pub enum Reputation {
 #[derive(Debug, Clone, Copy)]
 pub struct Entree<'a> {
     pub source: Source,
+    /// Servie par la boutique, même si un autre logiciel l'a ajoutée.
+    pub depuis_store: bool,
     pub permissions: Option<&'a BTreeSet<String>>,
     pub hotes_declares: Option<&'a BTreeSet<String>>,
     pub hotes_accordes: Option<&'a BTreeSet<String>>,
@@ -160,6 +170,15 @@ pub fn decider(e: Entree<'_>) -> Decision {
     }
 
     let regles = match e.source {
+        // Un logiciel installé (antivirus, lecteur PDF…) peut ajouter une
+        // extension de la boutique : ne pas la dire « hors boutique ».
+        Source::Externe if e.depuis_store => {
+            if tous_sites == Some(true) || sensible {
+                decision(Verdict::AVerifier, vec![motif(code::POSEE_PAR_LOGICIEL)])
+            } else {
+                decision(Verdict::Ok, Vec::new())
+            }
+        }
         Source::ModeDeveloppeur | Source::Externe | Source::Inconnue => {
             let mut motifs = Vec::new();
             if tous_sites == Some(true) {
@@ -183,17 +202,17 @@ pub fn decider(e: Entree<'_>) -> Decision {
         ),
         Source::Strategie | Source::Store => decision(Verdict::Ok, Vec::new()),
     };
-    match e.reputation {
-        Some(Reputation::Risquee { source }) => {
-            let mut motifs = vec![Motif {
-                code: code::RISQUEE.to_owned(),
-                source: Some(source.clone()),
-            }];
-            motifs.extend(regles.motifs);
-            decision(Verdict::AVerifier, motifs)
-        }
-        _ => regles,
-    }
+    let (code, source) = match e.reputation {
+        Some(Reputation::Risquee { source }) => (code::RISQUEE, source),
+        Some(Reputation::SansRaison { source }) => (code::SANS_RAISON, source),
+        _ => return regles,
+    };
+    let mut motifs = vec![Motif {
+        code: code.to_owned(),
+        source: Some(source.clone()),
+    }];
+    motifs.extend(regles.motifs);
+    decision(Verdict::AVerifier, motifs)
 }
 
 #[cfg(test)]
@@ -274,6 +293,7 @@ mod tests {
             let h = c.hotes.map(ens);
             let d = decider(Entree {
                 source: c.source,
+                depuis_store: false,
                 permissions: p.as_ref(),
                 hotes_declares: h.as_ref(),
                 hotes_accordes: None,
@@ -292,6 +312,7 @@ mod tests {
         };
         let d = decider(Entree {
             source: Source::Store,
+            depuis_store: false,
             permissions: None,
             hotes_declares: None,
             hotes_accordes: None,
@@ -301,6 +322,7 @@ mod tests {
         assert_eq!(d.motifs[0].source.as_deref(), Some("liste-x"));
         let connue = decider(Entree {
             source: Source::Store,
+            depuis_store: false,
             permissions: None,
             hotes_declares: None,
             hotes_accordes: None,
@@ -316,6 +338,7 @@ mod tests {
         };
         let store = decider(Entree {
             source: Source::Store,
+            depuis_store: false,
             permissions: None,
             hotes_declares: None,
             hotes_accordes: None,
@@ -329,6 +352,7 @@ mod tests {
         let hotes = ens(&["<all_urls>"]);
         let dev = decider(Entree {
             source: Source::ModeDeveloppeur,
+            depuis_store: false,
             permissions: None,
             hotes_declares: Some(&hotes),
             hotes_accordes: None,

@@ -25,6 +25,7 @@ pub mod ligne_commande;
 pub mod lnk;
 pub mod module;
 pub mod regles;
+pub mod relais;
 pub mod taches;
 pub mod xml;
 

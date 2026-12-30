@@ -33,6 +33,12 @@ windows-sys = { version = "0.101", features = [
 
 # Exception documentée (ADR 0001, questions ouvertes n° 3) : les appels Win32
 # de l'élévation exigent `unsafe`. Seule crate du workspace où il est permis.
+# Essais sur un vrai Windows, dans la CI seulement.
+[target.'cfg(windows)'.dev-dependencies]
+demarrage.workspace = true
+logiciels.workspace = true
+tempfile.workspace = true
+
 [lints.rust]
 unsafe_code = "deny"
 

@@ -166,6 +166,9 @@ fn comparer_module(p: &ResultatModule, a: &ResultatModule, sortie: &mut Vec<Chan
     for cle in cles {
         let changement = match (avant.get(cle), apres.get(cle)) {
             (None, Some(n)) => Some(nouveau_changement(&a.module, n, Nature::Ajout, None)),
+            // Les téléchargements ne sont relevés que pendant 30 jours :
+            // une absence ne dit pas que le fichier a été supprimé.
+            (Some(v), None) if v.genre == Genre::FichierTelecharge => None,
             (Some(v), None) => {
                 let mut c = nouveau_changement(&a.module, v, Nature::Suppression, Some(v.verdict));
                 c.incertain = partiel;
@@ -292,6 +295,19 @@ mod tests {
             duree_ms: 1,
             modules,
         }
+    }
+
+    #[test]
+    fn telechargement_trop_ancien_jamais_dit_supprime() {
+        let fichier = Element::nouveau(
+            CleElement::nouvelle(Genre::FichierTelecharge, &["setup.exe"]),
+            Genre::FichierTelecharge,
+            "setup.exe",
+        );
+        let a = rapport(1.0, vec![module(Statut::Complet, vec![fichier])]);
+        let b = rapport(2.0, vec![module(Statut::Complet, vec![])]);
+        assert!(comparer(&a, &b).changements.is_empty());
+        assert_eq!(comparer(&b, &a).changements.len(), 1);
     }
 
     #[test]

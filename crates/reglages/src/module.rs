@@ -132,8 +132,27 @@ const NAVIGATEURS_CHROMIUM: &[(&str, &str)] = &[
 ];
 const STRATEGIES_FIREFOX: &str = r"SOFTWARE\Policies\Mozilla\Firefox";
 
+/// Sous-clé des stratégies Chromium où Diwall écrit ses blocages.
+const LISTE_BLOCAGE: &str = "ExtensionInstallBlocklist";
+
 #[derive(Debug, Default, Clone)]
-pub struct ModuleReglages;
+pub struct ModuleReglages {
+    /// Blocages posés par Diwall et toujours en vigueur : (clé de registre,
+    /// identifiant d'extension), en minuscules.
+    blocages: BTreeSet<(String, String)>,
+}
+
+impl ModuleReglages {
+    /// Blocages d'extensions que Diwall a lui-même écrits, d'après ses
+    /// sauvegardes : il ne les signale pas comme une règle inconnue.
+    pub fn avec_blocages(mut self, blocages: impl IntoIterator<Item = (String, String)>) -> Self {
+        self.blocages = blocages
+            .into_iter()
+            .map(|(cle, id)| (cle.to_lowercase(), id.trim().to_lowercase()))
+            .collect();
+        self
+    }
+}
 
 fn chemin_reg(ruche: Ruche, chemin: &str) -> String {
     match ruche {
@@ -774,10 +793,26 @@ fn gestion_poste(l: &mut Lecteur) -> (BTreeSet<String>, bool) {
     (gestion, lu)
 }
 
+/// La liste de blocage ne contient-elle que des extensions bloquées par
+/// Diwall ? Une seule autre valeur, et la règle est signalée comme avant.
+/// Une clé vide (blocages annulés) n'impose rien.
+fn pose_par_diwall(l: &mut Lecteur, cle: &str, blocages: &BTreeSet<(String, String)>) -> bool {
+    let cle_min = cle.to_lowercase();
+    let (Some(noms), Some(valeurs)) = (l.noms(Ruche::Machine, cle), l.textes(Ruche::Machine, cle))
+    else {
+        return false;
+    };
+    !blocages.is_empty()
+        && noms.len() == valeurs.len()
+        && valeurs
+            .iter()
+            .all(|(_, v)| blocages.contains(&(cle_min.clone(), v.trim().to_lowercase())))
+}
+
 /// Stratégies de navigateur (« Géré par votre organisation ») : noms des
 /// réglages imposés dans le registre. Sur un PC qu'aucune organisation ne
 /// gère, c'est la marque d'un logiciel qui verrouille le navigateur.
-fn strategies_navigateurs(l: &mut Lecteur) -> Element {
+fn strategies_navigateurs(l: &mut Lecteur, blocages: &BTreeSet<(String, String)>) -> Element {
     let mut lu = true;
     let mut strategies = BTreeSet::new();
     let cles = NAVIGATEURS_CHROMIUM
@@ -787,12 +822,20 @@ fn strategies_navigateurs(l: &mut Lecteur) -> Element {
     for (nav, cle) in cles {
         for ruche in [Ruche::Machine, Ruche::Utilisateur] {
             match (l.noms(ruche, cle), l.sous_cles(ruche, cle)) {
-                (Some(noms), Some(sous)) => strategies.extend(
-                    noms.into_iter()
-                        .chain(sous)
-                        .filter(|n| !n.is_empty())
-                        .map(|n| format!("{nav} : {n}")),
-                ),
+                (Some(noms), Some(mut sous)) => {
+                    if ruche == Ruche::Machine {
+                        sous.retain(|s| {
+                            !(s.eq_ignore_ascii_case(LISTE_BLOCAGE)
+                                && pose_par_diwall(l, &format!(r"{cle}\{s}"), blocages))
+                        });
+                    }
+                    strategies.extend(
+                        noms.into_iter()
+                            .chain(sous)
+                            .filter(|n| !n.is_empty())
+                            .map(|n| format!("{nav} : {n}")),
+                    );
+                }
                 _ => lu = false,
             }
         }
@@ -830,7 +873,7 @@ impl Module for ModuleReglages {
                 &dns,
                 &certificats,
                 &pages_imposees,
-                &strategies_navigateurs,
+                &|l| strategies_navigateurs(l, &self.blocages),
             ];
             for controle in controles {
                 if ctx.annulation.est_annulee() {

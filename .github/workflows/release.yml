@@ -68,6 +68,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      - name: Liste livrée à jour avec le catalogue des outils
+        run: cargo test -p publier-base liste_livree_a_jour -- --ignored
       - run: npm ci
       - name: Build de l'exe portable
         run: npx tauri build --no-bundle

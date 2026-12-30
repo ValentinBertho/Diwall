@@ -13,6 +13,10 @@ plantage. L'éditeur de Diwall ne reçoit aucune donnée vous concernant.
 Une seule fonction utilise le réseau, et seulement si vous la
 déclenchez : la mise à jour de la liste des logiciels signalés (voir plus bas).
 
+WebView2, le composant de Windows qui affiche la fenêtre de Diwall, peut
+envoyer à Microsoft des données de diagnostic, selon vos réglages de
+confidentialité Windows. Diwall n'y ajoute rien.
+
 ## Ce que Diwall lit
 
 Pour répondre à « Qu'est-ce qui a changé sur mon PC, et est-ce que c'est

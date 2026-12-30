@@ -111,6 +111,7 @@ pub async fn analyser(
     let dossier_donnees = etat.dossier_donnees.clone();
     let travail = etat.travail.clone();
     let approbations = etat.approbations.clone();
+    let journal = etat.journal.clone();
     let sources = crate::commandes::rapport::SourcesRapport::depuis(
         &etat,
         app.package_info().version.to_string(),
@@ -122,7 +123,7 @@ pub async fn analyser(
         };
         let base =
             crate::reputation::charger(dossier_donnees.as_deref(), &|p| ctx.env.chemin_affiche(p));
-        let modules = crate::reputation::modules_avec(&base.base);
+        let modules = crate::reputation::modules_avec(&base.base, journal.as_ref());
         let rapport = noyau::analyser(&modules, &ctx, &|p| {
             let evenement = match p {
                 Progression::Debut { module } => ProgressionAnalyse {

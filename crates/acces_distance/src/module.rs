@@ -497,15 +497,23 @@ impl Analyse<'_> {
 /// (précédé d'un séparateur ou d'un guillemet, ou en début de ligne).
 fn outil_de_commande<'c>(catalogue: &'c Catalogue, commande: &str) -> Option<&'c Outil> {
     let bas = commande.to_lowercase();
-    catalogue.executables().find_map(|(outil, exe)| {
-        bas.match_indices(exe)
-            .any(|(i, _)| {
-                let avant = bas[..i].chars().last();
-                let apres = bas[i + exe.len()..].chars().next();
-                avant.is_none_or(|c| matches!(c, '\\' | '/' | '"' | ' '))
-                    && apres.is_none_or(|c| matches!(c, '"' | ' '))
-            })
-            .then_some(outil)
+    bas.match_indices(".exe").find_map(|(i, exe)| {
+        let fin = i + exe.len();
+        if !bas[fin..]
+            .chars()
+            .next()
+            .is_none_or(|c| matches!(c, '"' | ' '))
+        {
+            return None;
+        }
+        let debut = bas[..i].rfind(['\\', '/', '"']).map_or(0, |d| d + 1);
+        let nom = &bas[debut..fin];
+        // `cmd /c anydesk.exe` : le nom peut aussi suivre un espace.
+        catalogue.par_executable(nom).or_else(|| {
+            nom.rsplit(' ')
+                .next()
+                .and_then(|n| catalogue.par_executable(n))
+        })
     })
 }
 
@@ -753,6 +761,11 @@ mod tests {
             id(r"C:\x\tvnserver.exe -service").as_deref(),
             Some("tightvnc")
         );
+        assert_eq!(
+            id(r#""C:\Mes outils\AnyDesk (1).exe" --tray"#).as_deref(),
+            Some("anydesk")
+        );
+        assert_eq!(id("cmd /c anydesk.exe").as_deref(), Some("anydesk"));
         assert_eq!(id(r"C:\x\notanydesk.exe"), None);
         assert_eq!(id(r"C:\x\anydesk.exe.bak"), None);
     }

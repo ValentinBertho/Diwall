@@ -132,7 +132,7 @@ fn texte(v: &Option<String>) -> Valeur {
 /// quand elle connaît l'extension.
 fn avec_verdict(
     mut el: Element,
-    source: Source,
+    (source, depuis_store): (Source, bool),
     permissions: Option<&BTreeSet<String>>,
     hotes_declares: Option<&BTreeSet<String>>,
     hotes_accordes: Option<&BTreeSet<String>>,
@@ -140,6 +140,7 @@ fn avec_verdict(
 ) -> Element {
     let d = verdict::decider(verdict::Entree {
         source,
+        depuis_store,
         permissions,
         hotes_declares,
         hotes_accordes,
@@ -234,7 +235,7 @@ fn element_extension(
     let el = avec_date(el, e.date_installation.as_deref());
     avec_verdict(
         el,
-        e.source,
+        (e.source, e.depuis_store),
         e.permissions.as_ref(),
         e.hotes_declares.as_ref(),
         e.hotes_accordes.as_ref(),
@@ -290,7 +291,7 @@ fn element_extension_firefox(
     let el = avec_date(el, e.date_installation.as_deref());
     avec_verdict(
         el,
-        e.source,
+        (e.source, e.source == Source::Store),
         e.permissions.as_ref(),
         e.hotes_declares.as_ref(),
         e.hotes_accordes.as_ref(),

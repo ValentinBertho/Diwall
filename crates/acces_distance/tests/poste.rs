@@ -277,7 +277,11 @@ fn profondeur_reglable() {
         })
         .analyser(&ctx)
         .unwrap_or_else(|e| panic!("{e}"));
-    assert!(s.elements.iter().any(|e| e.texte("id") == Some("ammyy")));
+    assert!(
+        s.elements
+            .iter()
+            .any(|e| e.texte("id") == Some("ammyy-admin"))
+    );
 }
 
 #[test]
