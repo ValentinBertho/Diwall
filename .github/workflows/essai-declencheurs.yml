@@ -1,0 +1,43 @@
+# Essai temporaire, à retirer : déclencheurs permis sans administrateur.
+name: essai déclencheurs
+on:
+  push:
+    branches: [claude/beautiful-keller-ejuamc]
+    paths: [.github/workflows/essai-declencheurs.yml]
+permissions: {}
+jobs:
+  essai:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - shell: pwsh
+        run: |
+          $mdp = "Aa1!" + [guid]::NewGuid().ToString("N").Substring(0, 12)
+          $sec = ConvertTo-SecureString $mdp -AsPlainText -Force
+          New-LocalUser essai -Password $sec | Out-Null
+          Add-LocalGroupMember -SID S-1-5-32-545 -Member essai -ErrorAction SilentlyContinue
+          $cred = [pscredential]::new("$env:COMPUTERNAME\essai", $sec)
+          $sid = (Get-LocalUser essai).SID.Value
+          $d = "C:\essai"; New-Item -ItemType Directory $d | Out-Null
+          icacls $d /grant "essai:(OI)(CI)F" | Out-Null
+          $u = "<UserId>$sid</UserId>"
+          $jour = "<CalendarTrigger><StartBoundary>2026-12-30T11:00:00</StartBoundary><ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay></CalendarTrigger>"
+          $cas = [ordered]@{
+            quotidien = $jour
+            session_tous = "<LogonTrigger><Delay>PT2M</Delay></LogonTrigger>"
+            session_soi = "<LogonTrigger>$u<Delay>PT2M</Delay></LogonTrigger>"
+            deverrouillage_tous = "<SessionStateChangeTrigger><Delay>PT1M</Delay><StateChange>SessionUnlock</StateChange></SessionStateChangeTrigger>"
+            deverrouillage_soi = "<SessionStateChangeTrigger>$u<Delay>PT1M</Delay><StateChange>SessionUnlock</StateChange></SessionStateChangeTrigger>"
+          }
+          $cas["les_trois_soi"] = $jour + $cas.session_soi + $cas.deverrouillage_soi
+          foreach ($n in $cas.Keys) {
+            foreach ($p in @("", $u)) {
+              $xml = "<?xml version=""1.0"" encoding=""UTF-16""?><Task version=""1.2"" xmlns=""http://schemas.microsoft.com/windows/2004/02/mit/task""><Triggers>$($cas[$n])</Triggers><Principals><Principal id=""Author"">$p<LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel></Principal></Principals><Settings><StartWhenAvailable>true</StartWhenAvailable></Settings><Actions Context=""Author""><Exec><Command>C:\Windows\System32\whoami.exe</Command></Exec></Actions></Task>"
+              [IO.File]::WriteAllText("$d\t.xml", $xml, [Text.Encoding]::Unicode)
+              Remove-Item "$d\s.txt", "$d\e.txt" -ErrorAction SilentlyContinue
+              $r = Start-Process C:\Windows\System32\schtasks.exe -ArgumentList "/Create /TN \Diwall\$n /XML $d\t.xml /F" -Credential $cred -WorkingDirectory $d -LoadUserProfile -PassThru -Wait -RedirectStandardError "$d\e.txt" -RedirectStandardOutput "$d\s.txt"
+              "{0,-20} principal_nommé={1,-5} code={2} {3}" -f $n, ($p -ne ""), $r.ExitCode, ((Get-Content "$d\e.txt" -ErrorAction SilentlyContinue) -join " ")
+            }
+          }
+          Start-Process whoami.exe -ArgumentList "/groups /fo csv" -Credential $cred -WorkingDirectory $d -Wait -RedirectStandardOutput "$d\w.txt"; Select-String -Path "$d\w.txt" -Pattern "S-1-5-32-54|S-1-16"
+          exit 0
