@@ -1,0 +1,34 @@
+name: Mesure temporaire
+on:
+  push:
+    paths: [.github/workflows/mesure-temporaire.yml]
+permissions:
+  contents: read
+jobs:
+  mesure:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      DIWALL_TESTS_REELS: "1"
+      CARGO_INCREMENTAL: "0"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { path: apres, persist-credentials: false }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { path: avant, ref: 9e4577e445d733ce254382c25c032b0450e607fa, persist-credentials: false }
+      - name: Même mesure sur les deux versions
+        run: |
+          cp apres/crates/systeme/tests/windows_duree.rs avant/crates/systeme/tests/
+          cp apres/crates/systeme/Cargo.toml avant/crates/systeme/Cargo.toml
+          for v in avant apres; do (cd $v && cargo test --release -p systeme --test windows_duree --no-run); done
+      - name: Mesure
+        run: |
+          for tour in 1 2 3; do
+            for v in avant apres apres avant; do
+              echo "== $v (tour $tour)"
+              (cd $v && cargo test -q --release -p systeme --test windows_duree -- --ignored --nocapture | grep essai)
+            done
+          done
