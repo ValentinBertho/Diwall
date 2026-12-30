@@ -7,8 +7,9 @@
 //!
 //! Ce que ce module ne fait PAS : aucune lecture de fichier.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
 
 /// Résultat de la vérification de signature.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -63,6 +64,37 @@ impl InfoFichier {
 /// serveurs de certificats.
 pub trait Verificateur: Send + Sync {
     fn verifier(&self, chemin: &Path) -> InfoFichier;
+}
+
+/// Retient chaque réponse d'un autre vérificateur : calculer une signature
+/// oblige à lire tout le fichier. À créer pour **une** analyse, jamais plus :
+/// un fichier remplacé ensuite ne serait pas relu.
+pub struct VerificateurCache {
+    reel: Arc<dyn Verificateur>,
+    connus: Mutex<HashMap<PathBuf, InfoFichier>>,
+}
+
+impl VerificateurCache {
+    pub fn new(reel: Arc<dyn Verificateur>) -> Self {
+        Self {
+            reel,
+            connus: Mutex::default(),
+        }
+    }
+}
+
+impl Verificateur for VerificateurCache {
+    fn verifier(&self, chemin: &Path) -> InfoFichier {
+        if let Some(i) = self.connus.lock().ok().and_then(|c| c.get(chemin).cloned()) {
+            return i;
+        }
+        // Verrou relâché pendant la lecture du fichier.
+        let info = self.reel.verifier(chemin);
+        if let Ok(mut c) = self.connus.lock() {
+            c.insert(chemin.to_path_buf(), info.clone());
+        }
+        info
+    }
 }
 
 /// Vérificateur en mémoire pour les tests (et par défaut hors Windows) :
@@ -139,5 +171,24 @@ mod tests {
         );
         assert_eq!(v.verifier(Path::new("/b.exe")), InfoFichier::inconnu());
         assert_eq!(EtatSignature::NonSigne.code(), "nonSigne");
+    }
+
+    #[test]
+    fn cache_ne_verifie_qu_une_fois() {
+        struct Compteur(Mutex<usize>);
+        impl Verificateur for Compteur {
+            fn verifier(&self, _: &Path) -> InfoFichier {
+                if let Ok(mut n) = self.0.lock() {
+                    *n += 1;
+                }
+                InfoFichier::inconnu()
+            }
+        }
+        let c = Arc::new(Compteur(Mutex::new(0)));
+        let v = VerificateurCache::new(c.clone());
+        for p in ["/a.exe", "/a.exe", "/b.exe", "/a.exe"] {
+            v.verifier(Path::new(p));
+        }
+        assert_eq!(c.0.lock().map(|n| *n).ok(), Some(2));
     }
 }

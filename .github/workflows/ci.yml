@@ -44,8 +44,8 @@ jobs:
       - name: bindings.ts à jour
         run: git diff --exit-code src/bindings.ts
       - run: npm run typecheck
-      - name: Tests de la collecte de la base
-        run: python3 -m unittest discover -s scripts/base && python3 -m unittest discover -s scripts/site
+      - name: Tests des scripts (collecte de la base, site, contrôle de l'exe)
+        run: python3 -m unittest discover -s scripts/base && python3 -m unittest discover -s scripts/site && python3 -m unittest discover -s scripts/exe
       - run: npm run test
 
   windows:
@@ -68,11 +68,19 @@ jobs:
         env:
           DIWALL_TESTS_REELS: "1"
         run: cargo test -p systeme -p rappel --no-fail-fast --test windows_reel -- --ignored --nocapture --test-threads=1
-      - name: Ouvrir l'exe
+      # L'exe est ouvert dans un dossier piégé : un faux fichier au nom de
+      # chaque DLL qu'il importe. S'il en chargeait une, il ne s'ouvrirait pas.
+      - name: DLL cherchées dans System32 seulement
+        id: controle
+        run: |
+          New-Item -ItemType Directory "$env:RUNNER_TEMP/piege" | Out-Null
+          python scripts/exe/controler.py target/release/diwall.exe --leurres "$env:RUNNER_TEMP/piege"
+      - name: Ouvrir l'exe au milieu des fausses DLL
         if: ${{ !cancelled() }}
         shell: pwsh
         run: |
-          $p = Start-Process target/release/diwall.exe -PassThru
+          Copy-Item target/release/diwall.exe "$env:RUNNER_TEMP/piege/"
+          $p = Start-Process "$env:RUNNER_TEMP/piege/diwall.exe" -PassThru
           $fin = (Get-Date).AddSeconds(60)
           do { Start-Sleep 1; $p.Refresh() } until ($p.HasExited -or $p.MainWindowHandle -ne 0 -or (Get-Date) -gt $fin)
           if ($p.HasExited) { throw "Diwall s'est fermé, code $($p.ExitCode)" }
@@ -81,8 +89,12 @@ jobs:
           $p.Refresh()
           if ($p.HasExited) { throw "Diwall s'est fermé après l'ouverture, code $($p.ExitCode)" }
           "Fenêtre ouverte : $($p.MainWindowTitle)"
-          Get-Content "$env:LOCALAPPDATA/Diwall/journal/diwall.log" -ErrorAction SilentlyContinue
+          $journal = Get-Content "$env:LOCALAPPDATA/Diwall/journal/diwall.log" -ErrorAction SilentlyContinue
+          $journal
+          Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object CommandLine -Match 'crashpad-handler' | ForEach-Object CommandLine
           Stop-Process -Id $p.Id
+          if ($journal -match 'environnement WebView2') { throw "rapports de plantage de WebView2 non réglés (voir le journal)" }
+          if (-not (Test-Path "$env:LOCALAPPDATA/Diwall/webview/EBWebView")) { throw "données de WebView2 hors du dossier de Diwall" }
       - name: Taille et dépendances de l'exe
         shell: pwsh
         run: |

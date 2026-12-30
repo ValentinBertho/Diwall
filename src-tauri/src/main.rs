@@ -2,6 +2,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
+    // Avant tout le reste, mode administrateur compris : une DLL posée à
+    // côté de l'exe n'est jamais chargée.
+    systeme::proteger_chargement_dll();
     // Mode « action privilégiée » (VIG-4) : traité avant toute interface.
     if let Some(action) = systeme::elevation::lire_arguments(std::env::args_os().skip(1)) {
         let code = match action {

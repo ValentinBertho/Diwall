@@ -136,4 +136,10 @@ async function fermer() {
   .resultat.avecVolet { grid-template-columns: minmax(0, 1fr) 380px; }
   .contenu { padding: 20px 20px 32px; }
 }
+/* Texte agrandi ou petite fenêtre : le volet couvre la liste, qui revient en
+ * le fermant. */
+@media (max-width: 860px) {
+  .resultat.avecVolet { grid-template-columns: minmax(0, 1fr); }
+  .avecVolet .contenu { display: none; }
+}
 </style>

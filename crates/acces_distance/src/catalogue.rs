@@ -28,6 +28,11 @@ pub struct Outil {
     /// inconnu, aucune vérification d'éditeur.
     #[serde(default)]
     pub editeurs: Vec<String>,
+    /// Cet éditeur ne signe que des outils de prise en main : un fichier à sa
+    /// signature en est un, quel que soit son nom. Faux par défaut, et pour
+    /// les éditeurs qui vendent aussi autre chose (LogMeIn, Zoho, Nanosystems).
+    #[serde(default)]
+    pub signataire_suffit: bool,
     /// Noms de fichier des exécutables, en minuscules. Un `*` accepte une
     /// suite quelconque (`rustdesk-*.exe`). Les versions jusqu'à la 0.1.8
     /// ne le comprennent pas : garder aussi les noms exacts courants.
@@ -88,6 +93,15 @@ impl Catalogue {
         self.outils
             .iter()
             .find(|o| o.executables.iter().any(|e| correspond(&nom, e)))
+    }
+
+    /// Outil dont l'éditeur a signé un fichier, si cette signature suffit à
+    /// le reconnaître.
+    pub fn par_signataire(&self, signataire: &str) -> Option<&Outil> {
+        let nom = signataire.trim();
+        self.outils
+            .iter()
+            .find(|o| o.signataire_suffit && o.editeurs.iter().any(|e| e.eq_ignore_ascii_case(nom)))
     }
 
     /// Outil dont le nom affiché d'un programme installé commence par l'un
@@ -181,6 +195,11 @@ mod tests {
                 assert!(e.ends_with(".exe"));
                 assert!(e.matches('*').count() <= 1, "{e}");
             }
+            assert!(
+                !o.signataire_suffit || (!o.editeurs.is_empty() && !o.integre_windows),
+                "{} : signataire attendu",
+                o.id
+            );
         }
     }
 
@@ -230,6 +249,18 @@ mod tests {
             "logmein-rescue"
         );
         assert_eq!(c.par_programme("LogMeIn").unwrap().id, "logmein");
+    }
+
+    #[test]
+    fn signataires() {
+        let c = Catalogue::embarque();
+        let id = |s: &str| c.par_signataire(s).map(|o| o.id.as_str());
+        assert_eq!(id("AnyDesk Software GmbH"), Some("anydesk"));
+        assert_eq!(id("teamviewer germany gmbh "), Some("teamviewer"));
+        // Éditeurs qui signent bien d'autres logiciels.
+        for s in ["Google LLC", "Microsoft Corporation", "LogMeIn, Inc.", ""] {
+            assert_eq!(id(s), None, "{s}");
+        }
     }
 
     #[test]

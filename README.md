@@ -393,7 +393,11 @@ d'exception par programme ; ne pas conseiller de le désactiver pour Diwall.
    Ajouter aussi à cet environnement le secret `RAILWAY_TOKEN` (voir
    `docs/base-reputation.md`) pour que le site soit redéployé sans
    approbation.
-3. Suivre [`docs/faux-positifs-antivirus.md`](docs/faux-positifs-antivirus.md).
+3. La release inscrit la version dans `reputation/derniere-version.json`,
+   puis lance `base-publication.yml` : la liste signée suivante l'annonce aux
+   utilisateurs qui mettent leur liste à jour. Le site doit être redéployé
+   avec cette liste (approbation Railway sans `RAILWAY_TOKEN`).
+4. Suivre [`docs/faux-positifs-antivirus.md`](docs/faux-positifs-antivirus.md).
 
 ## Développer
 

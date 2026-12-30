@@ -3,6 +3,7 @@
 Lancement : python3 -m unittest discover -s scripts/site
 """
 
+import json
 import shutil
 import tempfile
 import unittest
@@ -46,6 +47,13 @@ class Tests(unittest.TestCase):
         self.assertIn("10.2 MB", en)
         self.assertIn(SHA, fr)
         self.assertIn(SHA, (self.racine / "versions.html").read_text(encoding="utf-8"))
+
+    def test_derniere_version_ne_recule_pas(self):
+        fichier = self.racine / "derniere-version.json"
+        fichier.write_text('{ "version": "0.9.0" }\n', encoding="utf-8")
+        for version, attendue in (("0.8.9", "0.9.0"), ("0.10.0", "0.10.0"), ("0.9.5", "0.10.0")):
+            maj.noter_version(fichier, version)
+            self.assertEqual(json.loads(fichier.read_text(encoding="utf-8")), {"version": attendue})
 
     def test_marqueur_absent_signale(self):
         problemes = maj.mettre_a_jour(self.racine, "2.0.0", "diwall-2.0.0-windows-x64.exe", 1, SHA)

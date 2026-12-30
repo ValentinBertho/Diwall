@@ -158,4 +158,13 @@ function noteEnregistree(cle: string, note: string | null) {
 .message .icone { color: var(--ok); }
 .message.erreur { background: var(--crit-soft); }
 .message.erreur .icone { color: var(--crit); }
+/* Texte agrandi : une décision sur plusieurs lignes au lieu de quatre
+ * colonnes. Les en-têtes restent lus par les lecteurs d'écran. */
+@media (max-width: 860px) {
+  .reconnus thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .reconnus, .reconnus tbody { display: block; }
+  .reconnus tbody tr { display: grid; gap: 6px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .reconnus tbody tr:last-child { border-bottom: 0; }
+  .reconnus tbody tr > * { padding: 0; border: 0; }
+}
 </style>

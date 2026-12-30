@@ -32,7 +32,7 @@
 <h2>Summary</h2>
 <p>Diwall scans your PC locally and sends nothing over the Internet. There is no account, and Diwall sends neither usage statistics nor crash reports. The Diwall publisher receives no data about you.</p>
 <p>A single feature uses the network, and <strong>only when you trigger it</strong>: the list of reported software update (see below).</p>
-<p>WebView2, the Windows component that displays Diwall's window, may send diagnostic data to Microsoft, depending on your Windows privacy settings. Diwall adds nothing to it.</p>
+<p>WebView2, the Windows component that displays Diwall's window, may send diagnostic data to Microsoft, depending on your Windows privacy settings. Diwall adds nothing to it. From version 0.2.0, Diwall asks WebView2 not to send its crash reports: they stay in the <code>webview\</code> folder on your PC.</p>
 <h2>What Diwall reads</h2>
 <p>To answer “What changed on my PC, and is it normal?”, Diwall reads, without modifying anything:</p>
 <ul>
@@ -51,16 +51,16 @@
 <thead><tr><th scope="col">Item</th><th scope="col">Location</th><th scope="col">Content</th><th scope="col">Retention</th></tr></thead>
 <tbody>
 <tr><td>Scan history</td><td><code>historique\scan-&lt;date&gt;.json</code></td><td>the list of items found (names, versions, locations, verdicts)</td><td>the last 24 scans by default, plus those you pin; older ones are deleted automatically</td></tr>
-<tr><td>Preferences</td><td><code>preferences.json</code></td><td>for example “scan at startup”, “update the database at startup”</td><td>until erased</td></tr>
+<tr><td>Preferences</td><td><code>preferences.json</code></td><td>for example “scan on launch”, the language, the text size, “update the list of reported software”</td><td>until erased</td></tr>
 <tr><td>Downloaded list of reported software</td><td><code>reputation\base.json</code></td><td>the latest signed list, if you updated it (no data about you)</td><td>until the next update or until the folder is deleted</td></tr>
 <tr><td>Requested removals</td><td><code>retraits.json</code></td><td>the extensions you asked to remove, to check at the next scan that they are gone</td><td>until the removal is confirmed</td></tr>
 <tr><td>Scan reminder</td><td><code>rappel.json</code></td><td>if you turned it on, its frequency and the location of Diwall.exe used by the task</td><td>until turned off or erased</td></tr>
 <tr><td>PC name</td><td><code>poste-libelle.json</code></td><td>the name you gave the PC, if any</td><td>until erased</td></tr>
 <tr><td>Fleet mode</td><td><code>parc.json</code></td><td>the chosen reports folder, whether reports are dropped there, the fingerprint of the confirmed shared baseline</td><td>until erased</td></tr>
-<tr><td>Recognised items</td><td><code>approbations.json</code></td><td>the items you marked as normal, with your notes</td><td>until erased</td></tr>
+<tr><td>Recognized items</td><td><code>approbations.json</code></td><td>the items you marked as normal, with your notes</td><td>until erased</td></tr>
 <tr><td>Action backups</td><td><code>sauvegardes\action-&lt;id&gt;.json</code></td><td>for each confirmed action (disable at startup, block an extension): the registry value before and after, and the item's name</td><td>kept, even by “Erase everything”, so the action can be undone</td></tr>
 <tr><td>Technical log</td><td><code>journal\diwall.log</code></td><td>steps and durations, for support; no personal data</td><td>1 MB at most, continuously replaced</td></tr>
-<tr><td>Interface data</td><td><code>webview\</code></td><td>cache of the Windows display engine (WebView2)</td><td>until erased</td></tr>
+<tr><td>Interface data</td><td><code>webview\</code></td><td>cache of the Windows display engine (WebView2) and its crash reports, if any</td><td>until erased</td></tr>
 </tbody>
 </table></div>
 <p>The locations found may contain your Windows user name (for example <code>C:\Users\&lt;name&gt;\…</code>); they stay on your PC. A report you export is saved where you choose, with the user name and PC name hidden by default.</p>
@@ -73,7 +73,7 @@
 <p>Diwall changes nothing on its own. The only effects are the ones you trigger: “Open the extensions page” opens your browser on its extension management page (you are the one who removes the extension); “Stop opening it with Windows” and “Block this extension” write a registry value, after showing you what will change (the exact value is under “Technical details”) and getting your confirmation. Both actions can be undone from “My decisions” and send nothing over the Internet.</p>
 <p><strong>Scan reminder</strong> (off by default, not available in portable mode): if you turn it on, Diwall creates a Windows scheduled task in your name, <code>\Diwall\Diwall – rappel d'analyse</code>, which starts Diwall once a month or once a week. It stays on your PC, runs without administrator rights and contacts no server. It is deleted when you turn the reminder off or use “Erase everything”; you can also delete it in the Windows Task Scheduler.</p>
 <h2>Fleet mode</h2>
-<p>If you choose a reports folder and turn on “Drop the report in this folder after each scan”, Diwall writes this PC's report there after each scan (<code>diwall-poste-&lt;identifier&gt;.json</code>, replaced each time). User name, profiles and accounts are hidden by default; your notes are never included. The folder is the one you chose (network, OneDrive…): Diwall contacts no server, and the people with access to the folder are the ones who see the reports. Diwall's home screen says so as long as reports are being dropped. A shared baseline (<code>diwall-referentiel.json</code>) is only written to the folder if you click “Publish my recognised items”.</p>
+<p>If you choose a reports folder and turn on “Drop the report in this folder after each scan”, Diwall writes this PC's report there after each scan (<code>diwall-poste-&lt;identifier&gt;.json</code>, replaced each time). User name, profiles and accounts are hidden by default; your notes are never included. The folder is the one you chose (network, OneDrive…): Diwall contacts no server, and the people with access to the folder are the ones who see the reports. Diwall's home screen says so as long as reports are being dropped. A shared baseline (<code>diwall-referentiel.json</code>) is only written to the folder if you click “Publish my recognized items”.</p>
 <p>Opening a report you received copies nothing: the file is read, then displayed.</p>
 <h2>Reporting an error</h2>
 <p>If a finding seems wrong to you, “Report an error…” opens a pre-filled GitHub form in your browser. Before opening it, Diwall shows you exactly what it contains: item type, public identifier (the extension's store ID or the tool's), reason codes, database revision and Diwall version. No name, no path, no profile name. Diwall sends nothing itself: you submit the form, with your GitHub account, and its content is then visible to people with access to the repository.</p>
@@ -84,6 +84,7 @@
 <li>The file received is only used if its <strong>signature</strong> is valid and it is newer than the database in use; otherwise it is ignored.</li>
 <li>As for any web page, the website host (Railway, a US company) sees your <strong>IP address</strong> and the time of the request. The website keeps <strong>no application log</strong> (access log disabled); the hosting platform keeps its own technical request logs, which the publisher cannot fully disable and does not use.</li>
 </ul>
+<p>The list also contains the latest Diwall version number. Your PC compares it with the version you are using and shows a message if a newer one exists. Your version is not sent, and Diwall does not download the new one: the button opens the website page in your browser.</p>
 <p>Without this action, Diwall contacts no server.</p>
 <h2>Database sources</h2>
 <p>Flagged extensions come from security vendor reports (DomainTools, Malwarebytes, Koi Security…) and the security press, each entry citing its source, and from:</p>

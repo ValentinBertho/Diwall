@@ -7,6 +7,10 @@
 //! - exécutables portables : Téléchargements, Bureau, `%APPDATA%`,
 //!   `%LOCALAPPDATA%` et `%TEMP%`, profondeur et nombre de fichiers bornés,
 //!   sans suivre les liens ;
+//! - exécutables au nom inconnu de Téléchargements, du Bureau et de
+//!   `%TEMP%`, et programmes des clés `Run` : reconnus à leur signataire
+//!   quand cet éditeur ne fait que de la prise en main (`support.exe` signé
+//!   AnyDesk) ;
 //! - démarrage automatique : service en démarrage automatique ou commande
 //!   dans une clé `Run`/`RunOnce` ;
 //! - Bureau à distance de Windows : activé ou non
@@ -17,6 +21,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::SystemTime;
 
 use demarrage::ligne_commande::{chemin_de_service, nom_fichier, vers_chemin};
 use noyau::{
@@ -50,6 +55,7 @@ pub mod attr {
 pub mod motifs {
     pub const DETECTE: &str = "accesDistanceDetecte";
     pub const PORTABLE: &str = "accesDistancePortable";
+    pub const SIGNATAIRE: &str = "accesDistanceSignataire";
     pub const NON_SIGNE: &str = "accesDistanceNonSigne";
     pub const EDITEUR_INATTENDU: &str = "accesDistanceEditeurInattendu";
     pub const DEMARRAGE_AUTO: &str = "accesDistanceDemarrageAuto";
@@ -61,6 +67,7 @@ pub mod sources {
     pub const INSTALLE: &str = "programmeInstalle";
     pub const SERVICE: &str = "service";
     pub const PORTABLE: &str = "portable";
+    pub const SIGNATURE: &str = "signature";
     pub const PARE_FEU: &str = "pareFeu";
 }
 
@@ -71,6 +78,11 @@ pub struct Reglages {
     pub profondeur: usize,
     /// Nombre maximal d'entrées examinées par dossier racine.
     pub max_entrees: usize,
+    /// Nombre maximal de fichiers au nom inconnu dont on lit le signataire,
+    /// les plus récents d'abord.
+    pub max_signatures: usize,
+    /// Au-delà, le fichier n'est pas un outil de prise en main (octets).
+    pub max_taille: u64,
 }
 
 impl Default for Reglages {
@@ -78,6 +90,8 @@ impl Default for Reglages {
         Self {
             profondeur: 3,
             max_entrees: 20_000,
+            max_signatures: 200,
+            max_taille: 200 * 1024 * 1024,
         }
     }
 }
@@ -150,6 +164,8 @@ pub(crate) struct Detection {
     /// Copies portables, avec « dans un dossier personnel exposé »
     /// (Téléchargements, Bureau, `%TEMP%`).
     portables: Vec<(PathBuf, bool)>,
+    /// Fichiers reconnus à leur signataire, sous un autre nom.
+    signes: Vec<PathBuf>,
     dans_run: bool,
     /// Règles du pare-feu qui autorisent ses connexions entrantes
     /// (descriptions sans donnée personnelle).
@@ -196,6 +212,8 @@ impl Module for ModuleAccesDistance {
             catalogue: &self.catalogue,
             reglages: &self.reglages,
             detections: BTreeMap::new(),
+            inconnus: Vec::new(),
+            lances: BTreeSet::new(),
             sortie: SortieModule::default(),
         };
         a.programmes_installes();
@@ -209,18 +227,20 @@ impl Module for ModuleAccesDistance {
             a.fouiller(&dossier, expose, profondeur);
         }
         a.bureau_a_distance();
-        let detections = std::mem::take(&mut a.detections);
         let mut cache = HashMap::new();
+        let mut verifier = |p: &Path| {
+            cache
+                .entry(p.to_path_buf())
+                .or_insert_with(|| self.verificateur.verifier(p))
+                .clone()
+        };
+        a.signataires(ctx, &mut verifier);
+        let detections = std::mem::take(&mut a.detections);
         for (id, d) in detections {
             let Some(outil) = self.catalogue.outils.iter().find(|o| o.id == id) else {
                 continue;
             };
-            let element = decrire(outil, &d, &ctx.env, &mut |p: &Path| {
-                cache
-                    .entry(p.to_path_buf())
-                    .or_insert_with(|| self.verificateur.verifier(p))
-                    .clone()
-            });
+            let element = decrire(outil, &d, &ctx.env, &mut verifier);
             a.sortie.elements.push(element);
         }
         Ok(a.sortie)
@@ -232,6 +252,10 @@ struct Analyse<'a> {
     catalogue: &'a Catalogue,
     reglages: &'a Reglages,
     detections: BTreeMap<String, Detection>,
+    /// Exécutables d'un dossier exposé au nom inconnu, avec leur date.
+    inconnus: Vec<(SystemTime, PathBuf)>,
+    /// Programmes des clés `Run` au nom inconnu.
+    lances: BTreeSet<PathBuf>,
     sortie: SortieModule,
 }
 
@@ -364,6 +388,8 @@ impl Analyse<'_> {
             for (_, commande) in valeurs {
                 if let Some(outil) = outil_de_commande(self.catalogue, &commande) {
                     trouves.insert(outil.id.clone());
+                } else if let Some(p) = chemin_de_service(&commande, self.env) {
+                    self.lances.insert(p);
                 }
             }
         }
@@ -442,8 +468,55 @@ impl Analyse<'_> {
                             Some(existant) => existant.1 |= expose,
                             None => d.portables.push((chemin, expose)),
                         }
+                    } else if expose
+                        && nom.to_lowercase().ends_with(".exe")
+                        && let Ok(m) = entree.metadata()
+                        && m.len() <= self.reglages.max_taille
+                    {
+                        let date = m.modified().unwrap_or(SystemTime::UNIX_EPOCH);
+                        self.inconnus.push((date, chemin));
                     }
                 }
+            }
+        }
+    }
+
+    // --------------------------------------------------- Signataires --
+
+    /// Outils renommés, reconnus à leur signataire. Seulement ceux dont
+    /// aucune autre trace n'a été trouvée : un installateur oublié dans
+    /// Téléchargements ne doit pas faire passer pour « modifié » un outil
+    /// installé et déjà reconnu par l'utilisateur.
+    fn signataires(&mut self, ctx: &Contexte, verifier: &mut dyn FnMut(&Path) -> InfoFichier) {
+        let connus: BTreeSet<String> = self.detections.keys().cloned().collect();
+        let mut fichiers = std::mem::take(&mut self.inconnus);
+        fichiers.sort_unstable_by(|a, b| b.cmp(a));
+        fichiers.truncate(self.reglages.max_signatures);
+        let lances = std::mem::take(&mut self.lances);
+        let tous = lances
+            .into_iter()
+            .map(|p| (p, true))
+            .chain(fichiers.into_iter().map(|(_, p)| (p, false)));
+        for (chemin, dans_run) in tous {
+            if ctx.annulation.est_annulee() {
+                return;
+            }
+            let info = verifier(&chemin);
+            if info.signature != EtatSignature::Valide {
+                continue;
+            }
+            let Some(outil) = info
+                .signataire
+                .and_then(|s| self.catalogue.par_signataire(&s))
+                .filter(|o| !connus.contains(&o.id))
+            else {
+                continue;
+            };
+            let id = outil.id.clone();
+            let d = self.detection(&id);
+            d.dans_run |= dans_run;
+            if !d.signes.contains(&chemin) {
+                d.signes.push(chemin);
             }
         }
     }
@@ -531,6 +604,7 @@ fn rang(s: EtatSignature) -> u8 {
 /// des services, exécutables attendus dans le dossier d'installation.
 fn fichiers(outil: &Outil, d: &Detection) -> Vec<PathBuf> {
     let mut f: Vec<PathBuf> = d.portables.iter().map(|(p, _)| p.clone()).collect();
+    f.extend(d.signes.iter().cloned());
     f.extend(d.services.iter().filter_map(|s| s.image.clone()));
     for i in &d.installations {
         if let Some(dossier) = &i.emplacement {
@@ -560,6 +634,9 @@ pub(crate) fn juger(outil: &Outil, d: &Detection, infos: &[InfoFichier]) -> (Ver
     let mut m = vec![motif(motifs::DETECTE)];
     if d.portables.iter().any(|(_, expose)| *expose) {
         m.push(motif(motifs::PORTABLE));
+    }
+    if !d.signes.is_empty() {
+        m.push(motif(motifs::SIGNATAIRE));
     }
     if infos.iter().any(|i| {
         matches!(
@@ -609,6 +686,9 @@ fn decrire(
     }
     if !d.portables.is_empty() {
         srcs.insert(sources::PORTABLE.to_owned());
+    }
+    if !d.signes.is_empty() {
+        srcs.insert(sources::SIGNATURE.to_owned());
     }
     if !d.regles_entrantes.is_empty() {
         srcs.insert(sources::PARE_FEU.to_owned());

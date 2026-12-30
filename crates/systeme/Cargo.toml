@@ -30,6 +30,14 @@ windows-sys = { version = "0.101", features = [
   "Win32_UI_Shell",
   "Win32_UI_WindowsAndMessaging",
 ] }
+# Environnement WebView2 (rapports de plantage) : mêmes versions que wry,
+# donc aucun code de plus dans l'exe.
+webview2-com = "0.39"
+windows = { version = "0.62", features = [
+  "Win32_Foundation",
+  "Win32_Globalization",
+  "Win32_System_SystemServices",
+] }
 
 # Exception documentée (ADR 0001, questions ouvertes n° 3) : les appels Win32
 # de l'élévation exigent `unsafe`. Seule crate du workspace où il est permis.

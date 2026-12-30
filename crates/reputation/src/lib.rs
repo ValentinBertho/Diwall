@@ -42,7 +42,9 @@ pub use enveloppe::{
     CLES_DE_CONFIANCE, ErreurBase, MESSAGE_PREFIXE, VERSION_ENVELOPPE, identifiant_cle,
     message_signe, ouvrir,
 };
-pub use modele::{Base, EntreeExtension, FamilleNavigateur, Niveau, OutilDistance, VERSION_FORMAT};
+pub use modele::{
+    Base, EntreeExtension, FamilleNavigateur, Niveau, OutilDistance, VERSION_FORMAT, Version,
+};
 
 /// Nom du sous-dossier de la copie locale, sous le dossier de données.
 pub const DOSSIER_LOCAL: &str = "reputation";

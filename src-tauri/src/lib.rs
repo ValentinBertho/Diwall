@@ -89,6 +89,7 @@ fn constructeur_specta() -> tauri_specta::Builder<tauri::Wry> {
             commandes::actions::ecritures_action,
             commandes::base::mettre_a_jour_base,
             commandes::base::annuler_mise_a_jour_base,
+            commandes::base::nouvelle_version,
             commandes::rapport::preparer_rapport,
             commandes::rapport::enregistrer_rapport,
             commandes::parc::definir_libelle_poste,
@@ -262,6 +263,10 @@ pub fn run() {
                 .clone()
                 .map(historique::approbations::Approbations::new);
             let contexte_rappel = contexte_rappel(dossier.as_deref(), portable.is_some());
+            let taille_texte = travail
+                .as_ref()
+                .map(|t| t.preferences().taille_texte)
+                .unwrap_or_default();
             let mut etat = etat::Etat::new(
                 historique,
                 travail,
@@ -295,9 +300,19 @@ pub fn run() {
             if let Some(e) = emplacement {
                 // Données WebView2 sous %LOCALAPPDATA%\Diwall (ou data\ en
                 // mode portable), pas sous l'identifiant ni à côté de l'exe.
+                #[cfg(windows)]
+                match systeme::environnement_webview(&e.webview) {
+                    Ok(env) => fenetre = fenetre.with_environment(env),
+                    // Sans lui, la fenêtre s'ouvre comme avant : seuls les
+                    // rapports de plantage repartiraient chez Microsoft.
+                    Err(erreur) => tracing::warn!(%erreur, "environnement WebView2"),
+                }
                 fenetre = fenetre.data_directory(e.webview);
             }
-            fenetre.build()?;
+            let fenetre = fenetre.build()?;
+            if let Err(e) = fenetre.set_zoom(taille_texte.facteur()) {
+                tracing::warn!(erreur = %e, "taille du texte");
+            }
             Ok(())
         })
         .build(tauri::generate_context!());

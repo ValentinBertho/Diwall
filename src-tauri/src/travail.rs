@@ -38,6 +38,32 @@ pub struct Preferences {
     /// Langue de l'interface. Absente : celle de Windows, résolue par le
     /// front (français si Windows est en français, anglais sinon).
     pub langue: Option<Langue>,
+    /// Agrandissement de toute l'interface.
+    pub taille_texte: TailleTexte,
+}
+
+/// Quatre paliers, jusqu'aux 200 % que demandent les règles
+/// d'accessibilité.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub enum TailleTexte {
+    #[default]
+    Normale,
+    Grande,
+    TresGrande,
+    Maximale,
+}
+
+impl TailleTexte {
+    /// Facteur appliqué à la page.
+    pub fn facteur(self) -> f64 {
+        match self {
+            Self::Normale => 1.0,
+            Self::Grande => 1.25,
+            Self::TresGrande => 1.5,
+            Self::Maximale => 2.0,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
@@ -54,6 +80,7 @@ impl Default for Preferences {
             verifier_base_au_lancement: false,
             conservation: 24,
             langue: None,
+            taille_texte: TailleTexte::Normale,
         }
     }
 }
@@ -302,6 +329,7 @@ mod tests {
             verifier_base_au_lancement: true,
             conservation: 50,
             langue: Some(Langue::En),
+            taille_texte: TailleTexte::Maximale,
         })
         .unwrap();
         let relues = Travail::new(tmp.path()).preferences();
@@ -309,6 +337,7 @@ mod tests {
         assert!(relues.verifier_base_au_lancement);
         assert_eq!(relues.conservation, 50);
         assert_eq!(relues.langue, Some(Langue::En));
+        assert_eq!(relues.taille_texte, TailleTexte::Maximale);
     }
 
     #[test]

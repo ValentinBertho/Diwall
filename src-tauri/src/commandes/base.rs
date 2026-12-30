@@ -131,6 +131,32 @@ pub fn annuler_mise_a_jour_base(etat: State<'_, Etat>) {
     }
 }
 
+/// Version à annoncer : celle de la liste, si elle est plus récente que
+/// `actuelle`.
+fn a_annoncer(derniere: Option<reputation::Version>, actuelle: &str) -> Option<String> {
+    let derniere = derniere?;
+    (derniere > reputation::Version::lire(actuelle)?).then(|| derniere.to_string())
+}
+
+/// Version de Diwall plus récente que celle-ci, d'après la liste signée en
+/// service. Aucune requête : le numéro arrive avec la liste, quand
+/// l'utilisateur la met à jour.
+#[tauri::command]
+#[specta::specta]
+pub async fn nouvelle_version(
+    app: tauri::AppHandle,
+    etat: State<'_, Etat>,
+) -> Result<Option<String>, ErreurCommande> {
+    let dossier = etat.dossier_donnees.clone();
+    let actuelle = app.package_info().version.to_string();
+    tauri::async_runtime::spawn_blocking(move || {
+        let chargee = crate::reputation::charger(dossier.as_deref(), &|_| String::new());
+        a_annoncer(chargee.base.derniere_version(), &actuelle)
+    })
+    .await
+    .map_err(|e| ErreurCommande::new(CodeErreur::Interne, e.to_string()))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -149,6 +175,16 @@ mod tests {
             CodeErreur::BaseRefusee
         );
         assert_eq!(erreur(&Erreur::Annulee).code, CodeErreur::Annulee);
+    }
+
+    #[test]
+    fn version_annoncee_si_plus_recente() {
+        let v = reputation::Version::lire;
+        assert_eq!(a_annoncer(v("0.10.0"), "0.9.0").as_deref(), Some("0.10.0"));
+        assert_eq!(a_annoncer(v("0.2.0"), "0.2.0"), None);
+        // Exe plus récent que la liste qu'il embarque : cas normal.
+        assert_eq!(a_annoncer(v("0.1.9"), "0.2.0"), None);
+        assert_eq!(a_annoncer(None, "0.2.0"), None);
     }
 
     #[test]

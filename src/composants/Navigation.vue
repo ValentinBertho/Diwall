@@ -110,6 +110,11 @@ button.courante::before {
 .libelle { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .compteur { order: 2; }
 .compteur.critique { background: var(--crit-soft); color: var(--crit); }
+/* En contraste élevé, les fonds disparaissent : le repère reste visible. */
+@media (forced-colors: active) {
+  button.courante { border: 1px solid Highlight; }
+  button.courante::before { background: Highlight; forced-color-adjust: none; }
+}
 /* Fenêtre étroite : rail d'icônes, libellés en infobulle et en aria. */
 @media (max-width: 1180px) {
   .navigation { padding: 8px; align-items: center; }

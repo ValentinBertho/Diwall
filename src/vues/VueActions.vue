@@ -138,4 +138,10 @@ async function annuler(a: Action) {
 .ecrit dd { margin: 0; overflow-wrap: anywhere; }
 .erreur { display: flex; gap: 8px; align-items: center; padding: 12px 16px; border-radius: var(--radius-card); background: var(--crit-soft); }
 .erreur .icone { color: var(--crit); }
+@media (max-width: 860px) {
+  .liste li { grid-template-columns: 36px minmax(0, 1fr); gap: 8px 12px; }
+  .quand { grid-column: 1 / -1; }
+  .etat, .ecrit { grid-column: 1 / -1; }
+  .etat { justify-content: flex-start; }
+}
 </style>

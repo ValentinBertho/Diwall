@@ -27,7 +27,15 @@
     "groupeLancement": "At startup",
     "fauxSupport": "Someone took control of my PC",
     "avances": "Advanced settings",
+    "groupeTaille": "Text size",
+    "taille": "{n}%",
+    "tailleAide": "On the keyboard: Ctrl + and Ctrl −, then Ctrl 0 to go back to 100%",
     "groupeLangue": "Langue / Language"
+  },
+  "nouvelleVersion": {
+    "texte": "Diwall version {v} is available",
+    "bouton": "Open the download page",
+    "echec": "The browser did not open. Try again"
   },
   "vue": {
     "navigation": "Navigation",
@@ -69,13 +77,13 @@
       "other": "{n} items"
     },
     "aVerifier": {
-      "one": "{n} to review",
-      "other": "{n} to review"
+      "one": "{n} to check",
+      "other": "{n} to check"
     },
     "aucunProbleme": "No issues",
     "nonEvalues": {
-      "one": "{n} not assessed",
-      "other": "{n} not assessed"
+      "one": "{n} not rated",
+      "other": "{n} not rated"
     },
     "aucunAExaminer": "Nothing needs your attention",
     "voirChangements": "Show all",
@@ -168,7 +176,7 @@
     "statutTous": "All statuses",
     "statutAttention": "To review or remove",
     "statutOk": "OK",
-    "statutNonEvalue": "Not assessed",
+    "statutNonEvalue": "Not rated",
     "emplacement": "Location",
     "emplacementTous": "All locations",
     "resultats": {
@@ -292,7 +300,7 @@
     "aVerifier": "Check",
     "aRetirer": "Remove",
     "nonEvalue": "Not rated",
-    "approuve": "Recognised",
+    "approuve": "Recognized",
     "aSavoir": "Good to know"
   },
   "module": {
@@ -353,7 +361,7 @@
     "aucuneAnalyse": "Run a new scan before this action",
     "elementInconnu": "This item is no longer in the latest scan",
     "navigateurIntrouvable": "The browser could not be opened automatically",
-    "nonApprouvable": "Only an item to check can be recognised",
+    "nonApprouvable": "Only an item to check can be recognized",
     "formatPlusRecent": "This data was saved by a newer version of Diwall",
     "donneesIndisponibles": "Diwall's data folder cannot be found",
     "rappelIndisponible": "The reminder is only available on Windows, outside portable mode",
@@ -535,7 +543,7 @@
       "finProche30": "Ending in less than a month",
       "expire": "Ended",
       "inconnu": "Unknown",
-      "horsPerimetre": "Not assessed"
+      "horsPerimetre": "Not rated"
     },
     "produit": {
       "windows10": "Windows 10",
@@ -593,7 +601,8 @@
       "programmeInstalle": "Installed programs",
       "service": "Services",
       "portable": "Copy run without installing",
-      "pareFeu": "Firewall rule"
+      "pareFeu": "Firewall rule",
+      "signature": "File recognized by its signature"
     },
     "constat": {
       "conforme": "Original setting",
@@ -777,7 +786,7 @@
       "etape2": "If no newer version is offered, your PC may not be able to install it: ask for advice before using it on the Internet any further"
     },
     "esuAVerifier": {
-      "texte": "Windows 10 no longer receives updates, unless this PC is enrolled in the extension programme (ESU), open until 12 October 2027. Diwall cannot check this",
+      "texte": "Windows 10 no longer receives updates, unless this PC is enrolled in the extension program (ESU), open until 12 October 2027. Diwall cannot check this",
       "etape1": "Open Settings, then Update & Security, then Windows Update",
       "etape2": "If the page says your PC is enrolled in Extended Security Updates, it stays protected until the end date shown below",
       "etape3": "Otherwise, the page offers to enroll while the offer is open",
@@ -785,7 +794,7 @@
     },
     "nonSigneDossierUtilisateur": {
       "texte": "The author of this program cannot be verified, and it sits where any software can install itself without permission",
-      "etape1": "If nobody on this PC recognises it, stop it from opening with Windows, then uninstall it"
+      "etape1": "If nobody on this PC recognizes it, stop it from opening with Windows, then uninstall it"
     },
     "cheminTemporaire": {
       "texte": "Launched from the temporary folder, which installed software normally never does"
@@ -799,7 +808,7 @@
     "extHorsStoreTousSites": {
       "texte": "This extension can read and change every site you visit, and it was not installed from the browser's official store",
       "etape1": "If you did not install it yourself, or no longer know what it is for, remove it from the browser's extensions page",
-      "etape2": "If you recognise it and use it, you can keep it"
+      "etape2": "If you recognize it and use it, you can keep it"
     },
     "extHorsStorePermissionSensible": {
       "texte": "This extension has extended rights over the browser (for example talking to a program on this PC or sending your browsing through another server), and it was not installed from the official store",
@@ -808,7 +817,7 @@
     },
     "extHorsStorePermissionsInconnues": {
       "texte": "This extension was not installed from the official store, and Diwall could not read what it is allowed to do",
-      "etape1": "Open the browser's extensions page and check that you recognise it"
+      "etape1": "Open the browser's extensions page and check that you recognize it"
     },
     "extStrategieTousSites": {
       "texte": "This extension was forced by a rule on this computer, you cannot remove it yourself, and it can read and change every site you visit",
@@ -820,7 +829,7 @@
       "etape1": "Remove it from the browser's extensions page"
     },
     "extRisquee": {
-      "texte": "This extension is reported as risky (advertising, data collection or questionable behaviour)",
+      "texte": "This extension is reported as risky (advertising, data collection or questionable behavior)",
       "etape1": "If you do not really use it, remove it from the browser's extensions page",
       "etape2": "If you want to keep it, check its recent reviews and what it can do"
     },
@@ -831,6 +840,9 @@
     },
     "accesDistancePortable": {
       "texte": "Run without installing from Downloads, the Desktop or temporary files, as tech support scammers do"
+    },
+    "accesDistanceSignataire": {
+      "texte": "Recognized by the signature of a file whose name is not the software's own: an installer, or a renamed copy"
     },
     "accesDistanceNonSigne": {
       "texte": "The author of the program cannot be verified"
@@ -879,7 +891,7 @@
     },
     "certificatRacineAjoute": {
       "texte": "Some software can read your secure connections. Antivirus software often does: check its name",
-      "etape1": "If you recognise the name (antivirus, your company software), you can keep it",
+      "etape1": "If you recognize the name (antivirus, your company software), you can keep it",
       "etape2": "Otherwise, ask the person helping you before removing it: a mistake can block websites"
     },
     "pageImposee": {
@@ -1009,7 +1021,7 @@
     "lanceAdresse": {
       "texte": "Opens a web address or downloads something at every startup",
       "etape1": "If you did not set this up yourself, turn this entry off: ads and unwanted programs often settle in this way",
-      "etape2": "If you recognise the site or the software, you can keep it"
+      "etape2": "If you recognize the site or the software, you can keep it"
     },
     "chargeExtension": {
       "texte": "Opens the browser with an extension loaded from a folder, bypassing the official store",
@@ -1141,7 +1153,7 @@
     "fermer": "Close",
     "envoi": {
       "titre": "No data sent",
-      "texte": "Diwall scans this PC locally. It sends nothing over the Internet: no scan results, no statistics, no identifiers. Its windows are displayed by WebView2, a Windows component: Microsoft may receive diagnostic data from it, depending on your Windows privacy settings. Diwall passes no results to it"
+      "texte": "Diwall scans this PC locally. It sends nothing over the Internet: no scan results, no statistics, no identifiers. Its windows are displayed by WebView2, a Windows component: Microsoft may receive diagnostic data from it, depending on your Windows privacy settings. Diwall passes no results to it and asks it to keep its crash reports on this PC"
     },
     "stockage": {
       "titre": "What is kept on this PC",
@@ -1161,14 +1173,14 @@
     },
     "avenir": {
       "titre": "Updating the list of reported software",
-      "texte": "Only if you ask for it (button in the scan details, or the « Update the list of reported software » option, off by default): Diwall downloads the signed list from its website. The request contains no data from this PC; the website host only sees your IP address, as for any web page. There are no usage statistics"
+      "texte": "Only if you ask for it (button in the scan details, or the \"Update the list of reported software\" option, off by default): Diwall downloads the signed list from its website. The request contains no data from this PC; the website host only sees your IP address, as for any web page. There are no usage statistics. The list also gives the latest version of Diwall, compared with yours on this PC"
     }
   },
   "approbation": {
-    "approuve": "You recognised this item. Diwall no longer reports it, unless it changes",
+    "approuve": "You recognized this item. Diwall no longer reports it, unless it changes",
     "retirer": "Report it to me again",
     "actions": "Your answer",
-    "approuveSurLePoste": "Recognised on the original PC",
+    "approuveSurLePoste": "Recognized on the original PC",
     "parReferentiel": "Accepted by the shared fleet baseline. To remove it, change the baseline",
     "enAttente": "On hold: Diwall will report it again 30 days after your choice"
   },
@@ -1399,7 +1411,7 @@
       "aExaminerAide": "From most to least worrying. Each point gives the reason, what can be done and what Diwall found",
       "queFaire": "What to do",
       "sansRaison": "Reason not given",
-      "nonEvalues": "Not evaluated",
+      "nonEvalues": "Not rated",
       "nonEvaluesAide": "Diwall could not conclude: neither good nor bad. The reason is given for each",
       "colElement": "Item",
       "colPourquoi": "Why",
@@ -1408,7 +1420,7 @@
       "colLecture": "Reading",
       "colAvertissements": "Warnings",
       "etait": "was {verdict}",
-      "reconnuLe": "recognised on {date}",
+      "reconnuLe": "recognized on {date}",
       "sansNote": "no note",
       "lecture": {
         "complet": "Complete",
@@ -1437,8 +1449,8 @@
         "one": "One part was not read in full, often for lack of administrator rights.",
         "other": "{n} parts were not read in full, often for lack of administrator rights."
       },
-      "nbNonEvalues": "Not evaluated",
-      "nbReconnus": "Recognised",
+      "nbNonEvalues": "Not rated",
+      "nbReconnus": "Recognized",
       "repartition": "Items by status",
       "poste": "PC",
       "noms": "Names",
@@ -1550,7 +1562,7 @@
     }
   },
   "reconnus": {
-    "titre": "Items you recognised",
+    "titre": "Items you recognized",
     "description": "Diwall no longer reports them unless they change. A protection put on hold comes back after 30 days",
     "aucun": "None. When Diwall asks whether you know an item, answer \"Yes\" to file it here",
     "aucunResultat": "No item matches the search",
@@ -1600,7 +1612,7 @@
       "annuler": "Cancel"
     },
     "colElement": "Item",
-    "colDate": "Recognised on",
+    "colDate": "Recognized on",
     "colEtat": "Status",
     "modifierNote": "Edit note",
     "ajouterNote": "Add a note",
@@ -1618,7 +1630,7 @@
     "exemple": "For example: after reinstall",
     "enregistrer": "Keep",
     "annuler": "Cancel",
-    "conservation": "Analyses kept",
+    "conservation": "Scans kept",
     "aide": "A comparison point is never deleted and does not count towards the number of scans kept. A new setting applies from the next scan"
   },
   "parc": {
@@ -1725,8 +1737,8 @@
     "garantie": "An item \"To remove\" is never accepted, and an item changed since it was accepted becomes \"To check\" again",
     "confirmer": "Apply on this PC",
     "ignorer": "Stop applying it",
-    "publier": "Publish my recognised items",
-    "publierTexte": "The folder's baseline will be replaced with this PC's recognised items (without notes). Each PC will have to confirm it again",
+    "publier": "Publish my recognized items",
+    "publierTexte": "The folder's baseline will be replaced with this PC's recognized items (without notes). Each PC will have to confirm it again",
     "publierConfirmer": "Replace baseline",
     "annuler": "Cancel"
   },
@@ -1751,15 +1763,15 @@
       "other": "{n} to remove"
     },
     "nonEvalue": {
-      "zero": "none not assessed",
-      "one": "{n} not assessed",
-      "other": "{n} not assessed"
+      "zero": "none not rated",
+      "one": "{n} not rated",
+      "other": "{n} not rated"
     },
     "mot": {
       "ok": "OK",
       "aVerifier": "to check",
       "aRetirer": "to remove",
-      "nonEvalue": "not assessed"
+      "nonEvalue": "not rated"
     }
   },
   "recents": {
@@ -1776,7 +1788,7 @@
     "retour": "Scan details"
   },
   "decisions": {
-    "description": "What you recognised, and what Diwall changed at your request"
+    "description": "What you recognized, and what Diwall changed at your request"
   },
   "avis": {
     "question": {
