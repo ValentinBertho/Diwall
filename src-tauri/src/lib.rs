@@ -302,10 +302,15 @@ pub fn run() {
                 // mode portable), pas sous l'identifiant ni à côté de l'exe.
                 #[cfg(windows)]
                 match systeme::environnement_webview(&e.webview) {
-                    Ok(env) => fenetre = fenetre.with_environment(env),
+                    Ok(env) => {
+                        tracing::info!("environnement WebView2 prêt");
+                        fenetre = fenetre.with_environment(env);
+                    }
                     // Sans lui, la fenêtre s'ouvre comme avant : seuls les
                     // rapports de plantage repartiraient chez Microsoft.
-                    Err(erreur) => tracing::warn!(%erreur, "environnement WebView2"),
+                    Err(erreur) => {
+                        tracing::warn!(%erreur, "environnement WebView2 refusé");
+                    }
                 }
                 fenetre = fenetre.data_directory(e.webview);
             }
