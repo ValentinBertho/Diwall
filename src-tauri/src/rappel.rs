@@ -83,7 +83,10 @@ pub fn changer(
                 "exe lancé depuis un dossier temporaire",
             ));
         }
-        let cible = rappel::activer(p, l.exe, l.aujourd_hui, frequence.into()).map_err(erreur)?;
+        let cible = rappel::activer(p, l.exe, l.aujourd_hui, frequence.into()).map_err(|e| {
+            tracing::warn!(erreur = %e, "rappel : activation impossible");
+            erreur(e)
+        })?;
         travail
             .definir_rappel(&EtatRappel {
                 actif: true,

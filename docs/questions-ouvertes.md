@@ -367,7 +367,10 @@ les permissions (`crates/extensions/src/verdict.rs`). Choix à relire :
   et seul le XML fixe `StartWhenAvailable` (rattrapage si le PC était
   éteint), l'absence de limite de durée et le lancement sur batterie.
   Création sans élévation par un compte standard, avec `InteractiveToken`
-  et sans `<UserId>` : à vérifier sur un vrai poste (Windows 10 et 11).
+  et sans `<UserId>` : définition acceptée par le Planificateur (validation
+  seule, machine Windows de la CI, 29/12/2026). Jusqu'à la 0.1.7,
+  l'activation échouait toujours : Diwall gardait le fichier XML ouvert
+  pendant l'appel à `schtasks`. Création réelle à confirmer sur un poste.
 - Cible mémorisée plutôt que relue : `schtasks /Query /XML` écrit dans
   la page de code de la console ; un chemin accentué y serait illisible. On
   compare donc l'exe courant à la cible enregistrée dans
