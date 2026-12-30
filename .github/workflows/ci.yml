@@ -73,7 +73,7 @@ jobs:
         shell: pwsh
         run: scripts/exe/ouvrir.ps1 target/release/diwall.exe
       # L'exe est ouvert dans un dossier piégé : un faux fichier au nom de
-      # chaque DLL qu'il importe. S'il en chargeait une, il ne s'ouvrirait pas.
+      # chaque DLL de System32. S'il en chargeait une, il ne s'ouvrirait pas.
       - name: DLL cherchées dans System32 seulement
         if: ${{ !cancelled() }}
         run: |

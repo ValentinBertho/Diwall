@@ -3,11 +3,12 @@
 
 - `DependentLoadFlags` vaut 0x800 : ses DLL sont cherchées dans System32,
   jamais dans le dossier de l'exe (voir `src-tauri/build.rs`) ;
+- il ne charge pas dès le départ les DLL que cette option ne protège pas ;
 - il ne dépend d'aucune DLL à installer à part (Visual C++, WebView2Loader).
 
 Affiche les DLL importées. Avec `--leurres <dossier>`, y écrit un faux
-fichier du nom de chaque DLL importée et de quelques autres : si l'exe
-s'ouvre dans ce dossier, c'est qu'il ne les a pas chargées.
+fichier du nom de chaque DLL importée et de chaque DLL de System32 : si
+l'exe s'ouvre dans ce dossier, c'est qu'il ne les a pas chargées.
 
 Lancé par `ci.yml` et `release.yml` ; bibliothèque standard seulement.
 """
@@ -15,19 +16,16 @@ Lancé par `ci.yml` et `release.yml` ; bibliothèque standard seulement.
 from __future__ import annotations
 
 import argparse
+import os
 import struct
 import sys
 from pathlib import Path
 
 SYSTEM32_SEUL = 0x800
 A_INSTALLER = ("vcruntime", "msvcp", "webview2loader")
-# DLL chargées en cours de route par Windows ou par la fenêtre : leurres en
-# plus de celles que l'exe importe.
-AUTRES_LEURRES = (
-    "CoreMessaging.dll cryptbase.dll d3d11.dll dwrite.dll dxgi.dll iphlpapi.dll msftedit.dll "
-    "profapi.dll propsys.dll secur32.dll TextInputFramework.dll userenv.dll uxtheme.dll "
-    "WebView2Loader.dll WindowsCodecs.dll winmm.dll wscapi.dll"
-).split()
+# Elles renvoient à d'autres DLL (cryptbase, samcli, netutils) que Windows
+# cherche dans le dossier de l'exe : à charger après `main` seulement.
+A_RETARDER = ("advapi32.dll", "netapi32.dll")
 # Position de DependentLoadFlags dans IMAGE_LOAD_CONFIG_DIRECTORY64.
 POSITION_INDICATEUR = 78
 
@@ -101,7 +99,14 @@ def problemes(exe: Exe) -> list[str]:
     if exe.indicateur_dll() != SYSTEM32_SEUL:
         p.append(f"DependentLoadFlags vaut {exe.indicateur_dll():#x}, attendu {SYSTEM32_SEUL:#x}")
     p += [f"DLL à installer à part : {d}" for d in exe.dll() if d.lower().startswith(A_INSTALLER)]
+    p += [f"DLL à charger plus tard (/DELAYLOAD) : {d}" for d in exe.dll() if d.lower() in A_RETARDER]
     return p
+
+
+def leurres(importees: list[str], systeme: Path) -> set[str]:
+    """Noms des faux fichiers, en minuscules."""
+    noms = {f.name.lower() for f in systeme.glob("*.dll")} if systeme.is_dir() else set()
+    return noms | {d.lower() for d in importees} | {"webview2loader.dll"}
 
 
 def main(argv: list[str]) -> int:
@@ -117,8 +122,10 @@ def main(argv: list[str]) -> int:
         return 1
     print("DLL importées :", ", ".join(liste))
     if o.leurres:
-        for d in liste + AUTRES_LEURRES:
+        noms = leurres(liste, Path(os.environ.get("SystemRoot", "C:/Windows")) / "System32")
+        for d in noms:
             (o.leurres / d).write_bytes(b"leurre de test\n")
+        print(f"{len(noms)} fausses DLL écrites")
     for d in defauts:
         print(f"::error::{d}")
     return 1 if defauts else 0

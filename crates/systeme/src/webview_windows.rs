@@ -23,6 +23,7 @@ use windows::Win32::Foundation::{E_POINTER, E_UNEXPECTED};
 use windows::Win32::Globalization::{
     GetUserDefaultUILanguage, LCIDToLocaleName, LOCALE_ALLOW_NEUTRAL_NAMES,
 };
+use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
 use windows::Win32::System::SystemServices::LOCALE_NAME_MAX_LENGTH;
 use windows::core::{Error, HSTRING, PCWSTR};
 
@@ -41,6 +42,9 @@ fn creer(donnees: &Path) -> Result<ICoreWebView2Environment, webview2_com::Error
     // SAFETY : `options` n'est pas encore partagé ; les textes vivent
     // pendant l'appel, qui les copie ; appel sur le fil de l'interface.
     unsafe {
+        // Aucune fenêtre n'existe encore : COM n'est pas prêt sur ce fil. La
+        // fenêtre le demandera à son tour, dans le même mode : sans effet.
+        CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?;
         options.set_is_custom_crash_reporting_enabled(true);
         options.set_additional_browser_arguments(ARGUMENTS.to_owned());
         options.set_language(langue());

@@ -477,8 +477,10 @@ l'utilisateur déplace lui-même.
 
 - **D12 (30/12/2026) — version 0.2.0.**
   - DLL : l'exe ne cherche les siennes que dans `System32`
-    (`/DEPENDENTLOADFLAG` et `SetDefaultDllDirectories`). La CI ouvre l'exe
-    dans un dossier rempli de fausses DLL.
+    (`/DEPENDENTLOADFLAG` et `SetDefaultDllDirectories`). `advapi32` et
+    `netapi32` ne sont chargées qu'au premier usage : elles en appellent
+    d'autres que l'option de lien ne protège pas. La CI ouvre l'exe dans un
+    dossier qui contient un faux fichier pour chaque DLL de Windows.
   - Rapports de plantage de WebView2 : gardés sur le PC. Si WebView2 refuse
     ce réglage, Diwall s'ouvre quand même et l'écrit dans le journal.
   - Un outil d'accès à distance renommé est reconnu à son signataire

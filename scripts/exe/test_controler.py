@@ -43,8 +43,17 @@ class Tests(unittest.TestCase):
         self.assertEqual(controler.problemes(e), [])
 
     def test_defauts_signales(self):
-        e = controler.Exe(exe(0, ["VCRUNTIME140.dll"]))
-        self.assertEqual(len(controler.problemes(e)), 2)
+        e = controler.Exe(exe(0, ["VCRUNTIME140.dll", "ADVAPI32.dll"]))
+        self.assertEqual(len(controler.problemes(e)), 3)
+
+    def test_un_leurre_par_dll_de_system32(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "Samcli.dll").write_bytes(b"")
+            (Path(d) / "notepad.exe").write_bytes(b"")
+            self.assertEqual(
+                controler.leurres(["version.dll"], Path(d)),
+                {"samcli.dll", "version.dll", "webview2loader.dll"},
+            )
 
     def test_leurres_et_code_de_sortie(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
@@ -53,7 +62,6 @@ class Tests(unittest.TestCase):
             chemin.write_bytes(exe(0x800, ["version.dll"]))
             self.assertEqual(controler.main([str(chemin), "--leurres", str(piege)]), 0)
             self.assertTrue((piege / "version.dll").exists())
-            self.assertTrue((piege / "uxtheme.dll").exists())
             chemin.write_bytes(exe(0, []))
             self.assertEqual(controler.main([str(chemin)]), 1)
             chemin.write_bytes(b"MZ")

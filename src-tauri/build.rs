@@ -4,6 +4,14 @@ fn main() {
     // relit la valeur dans l'exe produit (`scripts/exe/controler.py`).
     if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
         println!("cargo:rustc-link-arg-bins=/DEPENDENTLOADFLAG:0x800");
+        // Ces deux DLL renvoient une partie de leurs fonctions à d'autres
+        // (cryptbase, samcli, netutils), que Windows cherche alors dans le
+        // dossier de l'exe malgré l'option ci-dessus. Chargées au premier
+        // appel, donc après `systeme::proteger_chargement_dll`.
+        for dll in ["advapi32.dll", "netapi32.dll"] {
+            println!("cargo:rustc-link-arg-bins=/DELAYLOAD:{dll}");
+        }
+        println!("cargo:rustc-link-arg-bins=delayimp.lib");
     }
     // Manifeste Windows explicite : `asInvoker` (jamais d'invite UAC au
     // lancement, VIG-2) et contrôles communs v6 requis par les boîtes de

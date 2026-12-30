@@ -5,7 +5,8 @@
 //! chargée, y compris quand Diwall est relancé avec les droits
 //! administrateur. Les DLL chargées avant `main` sont couvertes, elles, par
 //! l'option `/DEPENDENTLOADFLAG` de l'édition de liens
-//! (`src-tauri/build.rs`).
+//! (`src-tauri/build.rs`), qui retarde aussi le chargement de celles que
+//! cette option ne protège pas.
 
 #![allow(unsafe_code)]
 
