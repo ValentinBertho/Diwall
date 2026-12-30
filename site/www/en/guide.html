@@ -171,14 +171,15 @@
 <h3>Comparing with another date</h3>
 <p>At the bottom of the screen, “Comparer avec une autre date” lets you pick any kept scan. <strong>Garder comme point de comparaison</strong> (keep as a comparison point) names a scan (“after reinstall”, “new PC”): it is never deleted. Diwall keeps the last 24 scans by default; this number is set in the same place.</p>
 </div></section>
-<section class="chapitre" id="reminder" aria-labelledby="t-reminder"><h2 id="t-reminder">A monthly or weekly reminder</h2><div class="corps">
+<section class="chapitre" id="reminder" aria-labelledby="t-reminder"><h2 id="t-reminder">A reminder so you don't forget</h2><div class="corps">
 <p>Menu <strong>…</strong> > <strong>Rappel d'analyse</strong> (scan reminder). Diwall creates a Windows scheduled task under your name, “Diwall – rappel d'analyse”, that starts it every month or every week and shows you what changed.</p>
 <ul>
   <li>No administrator rights: the task runs with your account, as if you started Diwall yourself.</li>
   <li>If you move the exe, the task is updated on next launch.</li>
   <li>The reminder is turned off in the same place; “Tout effacer” also removes the task.</li>
 </ul>
-<figure><picture><source srcset="/captures/rappel-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/rappel-clair.webp" width="1600" height="1000" loading="lazy" alt="“Scan reminder” window: explanations, choice between every month and every week, “Turn on reminder” button"></picture><figcaption>The scan reminder.</figcaption></figure>
+<p>For a family PC that is often off or asleep, choose <strong>Every week, as soon as you use the PC</strong>. When you sign in or unlock, Diwall looks at the date of the last scan. If it is more than 7 days old, it runs one and only appears if there is a new item to check or remove, or if the scan failed. Otherwise it closes right away. This applies to one Windows account: on a shared PC, turn it on in each account.</p>
+<figure><picture><source srcset="/captures/rappel-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/rappel-clair.webp" width="1600" height="1000" loading="lazy" alt="“Scan reminder” window: explanations, choice between every month, every week and every week as soon as the PC is used, “Turn on reminder” button"></picture><figcaption>The scan reminder.</figcaption></figure>
 <p>The same menu also offers <strong>Analyser au lancement</strong> (scan on launch), to start the scan as soon as Diwall opens.</p>
 </div></section>
 <section class="chapitre" id="database" aria-labelledby="t-database"><h2 id="t-database">The list of reported software</h2><div class="corps">
@@ -215,7 +216,7 @@
 <tbody>
 <tr><td>Ouvrir un rapport (open a report)</td><td>Read another PC's report, read-only.</td></tr>
 <tr><td>Analyser au lancement (scan on launch)</td><td>Start the scan as soon as Diwall opens.</td></tr>
-<tr><td>Rappel d'analyse (scan reminder)</td><td>Start Diwall every month or every week.</td></tr>
+<tr><td>Rappel d'analyse (scan reminder)</td><td>Start Diwall every month, every week, or every week as soon as the PC is used.</td></tr>
 <tr><td>Français / English</td><td>Choose the interface language. If you choose nothing, Diwall follows Windows.</td></tr>
 <tr><td>Taille du texte (text size)</td><td>Enlarge the whole window to 125, 150 or 200%. On the keyboard: Ctrl + and Ctrl −, then Ctrl 0 to go back to 100%.</td></tr>
 <tr><td>Vue parc (fleet view)</td><td>Gather the reports of several PCs in a shared folder.</td></tr>

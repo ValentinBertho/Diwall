@@ -2,7 +2,8 @@
 //!
 //! Rôle : créer, vérifier et supprimer **une** tâche planifiée Windows de
 //! l'utilisateur courant (`\Diwall\Rappel mensuel`), qui relance l'exe
-//! portable avec `--rappel` une fois par mois. Sans élévation : la tâche
+//! portable avec `--rappel` une fois par mois ou par semaine, ou avec
+//! `--rappel-discret` quand le PC est utilisé. Sans élévation : la tâche
 //! appartient au compte qui l'active et tourne avec ses droits ordinaires.
 //!
 //! Invariants :
@@ -30,7 +31,9 @@ pub use date::Date;
 pub use planificateur::{
     ErreurRappel, Planificateur, PlanificateurIndisponible, PlanificateurMemoire,
 };
-pub use tache::{ANCIEN_NOM_TACHE, ARGUMENT_RAPPEL, DefinitionTache, Frequence, NOM_TACHE};
+pub use tache::{
+    ANCIEN_NOM_TACHE, ARGUMENT_DISCRET, ARGUMENT_RAPPEL, DefinitionTache, Frequence, NOM_TACHE,
+};
 #[cfg(windows)]
 pub use windows::PlanificateurWindows;
 

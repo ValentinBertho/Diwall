@@ -9,16 +9,18 @@
 use std::ptr;
 
 use comptes_locaux::{Comptes, SourceComptes, assembler};
-use windows_sys::Win32::Foundation::{ERROR_MORE_DATA, HLOCAL, LocalFree};
+use windows_sys::Win32::Foundation::{CloseHandle, ERROR_MORE_DATA, HANDLE, HLOCAL, LocalFree};
 use windows_sys::Win32::NetworkManagement::NetManagement::{
     FILTER_NORMAL_ACCOUNT, LOCALGROUP_MEMBERS_INFO_2, MAX_PREFERRED_LENGTH, NERR_Success,
     NetApiBufferFree, NetLocalGroupGetMembers, NetUserEnum, UF_ACCOUNTDISABLE, USER_INFO_20,
 };
 use windows_sys::Win32::Security::Authorization::ConvertSidToStringSidW;
 use windows_sys::Win32::Security::{
-    CreateWellKnownSid, LookupAccountSidW, PSID, SECURITY_MAX_SID_SIZE, SID_NAME_USE, SidTypeAlias,
-    SidTypeGroup, SidTypeWellKnownGroup, WinBuiltinAdministratorsSid,
+    CreateWellKnownSid, GetTokenInformation, LookupAccountSidW, PSID, SECURITY_MAX_SID_SIZE,
+    SID_NAME_USE, SidTypeAlias, SidTypeGroup, SidTypeWellKnownGroup, TOKEN_QUERY, TOKEN_USER,
+    TokenUser, WinBuiltinAdministratorsSid,
 };
+use windows_sys::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
 
 /// Source réelle des comptes.
 pub struct SourceWindows;
@@ -148,6 +150,39 @@ fn sid_texte(sid: PSID) -> Option<String> {
         LocalFree(texte as HLOCAL);
         Some(s)
     }
+}
+
+/// SID du compte du processus. Pour un processus élevé avec un autre compte,
+/// c'est cet autre compte.
+#[allow(unsafe_code)]
+pub fn sid_courant() -> Option<String> {
+    let mut jeton: HANDLE = ptr::null_mut();
+    // SAFETY : pseudo-handle toujours valide ; `jeton` reçoit le handle.
+    if unsafe { OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut jeton) } == 0 {
+        return None;
+    }
+    // TOKEN_USER suivi de son SID ; `u64` pour l'alignement du pointeur.
+    let mut tampon = [0u64; (size_of::<TOKEN_USER>() + SECURITY_MAX_SID_SIZE as usize).div_ceil(8)];
+    let mut taille = 0u32;
+    // SAFETY : `jeton` est valide ; la taille passée est celle du tampon.
+    let ok = unsafe {
+        GetTokenInformation(
+            jeton,
+            TokenUser,
+            tampon.as_mut_ptr().cast(),
+            size_of_val(&tampon) as u32,
+            &mut taille,
+        )
+    };
+    // SAFETY : ouvert ci-dessus, fermé ici seulement.
+    unsafe { CloseHandle(jeton) };
+    if ok == 0 {
+        return None;
+    }
+    // SAFETY : l'appel a réussi, le tampon aligné commence par un
+    // TOKEN_USER dont le SID pointe dans ce même tampon, encore vivant.
+    let sid = unsafe { (*tampon.as_ptr().cast::<TOKEN_USER>()).User.Sid };
+    sid_texte(sid)
 }
 
 /// (DOMAINE\nom, SID, usage) des membres du groupe.

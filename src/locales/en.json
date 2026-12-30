@@ -1223,13 +1223,14 @@
   },
   "rappel": {
     "titre": "Scan reminder",
-    "texte": "Diwall will create a Windows scheduled task under your account, \"Diwall – rappel d'analyse\", that starts it every month or every week, to check what has changed on this PC",
+    "texte": "Diwall will create a Windows scheduled task under your account, \"Diwall – rappel d'analyse\", that starts it as often as you choose below, to check what has changed on this PC",
     "sansAdmin": "No administrator rights: the task runs with your account, as if you started Diwall yourself",
     "deplacement": "If you move Diwall.exe, the task is updated the next time you start it",
     "desactivation": "You can turn it off here at any time; \"Erase everything\" also removes the task",
     "etatActif": {
       "mensuelle": "Monthly reminder on",
-      "hebdomadaire": "Weekly reminder on"
+      "hebdomadaire": "Weekly reminder on",
+      "discrete": "Quiet reminder on, one scan a week at most"
     },
     "etatInactif": "Reminder off",
     "indisponible": "Reminder unavailable on this system",
@@ -1249,7 +1250,13 @@
     "frequence": "Frequency",
     "frequences": {
       "mensuelle": "Every month",
-      "hebdomadaire": "Every week"
+      "hebdomadaire": "Every week",
+      "discrete": "Every week, as soon as you use the PC"
+    },
+    "discret": {
+      "quand": "For a PC that is often off or asleep: the scan starts when you sign in or unlock, if the last one is more than 7 days old",
+      "fenetre": "Diwall only appears if there is a new item to check or remove, or if the scan failed",
+      "compte": "Applies to your Windows account: on a shared PC, turn it on in each account"
     },
     "modifier": "Change frequency"
   },

@@ -1,7 +1,7 @@
 //! Commandes de l'analyse : lancement, annulation, état.
 
 use historique::Resume;
-use noyau::{Annulation, Contexte, Progression};
+use noyau::{Annulation, Progression};
 use serde::Serialize;
 use tauri::{AppHandle, State};
 use tauri_specta::Event;
@@ -9,7 +9,8 @@ use tauri_specta::Event;
 use crate::erreur::{CodeErreur, ErreurCommande};
 use crate::etat::Etat;
 use crate::evenements::ProgressionAnalyse;
-use crate::suivi::{ResultatAnalyse, suivre, verifier_retraits};
+use crate::execution::Execution;
+use crate::suivi::ResultatAnalyse;
 use crate::travail::Preferences;
 use extensions::retrait::RetraitDemande;
 
@@ -98,33 +99,9 @@ pub async fn analyser(
     }
 
     let app_fil = app.clone();
-    // Conservation choisie par l'utilisateur (cahier 1.4).
-    let conservation = etat
-        .travail
-        .as_ref()
-        .map(|t| t.preferences().conservation)
-        .unwrap_or(24);
-    let historique = etat
-        .historique
-        .clone()
-        .map(|h| h.avec_conservation(conservation as usize));
-    let dossier_donnees = etat.dossier_donnees.clone();
-    let travail = etat.travail.clone();
-    let approbations = etat.approbations.clone();
-    let journal = etat.journal.clone();
-    let sources = crate::commandes::rapport::SourcesRapport::depuis(
-        &etat,
-        app.package_info().version.to_string(),
-    );
+    let execution = Execution::depuis(&etat, app.package_info().version.to_string());
     let resultat = tauri::async_runtime::spawn_blocking(move || {
-        let ctx = Contexte {
-            env: systeme::environnement_systeme(),
-            annulation,
-        };
-        let base =
-            crate::reputation::charger(dossier_donnees.as_deref(), &|p| ctx.env.chemin_affiche(p));
-        let modules = crate::reputation::modules_avec(&base.base, journal.as_ref());
-        let rapport = noyau::analyser(&modules, &ctx, &|p| {
+        execution.lancer(annulation, true, &|p| {
             let evenement = match p {
                 Progression::Debut { module } => ProgressionAnalyse {
                     module: module.to_owned(),
@@ -138,28 +115,7 @@ pub async fn analyser(
             if let Err(e) = evenement.emit(&app_fil) {
                 tracing::warn!(erreur = %e, "événement d'avancement non émis");
             }
-        });
-        // Seules écritures : dans notre propre dossier de données.
-        let retraits = verifier_retraits(travail.as_ref(), &rapport);
-        let mut resultat = ResultatAnalyse {
-            retraits,
-            ..suivre(
-                historique.as_ref(),
-                approbations.as_ref(),
-                rapport,
-                crate::reputation::InfoBase::depuis(&base),
-            )
-        };
-        // Cahier 3.4 : référentiel commun, s'il est confirmé sur ce poste.
-        resultat.appliquer_referentiel(crate::parc::referentiel_actif(travail.as_ref()).as_ref());
-        // Cahier 3.3 : dépôt dans le dossier du parc, si demandé.
-        let depot = crate::parc::deposer_apres_analyse(
-            travail.as_ref(),
-            &sources,
-            &resultat,
-            crate::commandes::rapport::maintenant_ms(),
-        );
-        (resultat, depot)
+        })
     })
     .await;
 

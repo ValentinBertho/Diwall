@@ -244,14 +244,14 @@
     },
   };
   const rapportExterne = {
-    schema: "diwall.rapport", schemaVersion: 1, genereLeUnixMs: maintenant, application: { nom: "Diwall", version: "0.2.0" }, langue: "fr",
+    schema: "diwall.rapport", schemaVersion: 1, genereLeUnixMs: maintenant, application: { nom: "Diwall", version: "0.3.0" }, langue: "fr",
     masquage: { actif: true, categories: ["utilisateur"] }, poste: { id: "1111222233334444", nom: null, libelle: "Comptabilité" },
     base: { revision: 1, publieLe: "2026-12-11", origine: "embarquee" }, resume: resume(5, 0),
     analyse: rapport, comparaison: { referenceUnixMs: maintenant - 7 * jour, epinglee: null, ecart },
     acceptes: [{ cle: "acces:anydesk", empreinte: "e", dateUnixMs: maintenant - 12 * jour, note: "Installé par mon fils pour m'aider" }],
   };
   const etat = {
-    version: "0.2.0",
+    version: "0.3.0",
     modules: ["versionWindows", "extensions", "demarrage", "accesDistance"],
     analyseEnCours: scenario === "analyse",
     dernierResultat: scenario === "accueil" || scenario === "analyse" || scenario === "transparence" ? null : dernierResultat,
@@ -268,8 +268,8 @@
       dernierDepot: parcActif ? { dateUnixMs: maintenant, reussi: true, fichier: "diwall-poste-0123456789abcdef.json" } : null,
     },
     rappel: {
-      actif: scenario === "mensuel",
-      frequence: "mensuelle",
+      actif: scenario === "mensuel" || scenario === "discret",
+      frequence: scenario === "discret" ? "discrete" : "mensuelle",
       portable: false,
       disponible: true,
       lanceParRappel: scenario === "mensuel",
@@ -318,7 +318,7 @@
               { champ: "identifiant", valeur: id },
               { champ: "motifs", valeur: (el?.motifs ?? []).map((m) => m.code).join(", ") },
               { champ: "revision", valeur: "1" },
-              { champ: "version", valeur: "0.2.0" },
+              { champ: "version", valeur: "0.3.0" },
             ],
             url: "https://github.com/ValentinBertho/Diwall/issues/new?template=contestation.yml",
           };

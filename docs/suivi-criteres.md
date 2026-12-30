@@ -187,6 +187,7 @@ sans motif, `Non évalué` sinon ; jamais `À retirer` sans base de réputation.
 ### VIG-70 — Rappel mensuel optionnel
 - [x] Désactivé par défaut (`rappel.json` absent = désactivé) ; activé uniquement depuis « Plus d'options › Rappel mensuel… », dialogue qui dit exactement ce qui sera créé
 - [~] Tâche planifiée : `\Diwall\Rappel mensuel`, utilisateur courant, sans élévation (`LeastPrivilege`, `InteractiveToken`, aucun compte nommé), déclencheur mensuel (jour ≤ 28, `StartWhenAvailable`), créée par `schtasks /Create /XML` ; définition et logique testées avec un faux planificateur, création réelle à vérifier sur un vrai poste
+- [~] Rappel discret (D13) : ouverture de session, déverrouillage et chaque jour ; décision testée (`discret.rs`), parcours complet sur Windows en CI (`scripts/exe/discret.ps1`) ; déverrouillage réel à vérifier sur un vrai poste
 - [~] Notification : la tâche relance Diwall avec `--rappel`, qui ouvre la fenêtre, lance l'analyse et affiche le bandeau « Analyse mensuelle ». Pas de notification Windows (toast) séparée : voir questions ouvertes
 - [~] Exe déplacé : au lancement suivant de l'exe, la tâche est recréée pour le nouvel emplacement et l'utilisateur est averti ; lancé depuis un dossier temporaire (archive ouverte), l'activation est refusée et la tâche n'est pas redirigée. Tant que l'exe déplacé n'est pas relancé, la tâche échoue sans bruit (pas de lien de repli possible sans exe)
 - [x] Désactivation : supprime la tâche (nom exact) ; « Tout effacer » aussi

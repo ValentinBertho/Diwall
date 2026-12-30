@@ -58,7 +58,7 @@ côté de l'exe), le même contenu est écrit sur la clé, dans
 | Préférences | `preferences.json` | par exemple « analyser au lancement », la langue, la taille du texte, « mettre à jour la liste des logiciels signalés » | jusqu'à effacement |
 | Liste des logiciels signalés téléchargée | `reputation\base.json` | la dernière liste signée, si vous l'avez mise à jour (aucune donnée vous concernant) | jusqu'à la mise à jour suivante ou la suppression du dossier |
 | Retraits demandés | `retraits.json` | les extensions dont vous avez demandé le retrait, pour vérifier à l'analyse suivante qu'elles ont disparu | jusqu'à confirmation du retrait |
-| Rappel d'analyse | `rappel.json` | si vous l'avez activé, sa fréquence et l'emplacement de Diwall.exe visé par la tâche | jusqu'à désactivation ou effacement |
+| Rappel d'analyse | `rappel.json` | si vous l'avez activé, sa fréquence, l'emplacement de Diwall.exe visé par la tâche et, pour le rappel discret, la date avant laquelle il n'essaie pas de nouveau | jusqu'à désactivation ou effacement |
 | Nom du poste | `poste-libelle.json` | le nom que vous avez donné au PC, s'il y en a un | jusqu'à effacement |
 | Mode parc | `parc.json` | le dossier de rapports choisi, le dépôt activé ou non, l'empreinte du référentiel confirmé | jusqu'à effacement |
 | Éléments approuvés | sous `%LOCALAPPDATA%\Diwall\` | les éléments que vous avez marqués comme normaux | jusqu'à effacement |
@@ -92,7 +92,11 @@ n'envoient rien sur Internet.
 Rappel d'analyse (désactivé par défaut, absent en mode portable) : si
 vous l'activez, Diwall crée une tâche planifiée Windows à votre nom,
 `\Diwall\Diwall – rappel d'analyse`, qui relance Diwall une fois par mois
-ou par semaine. Elle reste sur votre PC, s'exécute sans
+ou par semaine. Avec le choix « Chaque semaine, dès que vous utilisez le
+PC », la tâche se déclenche aussi à l'ouverture de session et au
+déverrouillage de votre compte, dont l'identifiant technique Windows (SID)
+figure dans la tâche ; Diwall se referme sans rien faire si la dernière
+analyse a moins de 7 jours. Elle reste sur votre PC, s'exécute sans
 droits administrateur et ne contacte aucun serveur. Elle est supprimée quand
 vous désactivez le rappel ou utilisez « Tout effacer » ; vous pouvez aussi la
 supprimer dans le Planificateur de tâches de Windows.

@@ -16,9 +16,13 @@ fn tache_creee_puis_supprimee() {
     );
     let dossier = tempfile::tempdir().unwrap();
     let racine = std::env::var("SystemRoot").ok();
-    let p = PlanificateurWindows::new(racine.as_deref(), dossier.path());
+    let p = PlanificateurWindows::new(racine.as_deref(), dossier.path(), systeme::sid_compte());
     assert!(!p.existe().unwrap(), "un rappel existe déjà sur ce poste");
-    for frequence in [Frequence::Mensuelle, Frequence::Hebdomadaire] {
+    for frequence in [
+        Frequence::Mensuelle,
+        Frequence::Hebdomadaire,
+        Frequence::Discrete,
+    ] {
         let definition = DefinitionTache {
             executable: r"C:\Outils d'été\Diwall.exe".into(),
             debut: Date::aujourd_hui(),

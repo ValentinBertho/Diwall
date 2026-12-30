@@ -99,6 +99,9 @@ pub enum FrequenceRappel {
     #[default]
     Mensuelle,
     Hebdomadaire,
+    /// Une par semaine au plus, quand le PC est utilisé ; fenêtre seulement
+    /// s'il y a du nouveau.
+    Discrete,
 }
 
 impl From<FrequenceRappel> for rappel::Frequence {
@@ -106,6 +109,7 @@ impl From<FrequenceRappel> for rappel::Frequence {
         match f {
             FrequenceRappel::Mensuelle => Self::Mensuelle,
             FrequenceRappel::Hebdomadaire => Self::Hebdomadaire,
+            FrequenceRappel::Discrete => Self::Discrete,
         }
     }
 }
@@ -118,7 +122,7 @@ pub const VERSION_TACHE_RAPPEL: u32 = 2;
 /// Rappel (VIG-70, cahier 3.5). Fichier distinct des préférences : il n'est
 /// modifié que par les commandes du rappel, jamais par `definir_preferences`
 /// (qui réécrit les préférences telles que le front les connaît).
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct EtatRappel {
     /// L'utilisateur a activé le rappel (désactivé par défaut).
@@ -131,6 +135,9 @@ pub struct EtatRappel {
     /// [`VERSION_TACHE_RAPPEL`] de la tâche créée ; 0 si créée avant le
     /// lot 3.5.
     pub version_tache: u32,
+    /// Pas d'analyse discrète avant cette date : après un échec ou une
+    /// extinction, on ne recommence pas à chaque déverrouillage.
+    pub pas_avant_unix_ms: Option<f64>,
 }
 
 /// Nom donné au poste par l'aidant (cahier 3.1), repris dans les rapports

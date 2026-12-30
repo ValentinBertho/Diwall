@@ -28,6 +28,20 @@ pub enum Frequence {
     #[default]
     Mensuelle,
     Hebdomadaire,
+    /// Une analyse par semaine au plus, sans fenêtre s'il n'y a rien de
+    /// nouveau. La tâche se déclenche souvent (ouverture de session,
+    /// déverrouillage, chaque jour) : c'est l'application qui se referme
+    /// aussitôt si la dernière analyse est récente.
+    Discrete,
+}
+
+/// Compte Windows sous sa forme technique (`S-1-5-21-…`).
+pub fn sid_valide(sid: &str) -> bool {
+    sid.starts_with("S-1-")
+        && sid.len() <= 184
+        && sid[2..]
+            .split('-')
+            .all(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()))
 }
 
 const JOURS_SEMAINE: [&str; 7] = [
@@ -42,6 +56,10 @@ const JOURS_SEMAINE: [&str; 7] = [
 
 /// Argument passé à l'exe par la tâche.
 pub const ARGUMENT_RAPPEL: &str = "--rappel";
+
+/// Argument de la tâche discrète : l'application décide seule d'analyser, et
+/// d'ouvrir ou non sa fenêtre.
+pub const ARGUMENT_DISCRET: &str = "--rappel-discret";
 
 /// Heure locale du déclenchement (le PC est souvent allumé en fin de matinée ;
 /// sinon `StartWhenAvailable` rattrape au démarrage suivant).
@@ -91,22 +109,60 @@ impl DefinitionTache {
                     .copied()
                     .unwrap_or("Monday")
             ),
+            // Chaque jour : rattrape les PC en veille sans mot de passe, qui
+            // ne se déverrouillent jamais.
+            Frequence::Discrete => {
+                "<ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay>".into()
+            }
         }
     }
 
-    /// Document XML de la tâche.
-    pub fn xml(&self) -> String {
+    /// Déclencheurs en plus du calendrier. Le compte est obligatoire : sans
+    /// lui, ils vaudraient pour tous les comptes du PC et Windows les refuse
+    /// sans droits administrateur. Les délais laissent la session s'ouvrir.
+    fn a_l_usage(&self, compte: &str) -> String {
+        if self.frequence != Frequence::Discrete {
+            return String::new();
+        }
+        let compte = echapper(compte);
+        format!(
+            "
+    <LogonTrigger>
+      <Enabled>true</Enabled>
+      <UserId>{compte}</UserId>
+      <Delay>PT2M</Delay>
+    </LogonTrigger>
+    <SessionStateChangeTrigger>
+      <Enabled>true</Enabled>
+      <UserId>{compte}</UserId>
+      <Delay>PT1M</Delay>
+      <StateChange>SessionUnlock</StateChange>
+    </SessionStateChangeTrigger>"
+        )
+    }
+
+    pub fn argument(&self) -> &'static str {
+        match self.frequence {
+            Frequence::Discrete => ARGUMENT_DISCRET,
+            Frequence::Mensuelle | Frequence::Hebdomadaire => ARGUMENT_RAPPEL,
+        }
+    }
+
+    /// Document XML de la tâche. `compte` (SID) ne sert qu'à la fréquence
+    /// discrète.
+    pub fn xml(&self, compte: &str) -> String {
         let commande = echapper(&self.executable.to_string_lossy());
         let debut = match self.frequence {
             Frequence::Mensuelle => Date {
                 jour: self.jour_du_mois(),
                 ..self.debut
             },
-            Frequence::Hebdomadaire => self.debut,
+            Frequence::Hebdomadaire | Frequence::Discrete => self.debut,
         };
         let description = match self.frequence {
             Frequence::Mensuelle => "Rappel mensuel",
             Frequence::Hebdomadaire => "Rappel hebdomadaire",
+            Frequence::Discrete => "Rappel hebdomadaire discret",
         };
         format!(
             r#"<?xml version="1.0" encoding="UTF-16"?>
@@ -121,7 +177,7 @@ impl DefinitionTache {
       <StartBoundary>{debut}T{HEURE}</StartBoundary>
       <Enabled>true</Enabled>
       {calendrier}
-    </CalendarTrigger>
+    </CalendarTrigger>{usage}
   </Triggers>
   <Principals>
     <Principal id="Author">
@@ -151,7 +207,7 @@ impl DefinitionTache {
   <Actions Context="Author">
     <Exec>
       <Command>{commande}</Command>
-      <Arguments>{ARGUMENT_RAPPEL}</Arguments>
+      <Arguments>{argument}</Arguments>
     </Exec>
   </Actions>
 </Task>
@@ -159,14 +215,16 @@ impl DefinitionTache {
             nom = echapper(NOM_TACHE),
             debut = debut.iso(),
             calendrier = self.calendrier(),
+            usage = self.a_l_usage(compte),
+            argument = self.argument(),
         )
     }
 
     /// Le XML encodé comme l'attend `schtasks /XML` : UTF-16 LE avec BOM
     /// (l'encodage déclaré dans l'en-tête).
-    pub fn xml_utf16(&self) -> Vec<u8> {
+    pub fn xml_utf16(&self, compte: &str) -> Vec<u8> {
         let mut octets = vec![0xFF, 0xFE];
-        for u in self.xml().encode_utf16() {
+        for u in self.xml(compte).encode_utf16() {
             octets.extend_from_slice(&u.to_le_bytes());
         }
         octets
@@ -223,7 +281,7 @@ mod tests {
             frequence: Frequence::Hebdomadaire,
             ..definition(r"C:\Outils\Diwall.exe", 16)
         };
-        let xml = d.xml();
+        let xml = d.xml("");
         assert!(xml.contains("<Wednesday />"));
         assert!(xml.contains("<WeeksInterval>1</WeeksInterval>"));
         assert!(xml.contains("<StartBoundary>2026-12-16T11:00:00</StartBoundary>"));
@@ -233,7 +291,7 @@ mod tests {
 
     #[test]
     fn xml_mensuel_sans_elevation() {
-        let xml = definition(r"C:\Outils\Diwall.exe", 11).xml();
+        let xml = definition(r"C:\Outils\Diwall.exe", 11).xml("");
         assert!(xml.contains("<Day>11</Day>"));
         assert!(xml.contains("<StartBoundary>2026-12-11T11:00:00</StartBoundary>"));
         assert!(xml.contains("<StartWhenAvailable>true</StartWhenAvailable>"));
@@ -250,21 +308,53 @@ mod tests {
     }
 
     #[test]
+    fn xml_discret_pour_ce_compte_seulement() {
+        let d = DefinitionTache {
+            frequence: Frequence::Discrete,
+            ..definition(r"C:\Outils\Diwall.exe", 16)
+        };
+        let xml = d.xml("S-1-5-21-1-2-3-1001");
+        assert_eq!(
+            xml.matches("<UserId>S-1-5-21-1-2-3-1001</UserId>").count(),
+            2
+        );
+        assert!(xml.contains("<StateChange>SessionUnlock</StateChange>"));
+        assert!(xml.contains("<LogonTrigger>"));
+        assert!(xml.contains("<DaysInterval>1</DaysInterval>"));
+        assert!(xml.contains("<Arguments>--rappel-discret</Arguments>"));
+        assert!(xml.contains("<RunLevel>LeastPrivilege</RunLevel>"));
+        // Les deux autres fréquences ne se déclenchent qu'à leur date.
+        assert!(
+            !definition(r"C:\D.exe", 3)
+                .xml("S-1-5-21-1")
+                .contains("LogonTrigger")
+        );
+    }
+
+    #[test]
+    fn sid_verifie() {
+        assert!(sid_valide("S-1-5-21-1111-2222-3333-1001"));
+        for faux in ["", "S-1-", "S-1-5-", "S-1-5-x", "Alice", "S-1-5</UserId>"] {
+            assert!(!sid_valide(faux), "{faux}");
+        }
+    }
+
+    #[test]
     fn jour_borne_a_28() {
         let d = definition(r"C:\D.exe", 31);
         assert_eq!(d.jour_du_mois(), 28);
-        assert!(d.xml().contains("<StartBoundary>2026-12-28T"));
+        assert!(d.xml("").contains("<StartBoundary>2026-12-28T"));
     }
 
     #[test]
     fn chemin_echappe() {
-        let xml = definition(r"C:\R&D <x>\Diwall's.exe", 3).xml();
+        let xml = definition(r"C:\R&D <x>\Diwall's.exe", 3).xml("");
         assert!(xml.contains(r"<Command>C:\R&amp;D &lt;x&gt;\Diwall&apos;s.exe</Command>"));
     }
 
     #[test]
     fn utf16_avec_bom() {
-        let octets = definition(r"C:\D.exe", 3).xml_utf16();
+        let octets = definition(r"C:\D.exe", 3).xml_utf16("");
         assert_eq!(&octets[..4], &[0xFF, 0xFE, b'<', 0]);
         assert_eq!(octets.len() % 2, 0);
     }

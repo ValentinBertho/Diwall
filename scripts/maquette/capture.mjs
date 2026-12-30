@@ -97,6 +97,10 @@ const PLANS = [
     await option(p, /Rappel d'analyse/);
     await p.waitForSelector("dialog[open]");
   } },
+  { nom: "rappel-discret", scenario: "discret", apres: async (p) => {
+    await option(p, /Rappel d'analyse/);
+    await p.waitForSelector("dialog[open]");
+  } },
   { nom: "rappel-mensuel", scenario: "mensuel" },
   { nom: "contestation", scenario: "resultat", apres: async (p) => {
     await partie("Extensions")(p);

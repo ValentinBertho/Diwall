@@ -1030,7 +1030,12 @@ export type FichierDepose = Record<string, never>
 /**
  * Fréquence du rappel (cahier 3.5).
  */
-export type FrequenceRappel = "mensuelle" | "hebdomadaire"
+export type FrequenceRappel = "mensuelle" | "hebdomadaire" | 
+/**
+ * Une par semaine au plus, quand le PC est utilisé ; fenêtre seulement
+ * s'il y a du nouveau.
+ */
+"discrete"
 /**
  * Nature d'un élément. Énumération fermée : l'interface traduit chaque valeur.
  */

@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 use crate::planificateur::{ErreurRappel, Planificateur};
-use crate::tache::DefinitionTache;
+use crate::tache::{DefinitionTache, Frequence, sid_valide};
 use crate::{ANCIEN_NOM_TACHE, NOM_TACHE};
 
 /// Pas de fenêtre de console qui clignote.
@@ -23,18 +23,25 @@ pub struct PlanificateurWindows {
     /// Notre dossier de données : le XML temporaire y est écrit, puis
     /// supprimé.
     dossier: PathBuf,
+    /// SID du compte courant, demandé par la fréquence discrète.
+    compte: Option<String>,
 }
 
 impl PlanificateurWindows {
     /// `racine_systeme` : `%SystemRoot%` ; repli sur `C:\Windows` s'il est
     /// absent ou n'est pas un chemin absolu.
-    pub fn new(racine_systeme: Option<&str>, dossier: impl Into<PathBuf>) -> Self {
+    pub fn new(
+        racine_systeme: Option<&str>,
+        dossier: impl Into<PathBuf>,
+        compte: Option<String>,
+    ) -> Self {
         let racine = racine_systeme
             .filter(|r| crate::emplacement::est_absolu_windows(r))
             .unwrap_or(r"C:\Windows");
         Self {
             schtasks: Path::new(racine).join("System32").join("schtasks.exe"),
             dossier: dossier.into(),
+            compte: compte.filter(|c| sid_valide(c)),
         }
     }
 
@@ -58,6 +65,10 @@ impl PlanificateurWindows {
         definition: &DefinitionTache,
     ) -> Result<tempfile::TempPath, ErreurRappel> {
         use std::io::Write;
+        if definition.frequence == Frequence::Discrete && self.compte.is_none() {
+            return Err(ErreurRappel::Planificateur("compte inconnu".into()));
+        }
+        let compte = self.compte.as_deref().unwrap_or_default();
         let echec = |e: std::io::Error| ErreurRappel::Planificateur(e.kind().to_string());
         std::fs::create_dir_all(&self.dossier).map_err(echec)?;
         let mut fichier = tempfile::Builder::new()
@@ -66,7 +77,7 @@ impl PlanificateurWindows {
             .tempfile_in(&self.dossier)
             .map_err(echec)?;
         fichier
-            .write_all(&definition.xml_utf16())
+            .write_all(&definition.xml_utf16(compte))
             .and_then(|()| fichier.flush())
             .map_err(echec)?;
         Ok(fichier.into_temp_path())
@@ -137,7 +148,7 @@ mod tests {
     use std::os::windows::fs::OpenOptionsExt;
 
     use super::*;
-    use crate::{Date, Frequence};
+    use crate::Date;
 
     /// Lecture partagée en lecture seule, comme `schtasks` : refusée si nous
     /// gardons le fichier ouvert en écriture. Aucune tâche n'est créée.
@@ -145,7 +156,7 @@ mod tests {
     fn definition_lisible_par_un_autre_programme() {
         const FILE_SHARE_READ: u32 = 1;
         let tmp = tempfile::tempdir().unwrap();
-        let p = PlanificateurWindows::new(None, tmp.path().join("données"));
+        let p = PlanificateurWindows::new(None, tmp.path().join("données"), None);
         let d = DefinitionTache {
             executable: r"C:\Outils\Diwall.exe".into(),
             debut: Date {
@@ -164,7 +175,7 @@ mod tests {
             .unwrap()
             .read_to_end(&mut lu)
             .unwrap();
-        assert_eq!(lu, d.xml_utf16());
+        assert_eq!(lu, d.xml_utf16(""));
         let garde = chemin.to_path_buf();
         drop(chemin);
         assert!(!garde.exists());

@@ -62,6 +62,19 @@ pub fn source_comptes() -> Arc<dyn comptes_locaux::SourceComptes> {
     }
 }
 
+/// SID du compte qui a lancé Diwall ; `None` ailleurs que sous Windows ou si
+/// Windows ne répond pas. Identifie une personne : jamais journalisé.
+pub fn sid_compte() -> Option<String> {
+    #[cfg(windows)]
+    {
+        comptes_windows::sid_courant()
+    }
+    #[cfg(not(windows))]
+    {
+        None
+    }
+}
+
 /// Registre réel sous Windows, registre vide ailleurs (développement).
 pub fn registre_systeme() -> Arc<dyn Registre> {
     #[cfg(windows)]
