@@ -18,6 +18,7 @@
       "services": [
         "AnyDesk"
       ],
+      "signataireSuffit": true,
       "systeme": false
     },
     {
@@ -42,6 +43,7 @@
       "services": [
         "TeamViewer"
       ],
+      "signataireSuffit": true,
       "systeme": false
     },
     {
@@ -61,6 +63,7 @@
       "services": [
         "RustDesk"
       ],
+      "signataireSuffit": true,
       "systeme": false
     },
     {
@@ -192,6 +195,7 @@
       "services": [
         "ScreenConnect Client"
       ],
+      "signataireSuffit": true,
       "systeme": false
     },
     {
@@ -308,6 +312,7 @@
       "services": [
         "HopToDesk"
       ],
+      "signataireSuffit": true,
       "systeme": false
     },
     {
@@ -348,6 +353,7 @@
       "services": [
         "GetscreenSV"
       ],
+      "signataireSuffit": true,
       "systeme": false
     },
     {
@@ -384,6 +390,7 @@
       "services": [
         "DWAgent"
       ],
+      "signataireSuffit": true,
       "systeme": false
     }
   ],
@@ -515,6 +522,7 @@
       }
     ]
   },
+  "derniereVersion": "0.1.9",
   "extensions": {
     "chromium": {
       "aaakfiobbojanlacpbeejjimehmpoffh": {
@@ -49193,6 +49201,6 @@
     "firefox": {}
   },
   "publieLe": "2026-12-30",
-  "revision": 6,
+  "revision": 7,
   "versionFormat": 1
 }
