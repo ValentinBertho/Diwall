@@ -10,6 +10,7 @@ use crate::travail::Preferences;
 #[specta::specta]
 pub fn definir_preferences(
     preferences: Preferences,
+    fenetre: tauri::WebviewWindow,
     etat: State<'_, Etat>,
 ) -> Result<(), ErreurCommande> {
     let travail = etat.travail.as_ref().ok_or_else(|| {
@@ -17,5 +18,8 @@ pub fn definir_preferences(
     })?;
     travail
         .definir_preferences(&preferences)
-        .map_err(|e| ErreurCommande::new(CodeErreur::Interne, e))
+        .map_err(|e| ErreurCommande::new(CodeErreur::Interne, e))?;
+    fenetre
+        .set_zoom(preferences.taille_texte.facteur())
+        .map_err(|e| ErreurCommande::new(CodeErreur::Interne, e.to_string()))
 }

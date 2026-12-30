@@ -14,6 +14,7 @@ const DANGER: Record<string, number> = {
   extSignalee: 100,
   imitationWindows: 95,
   accesDistancePortable: 92,
+  accesDistanceSignataire: 91,
   accesDistanceEditeurInattendu: 90,
   accesDistanceNonSigne: 88,
   antivirusInactif: 86,

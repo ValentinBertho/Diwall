@@ -27,7 +27,15 @@
     "groupeLancement": "Au lancement",
     "fauxSupport": "Quelqu'un a pris la main sur mon PC",
     "avances": "Réglages avancés",
+    "groupeTaille": "Taille du texte",
+    "taille": "{n} %",
+    "tailleAide": "Au clavier : Ctrl + et Ctrl −, puis Ctrl 0 pour revenir à 100 %",
     "groupeLangue": "Langue / Language"
+  },
+  "nouvelleVersion": {
+    "texte": "La version {v} de Diwall est disponible",
+    "bouton": "Ouvrir la page de téléchargement",
+    "echec": "Le navigateur ne s'est pas ouvert. Réessayez"
   },
   "vue": {
     "navigation": "Navigation",
@@ -593,7 +601,8 @@
       "programmeInstalle": "Programmes installés",
       "service": "Services",
       "portable": "Copie sans installation",
-      "pareFeu": "Règle du pare-feu"
+      "pareFeu": "Règle du pare-feu",
+      "signature": "Fichier reconnu à sa signature"
     },
     "constat": {
       "conforme": "Réglage d'origine",
@@ -831,6 +840,9 @@
     },
     "accesDistancePortable": {
       "texte": "Lancé sans installation depuis Téléchargements, le Bureau ou les fichiers temporaires, comme le font les escrocs au faux support"
+    },
+    "accesDistanceSignataire": {
+      "texte": "Reconnu à la signature d'un fichier, dont le nom n'est pas celui du logiciel : un installateur, ou une copie renommée"
     },
     "accesDistanceNonSigne": {
       "texte": "L'auteur du programme n'est pas vérifiable"
@@ -1141,7 +1153,7 @@
     "fermer": "Fermer",
     "envoi": {
       "titre": "Aucune donnée envoyée",
-      "texte": "Diwall analyse ce PC localement. Il n'envoie rien sur Internet : ni résultat d'analyse, ni statistique, ni identifiant. Ses fenêtres sont affichées par WebView2, un composant de Windows : Microsoft peut recevoir de lui des données de diagnostic, selon vos réglages de confidentialité Windows. Diwall ne lui transmet aucun résultat"
+      "texte": "Diwall analyse ce PC localement. Il n'envoie rien sur Internet : ni résultat d'analyse, ni statistique, ni identifiant. Ses fenêtres sont affichées par WebView2, un composant de Windows : Microsoft peut recevoir de lui des données de diagnostic, selon vos réglages de confidentialité Windows. Diwall ne lui transmet aucun résultat et lui demande de garder ses rapports de plantage sur ce PC"
     },
     "stockage": {
       "titre": "Ce qui est conservé sur ce PC",
@@ -1161,7 +1173,7 @@
     },
     "avenir": {
       "titre": "Mise à jour de la liste des logiciels signalés",
-      "texte": "Seulement si vous la demandez (bouton dans les détails de l'analyse, ou option « Mettre à jour la liste des logiciels signalés », désactivée par défaut) : Diwall télécharge la liste signée depuis son site. La requête ne contient aucune donnée de ce PC ; l'hébergeur du site voit seulement votre adresse IP, comme pour toute page web. Il n'y a pas de statistiques d'usage"
+      "texte": "Seulement si vous la demandez (bouton dans les détails de l'analyse, ou option « Mettre à jour la liste des logiciels signalés », désactivée par défaut) : Diwall télécharge la liste signée depuis son site. La requête ne contient aucune donnée de ce PC ; l'hébergeur du site voit seulement votre adresse IP, comme pour toute page web. Il n'y a pas de statistiques d'usage. La liste indique aussi la dernière version de Diwall, comparée sur ce PC à la vôtre"
     }
   },
   "approbation": {

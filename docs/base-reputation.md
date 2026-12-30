@@ -36,6 +36,7 @@ la copie embarquée suit au prochain exe.
 | `reputation/sources.json` | sources, nom affiché, confiance (`forte`/`faible`), type | à la main |
 | `reputation/rapports.json` | rapports de chercheurs à lire (URL, source) ; `traite` une fois lu | à la main (ajout), collecte (`traite`) |
 | `reputation/preuves/chromium.jsonl`, `firefox.jsonl` | une ligne par observation : identifiant, source, signal, date, URL ; facultatifs : `vu` (dernière fois revue dans la source), `nom`, `motif`, `dateSource` (date du signalement selon la source) | collecte (ou à la main) |
+| `reputation/derniere-version.json` | dernière version publiée de Diwall, annoncée par la liste signée | release (job `site`) |
 | `reputation/exceptions.jsonl` | faux positifs reconnus (contestations acceptées) | à la main |
 | `reputation/vigilance.json` | extensions très répandues : signalées en tête de PR, jamais bloquées | à la main |
 

@@ -17,12 +17,19 @@
 mod antivirus_windows;
 #[cfg(windows)]
 mod comptes_windows;
+#[cfg(windows)]
+mod dll_windows;
 pub mod dossiers;
 pub mod elevation;
 #[cfg(windows)]
 mod registre_windows;
 #[cfg(windows)]
 mod signature_windows;
+#[cfg(windows)]
+mod webview_windows;
+
+#[cfg(windows)]
+pub use webview_windows::environnement as environnement_webview;
 
 use std::sync::Arc;
 
@@ -87,6 +94,20 @@ fn etat_antivirus() -> Option<noyau::EtatAntivirus> {
     #[cfg(not(windows))]
     {
         None
+    }
+}
+
+/// Limite aux dossiers de Windows la recherche des DLL chargées à partir de
+/// maintenant : une DLL posée à côté de l'exe est ignorée. À appeler en
+/// premier dans `main`. Sans effet hors de Windows.
+pub fn proteger_chargement_dll() -> bool {
+    #[cfg(windows)]
+    {
+        dll_windows::restreindre()
+    }
+    #[cfg(not(windows))]
+    {
+        true
     }
 }
 

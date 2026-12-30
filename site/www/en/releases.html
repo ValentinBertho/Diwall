@@ -30,11 +30,23 @@
       <h1>Release notes</h1>
       <p class="discret">Each published version is listed here with its SHA-256 checksum. Any change to the privacy policy is announced here.</p>
 
+      <h2 id="v0.2.0">0.2.0 · beta</h2>
+      <ul>
+        <li>Text size: 100, 125, 150 or 200%, in the “…” menu or with Ctrl + and Ctrl −.</li>
+        <li>Remote access tools: a renamed copy of AnyDesk, TeamViewer or another common tool is recognized by its publisher's signature, in Downloads, on the Desktop or while it is running.</li>
+        <li>Diwall tells you when a newer version exists, after an update of the list of reported software. Your version is not sent.</li>
+        <li>Diwall only loads components from the Windows system folder: a fake component placed next to the exe, for example in Downloads, is ignored.</li>
+        <li>Keyboard navigation is visible with Windows high contrast themes.</li>
+        <li>English wording: one term, “Not rated”, for what Diwall could not check.</li>
+        <li>Privacy policy: WebView2 crash reports stay on the PC; the list of reported software contains the latest version number.</li>
+      </ul>
+      <p>SHA-256 checksum: <code data-champ="sha256-v0.2.0">coming</code></p>
+
       <h2 id="v0.1.9">0.1.9 · beta</h2>
       <ul>
         <li>Startup programs, tasks and services: when a command goes through another program (<code>cmd</code>, <code>msiexec</code>, a browser…), Diwall judges what is actually launched. If it cannot read it, it shows “Not rated” instead of “OK”.</li>
         <li>Summary: if a part of the PC was only partly read, the final sentence says so and names that part.</li>
-        <li>Remote access tools: TeamViewer QuickSupport, HopToDesk, LogMeIn Rescue, Zoho Assist, Getscreen, Iperius Remote and DWService are recognised, as well as copies such as “AnyDesk (1).exe”.</li>
+        <li>Remote access tools: TeamViewer QuickSupport, HopToDesk, LogMeIn Rescue, Zoho Assist, Getscreen, Iperius Remote and DWService are recognized, as well as copies such as “AnyDesk (1).exe”.</li>
         <li>“Someone took control of my PC” guide: keep the evidence and scan before uninstalling.</li>
         <li>Corrected messages: an extension listed with no published reason is no longer called “risky (advertising, data collection…)”; a store extension added by software is no longer said to come from outside the store; a block made by Diwall is no longer reported; a download older than 30 days is no longer announced as deleted.</li>
         <li>Privacy policy: note about WebView2, the Windows component that displays the window and may send diagnostic data to Microsoft. Diwall still sends nothing.</li>
@@ -64,8 +76,8 @@
         <li>Item details: one question and three answers, “Yes, I use it”, “No” and “I don't know”. The answer applies to every browser profile. A protection that is off can be fixed, or put off for 30 days.</li>
         <li>“Ask someone you trust” replaces “Export the report”: the page asks for an opinion on each point and contains a ready-made reply to copy.</li>
         <li>Fewer false alarms: Diwall no longer reports itself. The certificate of an installed antivirus, a long-standing second administrator and an extension's New Tab page become “good to know”. An antivirus that is off or paused is reported from the state given by Windows.</li>
-        <li>Windows 10: the end of the Extended Security Updates (ESU) programme is corrected to 12 October 2027.</li>
-        <li>Four entries in the left column: summary, what changed, scan details, my decisions. Recognised items and actions are now together in my decisions.</li>
+        <li>Windows 10: the end of the Extended Security Updates (ESU) program is corrected to 12 October 2027.</li>
+        <li>Four entries in the left column: summary, what changed, scan details, my decisions. Recognized items and actions are now together in my decisions.</li>
         <li>Diwall no longer opens the hosts file folder or the certificates: a mistake there can cut off websites, so it suggests asking for help.</li>
         <li>Privacy policy: labels updated, no change in the data read, kept or sent.</li>
       </ul>
@@ -76,7 +88,7 @@
         <li>New, calmer and clearer look: each screen starts with a one-line summary, a bar shows how items split by status (no grade, no score), and each status has its own shape (ticked circle, question mark, octagon, dotted circle) so colour is never the only cue.</li>
         <li>Item details in a fixed order: why it is flagged, your answer as two large choices, how to fix it, the facts, then the folded technical details. When everything is fine, a screen simply says you can close Diwall.</li>
         <li>Exported report redesigned for the person helping you: summary first, one card per item with the reason, what to do and the values found, items that could not be evaluated listed apart with their reason, and an appendix on how the scan went.</li>
-        <li>Actions view: “See what was written” shows the key and the before and after values of each action, even once undone. Notes on recognised items are shown as text, editable in one click.</li>
+        <li>Actions view: “See what was written” shows the key and the before and after values of each action, even once undone. Notes on recognized items are shown as text, editable in one click.</li>
         <li>The window opens at 1200 × 720; below 1180 px wide, the left column shrinks to icons.</li>
         <li>Privacy policy unchanged.</li>
       </ul>

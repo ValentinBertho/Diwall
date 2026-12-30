@@ -244,20 +244,20 @@
     },
   };
   const rapportExterne = {
-    schema: "diwall.rapport", schemaVersion: 1, genereLeUnixMs: maintenant, application: { nom: "Diwall", version: "0.1.9" }, langue: "fr",
+    schema: "diwall.rapport", schemaVersion: 1, genereLeUnixMs: maintenant, application: { nom: "Diwall", version: "0.2.0" }, langue: "fr",
     masquage: { actif: true, categories: ["utilisateur"] }, poste: { id: "1111222233334444", nom: null, libelle: "Comptabilité" },
     base: { revision: 1, publieLe: "2026-12-11", origine: "embarquee" }, resume: resume(5, 0),
     analyse: rapport, comparaison: { referenceUnixMs: maintenant - 7 * jour, epinglee: null, ecart },
     acceptes: [{ cle: "acces:anydesk", empreinte: "e", dateUnixMs: maintenant - 12 * jour, note: "Installé par mon fils pour m'aider" }],
   };
   const etat = {
-    version: "0.1.9",
+    version: "0.2.0",
     modules: ["versionWindows", "extensions", "demarrage", "accesDistance"],
     analyseEnCours: scenario === "analyse",
     dernierResultat: scenario === "accueil" || scenario === "analyse" || scenario === "transparence" ? null : dernierResultat,
     historique: scenario === "accueil" || scenario === "transparence" ? null : { nombreAnalyses: 6, derniereUnixMs: maintenant },
     estEleve: false,
-    preferences: { analyseAuLancement: true, verifierBaseAuLancement: false, conservation: 24, langue: window.__langue === undefined ? "fr" : window.__langue },
+    preferences: { analyseAuLancement: true, verifierBaseAuLancement: false, conservation: 24, tailleTexte: "normale", langue: window.__langue === undefined ? "fr" : window.__langue },
     retraitsDemandes: [],
     poste: { id: "0123456789abcdef", libelle: parcActif ? "Accueil" : null, nomPc: "PC-SALON", portable: scenario === "portable", dossierPortable: scenario === "portable" ? "E:\\Diwall\\data" : null },
     parc: {
@@ -308,6 +308,7 @@
           etat.historique = { nombreAnalyses: 0, derniereUnixMs: null };
           return null;
         case "ouvrir_lien": return null;
+        case "nouvelle_version": return scenario === "nouvelleVersion" ? "0.2.1" : null;
         case "apercu_contestation": {
           const el = rapport.modules.flatMap((m) => m.elements).find((e) => e.cle === args.cle);
           const id = el?.attributs.id?.valeur ?? "";
@@ -317,7 +318,7 @@
               { champ: "identifiant", valeur: id },
               { champ: "motifs", valeur: (el?.motifs ?? []).map((m) => m.code).join(", ") },
               { champ: "revision", valeur: "1" },
-              { champ: "version", valeur: "0.1.9" },
+              { champ: "version", valeur: "0.2.0" },
             ],
             url: "https://github.com/ValentinBertho/Diwall/issues/new?template=contestation.yml",
           };

@@ -45,7 +45,7 @@ dialog {
 dialog[open] { display: flex; flex-direction: column; }
 dialog::backdrop { background: rgb(0 0 0 / 0.35); }
 .defile { overflow-y: auto; padding: 24px; }
-h2 { display: flex; align-items: center; gap: 10px; font-size: 20px; line-height: 28px; margin-bottom: 8px; outline: none; }
+h2 { display: flex; align-items: center; gap: 10px; font-size: 20px; line-height: 28px; margin-bottom: 8px; outline: 2px solid transparent; }
 h2 .icone { color: var(--crit); flex: none; }
 .boutons { display: flex; justify-content: flex-end; padding: 14px 24px; background: var(--surface-2); border-top: 1px solid var(--line); }
 .boutons button { min-width: 120px; justify-content: center; }

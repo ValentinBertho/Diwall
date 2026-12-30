@@ -4,7 +4,7 @@
 // analyse en cours, résultat, vue parc (3.3). Un rapport ouvert (3.2)
 // s'affiche à la place du résultat, en lecture seule. Pas de routeur.
 import { computed, onMounted, onUnmounted, provide, ref, watch } from "vue";
-import { commands, type EtatApp, type FrequenceRappel, type ResultatAnalyse, type Revue } from "./bindings";
+import { commands, type EtatApp, type FrequenceRappel, type ResultatAnalyse, type Revue, type TailleTexte } from "./bindings";
 import { useMiseAJourBase } from "./composables/useMiseAJourBase";
 import { useRapportOuvert } from "./composables/useRapportOuvert";
 import { useRetraits } from "./composables/useRetraits";
@@ -16,6 +16,7 @@ import { nouveautes } from "./lib/ecart";
 import { localiserReglages } from "./lib/reglages";
 import { depuis } from "./lib/format";
 import { definirLangue, langueCourante, langueSysteme, t, type Langue } from "./lib/i18n";
+import { tailleAuClavier } from "./lib/tailleTexte";
 import { resumerSections, type IdVue } from "./lib/sections";
 import Accueil from "./ecrans/Accueil.vue";
 import Analyse from "./ecrans/Analyse.vue";
@@ -23,6 +24,7 @@ import EcranParc from "./ecrans/EcranParc.vue";
 import Resultat from "./ecrans/Resultat.vue";
 import BandeauRappel from "./composants/BandeauRappel.vue";
 import BandeauRapportOuvert from "./composants/BandeauRapportOuvert.vue";
+import BandeauVersion from "./composants/BandeauVersion.vue";
 import BandeauRetraits from "./composants/BandeauRetraits.vue";
 import BarreTitre from "./composants/BarreTitre.vue";
 import DialogueConfidentialite from "./composants/DialogueConfidentialite.vue";
@@ -82,6 +84,17 @@ const retraits = useRetraits();
 const analyseAuLancement = computed(() => etat.value?.preferences.analyseAuLancement ?? true);
 const baseAuLancement = computed(() => etat.value?.preferences.verifierBaseAuLancement ?? false);
 const miseAJourBase = useMiseAJourBase();
+const tailleTexte = computed(() => etat.value?.preferences.tailleTexte ?? "normale");
+/** Version de Diwall plus récente, si la liste signée en annonce une. */
+const nouvelleVersion = ref<string | null>(null);
+async function chercherVersion() {
+  const r = await commands.nouvelleVersion();
+  if (r.status === "ok") nouvelleVersion.value = r.data;
+}
+// Une liste qui vient d'arriver peut annoncer une version.
+watch(miseAJourBase.message, (m) => {
+  if (m?.ton === "succes") void chercherVersion();
+});
 watch(
   () => etat.value?.preferences.langue,
   (l) => {
@@ -201,6 +214,18 @@ async function changerLangue(langue: Langue) {
   await enregistrerPreferences({ ...etat.value.preferences, langue });
 }
 
+async function changerTaille(taille: TailleTexte) {
+  if (!etat.value || taille === tailleTexte.value) return;
+  await enregistrerPreferences({ ...etat.value.preferences, tailleTexte: taille });
+}
+
+function auClavier(ev: KeyboardEvent) {
+  const taille = tailleAuClavier(ev, tailleTexte.value);
+  if (taille === null) return;
+  ev.preventDefault();
+  void changerTaille(taille);
+}
+
 async function basculerBaseAuLancement() {
   if (!etat.value) return;
   await enregistrerPreferences({
@@ -287,9 +312,14 @@ async function toutEffacer() {
 
 onMounted(() => {
   void demarrer();
+  void chercherVersion();
+  document.addEventListener("keydown", auClavier);
   minuteur = setInterval(() => (maintenant.value = Date.now()), 30_000);
 });
-onUnmounted(() => clearInterval(minuteur));
+onUnmounted(() => {
+  clearInterval(minuteur);
+  document.removeEventListener("keydown", auClavier);
+});
 </script>
 
 <template>
@@ -299,11 +329,13 @@ onUnmounted(() => clearInterval(minuteur));
       :en-cours="ecran === 'analyse'"
       :analyse-au-lancement="analyseAuLancement"
       :base-au-lancement="baseAuLancement"
+      :taille-texte="tailleTexte"
       @analyser="analyser()"
       @elevation="dialogueElevation = true"
       @basculer-analyse-au-lancement="basculerAnalyseAuLancement"
       @basculer-base-au-lancement="basculerBaseAuLancement"
       @langue="changerLangue"
+      @taille="changerTaille"
       @rappel="
         erreurRappel = null;
         dialogueRappel = true;
@@ -329,9 +361,10 @@ onUnmounted(() => clearInterval(minuteur));
         @parc="ouvrirParc"
       />
       <div class="zone">
-        <div v-if="erreur || lectureSeule || afficherBandeauRappel || (bandeauRetraits && ecran === 'resultat')" class="avis">
+        <div v-if="erreur || lectureSeule || nouvelleVersion || afficherBandeauRappel || (bandeauRetraits && ecran === 'resultat')" class="avis">
           <p v-if="erreur" class="erreur" role="alert"><Icone nom="erreur" />{{ erreur }}</p>
           <BandeauRapportOuvert v-if="rapportOuvert.ouvert.value" :ouvert="rapportOuvert.ouvert.value" @fermer="fermerRapport" />
+          <BandeauVersion v-if="nouvelleVersion" :version="nouvelleVersion" @fermer="nouvelleVersion = null" />
           <BandeauRappel v-if="afficherBandeauRappel && etat" :rappel="etat.rappel" @fermer="bandeauRappel = false" />
           <BandeauRetraits
             v-if="bandeauRetraits && ecran === 'resultat' && resultat && !lectureSeule"
@@ -469,5 +502,8 @@ onUnmounted(() => clearInterval(minuteur));
 .lien:hover { color: var(--texte); }
 @media (max-width: 1180px) {
   .corps { grid-template-columns: var(--nav-w-compact) minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+  .etat-bas { height: auto; min-height: 32px; flex-wrap: wrap; padding: 4px 16px; gap: 0 12px; }
 }
 </style>

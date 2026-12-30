@@ -275,4 +275,16 @@ onMounted(actualiser);
   .colonnes { grid-template-columns: minmax(0, 1fr); }
   .chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* Texte agrandi : les boutons passent sous le texte, chaque poste sur
+ * plusieurs lignes. */
+@container (max-width: 640px) {
+  .tete, .dossier { flex-wrap: wrap; }
+  .tete > div:first-child { flex: 1 1 100%; }
+  .texte-dossier { flex: 1 1 calc(100% - 32px); }
+  .postes thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .postes, .postes tbody { display: block; }
+  .postes tbody tr { display: grid; justify-items: start; gap: 6px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .postes tbody tr:last-child { border-bottom: 0; }
+  .postes tbody tr > * { padding: 0; border: 0; }
+}
 </style>

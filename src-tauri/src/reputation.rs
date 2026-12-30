@@ -50,7 +50,11 @@ impl SourceReputation for ReputationExtensions {
 /// l'utilisateur les blocages que Diwall a écrits à sa demande.
 pub fn modules_avec(base: &Arc<Base>, journal: Option<&Journal>) -> Vec<Box<dyn Module>> {
     let blocages = journal.map(blocages_en_vigueur).unwrap_or_default();
-    let verificateur = systeme::verificateur_systeme();
+    // Plusieurs modules regardent les mêmes fichiers (Téléchargements,
+    // services) : chaque signature n'est calculée qu'une fois par analyse.
+    let verificateur: Arc<dyn noyau::Verificateur> = Arc::new(noyau::VerificateurCache::new(
+        systeme::verificateur_systeme(),
+    ));
     let mut version = version_windows::ModuleVersionWindows::default();
     if let Some(table) = base.cycle_de_vie() {
         version = version.avec_table(table.to_string());
@@ -106,6 +110,7 @@ fn catalogue_acces_distance(base: &Base) -> acces_distance::Catalogue {
                 id: o.id.clone(),
                 nom: o.nom.clone(),
                 editeurs: o.editeurs.clone(),
+                signataire_suffit: o.signataire_suffit,
                 executables: o.executables.iter().map(|e| e.to_lowercase()).collect(),
                 programmes: o.desinstallation.clone(),
                 // Dans la base, les noms de services sont des préfixes.
@@ -240,7 +245,9 @@ mod tests {
             .unwrap()
             .iter()
             .map(|o| {
-                serde_json::json!({"id": o["id"], "nom": o["nom"], "executables": o["executables"]})
+                serde_json::json!({"id": o["id"], "nom": o["nom"], "executables": o["executables"],
+                    "editeurs": o["editeurs"].as_array().cloned().unwrap_or_default(),
+                    "signataireSuffit": o["signataireSuffit"] == true})
             })
             .collect();
         let charge = serde_json::json!({"versionFormat": 1, "revision": 2,

@@ -32,7 +32,7 @@
 <h2>Résumé</h2>
 <p>Diwall analyse votre PC localement et n'envoie rien sur Internet. Il n'y a pas de compte, et Diwall ne transmet ni statistiques d'usage ni rapports de plantage. L'éditeur de Diwall ne reçoit aucune donnée vous concernant.</p>
 <p>Une seule fonction utilise le réseau, et <strong>seulement si vous la déclenchez</strong> : la mise à jour de la liste des logiciels signalés (voir plus bas).</p>
-<p>WebView2, le composant de Windows qui affiche la fenêtre de Diwall, peut envoyer à Microsoft des données de diagnostic, selon vos réglages de confidentialité Windows. Diwall n'y ajoute rien.</p>
+<p>WebView2, le composant de Windows qui affiche la fenêtre de Diwall, peut envoyer à Microsoft des données de diagnostic, selon vos réglages de confidentialité Windows. Diwall n'y ajoute rien. À partir de la version 0.2.0, Diwall demande à WebView2 de ne pas envoyer ses rapports de plantage : ils restent dans le dossier <code>webview\</code> de votre PC.</p>
 <h2>Ce que Diwall lit</h2>
 <p>Pour répondre à « Qu'est-ce qui a changé sur mon PC, et est-ce que c'est normal ? », Diwall lit, en lecture seule :</p>
 <ul>
@@ -51,7 +51,7 @@
 <thead><tr><th scope="col">Élément</th><th scope="col">Emplacement</th><th scope="col">Contenu</th><th scope="col">Durée</th></tr></thead>
 <tbody>
 <tr><td>Historique des analyses</td><td><code>historique\scan-&lt;date&gt;.json</code></td><td>la liste des éléments relevés (noms, versions, emplacements, verdicts)</td><td>les 24 dernières analyses par défaut, plus celles que vous épinglez ; les plus anciennes sont supprimées automatiquement</td></tr>
-<tr><td>Préférences</td><td><code>preferences.json</code></td><td>par exemple « analyser au lancement », « mettre à jour la base au lancement »</td><td>jusqu'à effacement</td></tr>
+<tr><td>Préférences</td><td><code>preferences.json</code></td><td>par exemple « analyser au lancement », la langue, la taille du texte, « mettre à jour la liste des logiciels signalés »</td><td>jusqu'à effacement</td></tr>
 <tr><td>Liste des logiciels signalés téléchargée</td><td><code>reputation\base.json</code></td><td>la dernière liste signée, si vous l'avez mise à jour (aucune donnée vous concernant)</td><td>jusqu'à la mise à jour suivante ou la suppression du dossier</td></tr>
 <tr><td>Retraits demandés</td><td><code>retraits.json</code></td><td>les extensions dont vous avez demandé le retrait, pour vérifier à l'analyse suivante qu'elles ont disparu</td><td>jusqu'à confirmation du retrait</td></tr>
 <tr><td>Rappel d'analyse</td><td><code>rappel.json</code></td><td>si vous l'avez activé, sa fréquence et l'emplacement de Diwall.exe visé par la tâche</td><td>jusqu'à désactivation ou effacement</td></tr>
@@ -60,7 +60,7 @@
 <tr><td>Éléments reconnus</td><td><code>approbations.json</code></td><td>les éléments que vous avez marqués comme normaux, avec vos notes</td><td>jusqu'à effacement</td></tr>
 <tr><td>Sauvegardes des actions</td><td><code>sauvegardes\action-&lt;id&gt;.json</code></td><td>pour chaque action confirmée (désactivation au démarrage, blocage d'extension) : la valeur de registre avant et après, et le nom de l'élément</td><td>conservées, y compris par « Tout effacer », pour pouvoir annuler l'action</td></tr>
 <tr><td>Journal technique</td><td><code>journal\diwall.log</code></td><td>étapes et durées, pour le support ; aucune donnée personnelle</td><td>1 Mo au plus, remplacé en continu</td></tr>
-<tr><td>Données de l'interface</td><td><code>webview\</code></td><td>cache du moteur d'affichage de Windows (WebView2)</td><td>jusqu'à effacement</td></tr>
+<tr><td>Données de l'interface</td><td><code>webview\</code></td><td>cache du moteur d'affichage de Windows (WebView2) et ses rapports de plantage éventuels</td><td>jusqu'à effacement</td></tr>
 </tbody>
 </table></div>
 <p>Les emplacements relevés peuvent contenir votre nom d'utilisateur Windows (par exemple <code>C:\Users\&lt;nom&gt;\…</code>) ; ils restent sur votre PC. Un rapport que vous exportez est enregistré là où vous le choisissez, nom d'utilisateur et nom du PC masqués par défaut.</p>
@@ -84,6 +84,7 @@
 <li>Le fichier reçu n'est utilisé que si sa <strong>signature</strong> est valide et s'il est plus récent que la base en service ; sinon il est ignoré.</li>
 <li>Comme pour toute page web, l'hébergeur du site (Railway, société américaine) voit votre <strong>adresse IP</strong> et l'heure de la requête. Le site ne tient <strong>aucun journal applicatif</strong> (journal d'accès désactivé) ; la plateforme d'hébergement conserve ses propres journaux techniques de requêtes, que l'éditeur ne peut pas désactiver entièrement et n'exploite pas.</li>
 </ul>
+<p>La liste contient aussi le numéro de la dernière version de Diwall. Votre PC le compare à la version que vous utilisez et affiche un message si une version plus récente existe. Votre version n'est pas envoyée, et Diwall ne télécharge pas la nouvelle : le bouton ouvre la page du site dans votre navigateur.</p>
 <p>Sans cette action, Diwall ne contacte aucun serveur.</p>
 <h2>Sources de la base</h2>
 <p>Les extensions signalées proviennent de rapports d'éditeurs de sécurité (DomainTools, Malwarebytes, Koi Security…) et de la presse spécialisée, chaque entrée citant sa source, ainsi que de :</p>

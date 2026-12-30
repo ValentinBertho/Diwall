@@ -15,7 +15,9 @@ déclenchez : la mise à jour de la liste des logiciels signalés (voir plus bas
 
 WebView2, le composant de Windows qui affiche la fenêtre de Diwall, peut
 envoyer à Microsoft des données de diagnostic, selon vos réglages de
-confidentialité Windows. Diwall n'y ajoute rien.
+confidentialité Windows. Diwall n'y ajoute rien. À partir de la version
+0.2.0, Diwall demande à WebView2 de ne pas envoyer ses rapports de plantage :
+ils restent dans le dossier `webview\` de votre PC.
 
 ## Ce que Diwall lit
 
@@ -53,7 +55,7 @@ côté de l'exe), le même contenu est écrit sur la clé, dans
 | Élément | Emplacement | Contenu | Durée |
 |---|---|---|---|
 | Historique des analyses | `historique\scan-<date>.json` | la liste des éléments relevés (noms, versions, emplacements, verdicts) | les 24 dernières analyses ; les plus anciennes sont supprimées automatiquement |
-| Préférences | `preferences.json` | par exemple « analyser au lancement », « mettre à jour la liste des logiciels signalés » | jusqu'à effacement |
+| Préférences | `preferences.json` | par exemple « analyser au lancement », la langue, la taille du texte, « mettre à jour la liste des logiciels signalés » | jusqu'à effacement |
 | Liste des logiciels signalés téléchargée | `reputation\base.json` | la dernière liste signée, si vous l'avez mise à jour (aucune donnée vous concernant) | jusqu'à la mise à jour suivante ou la suppression du dossier |
 | Retraits demandés | `retraits.json` | les extensions dont vous avez demandé le retrait, pour vérifier à l'analyse suivante qu'elles ont disparu | jusqu'à confirmation du retrait |
 | Rappel d'analyse | `rappel.json` | si vous l'avez activé, sa fréquence et l'emplacement de Diwall.exe visé par la tâche | jusqu'à désactivation ou effacement |
@@ -62,7 +64,7 @@ côté de l'exe), le même contenu est écrit sur la clé, dans
 | Éléments approuvés | sous `%LOCALAPPDATA%\Diwall\` | les éléments que vous avez marqués comme normaux | jusqu'à effacement |
 | Sauvegardes des actions | `sauvegardes\action-<id>.json` | pour chaque action confirmée (désactivation au démarrage, blocage d'extension) : la valeur de registre avant et après, et le nom de l'élément | conservées, y compris par « Tout effacer », pour pouvoir annuler l'action |
 | Journal technique | `journal\diwall.log` | étapes et durées, pour le support ; aucune donnée personnelle | 1 Mo au plus, remplacé en continu |
-| Données de l'interface | `webview\` | cache du moteur d'affichage de Windows (WebView2) | jusqu'à effacement |
+| Données de l'interface | `webview\` | cache du moteur d'affichage de Windows (WebView2) et ses rapports de plantage éventuels | jusqu'à effacement |
 
 Les emplacements relevés peuvent contenir votre nom d'utilisateur Windows
 (par exemple `C:\Users\<nom>\…`) ; ils restent sur votre PC.
@@ -143,6 +145,12 @@ menu « … », désactivée par défaut.
   désactivé) ; la plateforme d'hébergement conserve ses propres journaux
   techniques de requêtes, que l'éditeur ne peut pas désactiver entièrement
   et n'exploite pas.
+
+La liste contient aussi le numéro de la dernière version de Diwall. Votre PC
+le compare à la version que vous utilisez et affiche un message si une
+version plus récente existe. Votre version n'est pas envoyée, et Diwall ne
+télécharge pas la nouvelle : le bouton ouvre la page du site dans votre
+navigateur.
 
 Sans cette action, Diwall ne contacte aucun serveur.
 

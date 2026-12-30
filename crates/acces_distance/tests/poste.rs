@@ -432,3 +432,77 @@ fn regle_entrante_du_pare_feu() {
     let a = element(&m, "anydesk");
     assert!(!motifs(a).contains(&"accesDistanceRegleEntrante"));
 }
+
+/// `support.exe` signé AnyDesk : reconnu à son signataire, sans l'accuser
+/// d'être un outil modifié. Un éditeur qui vend autre chose ne suffit pas.
+#[test]
+fn outil_renomme_reconnu_a_son_signataire() {
+    let p = Poste::nouveau();
+    let support = p.racine.join("Downloads/support.exe");
+    let mise_a_jour = p.racine.join("AppData/maj/maj.exe");
+    let setup = p.racine.join("Downloads/TeamViewer_Setup.exe");
+    let chrome = p.racine.join("Desktop/ChromeSetup.exe");
+    let modifie = p.racine.join("Desktop/facture.exe");
+    for f in [&support, &mise_a_jour, &setup, &chrome, &modifie] {
+        ecrire(f);
+    }
+    let verificateur = VerificateurMemoire::new()
+        .signe(&support, "philandro Software GmbH")
+        .signe(&mise_a_jour, "Purslane Ltd")
+        .signe(&setup, "TeamViewer Germany GmbH")
+        .signe(&chrome, "Google LLC")
+        .avec(
+            &modifie,
+            noyau::InfoFichier {
+                signature: noyau::EtatSignature::Invalide,
+                signataire: Some("Kopetra Ltd.".into()),
+                editeur_declare: None,
+            },
+        );
+    let registre = RegistreMemoire::new().avec_valeur(
+        Ruche::Utilisateur,
+        RUN,
+        "Mise à jour",
+        &format!("\"{}\" --tray", mise_a_jour.display()),
+    );
+    let ctx = Contexte {
+        env: Environnement::sous_racine(&p.racine, Arc::new(registre)),
+        annulation: Annulation::new(),
+    };
+    // Sans RustDesk dans AppData : seule la clé Run le révèle.
+    std::fs::remove_file(p.racine.join("AppData/RustDesk/rustdesk.exe"))
+        .unwrap_or_else(|e| panic!("{e}"));
+    let s = ModuleAccesDistance::new(Arc::new(verificateur), Arc::new(Catalogue::embarque()))
+        .analyser(&ctx)
+        .unwrap_or_else(|e| panic!("{e}"));
+    let trouve = |id: &str| s.elements.iter().find(|e| e.texte("id") == Some(id));
+
+    let a = trouve("anydesk").unwrap_or_else(|| panic!("AnyDesk renommé"));
+    assert_eq!(a.verdict, Verdict::AVerifier);
+    assert_eq!(
+        motifs(a),
+        ["accesDistanceDetecte", "accesDistanceSignataire"]
+    );
+    assert_eq!(
+        ensemble(a, "sources"),
+        BTreeSet::from(["signature".to_owned()])
+    );
+    let r = trouve("rustdesk").unwrap_or_else(|| panic!("RustDesk renommé"));
+    assert_eq!(
+        motifs(r),
+        [
+            "accesDistanceDetecte",
+            "accesDistanceSignataire",
+            "accesDistanceDemarrageAuto"
+        ]
+    );
+    // TeamViewerQS.exe est déjà là : l'installateur ne change pas sa fiche.
+    let t = trouve("teamviewer").unwrap_or_else(|| panic!("TeamViewer"));
+    assert!(
+        ensemble(t, "emplacements")
+            .iter()
+            .all(|e| !e.contains("Setup"))
+    );
+    assert!(trouve("chrome-remote-desktop").is_none());
+    assert!(trouve("getscreen").is_none(), "signature invalide");
+}

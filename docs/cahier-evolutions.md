@@ -475,6 +475,21 @@ l'utilisateur déplace lui-même.
   commande signée Microsoft est jugée sur sa signature si elle ne figure pas
   dans la liste des relais.
 
+- **D12 (30/12/2026) — version 0.2.0.**
+  - DLL : l'exe ne cherche les siennes que dans `System32`
+    (`/DEPENDENTLOADFLAG` et `SetDefaultDllDirectories`). `advapi32` et
+    `netapi32` ne sont chargées qu'au premier usage : elles en appellent
+    d'autres que l'option de lien ne protège pas. La CI ouvre l'exe dans un
+    dossier qui contient un faux fichier pour chaque DLL de Windows.
+  - Rapports de plantage de WebView2 : gardés sur le PC. Si WebView2 refuse
+    ce réglage, Diwall s'ouvre quand même et l'écrit dans le journal.
+  - Un outil d'accès à distance renommé est reconnu à son signataire
+    (`signataireSuffit` dans le catalogue), seulement pour les éditeurs dont
+    c'est le seul métier. Au plus 200 signatures lues par analyse.
+  - Version dépassée : annoncée par la liste signée, donc visible seulement
+    après une mise à jour de cette liste. Diwall ne télécharge pas l'exe.
+  - Taille du texte : 100, 125, 150 ou 200 %, au menu ou au clavier.
+
 ### Écarts et points à trancher (propositions)
 - **Référentiel commun (3.4).** Tranché (D7) : confirmation locale de
   l'empreinte, jamais d'effet sur « À retirer ». Le référentiel n'est pas
@@ -496,5 +511,6 @@ l'utilisateur déplace lui-même.
 - **Retrait du store (lot 2, extensions).** Dépend d'un critère fiable de
   retrait, en cours d'étude (diagnostic des titres de page de la collecte
   hebdomadaire).
-- **Vérification de version.** Nouvelle requête réseau (sur clic) vers le
-  site de Diwall, à rapprocher de la mise à jour automatique de l'exe.
+- **Vérification de version.** Tranché (D12) : pas de requête nouvelle, le
+  numéro de version voyage dans la liste signée. La mise à jour automatique
+  de l'exe reste à trancher.

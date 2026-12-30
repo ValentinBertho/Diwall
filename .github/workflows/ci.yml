@@ -44,8 +44,8 @@ jobs:
       - name: bindings.ts à jour
         run: git diff --exit-code src/bindings.ts
       - run: npm run typecheck
-      - name: Tests de la collecte de la base
-        run: python3 -m unittest discover -s scripts/base && python3 -m unittest discover -s scripts/site
+      - name: Tests des scripts (collecte de la base, site, contrôle de l'exe)
+        run: python3 -m unittest discover -s scripts/base && python3 -m unittest discover -s scripts/site && python3 -m unittest discover -s scripts/exe
       - run: npm run test
 
   windows:
@@ -71,18 +71,19 @@ jobs:
       - name: Ouvrir l'exe
         if: ${{ !cancelled() }}
         shell: pwsh
+        run: scripts/exe/ouvrir.ps1 target/release/diwall.exe
+      # L'exe est ouvert dans un dossier piégé : un faux fichier au nom de
+      # chaque DLL de System32. S'il en chargeait une, il ne s'ouvrirait pas.
+      - name: DLL cherchées dans System32 seulement
+        if: ${{ !cancelled() }}
         run: |
-          $p = Start-Process target/release/diwall.exe -PassThru
-          $fin = (Get-Date).AddSeconds(60)
-          do { Start-Sleep 1; $p.Refresh() } until ($p.HasExited -or $p.MainWindowHandle -ne 0 -or (Get-Date) -gt $fin)
-          if ($p.HasExited) { throw "Diwall s'est fermé, code $($p.ExitCode)" }
-          if ($p.MainWindowHandle -eq 0) { throw "aucune fenêtre après 60 s" }
-          Start-Sleep 5
-          $p.Refresh()
-          if ($p.HasExited) { throw "Diwall s'est fermé après l'ouverture, code $($p.ExitCode)" }
-          "Fenêtre ouverte : $($p.MainWindowTitle)"
-          Get-Content "$env:LOCALAPPDATA/Diwall/journal/diwall.log" -ErrorAction SilentlyContinue
-          Stop-Process -Id $p.Id
+          New-Item -ItemType Directory "$env:RUNNER_TEMP/piege" | Out-Null
+          python scripts/exe/controler.py target/release/diwall.exe --leurres "$env:RUNNER_TEMP/piege"
+          Copy-Item target/release/diwall.exe "$env:RUNNER_TEMP/piege/"
+      - name: Ouvrir l'exe au milieu des fausses DLL
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: scripts/exe/ouvrir.ps1 "$env:RUNNER_TEMP/piege/diwall.exe"
       - name: Taille et dépendances de l'exe
         shell: pwsh
         run: |

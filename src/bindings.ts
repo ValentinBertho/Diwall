@@ -333,6 +333,19 @@ async annulerMiseAJourBase() : Promise<void> {
     await TAURI_INVOKE("annuler_mise_a_jour_base");
 },
 /**
+ * Version de Diwall plus récente que celle-ci, d'après la liste signée en
+ * service. Aucune requête : le numéro arrive avec la liste, quand
+ * l'utilisateur la met à jour.
+ */
+async nouvelleVersion() : Promise<Result<string | null, ErreurCommande>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("nouvelle_version") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * Prépare le rapport de la dernière analyse, masqué si `masquer`, avec
  * les notes des éléments reconnus si `inclure_notes`.
  */
@@ -1136,7 +1149,16 @@ export type LienExterne =
  * Paramètres de Windows, « Applications installées » (guide du faux
  * support, sans élément choisi).
  */
-"applicationsInstallees"
+"applicationsInstallees" | 
+/**
+ * Page « Télécharger » du site de Diwall, depuis l'avis de nouvelle
+ * version. Rien n'est téléchargé par Diwall lui-même.
+ */
+"telechargerDiwall" | 
+/**
+ * La même, en anglais.
+ */
+"telechargerDiwallAnglais"
 /**
  * Une ligne de la revue : « clé, valeur, ancienne → nouvelle ».
  */
@@ -1298,7 +1320,11 @@ conservation: number;
  * Langue de l'interface. Absente : celle de Windows, résolue par le
  * front (français si Windows est en français, anglais sinon).
  */
-langue: Langue | null }
+langue: Langue | null; 
+/**
+ * Agrandissement de toute l'interface.
+ */
+tailleTexte: TailleTexte }
 /**
  * Avancement de l'analyse, module par module.
  */
@@ -1558,6 +1584,11 @@ export type Suivi =
  * Dossier de données introuvable ou erreur d'écriture.
  */
 { type: "indisponible"; detail: string }
+/**
+ * Quatre paliers, jusqu'aux 200 % que demandent les règles
+ * d'accessibilité.
+ */
+export type TailleTexte = "normale" | "grande" | "tresGrande" | "maximale"
 /**
  * Valeur d'un attribut. Volontairement pauvre : tout ce qu'un écart doit
  * pouvoir comparer et que l'interface doit pouvoir afficher.

@@ -86,6 +86,10 @@ pub struct OutilDistance {
     /// nom du signataire).
     #[serde(default)]
     pub editeurs: Vec<String>,
+    /// Un fichier signé par l'un de ces éditeurs est cet outil, quel que
+    /// soit son nom. Ignoré par les versions 0.1.x.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub signataire_suffit: bool,
     /// Noms de fichiers exécutables (`anydesk.exe`), y compris portables.
     #[serde(default)]
     pub executables: Vec<String>,
@@ -114,6 +118,8 @@ struct Fichier {
     acces_distance: Vec<OutilDistance>,
     #[serde(default)]
     cycle_de_vie: Option<serde_json::Value>,
+    #[serde(default)]
+    derniere_version: Option<String>,
 }
 
 /// Famille de navigateur, pour la consultation des extensions.
@@ -131,6 +137,30 @@ pub struct Base {
     extensions: Extensions,
     acces_distance: Vec<OutilDistance>,
     cycle_de_vie: Option<serde_json::Value>,
+    derniere_version: Option<Version>,
+}
+
+/// Version de Diwall : `X.Y.Z`, comparée nombre par nombre.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Version(u32, u32, u32);
+
+impl Version {
+    /// `None` si le texte n'est pas exactement `X.Y.Z`.
+    pub fn lire(texte: &str) -> Option<Self> {
+        let mut n = texte.split('.').map(|p| {
+            (!p.is_empty() && p.bytes().all(|c| c.is_ascii_digit()))
+                .then(|| p.parse().ok())
+                .flatten()
+        });
+        let v = Self(n.next()??, n.next()??, n.next()??);
+        n.next().is_none().then_some(v)
+    }
+}
+
+impl std::fmt::Display for Version {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}.{}.{}", self.0, self.1, self.2)
+    }
 }
 
 /// Date AAAA-MM-JJ plausible (contrôle de forme, pas de calendrier : le
@@ -227,6 +257,13 @@ impl Base {
         {
             return Err(erreur("cycleDeVie n'est pas un objet"));
         }
+        let derniere_version = match &f.derniere_version {
+            Some(v) => Some(
+                Version::lire(v)
+                    .ok_or_else(|| erreur(format!("dernière version invalide : {v}")))?,
+            ),
+            None => None,
+        };
         // Identifiants Chromium normalisés : la comparaison se fait en
         // minuscules, comme les dossiers d'extensions.
         Ok(Self {
@@ -235,6 +272,7 @@ impl Base {
             extensions: f.extensions,
             acces_distance: f.acces_distance,
             cycle_de_vie: f.cycle_de_vie,
+            derniere_version,
         })
     }
 
@@ -248,6 +286,7 @@ impl Base {
             extensions: Extensions::default(),
             acces_distance: Vec::new(),
             cycle_de_vie: None,
+            derniere_version: None,
         }
     }
 
@@ -288,6 +327,12 @@ impl Base {
     pub fn cycle_de_vie(&self) -> Option<&serde_json::Value> {
         self.cycle_de_vie.as_ref()
     }
+
+    /// Dernière version de Diwall publiée quand la base a été signée.
+    /// Absente des bases antérieures à la révision 7.
+    pub fn derniere_version(&self) -> Option<Version> {
+        self.derniere_version
+    }
 }
 
 #[cfg(test)]
@@ -314,6 +359,37 @@ mod tests {
         ] {
             assert!(!est_date(d), "{d}");
         }
+    }
+
+    #[test]
+    fn versions() {
+        let v = |t: &str| Version::lire(t);
+        assert!(v("0.10.0") > v("0.9.12"));
+        assert_eq!(v("1.2.3").map(|x| x.to_string()).as_deref(), Some("1.2.3"));
+        for t in [
+            "",
+            "1.2",
+            "1.2.3.4",
+            "v1.2.3",
+            "1.2.+3",
+            "1..3",
+            "1.2.99999999999",
+        ] {
+            assert_eq!(v(t), None, "{t}");
+        }
+        let base = |d: &str| {
+            Base::depuis_json(&format!(
+                r#"{{"versionFormat":1,"revision":3,"publieLe":"2026-12-11"{d}}}"#
+            ))
+        };
+        assert_eq!(base("").unwrap().derniere_version(), None);
+        assert_eq!(
+            base(r#","derniereVersion":"0.2.0""#)
+                .unwrap()
+                .derniere_version(),
+            v("0.2.0")
+        );
+        assert!(base(r#","derniereVersion":"bientôt""#).is_err());
     }
 
     #[test]

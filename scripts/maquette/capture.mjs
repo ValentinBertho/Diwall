@@ -45,7 +45,11 @@ const SUBSTITUTS_RAPPORT = `body { font-family: "Segoe UI Variable Text", "Segoe
 
 // DIWALL_TAILLES=site : une seule taille, celle des captures du site
 // (scripts/site/captures.py les convertit ensuite en WebP).
-const TAILLES = process.env.DIWALL_TAILLES === "controle" ? { large: { width: 1200, height: 720 } } : process.env.DIWALL_TAILLES === "site"
+// DIWALL_TAILLES=agrandi : fenêtre d'origine (1200 × 720) avec le texte à
+// 200 %. Le zoom de la fenêtre revient à une page deux fois plus petite.
+// DIWALL_CONTRASTE=1 : contraste élevé de Windows, focus clavier gardé.
+const CONTRASTE = process.env.DIWALL_CONTRASTE === "1";
+const TAILLES = process.env.DIWALL_TAILLES === "agrandi" ? { agrandi: { width: 600, height: 360 } } : process.env.DIWALL_TAILLES === "controle" ? { large: { width: 1200, height: 720 } } : process.env.DIWALL_TAILLES === "site"
   ? { site: { width: 1280, height: 800 } }
   : { large: { width: 1440, height: 900 }, etroit: { width: 1100, height: 720 } };
 const nav = (nom) => async (p) => p.locator(".navigation button", { hasText: nom }).first().click();
@@ -67,6 +71,7 @@ const PLANS = [
     });
   } },
   { nom: "vue-ensemble", scenario: "resultat" },
+  { nom: "nouvelle-version", scenario: "nouvelleVersion" },
   { nom: "extensions", scenario: "resultat", apres: async (p) => { await partie("Extensions")(p); await premiereLigne(p); } },
   { nom: "demarrage", scenario: "resultat", apres: async (p) => { await partie("Démarrage")(p); await premiereLigne(p); } },
   { nom: "systeme", scenario: "resultat", apres: async (p) => { await partie("Système")(p); await premiereLigne(p); } },
@@ -176,7 +181,7 @@ try {
   for (const theme of ["light", "dark"]) {
     for (const [taille, vue] of Object.entries(TAILLES)) {
       for (const plan of PLANS.filter((x) => x.nom.startsWith(filtre) && (theme === "light" || !x.clair))) {
-        const page = await navigateur.newPage({ viewport: vue, deviceScaleFactor: echelle, colorScheme: theme, reducedMotion: "reduce" });
+        const page = await navigateur.newPage({ viewport: vue, deviceScaleFactor: echelle, colorScheme: theme, reducedMotion: "reduce", forcedColors: CONTRASTE ? "active" : "none" });
         page.setDefaultTimeout(8000);
         page.on("pageerror", (e) => { erreurs++; console.error(`[${plan.nom}] ${e.message}`); });
         page.on("console", (m) => m.type() === "error" && console.error(`[${plan.nom}] ${m.text()}`));
@@ -188,7 +193,12 @@ try {
         if (plan.apres) await plan.apres(page);
         if (plan.pleinePage) await page.addStyleTag({ content: SUBSTITUTS_RAPPORT });
         // Une capture ne doit pas montrer un focus clavier dû au clic.
-        await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+        if (CONTRASTE) await page.keyboard.press("Tab");
+        else await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+        const deborde = await page.evaluate(() =>
+          [...document.querySelectorAll("header, footer, main, aside, nav, dialog[open], .zone, .menu, .avis > *")]
+            .filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => `${e.tagName.toLowerCase()}.${e.className} ${e.scrollWidth}/${e.clientWidth}`));
+        if (deborde.length) console.error(`[${plan.nom}] déborde en largeur : ${deborde.join(", ")}`);
         await page.mouse.move(0, vue.height - 1);
         await page.waitForTimeout(200);
         const fichier = join(sortie, `${plan.nom}-${taille}-${theme === "light" ? "clair" : "sombre"}.png`);

@@ -8,7 +8,8 @@
 #   brouillon, y joint les fichiers, puis la publie. Une release déjà publiée
 #   n'est jamais modifiée.
 # - site : met à jour la fiche « Télécharger » du site (version, taille,
-#   empreinte) sur main et en demande le déploiement à Railway.
+#   empreinte) sur main et en demande le déploiement à Railway. Lance ensuite
+#   la publication de la liste signée, qui annonce la version aux anciennes.
 #
 # La release est publiée dans le dépôt public dédié
 # ValentinBertho/Diwall-releases, avec le jeton DIWALL_RELEASES_TOKEN de
@@ -73,6 +74,8 @@ jobs:
       - run: npm ci
       - name: Build de l'exe portable
         run: npx tauri build --no-bundle
+      - name: DLL cherchées dans System32 seulement
+        run: python scripts/exe/controler.py target/release/diwall.exe
       - name: Préparer l'exe
         shell: bash
         env:
@@ -199,7 +202,7 @@ jobs:
     environment: release
     permissions:
       contents: write
-      actions: read
+      actions: write # lancer la publication de la liste signée
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -244,3 +247,11 @@ jobs:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
           COMMIT: ${{ steps.commit.outputs.commit }}
         run: .github/scripts/deployer-railway.sh
+      # Un commit poussé par un workflow n'en déclenche pas d'autre : la liste
+      # signée qui annonce cette version est demandée ici.
+      - name: Annoncer la version dans la liste signée
+        if: steps.commit.outputs.commit != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run base-publication.yml --ref main

@@ -5,10 +5,12 @@
 // parc, nom du poste, accès administrateur, analyse et mise à jour de la
 // base au lancement, rappel, « Tout effacer »).
 import { onMounted, onUnmounted, ref } from "vue";
+import type { TailleTexte } from "../bindings";
 import { langueCourante, t, type Langue } from "../lib/i18n";
+import { TAILLES } from "../lib/tailleTexte";
 import Icone from "./icones/Icone.vue";
 
-defineProps<{ etatAnalyse: string; enCours: boolean; analyseAuLancement: boolean; baseAuLancement: boolean }>();
+defineProps<{ etatAnalyse: string; enCours: boolean; analyseAuLancement: boolean; baseAuLancement: boolean; tailleTexte: TailleTexte }>();
 const emit = defineEmits<{
   analyser: [];
   elevation: [];
@@ -21,6 +23,7 @@ const emit = defineEmits<{
   effacer: [];
   fauxSupport: [];
   langue: [langue: Langue];
+  taille: [taille: TailleTexte];
 }>();
 
 /** Chaque langue porte son propre nom : reconnaissable sans lire l'autre. */
@@ -146,6 +149,24 @@ onUnmounted(() => document.removeEventListener("mousedown", clicDehors));
             {{ t("barre.rappel") }}…
           </button>
         </div>
+        <div class="groupe" role="group" aria-labelledby="menu-taille">
+          <p id="menu-taille" class="titre-groupe">{{ t("barre.groupeTaille") }}</p>
+          <div class="tailles">
+            <!-- Le menu reste ouvert : on essaie une taille et on compare. -->
+            <button
+              v-for="x in TAILLES"
+              :key="x.code"
+              type="button"
+              role="menuitemradio"
+              class="discret"
+              :aria-checked="tailleTexte === x.code"
+              @click="emit('taille', x.code)"
+            >
+              {{ t("barre.taille", { n: x.pourcent }) }}
+            </button>
+          </div>
+          <p class="cap aide">{{ t("barre.tailleAide") }}</p>
+        </div>
         <div class="groupe" role="group" aria-labelledby="menu-langue">
           <p id="menu-langue" class="titre-groupe">{{ t("barre.groupeLangue") }}</p>
           <button
@@ -255,6 +276,10 @@ onUnmounted(() => document.removeEventListener("mousedown", clicDehors));
   color: var(--text-3);
 }
 .menu button { width: 100%; justify-content: flex-start; gap: 12px; font-weight: 400; white-space: normal; text-align: left; min-height: 36px; }
+.tailles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 0 8px; }
+.menu .tailles button { justify-content: center; gap: 0; padding: 0 4px; border-color: var(--line); }
+.menu .tailles button[aria-checked="true"] { border: 2px solid var(--accent); background: var(--accent-soft); font-weight: 600; }
+.aide { padding: 6px 12px 4px; }
 .texte { flex: 1; }
 .secours { color: var(--crit); }
 .effacer { color: var(--crit); }
@@ -282,5 +307,18 @@ onUnmounted(() => document.removeEventListener("mousedown", clicDehors));
 .interrupteur.actif::after { left: 20px; background: var(--on-accent); }
 @media (max-width: 1000px) {
   .etat { display: none; }
+}
+/* Texte agrandi dans une petite fenêtre : le nom de l'application cède la
+ * place aux boutons, dont le texte peut passer sur deux lignes. */
+@media (max-width: 640px) {
+  .barre { gap: 8px; padding: 4px 8px; height: auto; min-height: var(--titlebar-h); }
+  .nom { display: none; }
+  .barre > button { white-space: normal; text-align: left; line-height: 18px; padding-block: 4px; }
+  .menu { width: min(340px, calc(100vw - 16px)); }
+}
+@media (forced-colors: active) {
+  .interrupteur::after, .interrupteur.actif::after { background: CanvasText; }
+  .interrupteur.actif { background: Highlight; forced-color-adjust: none; }
+  .interrupteur.actif::after { background: HighlightText; }
 }
 </style>

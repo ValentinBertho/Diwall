@@ -313,6 +313,21 @@ fn outils_distance(catalogue: &str) -> Result<Vec<reputation::OutilDistance>, St
         .collect())
 }
 
+/// Dernière version publiée de Diwall (`derniere-version.json`, écrit par la
+/// release) : les versions plus anciennes l'annoncent à l'utilisateur.
+fn derniere_version(dossier: &Path) -> Result<String, String> {
+    #[derive(Deserialize)]
+    struct Fichier {
+        version: String,
+    }
+    let chemin = dossier.join("derniere-version.json");
+    let f: Fichier = std::fs::read_to_string(&chemin)
+        .map_err(|e| e.to_string())
+        .and_then(|t| serde_json::from_str(&t).map_err(|e| e.to_string()))
+        .map_err(|e| format!("{} : {e}", chemin.display()))?;
+    Ok(f.version)
+}
+
 /// Contenu comparé d'une révision à l'autre : tout sauf `revision` et
 /// `publieLe`.
 fn contenu(charge: &serde_json::Value) -> serde_json::Value {
@@ -367,6 +382,7 @@ pub fn commande(
         "accesDistance".into(),
         serde_json::to_value(outils_distance(CATALOGUE)?).map_err(|e| e.to_string())?,
     );
+    obj.insert("derniereVersion".into(), derniere_version(dossier)?.into());
 
     let actuelle: serde_json::Value = {
         let charge_signee = crate::extraire(base_actuelle)?;
@@ -582,6 +598,7 @@ mod tests {
         for (nom, texte) in [
             ("sources.json", "[]"),
             ("exceptions.jsonl", ""),
+            ("derniere-version.json", r#"{"version":"0.2.0"}"#),
             ("preuves/chromium.jsonl", ""),
             ("preuves/firefox.jsonl", ""),
         ] {
@@ -616,6 +633,8 @@ mod tests {
                 .contains(&"teamviewerqs.exe".into())
         );
         assert_eq!(tv["desinstallation"][0], "TeamViewer");
+        assert_eq!(tv["signataireSuffit"], true);
+        assert_eq!(sortie["derniereVersion"], "0.2.0");
         let sc = outils.iter().find(|o| o["id"] == "screenconnect").unwrap();
         assert_eq!(sc["services"][0], "ScreenConnect Client");
 
@@ -624,6 +643,15 @@ mod tests {
         std::fs::write(&base, signee.to_string()).unwrap();
         let rendu = commande(&rep, &charge, &base, "2026-12-30", false).unwrap();
         assert!(rendu.ends_with("changement=non"), "{rendu}");
+
+        // Une version de Diwall publiée depuis en crée une ; un numéro
+        // illisible arrête la publication.
+        let version = rep.join("derniere-version.json");
+        std::fs::write(&version, r#"{"version":"0.2.1"}"#).unwrap();
+        let rendu = commande(&rep, &charge, &base, "2026-12-31", false).unwrap();
+        assert!(rendu.ends_with("changement=oui"), "{rendu}");
+        std::fs::write(&version, r#"{"version":"bientôt"}"#).unwrap();
+        assert!(commande(&rep, &charge, &base, "2026-12-31", false).is_err());
     }
 
     #[test]

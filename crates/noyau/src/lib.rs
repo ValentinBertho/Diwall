@@ -24,4 +24,6 @@ pub use environnement::{
 };
 pub use module::{Avertissement, Contexte, ErreurModule, Module, SortieModule, codes};
 pub use orchestrateur::{Progression, Rapport, ResultatModule, Statut, VERSION_FORMAT, analyser};
-pub use signature::{EtatSignature, InfoFichier, Verificateur, VerificateurMemoire};
+pub use signature::{
+    EtatSignature, InfoFichier, Verificateur, VerificateurCache, VerificateurMemoire,
+};

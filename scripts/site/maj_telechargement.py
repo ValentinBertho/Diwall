@@ -9,7 +9,11 @@ Remplace le contenu des éléments marqués `data-champ="…"` des pages du site
 Les liens marqués `data-lien="exe"` pointent directement vers le fichier de
 la release : leur adresse est remplacée aussi.
 
-Le script ne touche qu'au texte entre la balise marquée et la balise
+Écrit aussi le numéro dans `reputation/derniere-version.json`, que la
+publication de la liste signée recopie : c'est par elle que les anciennes
+versions de Diwall annoncent la nouvelle. Le numéro ne recule jamais.
+
+Dans les pages, le script ne touche qu'au texte entre la balise marquée et la balise
 suivante ; il n'ajoute ni ne retire aucun marqueur. Un marqueur attendu mais
 absent est signalé (code de sortie 1) pour qu'une release ne laisse jamais
 une ancienne empreinte affichée en silence.
@@ -21,6 +25,7 @@ standard seulement.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -81,9 +86,21 @@ def mettre_a_jour(racine: Path, version: str, fichier: str, octets: int, sha256:
     return problemes
 
 
+def noter_version(chemin: Path, version: str) -> None:
+    """Dernière version publiée, sauf si une plus récente est déjà notée."""
+
+    def nombres(v: str) -> tuple[int, ...]:
+        return tuple(int(n) for n in v.split("."))
+
+    actuelle = json.loads(chemin.read_text(encoding="utf-8"))["version"]
+    if nombres(version) > nombres(actuelle):
+        chemin.write_text(f'{{ "version": "{version}" }}\n', encoding="utf-8")
+
+
 def main(argv: list[str]) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--racine", type=Path, default=Path("site/www"))
+    p.add_argument("--derniere-version", type=Path, default=Path("reputation/derniere-version.json"))
     p.add_argument("--version", required=True)
     p.add_argument("--fichier", required=True)
     p.add_argument("--octets", type=int, required=True)
@@ -92,6 +109,8 @@ def main(argv: list[str]) -> int:
     problemes = mettre_a_jour(a.racine, a.version, a.fichier, a.octets, a.sha256.lower())
     for x in problemes:
         print(f"::error::{x}")
+    if not problemes:
+        noter_version(a.derniere_version, a.version)
     return 1 if problemes else 0
 
 

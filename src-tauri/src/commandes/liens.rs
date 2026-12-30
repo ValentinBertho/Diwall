@@ -19,6 +19,11 @@ pub enum LienExterne {
     /// Paramètres de Windows, « Applications installées » (guide du faux
     /// support, sans élément choisi).
     ApplicationsInstallees,
+    /// Page « Télécharger » du site de Diwall, depuis l'avis de nouvelle
+    /// version. Rien n'est téléchargé par Diwall lui-même.
+    TelechargerDiwall,
+    /// La même, en anglais.
+    TelechargerDiwallAnglais,
 }
 
 impl LienExterne {
@@ -26,6 +31,12 @@ impl LienExterne {
         match self {
             Self::Dix7Cyber => "https://17cyber.gouv.fr/",
             Self::ApplicationsInstallees => "ms-settings:appsfeatures",
+            Self::TelechargerDiwall => {
+                "https://site-production-33e8e394.up.railway.app/#telecharger"
+            }
+            Self::TelechargerDiwallAnglais => {
+                "https://site-production-33e8e394.up.railway.app/en/#telecharger"
+            }
         }
     }
 }
@@ -45,6 +56,15 @@ mod tests {
     #[test]
     fn liste_blanche_en_https() {
         assert!(LienExterne::Dix7Cyber.url().starts_with("https://"));
+        // Même site que la liste signée.
+        let site = telechargement::URL_BASE.split("/reputation/").next();
+        for lien in [
+            LienExterne::TelechargerDiwall,
+            LienExterne::TelechargerDiwallAnglais,
+        ] {
+            let reste = site.and_then(|s| lien.url().strip_prefix(s));
+            assert!(reste.is_some_and(|r| r.starts_with('/')), "{}", lien.url());
+        }
         // Écran local de Windows : aucun accès réseau.
         assert!(
             LienExterne::ApplicationsInstallees
