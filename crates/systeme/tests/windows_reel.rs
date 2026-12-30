@@ -85,6 +85,7 @@ fn demarrage_et_services_de_windows_sans_bruit() {
     let demarrage = analyser(&demarrage::ModuleDemarrage::new(v.clone()));
     let logiciels = analyser(&logiciels::ModuleLogiciels::new(v));
     let mut bruit = Vec::new();
+    let mut absentes = Vec::new();
     for e in demarrage.iter().chain(&logiciels) {
         println!(
             "{:?} | {} | {:?} | {:?} | {:?} | {:?}",
@@ -96,12 +97,20 @@ fn demarrage_et_services_de_windows_sans_bruit() {
             e.attributs.get("fichierPresent"),
         );
         let cle = e.cle.as_str().to_lowercase();
-        if cle.contains("microsoft/windows/")
-            && matches!(e.verdict, Verdict::AVerifier | Verdict::NonEvalue)
-        {
-            bruit.push(cle);
+        if cle.contains("microsoft/windows/") {
+            // Tâche dont le fichier n'est pas installé : Windows en laisse
+            // quelques-unes, « Non évalué » est la bonne réponse.
+            let absent = e.verdict == Verdict::NonEvalue
+                && e.motifs.is_empty()
+                && e.attributs.get("fichierPresent") != Some(&true.into());
+            if absent {
+                absentes.push(cle);
+            } else if matches!(e.verdict, Verdict::AVerifier | Verdict::NonEvalue) {
+                bruit.push(cle);
+            }
         }
     }
     assert!(!demarrage.is_empty());
     assert!(bruit.is_empty(), "tâches de Windows signalées : {bruit:#?}");
+    assert!(absentes.len() <= 5, "cibles non trouvées : {absentes:#?}");
 }

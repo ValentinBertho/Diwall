@@ -603,20 +603,46 @@ impl Analyse<'_> {
         }
     }
 
-    /// DLL d'un objet COM, d'après le registre (HKCU l'emporte, comme pour
-    /// Windows : c'est justement là qu'un détournement se loge).
-    fn dll_com(&self, clsid: &str) -> Option<String> {
-        let chemin = format!(r"Software\Classes\CLSID\{clsid}\InprocServer32");
-        [Ruche::Utilisateur, Ruche::Machine]
-            .into_iter()
-            .find_map(|r| {
-                self.env
-                    .registre
-                    .valeur_texte(r, &chemin, "")
-                    .ok()
-                    .flatten()
-            })
+    fn texte_registre(&self, ruche: Ruche, cle: &str, nom: &str) -> Option<String> {
+        self.env
+            .registre
+            .valeur_texte(ruche, cle, nom)
+            .ok()
+            .flatten()
             .filter(|v| !v.trim().is_empty())
+    }
+
+    /// Commande d'un objet COM, d'après le registre : DLL, programme, ou
+    /// service qui l'héberge. HKCU l'emporte, comme pour Windows : c'est
+    /// justement là qu'un détournement se loge.
+    fn commande_com(&self, clsid: &str) -> Option<String> {
+        let cle = format!(r"Software\Classes\CLSID\{clsid}");
+        for ruche in [Ruche::Utilisateur, Ruche::Machine] {
+            if let Some(dll) = self.texte_registre(ruche, &format!(r"{cle}\InprocServer32"), "") {
+                return Some(format!("\"{}\"", dll.trim().trim_matches('"')));
+            }
+            if let Some(exe) = self.texte_registre(ruche, &format!(r"{cle}\LocalServer32"), "") {
+                return Some(exe);
+            }
+        }
+        let appid = self.texte_registre(Ruche::Machine, &cle, "AppID")?;
+        let service = self.texte_registre(
+            Ruche::Machine,
+            &format!(r"Software\Classes\AppID\{appid}"),
+            "LocalService",
+        )?;
+        let service = format!(r"SYSTEM\CurrentControlSet\Services\{service}");
+        // `svchost` ne dit rien : la DLL du service est ce qui compte.
+        self.texte_registre(
+            Ruche::Machine,
+            &format!(r"{service}\Parameters"),
+            "ServiceDll",
+        )
+        .map(|dll| format!("\"{}\"", dll.trim().trim_matches('"')))
+        .or_else(|| {
+            self.texte_registre(Ruche::Machine, &service, "ImagePath")
+                .filter(|image| !image.to_ascii_lowercase().contains("svchost"))
+        })
     }
 
     /// Élément d'une tâche, ou `None` si c'est une tâche Microsoft dont tous
@@ -651,8 +677,8 @@ impl Analyse<'_> {
                         None => programme,
                     }
                 }
-                Action::ComHandler { clsid } => match self.dll_com(clsid) {
-                    Some(dll) => format!("\"{dll}\""),
+                Action::ComHandler { clsid } => match self.commande_com(clsid) {
+                    Some(commande) => commande,
                     None => {
                         lignes.push((format!("COM {clsid}"), None));
                         continue;
