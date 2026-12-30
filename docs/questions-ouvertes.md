@@ -639,3 +639,11 @@ Limites connues :
   apparaissent une fois comme nouveaux dans « Ce qui a changé ».
 - Un ancien programme (jusqu'à la 0.3.0) reçoit les nouveaux outils par la
   liste signée, sans les reconnaître à leur service.
+- Vérifier la signature des services de Windows allonge l'analyse. Mesuré le
+  30/12/2026 sur les machines de GitHub (241 services sous `C:\Windows`),
+  durée cumulée des modules Démarrage, Accès à distance et Programmes et
+  services : premier passage après l'allumage de 10 à 15 s avant, de 24 à 27 s
+  après ; passages suivants de 1,0 à 1,5 s avant, 3,2 s après. Ces modules
+  tournent en parallèle dans l'application : l'attente réelle est plus courte,
+  elle n'a pas été mesurée. L'objectif de 5 s du cahier n'était déjà pas tenu
+  au premier passage.
