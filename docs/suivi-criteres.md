@@ -51,7 +51,7 @@ Tous ces critères sont vérifiés sur fixtures ; aucun n'a encore été confron
 à de vrais profils Windows.
 
 ### VIG-14 — Action « retirer » guidée
-- [~] Ouvre la page des extensions du bon navigateur et du bon profil : commande `ouvrir_page_extensions(cle)` ; navigateur, dossier de profil et ID repris du dernier rapport (seule la clé vient de l'interface), exe trouvé dans `App Paths` (HKCU puis HKLM), lancé sans shell avec `--profile-directory=<dossier>` et `chrome|edge|brave://extensions/?id=<id>` ; Firefox : `about:addons` (sans choix de profil). Arguments validés et testés ; lancement réel non testé sous Windows
+- [~] Ouvre le bon navigateur sur le bon profil ; Chrome n'affiche pas la page des extensions demandée mais un nouvel onglet, d'où l'étape « menu, Extensions » et l'adresse à copier : commande `ouvrir_page_extensions(cle)` ; navigateur, dossier de profil et ID repris du dernier rapport (seule la clé vient de l'interface), exe trouvé dans `App Paths` (HKCU puis HKLM), lancé sans shell avec `--profile-directory=<dossier>` et `chrome|edge|brave://extensions/?id=<id>` ; Firefox : `about:addons` (sans choix de profil). Arguments validés et testés ; lancement réel non testé sous Windows
 - [x] Instructions pas à pas affichées à côté (Chromium et Firefox, fr et en), y compris quand le navigateur est introuvable
 - [x] Vérification au scan suivant : demande enregistrée dans `%LOCALAPPDATA%\Diwall\retraits.json` ; l'analyse suivante confirme le retrait (module Extensions complet) ou affiche un rappel
 

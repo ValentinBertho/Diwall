@@ -72,7 +72,9 @@ Les emplacements relevés peuvent contenir votre nom d'utilisateur Windows
 ## Effacer vos données
 
 - Dans l'application : menu « … » puis « Tout effacer » (supprime aussi la
-  tâche de rappel d'analyse, si vous l'aviez activée).
+  tâche de rappel d'analyse, si vous l'aviez activée). Jusqu'à la version
+  0.3.0, `preferences.json` et `retraits.json` restent : supprimez-les à la
+  main.
 - À la main : fermer Diwall, puis supprimer le dossier
   `%LOCALAPPDATA%\Diwall` (le coller dans la barre d'adresse de
   l'Explorateur). Supprimer ensuite l'exe suffit à retirer Diwall : il ne
@@ -81,8 +83,9 @@ Les emplacements relevés peuvent contenir votre nom d'utilisateur Windows
 ## Actions sur votre PC
 
 Diwall ne modifie rien de lui-même. Les seuls effets sont ceux que vous
-déclenchez : « Ouvrir la page des extensions » lance votre navigateur sur sa
-page de gestion des extensions (c'est vous qui retirez l'extension) ;
+déclenchez : « Ouvrir la page des extensions » lance votre navigateur, qui
+peut n'afficher qu'un nouvel onglet : la page des extensions est dans son
+menu (c'est vous qui retirez l'extension) ;
 « Ne plus l'ouvrir avec Windows » et « Bloquer cette extension » écrivent
 une valeur dans le registre, après vous avoir montré ce qui va changer (la
 valeur exacte est sous « Détails techniques ») et avoir obtenu votre
@@ -123,9 +126,10 @@ votre navigateur un formulaire GitHub pré-rempli. Diwall vous montre avant
 l'ouverture exactement ce qui y figure : type d'élément, identifiant public
 (celui de la boutique de l'extension ou de l'outil), codes des motifs,
 révision de la base et version de Diwall. Ni nom, ni chemin, ni nom de
-profil. Diwall n'envoie rien lui-même : c'est vous qui soumettez le
-formulaire, avec votre compte GitHub, et le contenu est alors visible des
-personnes qui ont accès au dépôt.
+profil. Dès l'ouverture du formulaire, votre navigateur transmet ces
+informations à GitHub, avec votre adresse IP, comme pour toute page web. Le
+signalement n'est publié que si vous soumettez le formulaire, avec votre
+compte GitHub ; il est alors public.
 
 ## Mise à jour de la liste des logiciels signalés
 

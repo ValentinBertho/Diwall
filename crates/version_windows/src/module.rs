@@ -156,7 +156,7 @@ fn lire(registre: &dyn Registre, avert: &mut Vec<Avertissement>) -> Option<Brut>
         }
         Err(e) => {
             avert.push(Avertissement::new(
-                codes::REGISTRE_ILLISIBLE,
+                e.code(Ruche::Machine),
                 Some(chemin),
                 e.to_string(),
             ));
@@ -175,7 +175,7 @@ fn lire(registre: &dyn Registre, avert: &mut Vec<Avertissement>) -> Option<Brut>
         Ok(v) => v,
         Err(e) => {
             avert.push(Avertissement::new(
-                codes::REGISTRE_ILLISIBLE,
+                e.code(Ruche::Machine),
                 Some(chemin),
                 e.to_string(),
             ));

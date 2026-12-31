@@ -178,8 +178,9 @@
         avertissements: rien ? [] : [{ code: "manifestIntrouvable", chemin: "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\Profile 1\\Extensions\\hhgjkmbdkjgmhgdfgkkmldfpmgdbjnci", detail: "manifest.json absent" }],
       },
       {
-        module: "demarrage", statut: { type: rien ? "complet" : "partiel" }, elements: elements.filter(parModule.demarrage), dureeMs: 195,
-        avertissements: rien ? [] : [{ code: "tachesIllisibles", chemin: null, detail: "3 tâches" }],
+        module: "demarrage", statut: { type: "partiel" }, elements: elements.filter(parModule.demarrage), dureeMs: 195,
+        // Compte ordinaire : le cas le plus courant.
+        avertissements: [{ code: "tachesReservees", chemin: "%SystemRoot%\\System32\\Tasks", detail: "tâches refusées à ce compte par Windows" }],
       },
       { module: "accesDistance", statut: { type: "complet" }, elements: elements.filter(parModule.accesDistance), avertissements: [], dureeMs: 41 },
     ],

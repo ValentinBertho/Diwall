@@ -13,6 +13,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
+use crate::module::{Avertissement, codes};
+
 /// Ruche du registre Windows lue par les modules.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Ruche {
@@ -26,6 +28,45 @@ pub enum Ruche {
 pub enum ErreurRegistre {
     #[error("clé de registre illisible : {0}")]
     Illisible(String),
+    /// Windows refuse la lecture à ce compte.
+    #[error("accès refusé à la clé de registre : {0}")]
+    Refuse(String),
+}
+
+impl ErreurRegistre {
+    /// Code d'avertissement. Un refus n'est ordinaire que dans HKLM, que
+    /// l'administrateur peut fermer : un compte lit toujours sa propre
+    /// ruche, un refus y est une anomalie.
+    pub fn code(&self, ruche: Ruche) -> &'static str {
+        match (self, ruche) {
+            (Self::Refuse(_), Ruche::Machine) => codes::ACCES_REFUSE,
+            _ => codes::REGISTRE_ILLISIBLE,
+        }
+    }
+}
+
+/// Sous-clés d'une même clé qui n'ont pas pu être lues : un seul
+/// avertissement, avec leur nombre.
+#[derive(Debug, Default)]
+pub struct SousClesIllisibles {
+    total: usize,
+    code: Option<&'static str>,
+}
+
+impl SousClesIllisibles {
+    pub fn noter(&mut self, ruche: Ruche, e: &ErreurRegistre) {
+        self.total += 1;
+        // Un seul vrai échec l'emporte sur les refus.
+        if self.code != Some(codes::REGISTRE_ILLISIBLE) {
+            self.code = Some(e.code(ruche));
+        }
+    }
+
+    pub fn avertissement(&self, chemin: String) -> Option<Avertissement> {
+        let detail = format!("{} sous-clé(s) illisible(s)", self.total);
+        self.code
+            .map(|code| Avertissement::new(code, Some(chemin), detail))
+    }
 }
 
 /// Accès en **lecture seule** au registre.
@@ -124,6 +165,7 @@ pub struct RegistreMemoire {
     /// Valeurs binaires, même indexation que `entiers`.
     binaires: BTreeMap<(Ruche, String, String), Vec<u8>>,
     illisibles: Vec<(Ruche, String)>,
+    refusees: Vec<(Ruche, String)>,
 }
 
 impl RegistreMemoire {
@@ -162,10 +204,26 @@ impl RegistreMemoire {
         self
     }
 
-    /// Simule une clé présente mais illisible (droits insuffisants).
+    /// Simule une clé présente mais illisible (panne de lecture).
     pub fn avec_cle_illisible(mut self, ruche: Ruche, chemin: &str) -> Self {
         self.illisibles.push((ruche, chemin.to_ascii_lowercase()));
         self
+    }
+
+    /// Simule une clé que Windows refuse à ce compte.
+    pub fn avec_cle_refusee(mut self, ruche: Ruche, chemin: &str) -> Self {
+        self.refusees.push((ruche, chemin.to_ascii_lowercase()));
+        self
+    }
+
+    fn verifier_acces(&self, cle: &(Ruche, String), chemin: &str) -> Result<(), ErreurRegistre> {
+        if self.refusees.contains(cle) {
+            return Err(ErreurRegistre::Refuse(chemin.to_owned()));
+        }
+        if self.illisibles.contains(cle) {
+            return Err(ErreurRegistre::Illisible(chemin.to_owned()));
+        }
+        Ok(())
     }
 }
 
@@ -176,9 +234,7 @@ impl Registre for RegistreMemoire {
         chemin: &str,
     ) -> Result<Option<Vec<(String, String)>>, ErreurRegistre> {
         let cle = (ruche, chemin.to_ascii_lowercase());
-        if self.illisibles.contains(&cle) {
-            return Err(ErreurRegistre::Illisible(chemin.to_owned()));
-        }
+        self.verifier_acces(&cle, chemin)?;
         Ok(self.cles.get(&cle).cloned())
     }
 
@@ -189,9 +245,7 @@ impl Registre for RegistreMemoire {
         nom: &str,
     ) -> Result<Option<u64>, ErreurRegistre> {
         let chemin_min = chemin.to_ascii_lowercase();
-        if self.illisibles.contains(&(ruche, chemin_min.clone())) {
-            return Err(ErreurRegistre::Illisible(chemin.to_owned()));
-        }
+        self.verifier_acces(&(ruche, chemin_min.clone()), chemin)?;
         Ok(self
             .entiers
             .get(&(ruche, chemin_min, nom.to_ascii_lowercase()))
@@ -205,9 +259,7 @@ impl Registre for RegistreMemoire {
         nom: &str,
     ) -> Result<Option<Vec<u8>>, ErreurRegistre> {
         let chemin_min = chemin.to_ascii_lowercase();
-        if self.illisibles.contains(&(ruche, chemin_min.clone())) {
-            return Err(ErreurRegistre::Illisible(chemin.to_owned()));
-        }
+        self.verifier_acces(&(ruche, chemin_min.clone()), chemin)?;
         Ok(self
             .binaires
             .get(&(ruche, chemin_min, nom.to_ascii_lowercase()))
@@ -219,9 +271,7 @@ impl Registre for RegistreMemoire {
     /// été déclarée.
     fn sous_cles(&self, ruche: Ruche, chemin: &str) -> Result<Option<Vec<String>>, ErreurRegistre> {
         let base = chemin.to_ascii_lowercase();
-        if self.illisibles.contains(&(ruche, base.clone())) {
-            return Err(ErreurRegistre::Illisible(chemin.to_owned()));
-        }
+        self.verifier_acces(&(ruche, base.clone()), chemin)?;
         let prefixe = format!("{base}\\");
         let mut existe = false;
         let mut noms = std::collections::BTreeSet::new();
@@ -247,9 +297,7 @@ impl Registre for RegistreMemoire {
         chemin: &str,
     ) -> Result<Option<Vec<String>>, ErreurRegistre> {
         let base = chemin.to_ascii_lowercase();
-        if self.illisibles.contains(&(ruche, base.clone())) {
-            return Err(ErreurRegistre::Illisible(chemin.to_owned()));
-        }
+        self.verifier_acces(&(ruche, base.clone()), chemin)?;
         let Some(textes) = self.cles.get(&(ruche, base.clone())) else {
             return Ok(None);
         };
@@ -400,6 +448,31 @@ impl Environnement {
             _ => return None,
         };
         v.as_deref()
+    }
+
+    /// Code d'avertissement d'un fichier ou d'un dossier non lu : `autre`,
+    /// ou [`codes::ACCES_REFUSE`] si Windows le refuse à ce compte. Dans le
+    /// profil de l'utilisateur, un refus est une anomalie et reste `autre`.
+    pub fn code_lecture(
+        &self,
+        chemin: &Path,
+        e: &std::io::Error,
+        autre: &'static str,
+    ) -> &'static str {
+        let personnel = [
+            &self.profil_utilisateur,
+            &self.app_data,
+            &self.local_app_data,
+            &self.systeme.temp,
+        ]
+        .into_iter()
+        .flatten()
+        .any(|d| chemin.starts_with(d));
+        if e.kind() == std::io::ErrorKind::PermissionDenied && !personnel {
+            codes::ACCES_REFUSE
+        } else {
+            autre
+        }
     }
 
     /// Chemin présentable à l'utilisateur et sûr à journaliser : le début est
@@ -592,5 +665,49 @@ mod tests {
         assert!(!b.est_annulee());
         a.annuler();
         assert!(b.est_annulee());
+    }
+
+    #[test]
+    fn refus_distinct_d_une_panne() {
+        let r = RegistreMemoire::new()
+            .avec_cle_refusee(Ruche::Machine, "Fermee")
+            .avec_cle_illisible(Ruche::Machine, "Cassee")
+            .avec_cle_refusee(Ruche::Utilisateur, "Mienne");
+        let code = |ruche, c: &str| r.valeurs_texte(ruche, c).unwrap_err().code(ruche);
+        assert_eq!(code(Ruche::Machine, "fermee"), codes::ACCES_REFUSE);
+        assert_eq!(code(Ruche::Machine, "cassee"), codes::REGISTRE_ILLISIBLE);
+        // Un compte lit toujours sa propre ruche.
+        assert_eq!(
+            code(Ruche::Utilisateur, "mienne"),
+            codes::REGISTRE_ILLISIBLE
+        );
+    }
+
+    #[test]
+    fn une_vraie_panne_l_emporte_sur_les_refus() {
+        let mut s = SousClesIllisibles::default();
+        assert!(s.avertissement("X".into()).is_none());
+        s.noter(Ruche::Machine, &ErreurRegistre::Refuse("a".into()));
+        assert_eq!(
+            s.avertissement("X".into()).unwrap().code,
+            codes::ACCES_REFUSE
+        );
+        s.noter(Ruche::Machine, &ErreurRegistre::Illisible("b".into()));
+        s.noter(Ruche::Machine, &ErreurRegistre::Refuse("c".into()));
+        let a = s.avertissement("X".into()).unwrap();
+        assert_eq!(a.code, codes::REGISTRE_ILLISIBLE);
+        assert!(a.detail.starts_with('3'));
+    }
+
+    #[test]
+    fn fichier_refuse_hors_du_profil_seulement() {
+        let env =
+            Environnement::sous_racine(Path::new("/r/anne"), Arc::new(RegistreMemoire::new()));
+        let refus = std::io::Error::from(std::io::ErrorKind::PermissionDenied);
+        let panne = std::io::Error::from(std::io::ErrorKind::InvalidData);
+        let code = |c: &str, e| env.code_lecture(Path::new(c), e, codes::DOSSIER_ILLISIBLE);
+        assert_eq!(code("/r/autre", &refus), codes::ACCES_REFUSE);
+        assert_eq!(code("/r/autre", &panne), codes::DOSSIER_ILLISIBLE);
+        assert_eq!(code("/r/anne/Desktop", &refus), codes::DOSSIER_ILLISIBLE);
     }
 }

@@ -28,7 +28,8 @@ use std::time::SystemTime;
 use demarrage::ligne_commande::{chemin_de_service, nom_fichier, vers_chemin};
 use noyau::{
     Avertissement, CleElement, Contexte, Element, Environnement, ErreurModule, EtatSignature,
-    Genre, InfoFichier, Module, Motif, Ruche, SortieModule, Valeur, Verdict, Verificateur, codes,
+    Genre, InfoFichier, Module, Motif, Ruche, SortieModule, SousClesIllisibles, Valeur, Verdict,
+    Verificateur, codes,
 };
 
 use crate::catalogue::{Catalogue, Outil};
@@ -292,18 +293,18 @@ impl Analyse<'_> {
                 Ok(Some(s)) => s,
                 Ok(None) => continue,
                 Err(e) => {
-                    self.avertir(codes::REGISTRE_ILLISIBLE, Some(libelle), e.to_string());
+                    self.avertir(e.code(ruche), Some(libelle), e.to_string());
                     continue;
                 }
             };
-            let mut illisibles = 0usize;
+            let mut illisibles = SousClesIllisibles::default();
             for nom in sous {
                 let chemin = format!("{base}\\{nom}");
                 let valeurs = match self.env.registre.valeurs_texte(ruche, &chemin) {
                     Ok(Some(v)) => v,
                     Ok(None) => continue,
-                    Err(_) => {
-                        illisibles += 1;
+                    Err(e) => {
+                        illisibles.noter(ruche, &e);
                         continue;
                     }
                 };
@@ -330,13 +331,9 @@ impl Analyse<'_> {
                 let id = outil.id.clone();
                 self.detection(&id).installations.push(installation);
             }
-            if illisibles > 0 {
-                self.avertir(
-                    codes::REGISTRE_ILLISIBLE,
-                    Some(libelle),
-                    format!("{illisibles} sous-clé(s) illisible(s)"),
-                );
-            }
+            self.sortie
+                .avertissements
+                .extend(illisibles.avertissement(libelle));
         }
     }
 
@@ -348,7 +345,7 @@ impl Analyse<'_> {
             Ok(None) => return,
             Err(e) => {
                 self.avertir(
-                    codes::REGISTRE_ILLISIBLE,
+                    e.code(Ruche::Machine),
                     Some(format!("HKLM\\{CLE_SERVICES}")),
                     e.to_string(),
                 );
@@ -471,7 +468,8 @@ impl Analyse<'_> {
                 Err(e) => {
                     if niveau == 0 {
                         self.avertir(
-                            codes::DOSSIER_ILLISIBLE,
+                            self.env
+                                .code_lecture(&dossier, &e, codes::DOSSIER_ILLISIBLE),
                             Some(self.env.chemin_affiche(&dossier)),
                             e.kind().to_string(),
                         );

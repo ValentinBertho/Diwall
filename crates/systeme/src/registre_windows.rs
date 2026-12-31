@@ -15,6 +15,9 @@ fn ouvrir(ruche: Ruche, chemin: &str) -> Result<Option<RegKey>, ErreurRegistre> 
     match racine.open_subkey_with_flags(chemin, KEY_READ) {
         Ok(c) => Ok(Some(c)),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => {
+            Err(ErreurRegistre::Refuse(chemin.to_owned()))
+        }
         Err(e) => Err(ErreurRegistre::Illisible(format!("{chemin} : {e}"))),
     }
 }

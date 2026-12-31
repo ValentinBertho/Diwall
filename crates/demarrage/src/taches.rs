@@ -1,11 +1,8 @@
 //! Définition d'une tâche planifiée, lue depuis son fichier XML
 //! (`%SystemRoot%\System32\Tasks\…`) (VIG-21).
 //!
-//! Pourquoi les fichiers et pas l'API COM `ITaskService` : pas de COM à
-//! écrire en `unsafe` (windows-sys n'expose pas les interfaces COM, et la
-//! crate `windows` alourdirait l'exe), et tout se teste sur fixtures. Le prix :
-//! sans droits administrateur, certains fichiers sont illisibles ; ils sont
-//! comptés et signalés par un seul avertissement.
+//! Le même XML vient des fichiers ou du planificateur (voir
+//! [`crate::planificateur`]) : tout se teste sur fixtures.
 
 use std::collections::BTreeSet;
 

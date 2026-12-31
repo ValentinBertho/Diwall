@@ -26,7 +26,7 @@
 use std::path::PathBuf;
 
 use demarrage::ligne_commande::{developper, est_absolu, est_sous, vers_chemin};
-use noyau::{Avertissement, Environnement, Registre, Ruche, codes};
+use noyau::{Avertissement, Environnement, Registre, Ruche};
 
 pub const CLE_POLITIQUE: &str =
     r"SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy";
@@ -102,7 +102,7 @@ pub fn etat_profils(reg: &dyn Registre, avert: &mut Vec<Avertissement>) -> EtatP
                 Ok(v) => v,
                 Err(e) => {
                     avert.push(Avertissement::new(
-                        codes::REGISTRE_ILLISIBLE,
+                        e.code(Ruche::Machine),
                         Some(chemin_affiche(chemin)),
                         e.to_string(),
                     ));
@@ -238,7 +238,7 @@ pub fn lire_regles(reg: &dyn Registre, avert: &mut Vec<Avertissement>) -> (Vec<R
             Ok(None) => {}
             Err(e) => {
                 avert.push(Avertissement::new(
-                    codes::REGISTRE_ILLISIBLE,
+                    e.code(Ruche::Machine),
                     Some(chemin_affiche(&chemin)),
                     e.to_string(),
                 ));

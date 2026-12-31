@@ -200,7 +200,7 @@ fn exclusions_et_exclusions_larges() {
 
 #[test]
 fn exclusions_illisibles_sans_droits() {
-    let reg = RegistreMemoire::new().avec_cle_illisible(
+    let reg = RegistreMemoire::new().avec_cle_refusee(
         Ruche::Machine,
         r"SOFTWARE\Microsoft\Windows Defender\Exclusions\Paths",
     );
@@ -213,7 +213,7 @@ fn exclusions_illisibles_sans_droits() {
     );
     assert_eq!(e.attributs.get(attr::CONSTAT), Some(&Valeur::from(NON_LU)));
     assert_eq!(s.avertissements.len(), 1);
-    assert_eq!(s.avertissements[0].code, codes::REGISTRE_ILLISIBLE);
+    assert_eq!(s.avertissements[0].code, codes::ACCES_REFUSE);
 }
 
 #[test]

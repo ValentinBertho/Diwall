@@ -1,5 +1,7 @@
-//! Retrait guidé d'une extension (VIG-14) : ouvre la page des extensions du
-//! bon navigateur et du bon profil. Diwall ne retire rien lui-même.
+//! Retrait guidé d'une extension (VIG-14) : ouvre le bon navigateur, sur le
+//! bon profil. Diwall ne retire rien lui-même. L'adresse de la page des
+//! extensions est donnée au navigateur, mais Chrome l'ignore et affiche un
+//! nouvel onglet : l'interface ne dit donc jamais que la page est ouverte.
 //!
 //! Le front ne transmet que la **clé** de l'élément : navigateur, profil et
 //! identifiant sont relus dans le dernier rapport et validés
@@ -89,7 +91,7 @@ pub fn ouvrir_page_extensions(
             tracing::warn!(navigateur = navigateur.id, erreur = %e, "lancement impossible");
             introuvable()
         })?;
-    tracing::info!(navigateur = navigateur.id, "page des extensions ouverte");
+    tracing::info!(navigateur = navigateur.id, "navigateur lancé");
     Ok(RetraitLance {
         navigateur: navigateur.id.to_owned(),
         lieu,

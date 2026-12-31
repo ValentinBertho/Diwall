@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Element, RetraitDemande, VerificationRetraits } from "../bindings";
-import { aSignaler, clesEtapes, demandeDe, demandesRestantes, navigateurDe } from "./retrait";
+import { adressePage, aSignaler, clesEtapes, demandeDe, demandesRestantes, navigateurDe } from "./retrait";
 
 const el = (cle: string, genre: Element["genre"], parent: string | null = null): Element => ({
   cle,
@@ -37,14 +37,28 @@ describe("retrait", () => {
 
   it("étapes par famille", () => {
     const nav = (id: string, famille: "chromium" | "firefox", ouvrable: "edge" | "firefox" | null) => ({ id, nom: id, famille, ouvrable });
-    expect(clesEtapes(nav("edge", "chromium", "edge"))[0]).toBe("retrait.etapes.chromium.1");
-    expect(clesEtapes(nav("firefox", "firefox", "firefox"))).toHaveLength(3);
+    // Même si Diwall lance le navigateur : la page des extensions ne s'ouvre pas seule.
+    expect(clesEtapes(nav("edge", "chromium", "edge"))[0]).toBe("retrait.etapes.chromium.ouvrir");
+    expect(clesEtapes(nav("firefox", "firefox", "firefox"))).toHaveLength(4);
     expect(clesEtapes(nav("firefox-store", "firefox", null))).toEqual([
       "retrait.etapes.firefox.ouvrir",
       "retrait.etapes.firefox.1",
       "retrait.etapes.firefox.2",
       "retrait.etapes.firefox.3",
     ]);
+  });
+
+  it("adresse de la page des extensions", () => {
+    const adresse = (id: string, famille: "chromium" | "firefox" = "chromium") => adressePage({ id, nom: id, famille, ouvrable: null });
+    expect(["chrome", "edge-beta", "brave", "vivaldi", "opera-gx", "chromium"].map((id) => adresse(id))).toEqual([
+      "chrome://extensions",
+      "edge://extensions",
+      "brave://extensions",
+      "vivaldi://extensions",
+      "opera://extensions",
+      "chrome://extensions",
+    ]);
+    expect(adresse("firefox-store", "firefox")).toBe("about:addons");
   });
 
   it("demandes en attente et vérification", () => {

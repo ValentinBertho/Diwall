@@ -59,12 +59,16 @@ pub fn modules_avec(base: &Arc<Base>, journal: Option<&Journal>) -> Vec<Box<dyn 
     if let Some(table) = base.cycle_de_vie() {
         version = version.avec_table(table.to_string());
     }
+    let mut demarrage = demarrage::ModuleDemarrage::new(verificateur.clone());
+    if let Some(planificateur) = systeme::source_taches() {
+        demarrage = demarrage.avec_planificateur(planificateur);
+    }
     vec![
         Box::new(version),
         Box::new(extensions::ModuleExtensions::avec_reputation(Arc::new(
             ReputationExtensions(Arc::clone(base)),
         ))),
-        Box::new(demarrage::ModuleDemarrage::new(verificateur.clone())),
+        Box::new(demarrage),
         Box::new(acces_distance::ModuleAccesDistance::new(
             verificateur.clone(),
             Arc::new(catalogue_acces_distance(base)),

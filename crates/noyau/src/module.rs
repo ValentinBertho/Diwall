@@ -23,6 +23,9 @@ pub mod codes {
     pub const FORMAT_INATTENDU: &str = "formatInattendu";
     pub const REGISTRE_ILLISIBLE: &str = "registreIllisible";
     pub const DOSSIER_ILLISIBLE: &str = "dossierIllisible";
+    /// Lecture réservée à l'administrateur : normal avec un compte
+    /// ordinaire, contrairement aux codes « illisible ».
+    pub const ACCES_REFUSE: &str = "accesRefuse";
 }
 
 /// Problème non bloquant rencontré pendant l'analyse.

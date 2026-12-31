@@ -40,6 +40,9 @@ const savoir = computed(() => {
 });
 const nonLu = computed(() => nonLus(props.resultat.rapport));
 const partiels = computed(() => nonLu.value.partiels.map((m) => t(`module.${m}`)));
+const reserves = computed(() =>
+  nonLu.value.reserves.map((r) => t(`apercu.reserve.${r.quoi}`, { nom: r.module ? t(`module.${r.module}`) : "" })).join(". "),
+);
 const nonJuges = computed(() => props.elements.filter(lanceNonEvalue));
 const nomsNonJuges = computed(() => {
   const noms = nonJuges.value.map((e) => e.libelle);
@@ -86,6 +89,7 @@ const nbChangements = computed(() => (ecart.value ? nouveautes(ecart.value).leng
           {{ t("apercu.luEnPartie", { n: partiels.length, noms: partiels.join(", ") }) }}
           <button type="button" class="lien" @click="$emit('naviguer', 'detail')">{{ t("apercu.voirLu") }}</button>
         </p>
+        <p v-if="reserves" class="sous-titre">{{ reserves }}</p>
         <p v-if="nonJuges.length > 0" class="sous-titre">
           {{ t("apercu.lancesNonEvalues", { n: nonJuges.length, noms: nomsNonJuges }) }}
           <button type="button" class="lien" @click="$emit('naviguer', 'detail')">{{ t("apercu.voirNonEvalues") }}</button>

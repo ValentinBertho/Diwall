@@ -284,12 +284,24 @@ impl Travail {
         self.ecrire(FICHIER_PARC, r)
     }
 
-    /// « Tout effacer » : oublie le nom du poste et les réglages du parc
+    /// « Tout effacer » : préférences, retraits demandés, nom du poste et
+    /// réglages du parc, avec leurs copies mises de côté parce qu'illisibles
     /// (les rapports déjà déposés restent dans le dossier partagé).
-    pub fn effacer_poste_et_parc(&self) -> Result<(), String> {
-        for nom in [FICHIER_LIBELLE, FICHIER_PARC] {
-            let chemin = CheminRelatif::new(nom).map_err(|e| e.to_string())?;
-            if self.store.existe(&chemin) {
+    pub fn effacer(&self) -> Result<(), String> {
+        const FICHIERS: [&str; 4] = [
+            FICHIER_PREFERENCES,
+            FICHIER_RETRAITS,
+            FICHIER_LIBELLE,
+            FICHIER_PARC,
+        ];
+        let presents = self.store.lister_racine().map_err(|e| e.to_string())?;
+        for nom in presents {
+            let vise = FICHIERS.iter().any(|f| {
+                nom.strip_prefix(f)
+                    .is_some_and(|suite| suite.is_empty() || suite.starts_with(".illisible-"))
+            });
+            if vise {
+                let chemin = CheminRelatif::new(&nom).map_err(|e| e.to_string())?;
                 self.store.supprimer(&chemin).map_err(|e| e.to_string())?;
             }
         }
@@ -408,9 +420,37 @@ mod tests {
         let relu = Travail::new(tmp.path());
         assert_eq!(relu.libelle_poste().as_deref(), Some("Accueil"));
         assert_eq!(relu.parc(), parc);
-        relu.effacer_poste_et_parc().unwrap();
+        relu.effacer().unwrap();
         assert_eq!(t.libelle_poste(), None);
         assert_eq!(t.parc(), ReglagesParc::default());
+    }
+
+    #[test]
+    fn tout_effacer_oublie_preferences_et_retraits() {
+        let tmp = tempfile::tempdir().unwrap();
+        let t = Travail::new(tmp.path());
+        t.definir_preferences(&Preferences {
+            langue: Some(Langue::En),
+            ..Default::default()
+        })
+        .unwrap();
+        t.definir_retraits(vec![demande("ext:a")]).unwrap();
+        let ecart = format!("{FICHIER_RETRAITS}.illisible-123");
+        std::fs::write(tmp.path().join(ecart), b"{").unwrap();
+        // Ni les sauvegardes des actions ni un fichier inconnu.
+        std::fs::create_dir(tmp.path().join("sauvegardes")).unwrap();
+        std::fs::write(tmp.path().join("sauvegardes/action-1.json"), b"{}").unwrap();
+        std::fs::write(tmp.path().join("autre.json"), b"{}").unwrap();
+        t.effacer().unwrap();
+        let mut restes: Vec<String> = std::fs::read_dir(tmp.path())
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .collect();
+        restes.sort();
+        assert_eq!(restes, ["autre.json", "sauvegardes"]);
+        assert_eq!(t.preferences().langue, None);
+        assert!(t.retraits().is_empty());
+        t.effacer().unwrap();
     }
 
     #[test]

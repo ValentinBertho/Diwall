@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// VIG-14 : retrait guidé. Diwall ouvre la page des extensions du bon
-// navigateur et du bon profil ; l'utilisateur retire l'extension lui-même
+// VIG-14 : retrait guidé. Diwall ouvre le bon navigateur sur le bon profil ;
+// l'utilisateur va à la page des extensions et retire l'extension lui-même
 // (on n'écrit jamais dans les préférences du navigateur) et l'analyse
 // suivante vérifie qu'elle a disparu.
 import { computed, ref, watch } from "vue";
@@ -9,7 +9,7 @@ import { useRetraits } from "../composables/useRetraits";
 import { dateHeure } from "../lib/format";
 import { t } from "../lib/i18n";
 import { localisation } from "../lib/rapport";
-import { clesEtapes, demandeDe, navigateurDe } from "../lib/retrait";
+import { adressePage, clesEtapes, demandeDe, navigateurDe } from "../lib/retrait";
 import Icone from "./icones/Icone.vue";
 
 const props = defineProps<{ element: Element; elements: Element[] }>();
@@ -21,8 +21,22 @@ const etat = ref<"repos" | "ouvert" | "introuvable" | "erreur" | "note">("repos"
 const enCours = ref(false);
 watch(
   () => props.element.cle,
-  () => (etat.value = "repos"),
+  () => {
+    etat.value = "repos";
+    copiee.value = false;
+  },
 );
+
+const adresse = computed(() => (navigateur.value ? adressePage(navigateur.value) : ""));
+const copiee = ref(false);
+async function copier() {
+  try {
+    await navigator.clipboard.writeText(adresse.value);
+    copiee.value = true;
+  } catch {
+    // Presse-papiers indisponible : l'adresse reste sélectionnable.
+  }
+}
 
 const etapes = computed(() => {
   const nav = navigateur.value;
@@ -65,6 +79,11 @@ async function retirer() {
     <ol class="etapes-numerotees">
       <li v-for="(e, i) in etapes" :key="i">{{ e }}</li>
     </ol>
+    <p class="adresse">
+      <span>{{ t("retrait.adresse") }}</span>
+      <code>{{ adresse }}</code>
+      <button type="button" class="lien" @click="copier">{{ copiee ? t("detail.copie") : t("retrait.copierAdresse") }}</button>
+    </p>
     <div class="boutons">
       <button v-if="navigateur.ouvrable" type="button" class="principal" :disabled="enCours" @click="retirer">
         <Icone nom="externe" />
@@ -86,5 +105,7 @@ async function retirer() {
 <style scoped>
 .rappel { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 12px; }
 .rappel .icone { margin-top: 2px; color: var(--warn); }
+.adresse { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; margin-top: 12px; }
+.adresse code { user-select: text; }
 .boutons { display: grid; gap: 8px; justify-items: start; margin-top: 12px; }
 </style>

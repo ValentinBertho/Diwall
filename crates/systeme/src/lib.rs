@@ -26,6 +26,8 @@ mod registre_windows;
 #[cfg(windows)]
 mod signature_windows;
 #[cfg(windows)]
+mod taches_windows;
+#[cfg(windows)]
 mod webview_windows;
 
 #[cfg(windows)]
@@ -59,6 +61,19 @@ pub fn source_comptes() -> Arc<dyn comptes_locaux::SourceComptes> {
     #[cfg(not(windows))]
     {
         Arc::new(comptes_locaux::SourceMemoire::default())
+    }
+}
+
+/// Planificateur de tâches de Windows, en lecture seule ; `None` ailleurs.
+/// Sert quand le dossier des tâches est réservé à l'administrateur.
+pub fn source_taches() -> Option<Arc<dyn demarrage::SourceTaches>> {
+    #[cfg(windows)]
+    {
+        Some(Arc::new(taches_windows::Planificateur))
+    }
+    #[cfg(not(windows))]
+    {
+        None
     }
 }
 

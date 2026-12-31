@@ -175,7 +175,7 @@ impl Lecteur<'_> {
             Err(e) => {
                 tracing::debug!("clé illisible");
                 self.avert.push(Avertissement::new(
-                    codes::REGISTRE_ILLISIBLE,
+                    e.code(ruche),
                     Some(chemin_reg(ruche, chemin)),
                     e.to_string(),
                 ));
@@ -520,7 +520,7 @@ fn hosts_fichier(env: &Environnement, avert: &mut Vec<Avertissement>) -> Element
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => Vec::new(),
         Err(err) => {
             avert.push(Avertissement::new(
-                codes::FICHIER_ILLISIBLE,
+                env.code_lecture(&chemin, &err, codes::FICHIER_ILLISIBLE),
                 Some(affiche),
                 err.to_string(),
             ));

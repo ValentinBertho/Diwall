@@ -68,6 +68,15 @@ jobs:
         env:
           DIWALL_TESTS_REELS: "1"
         run: cargo test -p systeme -p rappel --no-fail-fast --test windows_reel --test windows_duree -- --ignored --nocapture --test-threads=1
+      - name: Lecture en administrateur et avec un compte standard
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        env:
+          DIWALL_TESTS_REELS: "1"
+        run: |
+          $essai = cargo test -p systeme --test windows_compte --no-run --message-format=json |
+            ConvertFrom-Json | Where-Object { $_.executable -and $_.target.name -eq 'windows_compte' }
+          scripts/exe/compte_standard.ps1 $essai.executable
       - name: Ouvrir l'exe
         if: ${{ !cancelled() }}
         shell: pwsh

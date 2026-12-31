@@ -150,7 +150,7 @@ fn bureau_commun(env: &Environnement, avert: &mut Vec<Avertissement>) -> Option<
         }
         Ok(_) => {}
         Err(e) => avert.push(Avertissement::new(
-            codes::REGISTRE_ILLISIBLE,
+            e.code(Ruche::Machine),
             Some(format!(r"HKLM\{cle}")),
             e.to_string(),
         )),
@@ -249,7 +249,7 @@ fn lire(fichier: &Path, env: &Environnement, avert: &mut Vec<Avertissement>) -> 
             Ok(o) => o,
             Err(e) => {
                 avert.push(Avertissement::new(
-                    codes::FICHIER_ILLISIBLE,
+                    env.code_lecture(fichier, &e, codes::FICHIER_ILLISIBLE),
                     affiche(),
                     e.kind().to_string(),
                 ));
@@ -258,7 +258,7 @@ fn lire(fichier: &Path, env: &Environnement, avert: &mut Vec<Avertissement>) -> 
         },
         Err(e) => {
             avert.push(Avertissement::new(
-                codes::FICHIER_ILLISIBLE,
+                env.code_lecture(fichier, &e, codes::FICHIER_ILLISIBLE),
                 affiche(),
                 e.kind().to_string(),
             ));

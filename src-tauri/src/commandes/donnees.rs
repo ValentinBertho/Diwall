@@ -1,6 +1,6 @@
 //! « Tout effacer » (VIG-54) : supprime la tâche de rappel mensuel (VIG-70),
-//! l'historique et les approbations, uniquement dans notre dossier de
-//! données. Les préférences purement
+//! l'historique, les approbations, les préférences et les retraits demandés,
+//! uniquement dans notre dossier de données. Les préférences purement
 //! visuelles (localStorage) sont effacées par le front.
 //!
 //! Décision (VIG-23, VIG-15) : les sauvegardes des actions faites sur le
@@ -48,7 +48,7 @@ pub fn tout_effacer(etat: State<'_, Etat>) -> Result<(), ErreurCommande> {
         crate::commandes::rapport::effacer_identifiant_poste(d).map_err(|e| interne(&e))?;
     }
     if let Some(t) = &etat.travail {
-        t.effacer_poste_et_parc().map_err(|e| interne(&e))?;
+        t.effacer().map_err(|e| interne(&e))?;
     }
     if let Ok(mut prepare) = etat.rapport_prepare.lock() {
         *prepare = None;

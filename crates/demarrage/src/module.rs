@@ -4,15 +4,15 @@
 //! - clés `Run` / `RunOnce` de HKCU et HKLM, vues 64 et 32 bits
 //!   (`WOW6432Node`), et la clé `Run` des stratégies d'Explorer ;
 //! - dossiers Démarrage de l'utilisateur et commun ;
-//! - tâches planifiées (fichiers de `%SystemRoot%\System32\Tasks`), hors
-//!   tâches Microsoft signées par Microsoft.
+//! - tâches planifiées (fichiers de `%SystemRoot%\System32\Tasks`, sinon
+//!   planificateur : [`crate::planificateur`]), hors tâches Microsoft signées
+//!   par Microsoft.
 //!
 //! Chaque entrée devient un [`Element`] rattaché à son emplacement, avec sa
 //! commande, le fichier réellement lancé, sa signature et son éditeur, et les
 //! motifs des règles de suspicion ([`crate::regles`]).
 
 use std::collections::{BTreeSet, HashMap};
-use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -24,6 +24,9 @@ use noyau::{
 use crate::activation::{self, Activation};
 use crate::ligne_commande::{decouper, developper, existe, nom_fichier, vers_chemin};
 use crate::lnk;
+use crate::planificateur::{
+    self, LectureTaches, PlanificateurAbsent, SourceTaches, TacheBrute, lire_borne,
+};
 use crate::regles::{self, Lancement};
 use crate::relais;
 use crate::taches::{self, Action};
@@ -59,15 +62,13 @@ pub mod attr {
 
 /// Codes d'avertissement propres au module.
 pub mod avertissements {
-    /// Des fichiers de tâches n'ont pas pu être lus (droits insuffisants) :
-    /// un seul avertissement, avec le nombre en détail.
+    /// Des tâches présentes n'ont pas pu être lues (panne, fichier trop
+    /// gros) : un seul avertissement, avec le nombre en détail.
     pub const TACHES_ILLISIBLES: &str = "tachesIllisibles";
+    /// Windows ne montre pas à ce compte les tâches réservées à
+    /// l'administrateur. Ce n'est pas une panne.
+    pub const TACHES_RESERVEES: &str = "tachesReservees";
 }
-
-/// Taille maximale d'un fichier de tâche ou de raccourci lu.
-const TAILLE_MAX: u64 = 1024 * 1024;
-/// Profondeur maximale des sous-dossiers de tâches.
-const PROFONDEUR_TACHES: usize = 16;
 
 struct EmplacementRegistre {
     segments: [&'static str; 2],
@@ -142,11 +143,22 @@ const SOUS_DOSSIER_DEMARRAGE: &[&str] =
 /// (`systeme::verificateur_systeme()` dans l'application, faux en test).
 pub struct ModuleDemarrage {
     verificateur: Arc<dyn Verificateur>,
+    planificateur: Arc<dyn SourceTaches>,
 }
 
 impl ModuleDemarrage {
     pub fn new(verificateur: Arc<dyn Verificateur>) -> Self {
-        Self { verificateur }
+        Self {
+            verificateur,
+            planificateur: Arc::new(PlanificateurAbsent),
+        }
+    }
+
+    /// Planificateur interrogé quand le dossier des tâches est refusé
+    /// (`systeme::source_taches()` dans l'application).
+    pub fn avec_planificateur(mut self, source: Arc<dyn SourceTaches>) -> Self {
+        self.planificateur = source;
+        self
     }
 }
 
@@ -171,7 +183,7 @@ impl Module for ModuleDemarrage {
         a.dossier_demarrage("utilisateur", ctx.env.app_data.as_deref());
         a.dossier_demarrage("commun", ctx.env.systeme.program_data.as_deref());
         if !ctx.annulation.est_annulee() {
-            a.taches_planifiees(ctx);
+            a.taches_planifiees(ctx, self.planificateur.as_ref());
         }
         Ok(a.sortie)
     }
@@ -348,7 +360,7 @@ impl Analyse<'_> {
             Ok(Some(v)) if !v.is_empty() => v,
             Ok(_) => return,
             Err(err) => {
-                self.avertir(codes::REGISTRE_ILLISIBLE, Some(libelle), err.to_string());
+                self.avertir(err.code(e.ruche), Some(libelle), err.to_string());
                 return;
             }
         };
@@ -396,11 +408,10 @@ impl Analyse<'_> {
             Ok(l) => l,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return,
             Err(e) => {
-                self.avertir(
-                    codes::DOSSIER_ILLISIBLE,
-                    Some(affiche),
-                    e.kind().to_string(),
-                );
+                let code = self
+                    .env
+                    .code_lecture(&dossier, &e, codes::DOSSIER_ILLISIBLE);
+                self.avertir(code, Some(affiche), e.kind().to_string());
                 return;
             }
         };
@@ -492,7 +503,8 @@ impl Analyse<'_> {
         let octets = match lire_borne(fichier) {
             Ok(o) => o,
             Err(e) => {
-                self.avertir(codes::FICHIER_ILLISIBLE, Some(affiche), e);
+                let code = self.env.code_lecture(fichier, &e, codes::FICHIER_ILLISIBLE);
+                self.avertir(code, Some(affiche), e.to_string());
                 return None;
             }
         };
@@ -528,50 +540,36 @@ impl Analyse<'_> {
 
     // ------------------------------------------------ Tâches planifiées --
 
-    fn taches_planifiees(&mut self, ctx: &Contexte) {
+    fn taches_planifiees(&mut self, ctx: &Contexte, planificateur: &dyn SourceTaches) {
         let Some(windows) = self.env.systeme.windows.clone() else {
             return;
         };
         let racine = windows.join("System32").join("Tasks");
-        let affiche = self.env.chemin_affiche(&racine);
-        let mut fichiers = Vec::new();
-        let mut illisibles = 0u32;
-        match std::fs::read_dir(&racine) {
-            Ok(_) => lister_taches(&racine, &racine, 0, &mut fichiers, &mut illisibles),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return,
-            Err(e) => {
-                self.avertir(
-                    codes::DOSSIER_ILLISIBLE,
-                    Some(affiche),
-                    e.kind().to_string(),
-                );
-                return;
-            }
+        let dossier = planificateur::lire_dossier(&racine);
+        if matches!(&dossier, Err(e) if e.kind() == std::io::ErrorKind::NotFound) {
+            return;
         }
-        fichiers.sort();
+        let affiche = self.env.chemin_affiche(&racine);
+        match planificateur::completer(dossier, planificateur) {
+            Ok(lecture) => self.presenter_taches(ctx, affiche, lecture),
+            Err(e) => self.avertir(codes::DOSSIER_ILLISIBLE, Some(affiche), e),
+        }
+    }
+
+    fn presenter_taches(&mut self, ctx: &Contexte, affiche: String, lecture: LectureTaches) {
         let mut conteneur = self.emplacement(&["taches"], affiche.clone(), "taches", None);
         let parent = conteneur.cle.clone();
         let mut elements = Vec::new();
         let mut exclues = 0i64;
-        for (relatif, fichier) in fichiers {
+        for TacheBrute { relatif, xml } in lecture.taches {
             if ctx.annulation.est_annulee() {
                 break;
             }
-            let octets = match lire_borne(&fichier) {
-                Ok(o) => o,
-                Err(_) => {
-                    illisibles += 1;
-                    continue;
-                }
-            };
-            let tache = match taches::lire(&octets) {
+            let tache = match taches::lire(&xml) {
                 Ok(t) => t,
                 Err(e) => {
-                    self.avertir(
-                        codes::FORMAT_INATTENDU,
-                        Some(self.env.chemin_affiche(&fichier)),
-                        e.to_string(),
-                    );
+                    let chemin = format!("{affiche}\\{}", relatif.join("\\"));
+                    self.avertir(codes::FORMAT_INATTENDU, Some(chemin), e.to_string());
                     continue;
                 }
             };
@@ -580,11 +578,19 @@ impl Analyse<'_> {
                 None => exclues += 1,
             }
         }
+        let illisibles = lecture.illisibles;
         if illisibles > 0 {
             self.avertir(
                 avertissements::TACHES_ILLISIBLES,
+                Some(affiche.clone()),
+                format!("{illisibles} tâche(s) illisible(s)"),
+            );
+        }
+        if lecture.reservees {
+            self.avertir(
+                avertissements::TACHES_RESERVEES,
                 Some(affiche),
-                format!("{illisibles} fichier(s) de tâche illisible(s) sans droits administrateur"),
+                "tâches refusées à ce compte par Windows",
             );
         }
         conteneur = conteneur
@@ -751,55 +757,48 @@ impl Analyse<'_> {
     }
 }
 
-/// Liste les fichiers de tâches sous `dossier` (chemin relatif en segments).
-/// Un sous-dossier illisible compte comme une tâche illisible.
-fn lister_taches(
-    racine: &Path,
-    dossier: &Path,
-    profondeur: usize,
-    fichiers: &mut Vec<(Vec<String>, PathBuf)>,
-    illisibles: &mut u32,
-) {
-    if profondeur > PROFONDEUR_TACHES {
-        return;
-    }
-    let Ok(lecture) = std::fs::read_dir(dossier) else {
-        *illisibles += 1;
-        return;
-    };
-    for entree in lecture.filter_map(Result::ok) {
-        let p = entree.path();
-        let Ok(type_) = entree.file_type() else {
-            continue;
-        };
-        if type_.is_dir() {
-            lister_taches(racine, &p, profondeur + 1, fichiers, illisibles);
-        } else if type_.is_file() {
-            let relatif: Vec<String> = p
-                .strip_prefix(racine)
-                .map(|r| {
-                    r.components()
-                        .map(|c| c.as_os_str().to_string_lossy().into_owned())
-                        .collect()
-                })
-                .unwrap_or_default();
-            if !relatif.is_empty() {
-                fichiers.push((relatif, p));
-            }
-        }
-    }
-}
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod tests {
+    use noyau::{Annulation, RegistreMemoire, VerificateurMemoire};
 
-/// Lit au plus [`TAILLE_MAX`] octets (un fichier plus gros n'est pas une
-/// tâche ni un raccourci plausibles).
-fn lire_borne(chemin: &Path) -> Result<Vec<u8>, String> {
-    let f = std::fs::File::open(chemin).map_err(|e| e.kind().to_string())?;
-    let mut octets = Vec::new();
-    f.take(TAILLE_MAX + 1)
-        .read_to_end(&mut octets)
-        .map_err(|e| e.kind().to_string())?;
-    if octets.len() as u64 > TAILLE_MAX {
-        return Err("fichier trop volumineux".into());
+    use super::*;
+
+    /// Compte ordinaire : le dossier des tâches est fermé, le planificateur
+    /// répond. La tâche garde la même clé que lue par l'administrateur.
+    #[test]
+    fn taches_du_planificateur_presentees_comme_les_fichiers() {
+        let env = Environnement::sous_racine(Path::new("/r"), Arc::new(RegistreMemoire::new()));
+        let ctx = Contexte {
+            env,
+            annulation: Annulation::new(),
+        };
+        let v = VerificateurMemoire::new();
+        let mut a = Analyse {
+            env: &ctx.env,
+            verificateur: &v,
+            cache: HashMap::new(),
+            sortie: SortieModule::default(),
+        };
+        let xml = r#"<?xml version="1.0" encoding="UTF-16"?><Task><Triggers><LogonTrigger/></Triggers>
+            <Actions><Exec><Command>C:\Outils\é.exe</Command></Exec></Actions></Task>"#;
+        let lecture = LectureTaches {
+            taches: vec![TacheBrute {
+                relatif: vec!["Éditeur".into(), "Agent".into()],
+                xml: xml.into(),
+            }],
+            illisibles: 0,
+            reservees: true,
+        };
+        a.presenter_taches(&ctx, r"%SystemRoot%\System32\Tasks".into(), lecture);
+        let cles: Vec<&str> = a.sortie.elements.iter().map(|e| e.cle.as_str()).collect();
+        assert_eq!(cles, ["emplacement:taches", "tache:éditeur/agent"]);
+        let codes: Vec<&str> = a
+            .sortie
+            .avertissements
+            .iter()
+            .map(|a| a.code.as_str())
+            .collect();
+        assert_eq!(codes, [avertissements::TACHES_RESERVEES]);
     }
-    Ok(octets)
 }

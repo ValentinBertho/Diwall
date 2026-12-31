@@ -24,9 +24,11 @@ pub mod activation;
 pub mod ligne_commande;
 pub mod lnk;
 pub mod module;
+pub mod planificateur;
 pub mod regles;
 pub mod relais;
 pub mod taches;
 pub mod xml;
 
 pub use module::{ID_MODULE, ModuleDemarrage};
+pub use planificateur::{SourceTaches, TacheEnregistree};

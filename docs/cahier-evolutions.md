@@ -514,7 +514,9 @@ l'utilisateur déplace lui-même.
     Microsoft, comme les tâches planifiées. Un fichier introuvable n'est donc
     pas ignoré : le service est listé « Non évalué ».
   - Une lecture refusée faute de droits n'interdit plus la phrase de fin. Ce
-    qui n'a pas été lu est nommé juste en dessous. (À faire au lot suivant.)
+    qui n'a pas été lu est nommé juste en dessous. Une vraie lecture en
+    échec garde la réserve, comme un refus dans le profil ou la ruche de
+    l'utilisateur, qu'il peut toujours lire.
   - Un programme de démarrage ou un service actif resté « Non évalué » est
     nommé sous la phrase de fin, sans la changer. Une entrée désactivée ou dont
     le fichier n'existe plus ne lance rien : elle n'est pas nommée.
@@ -523,6 +525,12 @@ l'utilisateur déplace lui-même.
     seulement présent (Téléchargements, Bureau) est à regarder sans urgence.
   - Un programme signé dont le nom est à une lettre d'un composant de Windows
     reste signalé, sans urgence. Le nom exact hors de Windows reste urgent.
+- **D15 (31/12/2026) — tâches lues par le planificateur.** Quand Windows
+  refuse le dossier des tâches, Diwall les demande au planificateur
+  (`ITaskService`), en lecture seule et sans nouvelle dépendance. Un compte
+  ordinaire y voit ses tâches et celles prévues pour tous. La phrase de fin
+  est suivie de « Les tâches réservées à l'administrateur n'ont pas été
+  lues ». Si le planificateur ne répond pas non plus, la réserve reste.
 
 ### Écarts et points à trancher (propositions)
 - **Référentiel commun (3.4).** Tranché (D7) : confirmation locale de

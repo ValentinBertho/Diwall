@@ -96,6 +96,29 @@ describe("bilan", () => {
     expect(n.protections.map((e) => e.cle)).toEqual(["reglage:defender"]);
   });
 
+  it("lecture réservée à l'administrateur : nommée, sans retirer la phrase de fin", () => {
+    const av = (code: string, chemin: string | null = null) => ({ code, chemin, detail: "" });
+    const module = (nom: string, avertissements: object[]) => ({ module: nom, statut: { type: "partiel" }, elements: [], avertissements, dureeMs: 0 });
+    const lire = (...modules: object[]) => nonLus({ modules } as unknown as Rapport);
+    const exclusions = "HKLM\\SOFTWARE\\Microsoft\\Windows Defender\\Exclusions\\";
+    const ordinaire = lire(
+      module("demarrage", [av("tachesReservees")]),
+      module("reglages", [av("accesRefuse", `${exclusions}Paths`), av("accesRefuse", `${exclusions}Processes`)]),
+      module("logiciels", [av("accesRefuse", "HKLM\\SYSTEM\\X")]),
+    );
+    expect(ordinaire.partiels).toEqual([]);
+    expect(conclusion([], ordinaire.modules.length + ordinaire.partiels.length > 0).ton).toBe("calme");
+    expect(ordinaire.reserves).toEqual([
+      { quoi: "taches", module: null },
+      { quoi: "exclusions", module: null },
+      { quoi: "module", module: "logiciels" },
+    ]);
+    // Une vraie panne à côté d'un refus garde la réserve ; l'un et l'autre sont dits.
+    const panne = lire(module("demarrage", [av("tachesReservees"), av("registreIllisible")]), module("logiciels", [av("accesRefuse"), av("registreIllisible")]));
+    expect(panne.partiels).toEqual(["demarrage", "logiciels"]);
+    expect(panne.reserves).toEqual([{ quoi: "taches", module: null }]);
+  });
+
   it("à savoir : ok avec un motif, sauf s'il a été reconnu", () => {
     const e = avec(el("a", "fichierTelecharge", null, "diwall.exe", "ok"), "diwallLuiMeme");
     expect(aSavoir(e, new Set())).toBe(true);

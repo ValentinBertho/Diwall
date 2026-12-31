@@ -289,11 +289,7 @@ fn est_installe(
             Ok(_) => {}
             Err(e) => {
                 lecture_complete = false;
-                avertissements.push(Avertissement::new(
-                    codes::REGISTRE_ILLISIBLE,
-                    None,
-                    e.to_string(),
-                ));
+                avertissements.push(Avertissement::new(e.code(ruche), None, e.to_string()));
             }
         }
     }

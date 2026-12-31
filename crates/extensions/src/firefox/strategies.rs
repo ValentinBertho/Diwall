@@ -14,7 +14,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use noyau::{Avertissement, Environnement, Ruche, codes};
+use noyau::{Avertissement, Environnement, ErreurRegistre, Ruche, codes};
 use serde_json::Value;
 
 use crate::chromium::inventaire::est_absolu;
@@ -73,12 +73,8 @@ pub fn ids_depuis_policies_json(v: &Value) -> BTreeSet<String> {
     ids
 }
 
-fn avertir_registre(avertissements: &mut Vec<Avertissement>, e: impl ToString) {
-    avertissements.push(Avertissement::new(
-        codes::REGISTRE_ILLISIBLE,
-        None,
-        e.to_string(),
-    ));
+fn avertir_registre(avertissements: &mut Vec<Avertissement>, ruche: Ruche, e: &ErreurRegistre) {
+    avertissements.push(Avertissement::new(e.code(ruche), None, e.to_string()));
 }
 
 fn ids_du_registre(
@@ -103,7 +99,7 @@ fn ids_du_registre(
                 Err(ProblemeFichier::Absent) => {}
             },
             Ok(None) => {}
-            Err(e) => avertir_registre(avertissements, e),
+            Err(e) => avertir_registre(avertissements, ruche, &e),
         }
         match env
             .registre
@@ -116,7 +112,7 @@ fn ids_du_registre(
                     .filter(|v| est_id(v)),
             ),
             Ok(None) => {}
-            Err(e) => avertir_registre(avertissements, e),
+            Err(e) => avertir_registre(avertissements, ruche, &e),
         }
     }
     ids
