@@ -648,3 +648,21 @@ Limites connues :
   tournent en parallèle dans l'application : l'attente réelle est plus courte,
   elle n'a pas été mesurée. L'objectif de 5 s du cahier n'était déjà pas tenu
   au premier passage.
+
+## Raisons et clés sensibles, 31/12/2026
+
+- Débogueur signé posé sur un outil d'accessibilité. `cmd.exe` à la place de
+  `sethc.exe` ou `utilman.exe` ouvre une console sur l'écran de connexion :
+  c'est une porte dérobée connue. Avec les règles communes, cette entrée est
+  « Non évalué », et elle est nommée sous la phrase de fin. Un autre programme
+  signé à la place d'un outil d'accessibilité est « OK ». Proposition : passer
+  tout débogueur de ces outils « À vérifier ». À trancher.
+- Débogueurs filtrés par chemin (`UseFilter`, sous-clés numérotées) et
+  `SilentProcessExit` : pas lus.
+- Après la mise à jour de Diwall, une entrée `Winlogon`, IFEO ou
+  `AppInit_DLLs` déjà présente apparaît une fois comme nouvelle dans « Ce qui
+  a changé ».
+- `AppInit_DLLs` n'a pas d'effet quand le démarrage sécurisé est actif. Diwall
+  ne le vérifie pas : il dit seulement si Windows est réglé pour les charger.
+- Une des 9 221 extensions de la base est signalée sans motif par sa source :
+  elle garde la phrase générale (« signalée comme risquée »).

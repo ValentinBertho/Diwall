@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ce que Diwall ne regarde pas · Diwall</title>
+<meta name="description" content="Les limites de Diwall : ce que l'analyse ne lit pas, et ce qu'un bilan sans problème ne garantit pas.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="alternate" hreflang="en" href="/en/not-checked.html">
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="entete">
+  <div class="conteneur">
+    <a class="marque" href="/"><span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Diwall</a>
+    <nav aria-label="Navigation principale">
+      <a href="/guide.html">Guide</a>
+      <a href="/cas-usage.html">Cas d'usage</a>
+      <a href="/questions.html">Questions</a>
+      <a href="/en/not-checked.html" lang="en" hreflang="en">English</a>
+      <a class="bouton" href="/#telecharger">Télécharger</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+  <section class="page-texte">
+    <div class="conteneur texte">
+      <h1>Ce que Diwall ne regarde pas</h1>
+      <p>Un bilan sans problème veut dire que Diwall n'a rien trouvé de suspect dans ce qu'il a lu. Ce n'est pas une garantie. Voici ce qu'il ne lit pas.</p>
+
+      <h2>Les virus et ce qui tourne en ce moment</h2>
+      <ul>
+        <li>Diwall ne cherche pas de virus dans vos fichiers. Gardez un antivirus actif.</li>
+        <li>Il ne regarde pas les programmes en cours d'exécution, ni leurs connexions. Un outil d'accès à distance lancé sans être installé n'est vu que si son fichier est dans Téléchargements, sur le Bureau ou dans le dossier temporaire.</li>
+        <li>Les pilotes ne sont pas examinés, ni ce qui démarre avant Windows.</li>
+        <li>Diwall ne vérifie pas si un certificat a été révoqué, car il faudrait interroger Internet. Un programme signé avec un certificat volé peut apparaître «&nbsp;OK&nbsp;».</li>
+      </ul>
+
+      <h2>Les navigateurs</h2>
+      <ul>
+        <li>La liste des extensions signalées ne couvre pas Firefox. Elle vaut pour Chrome, Edge, Brave, Vivaldi et Opera. Dans Firefox, Diwall lit les extensions et juge leur provenance et leurs autorisations, mais une extension connue pour être dangereuse n'est pas reconnue comme telle.</li>
+        <li>Même pour les autres navigateurs, une extension absente de la liste n'est pas garantie sans danger. Diwall n'examine pas le code des extensions.</li>
+        <li>Les navigateurs moins courants (Tor Browser, Arc…) ne sont pas lus. Les sites autorisés à envoyer des notifications ne sont pas lus dans Firefox.</li>
+        <li>L'historique, les mots de passe, les cookies et les paiements enregistrés ne sont jamais lus.</li>
+      </ul>
+
+      <h2>Le démarrage de Windows</h2>
+      <ul>
+        <li>Diwall lit les clés Run et RunOnce, les dossiers Démarrage, les tâches planifiées et les services. Après la version 0.3.0, il lit aussi les programmes d'ouverture de session (Winlogon), ceux lancés à la place d'un autre (débogueurs Image File Execution Options) et les bibliothèques AppInit_DLLs. Il les montre sans les modifier.</li>
+        <li>D'autres emplacements existent et ne sont pas lus&nbsp;: abonnements WMI, extensions de l'Explorateur, Active Setup, modules d'authentification, modules d'impression, scripts de stratégie de groupe.</li>
+      </ul>
+
+      <h2>Le reste du PC et vos comptes</h2>
+      <ul>
+        <li>Diwall analyse la session ouverte. Les navigateurs, le démarrage et les dossiers des autres comptes de ce PC ne sont pas lus&nbsp;: lancez-le dans chaque session.</li>
+        <li>Dans Téléchargements, il ne regarde que les fichiers .exe et .msi des 30 derniers jours, pas les archives ni les documents.</li>
+        <li>Il ne dit pas si vos logiciels sont à jour. Il ne le dit que pour Windows.</li>
+        <li>Il ne voit ni votre box, ni votre téléphone, ni les autres appareils du réseau.</li>
+        <li>Il ne sait pas si un mot de passe ou un compte en ligne a été volé. Après une arnaque, changez vos mots de passe depuis un autre appareil et prévenez votre banque&nbsp;: les étapes sont dans le <a href="/guide.html#arnaque">guide</a>.</li>
+      </ul>
+
+      <h2>Ce qu'il n'a pas pu lire</h2>
+      <p>Certaines lectures demandent les droits administrateur, comme les exclusions de Windows Defender et, jusqu'à la version 0.3.0, les tâches planifiées. Diwall nomme dans le bilan ce qu'il n'a pas lu.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="pied">
+  <div class="conteneur">
+    <span>Diwall · outil indépendant et gratuit, sans publicité ni offre payante</span>
+    <a href="/guide.html">Guide</a>
+    <a href="/cas-usage.html">Cas d'usage</a>
+    <a href="/questions.html">Questions</a>
+    <a href="/ne-regarde-pas.html">Ce que Diwall ne regarde pas</a>
+    <a href="/versions.html">Notes de version</a>
+    <a href="/confidentialite.html">Confidentialité</a>
+    <a href="https://github.com/ValentinBertho/Diwall">Code source (GPL-3.0)</a>
+  </div>
+</footer>
+</body>
+</html>

@@ -17,6 +17,8 @@
   /** Date AAAA-MM-JJ, `n` jours avant l'analyse. */
   const ilYa = (n) => new Date(maintenant - n * 86_400_000).toISOString().slice(0, 10);
   const rien = scenario === "rien";
+  /** Extension classée espion par la liste, programme remplacé (IFEO). */
+  const signalee = scenario === "signalee";
 
   const elements = [];
   const ajouter = (e) => elements.push({ attributsSuivis: [], verdict: "nonEvalue", motifs: [], parent: null, ...e });
@@ -53,6 +55,7 @@
         source: txt(opts.source || "store"),
         versionManifest: ent(opts.mv || 3),
         ...(opts.date ? { dateInstallation: txt(opts.date) } : {}),
+        ...(opts.raison ? { raisonSignalement: txt(opts.raison) } : {}),
         chemin: txt(opts.chemin || `%LOCALAPPDATA%\\Google\\Chrome\\User Data\\Default\\Extensions\\${id}\\${version}_0`),
       },
       attributsSuivis: SUIVIS_EXT,
@@ -74,7 +77,8 @@
     });
     ext("profil:chrome/Default", "extensionChromium", "obmcjlpgdkkmjfgjmdbmhfmlnalnffhe", "Coupons Malins", "3.1.0", {
       date: ilYa(8), source: "externe", permissions: ["nativeMessaging", "proxy", "storage"], hotes: ["*://*.amazon.fr/*", "*://*.cdiscount.com/*", "*://*.fnac.com/*"],
-      verdict: "aVerifier", motifs: ["extHorsStorePermissionSensible"],
+      verdict: "aVerifier", motifs: signalee ? [{ code: "extRisquee", source: "Malicious Extension Sentry" }] : ["extHorsStorePermissionSensible"],
+      ...(signalee ? { source: "store", raison: "espion" } : {}),
     });
   }
   ext("profil:chrome/Profile 1", "extensionChromium", "aapbdbdomjkkjkaonfhkkikfgjllcleb", "Google Traduction", "2.0.16", { permissions: ["activeTab", "contextMenus", "storage"] });
@@ -118,6 +122,12 @@
       attributs: { editeurDeclare: txt("SysHelper Software") },
     });
     entree("emplacement:hkcu-run", "demarrage:run/hkcu/suiviencre", "SuiviEncre", "\"%ProgramFiles%\\SuiviEncre\\encre.exe\"", "%ProgramFiles%\\SuiviEncre\\encre.exe", "nonSigne", null);
+  }
+  if (signalee) {
+    empl("emplacement:ifeo/hklm", "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options", "ifeo");
+    entree("emplacement:ifeo/hklm", "demarrage:ifeo/hklm/taskmgr.exe", "tm.exe (taskmgr.exe)", "C:\\ProgramData\\Outils\\tm.exe", "%ProgramData%\\Outils\\tm.exe", "nonSigne", null, {
+      verdict: "aVerifier", motifs: ["nonSigneHorsProgrammes"],
+    });
   }
   entree("emplacement:demarrage-utilisateur", "demarrage:dossier/utilisateur/notion.lnk", "Notion.lnk", "%LOCALAPPDATA%\\Programs\\Notion\\Notion.exe", "%LOCALAPPDATA%\\Programs\\Notion\\Notion.exe", "valide", "Notion Labs, Inc.");
   const tache = (cle, libelle, programme, editeur, declencheurs, auteur) =>

@@ -2,7 +2,7 @@
 //!
 //! Rôle : inventorier ce que Windows lance sans que l'utilisateur le demande
 //! (clés `Run`/`RunOnce`, dossiers Démarrage, tâches planifiées non
-//! Microsoft), en déduire le fichier réellement exécuté, sa signature et son
+//! Microsoft, `Winlogon`, débogueurs IFEO, `AppInit_DLLs`), en déduire le fichier réellement exécuté, sa signature et son
 //! éditeur, et signaler ce qui mérite un coup d'œil (règles de suspicion).
 //!
 //! Invariants :
@@ -21,6 +21,7 @@
 //! programme « à retirer » (il faut la base de réputation, VIG-60).
 
 pub mod activation;
+pub mod cles_sensibles;
 pub mod ligne_commande;
 pub mod lnk;
 pub mod module;

@@ -160,6 +160,16 @@ const PLANS = [
     await p.getByRole("button", { name: /^Non/ }).click();
     await p.getByText("Ouvrir Chrome").scrollIntoViewIfNeeded();
   } },
+  { nom: "extension-signalee", scenario: "signalee", apres: async (p) => {
+    await partie("Extensions")(p);
+    await p.locator(".donnee", { hasText: "Coupons Malins" }).first().click();
+    await p.getByRole("button", { name: /^Oui/ }).click();
+    await p.getByRole("button", { name: "Ne plus la signaler" }).waitFor();
+  } },
+  { nom: "programme-remplace", scenario: "signalee", apres: async (p) => {
+    await partie("Démarrage")(p);
+    await p.locator(".donnee", { hasText: "taskmgr.exe" }).first().click();
+  } },
   { nom: "volet-question", scenario: "resultat", apres: async (p) => {
     await p.locator(".points .donnee", { hasText: "AnyDesk" }).first().click();
   } },

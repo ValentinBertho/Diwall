@@ -63,19 +63,40 @@ const CONTENEURS = new Set<Element["genre"]>(["navigateur", "profilNavigateur", 
  * restent dans les données du rapport, pas à l'écran. */
 const SOURCE_INTERNE = /^cycleDeVie:/;
 
+/** Raison donnée par la liste publique qui signale l'extension, si elle est
+ * connue de cette version. */
+export function raisonSignalement(e: Pick<Element, "attributs" | "motifs">): string | null {
+  const v = e.attributs["raisonSignalement"];
+  if (v?.type !== "texte" || !e.motifs.some((m) => m.code === "extRisquee")) return null;
+  return existe(`motif.extRisquee.raison.${v.valeur}`) ? v.valeur : null;
+}
+
+const RAISONS_GRAVES = new Set(["malveillant", "espion"]);
+
+/** Ne plus signaler cette extension demande une confirmation : sa source la
+ * classe logiciel malveillant ou espion. */
+export function demandeConfirmation(e: Pick<Element, "attributs" | "motifs">): boolean {
+  return RAISONS_GRAVES.has(raisonSignalement(e) ?? "");
+}
+
 /** Phrase expliquant un motif de verdict, avec sa source éventuelle
- * (« … (powershell.exe) »). Code inconnu : le code lui-même. */
-export function texteMotif(m: Element["motifs"][number], nom?: string): string {
+ * (« … (powershell.exe) »). Code inconnu : le code lui-même. `e` : élément
+ * qui porte ce motif. */
+export function texteMotif(m: Element["motifs"][number], e?: Pick<Element, "libelle" | "attributs" | "motifs">): string {
+  const raison = e && m.code === "extRisquee" ? raisonSignalement(e) : null;
+  if (raison && m.source) return t(`motif.extRisquee.raison.${raison}`, { source: m.source });
   const cle = `motif.${m.code}.texte`;
   const texte = existe(cle) ? t(cle) : m.code;
-  return m.source && m.source !== nom && !SOURCE_INTERNE.test(m.source) ? `${texte} (${m.source})` : texte;
+  return m.source && m.source !== e?.libelle && !SOURCE_INTERNE.test(m.source) ? `${texte} (${m.source})` : texte;
 }
 
 /** Nom d'un élément englobant. Un chemin du registre n'aide pas à répondre :
- * il est remplacé par ce qu'il est, une liste de démarrage. */
+ * il est remplacé par ce qu'il est (liste de démarrage, ouverture de
+ * session…). */
 export function nomConteneur(e: Element): string {
   const nature = e.attributs["nature"];
-  return e.genre === "emplacementDemarrage" && nature?.type === "texte" && nature.valeur === "registre" ? t("localisation.registre") : e.libelle;
+  const cle = nature?.type === "texte" ? `localisation.${nature.valeur}` : "";
+  return e.genre === "emplacementDemarrage" && existe(cle) ? t(cle) : e.libelle;
 }
 
 export function afficherVerdict(e: Element): boolean {
@@ -104,6 +125,6 @@ export function motifsAffiches(e: Element): MotifAffiche[] {
     const base = `motif.${m.code}`;
     const etapes: string[] = [];
     for (let i = 1; existe(`${base}.etape${i}`); i++) etapes.push(t(`${base}.etape${i}`));
-    return { texte: texteMotif(m, e.libelle), etapes };
+    return { texte: texteMotif(m, e), etapes };
   });
 }

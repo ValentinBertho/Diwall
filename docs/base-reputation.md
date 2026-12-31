@@ -47,6 +47,16 @@ la copie embarquée suit au prochain exe.
   en plus un retrait observé de la boutique ou une seconde source forte :
   aucune entrée ne remplissait la condition.
 - Risquée (« À vérifier ») : tout autre signalement.
+- Raison (`raison`, facultatif) : celle de la source affichée, la plus grave
+  si elle en donne plusieurs. Table fermée `RAISONS` : Malware
+  (`malveillant`), Spyware (`espion`), Search Hijacking
+  (`rechercheDetournee`), Bundling Unwanted Software (`logicielsAjoutes`),
+  Adware (`publicitaire`), Potentially Unwanted Software (`indesirable`),
+  Critical Vulnerability (`faille`), In store but Suspicious (`suspecte`). Un
+  autre motif n'est pas publié. Le texte affiché vient de l'application,
+  jamais de la source. La raison ne change pas le verdict.
+- Motif sans raison (`sansRaison`) : Policy Violation, Removal reason
+  Unknown, In store but not whitelisted.
 - Une entrée risquée sans nouvelle observation depuis 365 jours disparaît ;
   une entrée malveillante n'expire jamais. Une preuve encore présente dans
   sa source est « revue » par la collecte (`vu`, rafraîchi au plus tous les
@@ -138,6 +148,9 @@ sécurité, chercheur reconnu).
 
 ## Limites
 
+- `firefox.jsonl` est vide : aucune source ne donne d'extensions Firefox, et
+  la collecte Mozilla ne vérifie que des extensions déjà signalées. Le site le
+  dit (« Ce que Diwall ne regarde pas »).
 - Les identifiants extraits d'une page peuvent inclure une extension citée
   pour une autre raison : c'est le rôle de la relecture et de
   `exceptions.jsonl`.

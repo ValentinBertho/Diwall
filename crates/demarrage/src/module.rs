@@ -4,6 +4,8 @@
 //! - clés `Run` / `RunOnce` de HKCU et HKLM, vues 64 et 32 bits
 //!   (`WOW6432Node`), et la clé `Run` des stratégies d'Explorer ;
 //! - dossiers Démarrage de l'utilisateur et commun ;
+//! - `Winlogon`, débogueurs IFEO et `AppInit_DLLs`
+//!   ([`crate::cles_sensibles`]) ;
 //! - tâches planifiées (fichiers de `%SystemRoot%\System32\Tasks`, sinon
 //!   planificateur : [`crate::planificateur`]), hors tâches Microsoft signées
 //!   par Microsoft.
@@ -22,7 +24,10 @@ use noyau::{
 };
 
 use crate::activation::{self, Activation};
-use crate::ligne_commande::{decouper, developper, existe, nom_fichier, vers_chemin};
+use crate::cles_sensibles::{
+    APPINIT, IFEO, VALEURS_WINLOGON, WINLOGON, commandes_winlogon, dll_appinit,
+};
+use crate::ligne_commande::{decouper, developper, est_sous, existe, nom_fichier, vers_chemin};
 use crate::lnk;
 use crate::planificateur::{
     self, LectureTaches, PlanificateurAbsent, SourceTaches, TacheBrute, lire_borne,
@@ -55,6 +60,9 @@ pub mod attr {
     pub const CHEMIN_TACHE: &str = "cheminTache";
     pub const AUTRES_ACTIONS: &str = "autresActions";
     pub const NATURE: &str = "nature";
+    /// `AppInit_DLLs` : Windows charge-t-il ces bibliothèques
+    /// (`LoadAppInit_DLLs`) ? Suivi.
+    pub const CHARGEE: &str = "chargee";
     pub const CHEMIN: &str = "chemin";
     pub const TACHES_MICROSOFT_EXCLUES: &str = "tachesMicrosoftExclues";
     pub const TACHES_ILLISIBLES: &str = "tachesIllisibles";
@@ -182,6 +190,12 @@ impl Module for ModuleDemarrage {
         }
         a.dossier_demarrage("utilisateur", ctx.env.app_data.as_deref());
         a.dossier_demarrage("commun", ctx.env.systeme.program_data.as_deref());
+        if ctx.annulation.est_annulee() {
+            return Ok(a.sortie);
+        }
+        a.winlogon();
+        a.appinit();
+        a.debogueurs(ctx);
         if !ctx.annulation.est_annulee() {
             a.taches_planifiees(ctx, self.planificateur.as_ref());
         }
@@ -393,6 +407,205 @@ impl Analyse<'_> {
             let motifs = regles::evaluer(&r.lancement, self.env);
             Self::conclure(&mut element, motifs, &[r.signature_jugee()]);
             self.sortie.elements.push(element);
+        }
+    }
+
+    // ---------------------------------------------------- Autres clés --
+
+    /// Entrée qui lance `lignes` : la plus douteuse est décrite, les motifs
+    /// et les signatures de toutes comptent.
+    fn entree_registre(
+        &self,
+        segments: &[&str; 3],
+        libelle: &str,
+        parent: &CleElement,
+        valeur: &str,
+        resolutions: &[Resolution],
+    ) -> Element {
+        let cle = CleElement::nouvelle(Genre::EntreeDemarrage, segments);
+        let mut e = Element::nouveau(cle, Genre::EntreeDemarrage, libelle).avec_parent(parent);
+        let douteuse = resolutions.iter().max_by_key(|r| {
+            let motifs = regles::evaluer(&r.lancement, self.env);
+            (
+                regles::suspect(&motifs),
+                r.signature_jugee() != EtatSignature::Valide,
+            )
+        });
+        if let Some(r) = douteuse {
+            e = self.decrire(e, valeur, r);
+        }
+        let motifs = resolutions
+            .iter()
+            .flat_map(|r| regles::evaluer(&r.lancement, self.env))
+            .collect();
+        let signatures: Vec<EtatSignature> = resolutions
+            .iter()
+            .map(Resolution::signature_jugee)
+            .collect();
+        Self::conclure(&mut e, motifs, &signatures);
+        e
+    }
+
+    /// Valeur texte non vide ; un refus ou une panne donne un avertissement.
+    fn valeur_ou_avis(&mut self, ruche: Ruche, cle: &str, nom: &str) -> Option<String> {
+        match self.env.registre.valeur_texte(ruche, cle, nom) {
+            Ok(v) => v.filter(|v| !v.trim().is_empty()),
+            Err(err) => {
+                let chemin = format!("{}\\{cle}", nom_ruche(ruche));
+                self.avertir(err.code(ruche), Some(chemin), err.to_string());
+                None
+            }
+        }
+    }
+
+    /// Conteneur et entrées d'un emplacement, s'il y a des entrées.
+    fn ranger(
+        &mut self,
+        nature: &str,
+        portee: &str,
+        chemin: String,
+        entrees: impl FnOnce(&mut Self, &CleElement) -> Vec<Element>,
+    ) {
+        let conteneur = self.emplacement(&[nature, portee], chemin, nature, None);
+        let entrees = entrees(self, &conteneur.cle);
+        if !entrees.is_empty() {
+            self.sortie.elements.push(conteneur);
+            self.sortie.elements.extend(entrees);
+        }
+    }
+
+    /// Le programme normal de Windows, seul et signé par Microsoft.
+    fn est_normal(&self, resolutions: &[Resolution], normal: &[&str]) -> bool {
+        let Some(windows) = &self.env.systeme.windows else {
+            return false;
+        };
+        let attendu = normal.iter().fold(windows.clone(), |p, s| p.join(s));
+        let [r] = resolutions else { return false };
+        r.arguments.is_none()
+            && r.lancement.cible.as_deref().is_some_and(|c| {
+                c.components().count() == attendu.components().count() && est_sous(c, &attendu)
+            })
+            && r.signature_jugee() == EtatSignature::Valide
+            && regles::signataire_microsoft(r.info.signataire.as_deref())
+    }
+
+    fn winlogon(&mut self) {
+        for portee in ["hklm", "hkcu"] {
+            let valeurs = VALEURS_WINLOGON.iter().filter(|v| v.portee == portee);
+            let ruche = if portee == "hklm" {
+                Ruche::Machine
+            } else {
+                Ruche::Utilisateur
+            };
+            let chemin = format!("{}\\{WINLOGON}", nom_ruche(ruche));
+            self.ranger("winlogon", portee, chemin, |a, parent| {
+                let mut entrees = Vec::new();
+                for v in valeurs {
+                    let Some(valeur) = a.valeur_ou_avis(v.ruche, WINLOGON, v.nom) else {
+                        continue;
+                    };
+                    let resolutions: Vec<Resolution> = commandes_winlogon(&valeur)
+                        .iter()
+                        .map(|c| a.resoudre(c))
+                        .collect();
+                    if resolutions.is_empty() || a.est_normal(&resolutions, v.normal) {
+                        continue;
+                    }
+                    let segments = ["winlogon", portee, &v.nom.to_lowercase()];
+                    let libelle = format!("{} (Winlogon)", v.nom);
+                    entrees.push(a.entree_registre(
+                        &segments,
+                        &libelle,
+                        parent,
+                        &valeur,
+                        &resolutions,
+                    ));
+                }
+                entrees
+            });
+        }
+    }
+
+    /// Une DLL que Windows ne charge pas pour l'instant (`LoadAppInit_DLLs`
+    /// à 0, l'état normal) est montrée quand même : une seule valeur à
+    /// changer suffit pour l'activer.
+    fn appinit(&mut self) {
+        for (portee, cle, dossier) in APPINIT {
+            self.ranger("appinit", portee, format!("HKLM\\{cle}"), |a, parent| {
+                let Some(valeur) = a.valeur_ou_avis(Ruche::Machine, cle, "AppInit_DLLs") else {
+                    return Vec::new();
+                };
+                let resolutions: Vec<Resolution> = dll_appinit(&valeur)
+                    .iter()
+                    .map(|dll| {
+                        let ligne = if dll.contains(['\\', '/']) {
+                            format!("\"{dll}\"")
+                        } else {
+                            format!("\"%SystemRoot%\\{dossier}\\{dll}\"")
+                        };
+                        a.resoudre(&ligne)
+                    })
+                    .collect();
+                if resolutions.is_empty() {
+                    return Vec::new();
+                }
+                let chargee = a
+                    .env
+                    .registre
+                    .valeur_entier(Ruche::Machine, cle, "LoadAppInit_DLLs")
+                    .ok()
+                    .flatten()
+                    .is_some_and(|v| v != 0);
+                let segments = ["appinit", portee, "appinit_dlls"];
+                let e = a.entree_registre(&segments, "AppInit_DLLs", parent, &valeur, &resolutions);
+                vec![e.attribut_suivi(attr::CHARGEE, chargee)]
+            });
+        }
+    }
+
+    /// Débogueurs `Image File Execution Options` : Windows lance le débogueur
+    /// à la place du programme, dont il lui passe le nom.
+    fn debogueurs(&mut self, ctx: &Contexte) {
+        // Certaines versions de Windows montrent la même clé dans les deux
+        // vues : une seule entrée suffit.
+        let mut vus = BTreeSet::new();
+        for (portee, cle) in IFEO {
+            let programmes = match self.env.registre.sous_cles(Ruche::Machine, cle) {
+                Ok(p) => p.unwrap_or_default(),
+                Err(err) => {
+                    let code = err.code(Ruche::Machine);
+                    self.avertir(code, Some(format!("HKLM\\{cle}")), err.to_string());
+                    continue;
+                }
+            };
+            self.ranger("ifeo", portee, format!("HKLM\\{cle}"), |a, parent| {
+                let mut entrees = Vec::new();
+                for nom in programmes {
+                    if ctx.annulation.est_annulee() {
+                        break;
+                    }
+                    let sous_cle = format!("{cle}\\{nom}");
+                    let Some(valeur) = a.valeur_ou_avis(Ruche::Machine, &sous_cle, "Debugger")
+                    else {
+                        continue;
+                    };
+                    let bas = nom.to_lowercase();
+                    if !vus.insert((bas.clone(), valeur.clone())) {
+                        continue;
+                    }
+                    let r = a.resoudre(&format!("{valeur} \"{nom}\""));
+                    let segments = ["ifeo", portee, bas.as_str()];
+                    // Le nom du programme lancé d'abord : c'est lui que la
+                    // question « Connaissez-vous ce programme ? » vise.
+                    let lance = r.lancement.cible.as_deref().and_then(Path::file_name);
+                    let libelle = match lance {
+                        Some(l) => format!("{} ({nom})", l.to_string_lossy()),
+                        None => nom,
+                    };
+                    entrees.push(a.entree_registre(&segments, &libelle, parent, &valeur, &[r]));
+                }
+                entrees
+            });
         }
     }
 

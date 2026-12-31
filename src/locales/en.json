@@ -59,7 +59,7 @@
   },
   "sectionDescription": {
     "extensions": "Extensions in Chrome, Edge, Brave, Firefox, Vivaldi and Opera",
-    "demarrage": "Programs started at sign-in and scheduled tasks",
+    "demarrage": "Programs started at sign-in or in place of another one, and scheduled tasks",
     "systeme": "Windows version and end of support",
     "autres": "Other scanned items",
     "accesDistance": "Software that lets someone control this PC remotely",
@@ -525,7 +525,9 @@
     "dateFichier": "Date",
     "tailleKo": "Size (KiB)",
     "etatAntivirus": "Antivirus",
-    "relais": "Launched through"
+    "relais": "Launched through",
+    "raisonSignalement": "Reason for the report",
+    "chargee": "Loaded by Windows"
   },
   "code": {
     "etat": {
@@ -600,7 +602,10 @@
     "nature": {
       "registre": "Registry key",
       "dossier": "Startup folder",
-      "taches": "Scheduled tasks"
+      "taches": "Scheduled tasks",
+      "winlogon": "Sign-in (Winlogon)",
+      "ifeo": "Debugger (Image File Execution Options)",
+      "appinit": "AppInit_DLLs libraries"
     },
     "declencheurs": {
       "ouvertureSession": "Sign-in",
@@ -708,6 +713,16 @@
       "actif": "Active",
       "insuffisant": "Off or out of date",
       "enPause": "Paused"
+    },
+    "raisonSignalement": {
+      "malveillant": "Malware",
+      "espion": "Spyware",
+      "rechercheDetournee": "Hijacked searches",
+      "logicielsAjoutes": "Installs other software",
+      "publicitaire": "Adware",
+      "indesirable": "Unwanted software",
+      "faille": "Security flaw",
+      "suspecte": "Suspicious"
     }
   },
   "resume": {
@@ -855,7 +870,17 @@
     "extRisquee": {
       "texte": "This extension is reported as risky (advertising, data collection or questionable behavior)",
       "etape1": "If you do not really use it, remove it from the browser's extensions page",
-      "etape2": "If you want to keep it, check its recent reviews and what it can do"
+      "etape2": "If you want to keep it, check its recent reviews and what it can do",
+      "raison": {
+        "malveillant": "Classified as malware by {source}",
+        "espion": "Classified as spyware by {source}",
+        "rechercheDetournee": "Listed by {source} among extensions that hijack your searches",
+        "logicielsAjoutes": "Listed by {source} among extensions that install other software without saying so clearly",
+        "publicitaire": "Classified as adware by {source}",
+        "indesirable": "Classified as unwanted software by {source}",
+        "faille": "Reported by {source} for a serious security flaw",
+        "suspecte": "Classified as suspicious by {source}"
+      }
     },
     "accesDistanceDetecte": {
       "texte": "This software can control this PC remotely",
@@ -1849,9 +1874,17 @@
     "groupe": {
       "one": "Your answer applies to {n} profile",
       "other": "Your answer applies to the {n} profiles concerned"
+    },
+    "confirmer": {
+      "texte": "According to the public list named above, this extension is dangerous. If you continue, Diwall will stop reporting it unless it changes",
+      "annuler": "Cancel",
+      "oui": "Stop reporting it"
     }
   },
   "localisation": {
-    "registre": "Windows startup list"
+    "registre": "Windows startup list",
+    "winlogon": "Started at sign-in",
+    "ifeo": "Started in place of another",
+    "appinit": "Loaded into other programs"
   }
 }

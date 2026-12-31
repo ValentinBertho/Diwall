@@ -50,6 +50,8 @@ pub mod attr {
     pub const SIGNATURE: &str = "signature";
     /// Accès effectif à tous les sites (informatif, calculé par le verdict).
     pub const ACCES_TOUS_SITES: &str = "accesTousSites";
+    /// Raison donnée par la liste publique qui signale l'extension.
+    pub const RAISON_SIGNALEMENT: &str = "raisonSignalement";
     /// Auteur déclaré (manifest Chromium, `creator` Firefox), suivi : un
     /// changement d'auteur peut trahir la revente de l'extension (lot 2.5).
     pub const AUTEUR: &str = "auteur";
@@ -148,6 +150,15 @@ fn avec_verdict(
     });
     el.verdict = d.verdict;
     el.motifs = d.motifs;
+    if let Some(verdict::Reputation::Risquee {
+        raison: Some(raison),
+        ..
+    }) = reputation
+    {
+        // Pas un attribut suivi : une liste mise à jour n'est pas un
+        // changement sur le PC, et ne remet pas en cause une réponse donnée.
+        el = el.attribut(attr::RAISON_SIGNALEMENT, *raison);
+    }
     el.attribut(
         attr::ACCES_TOUS_SITES,
         d.acces_tous_sites

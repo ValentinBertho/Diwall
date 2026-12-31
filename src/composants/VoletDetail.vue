@@ -18,7 +18,7 @@ import { CLE_A_SAVOIR, CLE_APPROUVES, CLE_LECTURE_SEULE, CLE_NOUVEAUX, CLE_REFER
 import { clesDuPoint, estProtection } from "../lib/bilan";
 import { contestable } from "../lib/contestation";
 import { changementsDe, texteDiff } from "../lib/ecart";
-import { attributsOrdonnes, libelleAttribut, motifsAffiches, texteValeur } from "../lib/elements";
+import { attributsOrdonnes, demandeConfirmation, libelleAttribut, motifsAffiches, texteValeur } from "../lib/elements";
 import { t } from "../lib/i18n";
 import { phrasesCapacites } from "../lib/permissions";
 import { afficherEmmener } from "../lib/emmener";
@@ -51,6 +51,25 @@ const protection = computed(() => estProtection(props.element.cle));
 /** « Non » ou « Corriger » : la marche à suivre s'affiche dessous. */
 const agir = ref(false);
 const export_ = ref(false);
+/** « Oui » sur une extension classée malveillante ou espion : une étape de
+ * plus, « Annuler » en premier. */
+const aConfirmer = ref(false);
+const annuler = ref<HTMLButtonElement | null>(null);
+const boutonOui = ref<HTMLButtonElement | null>(null);
+async function repondreOui() {
+  if (!demandeConfirmation(props.element)) {
+    emit("approuver", props.element.cle);
+    return;
+  }
+  aConfirmer.value = true;
+  await nextTick();
+  annuler.value?.focus();
+}
+async function abandonner() {
+  aConfirmer.value = false;
+  await nextTick();
+  boutonOui.value?.focus();
+}
 const suite = ref<HTMLElement | null>(null);
 async function montrerAction() {
   agir.value = true;
@@ -165,8 +184,15 @@ async function copier(nom: string, texte: string) {
             <span class="cap">{{ t("avis.plusTardAide") }}</span>
           </button>
         </div>
+        <div v-else-if="aConfirmer" class="confirmation" role="group" aria-labelledby="texte-confirmation" @keydown.esc.stop="abandonner">
+          <p id="texte-confirmation">{{ t("avis.confirmer.texte") }}</p>
+          <div class="boutons">
+            <button ref="annuler" type="button" @click="abandonner">{{ t("avis.confirmer.annuler") }}</button>
+            <button type="button" :disabled="occupe" @click="emit('approuver', element.cle)">{{ t("avis.confirmer.oui") }}</button>
+          </div>
+        </div>
         <div v-else class="choix">
-          <button type="button" class="option large" :disabled="occupe" @click="emit('approuver', element.cle)">
+          <button ref="boutonOui" type="button" class="option large" :disabled="occupe" @click="repondreOui">
             <span class="titre-option"><Icone nom="ok" class="ok" />{{ t(`avis.oui.${formeAvis}`) }}</span>
             <span class="cap">{{ t("avis.ouiAide") }}</span>
           </button>
@@ -288,6 +314,8 @@ async function copier(nom: string, texte: string) {
 }
 .option.large { grid-column: 1 / -1; }
 .groupe { margin-top: 8px; }
+.confirmation { display: grid; gap: 12px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface-2); }
+.boutons { display: flex; flex-wrap: wrap; gap: 8px; }
 .option.active { border: 2px solid var(--accent); padding: 11px; background: var(--accent-soft); }
 .titre-option { display: flex; align-items: center; gap: 8px; font-weight: 600; }
 .titre-option .ok { color: var(--ok); }

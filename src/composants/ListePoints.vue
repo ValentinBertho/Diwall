@@ -15,7 +15,7 @@ defineEmits<{ selectionner: [e: Element] }>();
 
 function raison(e: Element): string {
   const m = motifPrincipal(e);
-  return m ? texteMotif(m, e.libelle) : "";
+  return m ? texteMotif(m, e) : "";
 }
 function ou(p: Point): string {
   if (nombreProfils(p) > 1) return t("apercu.dansProfils", { n: nombreProfils(p) });

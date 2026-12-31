@@ -43,7 +43,8 @@ pub use enveloppe::{
     message_signe, ouvrir,
 };
 pub use modele::{
-    Base, EntreeExtension, FamilleNavigateur, Niveau, OutilDistance, VERSION_FORMAT, Version,
+    Base, EntreeExtension, FamilleNavigateur, Niveau, OutilDistance, Raison, VERSION_FORMAT,
+    Version,
 };
 
 /// Nom du sous-dossier de la copie locale, sous le dossier de données.

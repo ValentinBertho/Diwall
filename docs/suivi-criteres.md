@@ -97,6 +97,8 @@ Tauri ; pas encore sur un vrai Windows. Scan automatique au lancement
 - [~] Clés `Run` / `RunOnce` HKCU et HKLM (32 et 64 bits), dossiers Démarrage : les deux ruches, vues `WOW6432Node` comprises, plus la clé `Run` des stratégies d'Explorer ; dossiers Démarrage utilisateur et commun ; raccourcis `.lnk` résolus (parseur maison). Testé sur poste fictif, pas sur un vrai Windows
 - [~] Chemin, éditeur, signature numérique : fichier réellement lancé (y compris la DLL chargée par `rundll32` et le script lancé par PowerShell ou Windows Script Host), signature `WinVerifyTrust` intégrée ou par catalogue, sans réseau ; éditeur = signataire, sinon `CompanyName` affiché comme « déclaré ». L'implémentation Windows compile (cibles gnu et MSVC) mais n'a jamais été exécutée
 
+- [~] En plus : `Shell` et `Userinit` de `Winlogon`, débogueurs `Image File Execution Options` (64 et 32 bits) et `AppInit_DLLs`, en lecture seule (`crates/demarrage/tests/cles_sensibles.rs`). Un débogueur et un `Shell` d'essai sont lus dans le vrai registre d'une machine de la CI (`cles_sensibles_lues`) ; `Userinit` et `AppInit_DLLs` seulement dans un registre simulé
+
 ### VIG-21 — Inventorier les tâches planifiées non Microsoft
 - [~] Tâches listées avec leur déclencheur et leur action : lecture des fichiers XML de `%SystemRoot%\System32\Tasks` (UTF-16), actions `Exec` et `ComHandler` (DLL retrouvée dans le registre, HKCU prioritaire). Sans droits administrateur, une partie des fichiers est illisible : ils sont comptés et signalés par un seul avertissement
 - [~] Tâches Microsoft signées exclues : tâche sous `\Microsoft\` et tous ses fichiers signés par Microsoft ; une tâche rangée sous `\Microsoft\` mais pas signée Microsoft reste affichée

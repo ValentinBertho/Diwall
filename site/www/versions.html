@@ -30,6 +30,19 @@
       <h1>Notes de version</h1>
       <p class="discret">Chaque version publiée est listée ici avec son empreinte SHA-256. Toute modification de la politique de confidentialité y est signalée.</p>
 
+      <h2 id="prochaine">Prochaine version · pas encore publiée</h2>
+      <ul>
+        <li>Extension signalée par une liste publique : la raison donnée par la liste est affichée, par exemple « Classée logiciel espion par Malicious Extension Sentry ». Pour un logiciel malveillant ou espion, Diwall demande une confirmation avant de ne plus la signaler.</li>
+        <li>Démarrage : Diwall lit aussi les programmes d'ouverture de session (Winlogon), ceux lancés à la place d'un autre (débogueurs Image File Execution Options) et les bibliothèques AppInit_DLLs, sans les modifier.</li>
+        <li>Un programme non signé lancé au démarrage passe « À vérifier » où qu'il soit rangé, sauf dans Program Files et Windows. Un service rangé dans le dossier de Windows n'est ignoré que s'il est signé par Microsoft.</li>
+        <li>Onze outils d'accès à distance de plus sont reconnus. Bureau et Téléchargements sont trouvés même déplacés dans OneDrive.</li>
+        <li>Avec un compte sans droits administrateur, les tâches planifiées de ce compte et celles prévues pour tous sont lues. Une lecture refusée par Windows n'empêche plus la phrase de fin : ce qui n'a pas été lu est nommé juste en dessous.</li>
+        <li>Retrait d'une extension : les étapes disent toujours comment atteindre la page des extensions par le menu du navigateur, et son adresse peut être copiée.</li>
+        <li>Annuler un blocage d'extension retire aussi la règle vide qu'il laissait : Chrome et Edge n'affichent plus « Géré par votre organisation » à cause d'elle.</li>
+        <li>« Tout effacer » efface aussi les préférences et la liste des retraits demandés.</li>
+        <li>Politique de confidentialité : aucune donnée de plus n'est gardée ou envoyée. Diwall lit trois emplacements du registre de plus, cités plus haut.</li>
+      </ul>
+
       <h2 id="v0.3.0">0.3.0 · bêta</h2>
       <ul>
         <li>Rappel d'analyse : nouveau choix « Chaque semaine, dès que vous utilisez le PC », pour un PC souvent éteint ou en veille. L'analyse part à l'ouverture de session ou au déverrouillage si la dernière a plus de 7 jours. Diwall ne s'affiche que s'il y a un nouvel élément à vérifier ou à retirer, ou si l'analyse a échoué.</li>
@@ -160,6 +173,7 @@
     <a href="/guide.html">Guide</a>
     <a href="/cas-usage.html">Cas d'usage</a>
     <a href="/questions.html">Questions</a>
+    <a href="/ne-regarde-pas.html">Ce que Diwall ne regarde pas</a>
     <a href="/versions.html">Notes de version</a>
     <a href="/confidentialite.html">Confidentialité</a>
     <a href="https://github.com/ValentinBertho/Diwall">Code source (GPL-3.0)</a>
