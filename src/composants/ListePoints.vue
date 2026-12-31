@@ -3,7 +3,7 @@
 // nombre de profils concernés. Le statut n'est pas répété : l'icône et le
 // titre de la liste le disent.
 import type { Element } from "../bindings";
-import { motifPrincipal, urgent, type Point } from "../lib/bilan";
+import { motifPrincipal, nombreProfils, urgent, type Point } from "../lib/bilan";
 import { texteMotif } from "../lib/elements";
 import { t } from "../lib/i18n";
 import { localisation } from "../lib/rapport";
@@ -18,7 +18,7 @@ function raison(e: Element): string {
   return m ? texteMotif(m, e.libelle) : "";
 }
 function ou(p: Point): string {
-  if (p.membres.length > 1) return t("apercu.dansProfils", { n: p.membres.length });
+  if (nombreProfils(p) > 1) return t("apercu.dansProfils", { n: nombreProfils(p) });
   return localisation(p.tete, props.elements);
 }
 const lieu = (p: Point) => [t(`section.${sectionDuGenre(p.tete.genre)}`), ou(p)].filter(Boolean).join(" · ");

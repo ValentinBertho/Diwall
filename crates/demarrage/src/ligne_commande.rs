@@ -9,6 +9,15 @@ use std::path::{Path, PathBuf};
 
 use noyau::Environnement;
 
+/// Le fichier existe-t-il ? Un dossier que ce compte ne peut pas lire ne veut
+/// pas dire « absent ».
+pub fn existe(chemin: &Path) -> bool {
+    match std::fs::metadata(chemin) {
+        Ok(m) => m.is_file(),
+        Err(e) => e.kind() == std::io::ErrorKind::PermissionDenied,
+    }
+}
+
 /// Développe les `%VAR%` connues de l'environnement ; les autres restent
 /// telles quelles (comme le fait Windows).
 pub fn developper(texte: &str, env: &Environnement) -> String {

@@ -42,7 +42,7 @@ impl Module for ModuleLogiciels {
                 Some(c) => cache
                     .entry(c.clone())
                     .or_insert_with(|| {
-                        if services::existe(c) {
+                        if demarrage::ligne_commande::existe(c) {
                             (self.verificateur.verifier(c), true)
                         } else {
                             (InfoFichier::inconnu(), false)
@@ -51,6 +51,9 @@ impl Module for ModuleLogiciels {
                     .clone(),
                 None => (InfoFichier::inconnu(), false),
             };
+            if services::composant_de_windows(s, &info) {
+                continue;
+            }
             sortie
                 .elements
                 .push(services::decrire(s, &info, present, env));

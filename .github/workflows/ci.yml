@@ -67,7 +67,7 @@ jobs:
       - name: Tests sur ce Windows (registre, signatures, rappel, démarrage)
         env:
           DIWALL_TESTS_REELS: "1"
-        run: cargo test -p systeme -p rappel --no-fail-fast --test windows_reel -- --ignored --nocapture --test-threads=1
+        run: cargo test -p systeme -p rappel --no-fail-fast --test windows_reel --test windows_duree -- --ignored --nocapture --test-threads=1
       - name: Ouvrir l'exe
         if: ${{ !cancelled() }}
         shell: pwsh

@@ -3,6 +3,7 @@
 // table tombe dans « Autres », un nouveau module apparaît donc sans code
 // dédié dans l'interface.
 import type { Element, Genre } from "../bindings";
+import { lanceNonEvalue } from "./bilan";
 import { estConteneur } from "./rapport";
 
 export type IdSection = "extensions" | "navigateurs" | "raccourcis" | "telechargements" | "demarrage" | "accesDistance" | "logiciels" | "comptes" | "reglages" | "systeme" | "autres";
@@ -68,6 +69,9 @@ export interface ResumeSection {
   aRetirer: number;
   ok: number;
   nonEvalue: number;
+  /** Lancés avec Windows sans avoir pu être jugés : la section ne peut pas
+   * annoncer « Aucun problème ». */
+  lancesNonEvalues: number;
 }
 
 /** Sections à proposer : celles des modules exécutés, plus celles où des
@@ -85,6 +89,7 @@ export function resumerSections(elements: Element[], modules: string[]): ResumeS
       aRetirer: n("aRetirer"),
       ok: n("ok"),
       nonEvalue: n("nonEvalue"),
+      lancesNonEvalues: lignes.filter(lanceNonEvalue).length,
     };
   });
 }

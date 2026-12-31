@@ -12,6 +12,7 @@ defineEmits<{ choisir: [id: IdSection] }>();
 
 function statut(s: ResumeSection): { verdict: Verdict; libelle: string } {
   if (s.attention > 0) return { verdict: s.aRetirer > 0 ? "aRetirer" : "aVerifier", libelle: t("apercu.aVerifier", { n: s.attention }) };
+  if (s.lancesNonEvalues > 0) return { verdict: "nonEvalue", libelle: t("apercu.nonEvalues", { n: s.lancesNonEvalues }) };
   if (s.ok > 0) return { verdict: "ok", libelle: t("apercu.aucunProbleme") };
   return { verdict: "nonEvalue", libelle: t("apercu.nonEvalues", { n: s.nonEvalue }) };
 }

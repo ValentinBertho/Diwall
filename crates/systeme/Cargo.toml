@@ -44,6 +44,7 @@ windows = { version = "0.62", features = [
 # de l'élévation exigent `unsafe`. Seule crate du workspace où il est permis.
 # Essais sur un vrai Windows, dans la CI seulement.
 [target.'cfg(windows)'.dev-dependencies]
+acces_distance.workspace = true
 demarrage.workspace = true
 logiciels.workspace = true
 tempfile.workspace = true

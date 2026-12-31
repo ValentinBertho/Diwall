@@ -182,14 +182,15 @@ trancher. La spec n'est pas modifiée ; ce fichier fait le lien.
 - Révocation non vérifiée. La signature est vérifiée sans réseau
   (aucun contrôle de révocation, récupération limitée au cache) : un
   certificat révoqué depuis peut apparaître valide. Conforme à « aucun appel
-  réseau » ; à signaler dans la documentation utilisateur.
+  réseau » ; dit dans le guide du site depuis le 30/12/2026.
 - `%TEMP%` même signé. DEM-04 cite « chemin dans `%TEMP%` » à part ;
   VIG-22 l'associe à « non signé ». On a suivi DEM-04 (motif même si signé :
   un programme installé n'a pas de raison de démarrer depuis `%TEMP%`). À
   confirmer.
 - `%ProgramData%` est inscriptible par tout utilisateur mais n'est pas un
   « dossier utilisateur » au sens de la spec : un programme non signé qui y
-  est installé ne déclenche pas la règle. À trancher.
+  est installé ne déclenche pas la règle. Tranché le 30/12/2026 (D14) : il
+  est signalé, comme partout hors de Program Files et de Windows.
 - Raccourcis sans chemin lisible (cible désignée uniquement par une liste
   d'identifiants du Shell, ex. applications du Store) : élément affiché avec
   une cible inconnue et un avertissement `formatInattendu`.
@@ -602,3 +603,47 @@ Questions laissées ouvertes par la passation de design
   restent en français. Les noms d'extensions sont lus d'abord en français.
 - Retraits de la boutique. La base ne contient encore aucune observation de
   retrait. Elles ne servent plus au verdict « À retirer ».
+
+## Accès à distance et verdicts, 30/12/2026
+
+Onze outils ajoutés d'après [LOLRMM](https://github.com/magicsword-io/LOLRMM)
+(relevé du 30/12/2026), marqués `aVerifier` : aucun n'a été essayé sur un vrai
+poste. Attributs laissés vides, faute de source :
+
+- Nom affiché dans les programmes installés : aucun, sauf Atera
+  (`AteraAgent`, nom de produit de son installateur).
+- Nom de service : seulement Action1 (`A1Agent`) et Atera (`AteraAgent`),
+  confirmés par une clé de registre. Pour MeshCentral et AnyViewer, LOLRMM
+  donne le nom vu dans le journal d'événements, qui peut être le nom affiché.
+- Éditeur : inconnu pour ToDesk. Pour MeshCentral, l'agent est signé par
+  celui qui l'installe ; le certificat cité n'est pas celui du projet.
+- NinjaOne : seul « NinjaOne LLC » est attesté comme signataire. Une version
+  signée sous l'ancien nom serait dite « signée par un autre éditeur ».
+- Fichiers au nom trop courant (`RCService.exe`, `vhost.exe`,
+  `Remote Access.exe`…) : absents du catalogue. Le service d'AnyViewer est
+  reconnu à son éditeur et à `AnyViewer.exe` dans le même dossier ; les
+  programmes de SimpleHelp, à leur signataire.
+- NetSupport signe aussi des logiciels pour les écoles et des messages
+  d'alerte. Sa signature suffit quand même, car `client32.exe` renommé est une
+  attaque connue ; un de ces logiciels serait donc pris pour NetSupport Manager.
+
+Limites connues :
+
+- Un outil lancé par un raccourci du dossier Démarrage ou par une tâche
+  planifiée n'est pas dit « démarre avec Windows » : seuls les services et les
+  clés `Run` comptent.
+- Un fichier que OneDrive garde en ligne n'est pas ouvert, pour ne pas le
+  télécharger. Il est reconnu à son nom, sa signature reste inconnue. Pas
+  encore essayé avec un vrai OneDrive.
+- Après la mise à jour de Diwall, les services tiers rangés sous `C:\Windows`
+  apparaissent une fois comme nouveaux dans « Ce qui a changé ».
+- Un ancien programme (jusqu'à la 0.3.0) reçoit les nouveaux outils par la
+  liste signée, sans les reconnaître à leur service.
+- Vérifier la signature des services de Windows allonge l'analyse. Mesuré le
+  30/12/2026 sur les machines de GitHub (241 services sous `C:\Windows`),
+  durée cumulée des modules Démarrage, Accès à distance et Programmes et
+  services : premier passage après l'allumage de 10 à 15 s avant, de 24 à 27 s
+  après ; passages suivants de 1,0 à 1,5 s avant, 3,2 s après. Ces modules
+  tournent en parallèle dans l'application : l'attente réelle est plus courte,
+  elle n'a pas été mesurée. L'objectif de 5 s du cahier n'était déjà pas tenu
+  au premier passage.

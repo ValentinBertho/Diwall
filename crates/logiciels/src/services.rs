@@ -5,15 +5,15 @@
 //! identifiant de session, qui change à chaque ouverture) sont écartés. Le
 //! fichier jugé est le programme lancé, ou la DLL chargée pour un service
 //! hébergé par `svchost.exe` (`Parameters\ServiceDll`). Un service dont ce
-//! fichier est dans le dossier de Windows est un composant du système : il
-//! n'est pas listé, sauf s'il passe par un relais (`cmd /c …`, PowerShell)
-//! pour lancer autre chose qu'un composant de Windows.
+//! fichier est dans le dossier de Windows et signé par Microsoft est un
+//! composant du système : il n'est pas listé (décision D14). Le dossier seul
+//! ne suffit pas, Action1 s'installe dans `C:\Windows\Action1`.
 
 use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use demarrage::ligne_commande::{
-    chemin_de_service, developper, est_absolu, est_sous, nom_fichier, normaliser_service,
+    chemin_de_service, developper, est_absolu, est_sous, existe, nom_fichier, normaliser_service,
     vers_chemin,
 };
 use demarrage::regles::{self, Lancement};
@@ -45,8 +45,19 @@ pub struct ServiceLu {
     /// Lancement réel, si la commande passe par un relais ou un
     /// interpréteur.
     pub detour: Option<Lancement>,
+    /// Fichier rangé dans le dossier de Windows : à ignorer s'il est signé
+    /// par Microsoft ([`composant_de_windows`]).
+    pub dans_windows: bool,
     pub type_demarrage: &'static str,
     pub compte: Option<String>,
+}
+
+/// Composant de Windows, à ne pas lister : dans son dossier **et** signé par
+/// Microsoft.
+pub fn composant_de_windows(s: &ServiceLu, info: &InfoFichier) -> bool {
+    s.dans_windows
+        && info.signature == EtatSignature::Valide
+        && regles::signataire_microsoft(info.signataire.as_deref())
 }
 
 fn type_demarrage(start: Option<u64>, differe: bool) -> &'static str {
@@ -66,26 +77,26 @@ fn chemin_dll(valeur: &str, env: &Environnement) -> Option<PathBuf> {
 }
 
 /// Lancement réel d'un service qui passe par un relais ou un interpréteur,
-/// s'il sort de Windows ou ne peut pas être suivi. `None` : service
-/// ordinaire, ou relais utilisé par Windows pour lui-même.
-fn detour(commande: &str, env: &Environnement) -> Option<Lancement> {
+/// et s'il reste dans le dossier de Windows. `None` : service ordinaire.
+fn detour(commande: &str, env: &Environnement) -> Option<(Lancement, bool)> {
     let windows = env.systeme.windows.as_deref();
     let commande = normaliser_service(commande);
     relais::denouer(&commande, env, &existe)
         .into_iter()
-        .filter(|l| {
-            let suivi = l.relais.is_some() || l.interpreteur.is_some() || !l.direct();
+        .filter(|l| l.relais.is_some() || l.interpreteur.is_some() || !l.direct())
+        .map(|l| {
             let interne = l.interpreteur.is_none()
                 && l.direct()
                 && l.cible
                     .as_deref()
                     .is_some_and(|c| windows.is_some_and(|w| est_sous(c, w)));
-            suivi && !interne
+            (l, interne)
         })
-        .max_by_key(|l| regles::suspect(&regles::evaluer(l, env)))
+        .max_by_key(|(l, interne)| (!interne, regles::suspect(&regles::evaluer(l, env))))
 }
 
-/// Services Win32 hors du dossier de Windows, triés par nom.
+/// Services Win32, triés par nom. Ceux de Windows y sont : seule leur
+/// signature permet de les écarter ([`composant_de_windows`]).
 pub fn lire(env: &Environnement, avertissements: &mut Vec<Avertissement>) -> Vec<ServiceLu> {
     let registre = &env.registre;
     let sous = match registre.sous_cles(Ruche::Machine, CLE_SERVICES) {
@@ -159,19 +170,17 @@ pub fn lire(env: &Environnement, avertissements: &mut Vec<Avertissement>) -> Vec
         let detour = (dll.is_none() && programme.is_some())
             .then(|| detour(&commande, env))
             .flatten();
-        let cible = match &detour {
-            Some(l) => l.cible.clone(),
-            None => dll.or_else(|| programme.clone()),
-        };
-        if detour.is_none() {
-            // Composant de Windows, ou chemin relatif au lanceur : non listé.
-            let Some(fichier) = &cible else {
-                continue;
-            };
-            if windows.is_some_and(|w| est_sous(fichier, w)) {
-                continue;
+        let (cible, dans_windows) = match &detour {
+            Some((l, interne)) => (l.cible.clone(), *interne),
+            None => {
+                // Chemin relatif au lanceur : non listé.
+                let Some(fichier) = dll.or_else(|| programme.clone()) else {
+                    continue;
+                };
+                let dans_windows = windows.is_some_and(|w| est_sous(&fichier, w));
+                (Some(fichier), dans_windows)
             }
-        }
+        };
         // Un nom affiché en ressource (`@%SystemRoot%\…dll,-100`) ne se
         // résout pas sans charger la DLL : on garde le nom du service.
         let libelle = texte("DisplayName")
@@ -182,7 +191,8 @@ pub fn lire(env: &Environnement, avertissements: &mut Vec<Avertissement>) -> Vec
             commande,
             programme,
             cible,
-            detour,
+            detour: detour.map(|(l, _)| l),
+            dans_windows,
             type_demarrage: type_demarrage(entier("Start"), entier("DelayedAutostart") == Some(1)),
             compte: texte("ObjectName"),
             nom,
@@ -215,6 +225,9 @@ pub fn juger(s: &ServiceLu, info: &InfoFichier, env: &Environnement) -> (Verdict
         },
     };
     let mut liste = regles::evaluer(&lancement, env);
+    // Un service non signé est signalé où qu'il soit : le dossier n'ajoute
+    // rien, et le motif du service donne la bonne marche à suivre.
+    liste.retain(|m| m.code != regles::code::NON_SIGNE_HORS_PROGRAMMES);
     // La règle « non signé dans un dossier personnel » dit déjà l'essentiel.
     let deja = liste
         .iter()
@@ -280,9 +293,4 @@ pub fn decrire(s: &ServiceLu, info: &InfoFichier, present: bool, env: &Environne
     e.verdict = verdict;
     e.motifs = liste;
     e
-}
-
-/// Le fichier existe-t-il ? Isolé pour les tests (chemins fictifs).
-pub fn existe(chemin: &Path) -> bool {
-    chemin.is_file()
 }

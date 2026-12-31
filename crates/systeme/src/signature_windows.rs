@@ -7,6 +7,8 @@
 //!   `WTD_REVOCATION_CHECK_NONE`) et récupération d'URL limitée au cache
 //!   (`WTD_CACHE_ONLY_URL_RETRIEVAL`). Une signature révoquée depuis peut donc
 //!   apparaître valide : limite assumée (questions ouvertes).
+//! - Un fichier que OneDrive garde en ligne n'est pas ouvert : le lire le
+//!   ferait télécharger. Sa signature reste inconnue.
 //! - Éditeur déclaré : `CompanyName` de la ressource de version.
 //!
 //! Lecture seule : le fichier est ouvert en lecture par `std::fs::File`.
@@ -15,6 +17,7 @@
 
 use std::ffi::c_void;
 use std::os::windows::ffi::OsStrExt;
+use std::os::windows::fs::MetadataExt;
 use std::os::windows::io::AsRawHandle;
 use std::path::Path;
 
@@ -38,7 +41,8 @@ use windows_sys::Win32::Security::WinTrust::{
     WTD_UI_NONE, WTHelperGetProvSignerFromChain, WTHelperProvDataFromStateData, WinVerifyTrust,
 };
 use windows_sys::Win32::Storage::FileSystem::{
-    GetFileVersionInfoSizeW, GetFileVersionInfoW, VerQueryValueW,
+    FILE_ATTRIBUTE_OFFLINE, FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS, GetFileVersionInfoSizeW,
+    GetFileVersionInfoW, VerQueryValueW,
 };
 
 fn large(s: &std::ffi::OsStr) -> Vec<u16> {
@@ -50,6 +54,13 @@ pub struct VerificateurWindows;
 
 impl Verificateur for VerificateurWindows {
     fn verifier(&self, chemin: &Path) -> InfoFichier {
+        let en_ligne = std::fs::metadata(chemin).is_ok_and(|m| {
+            m.file_attributes() & (FILE_ATTRIBUTE_OFFLINE | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS)
+                != 0
+        });
+        if en_ligne {
+            return InfoFichier::inconnu();
+        }
         let Ok(fichier) = std::fs::File::open(chemin) else {
             return InfoFichier::inconnu();
         };

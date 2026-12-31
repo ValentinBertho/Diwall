@@ -13,6 +13,8 @@ name = "acces_distance"
 version = "0.3.0"
 dependencies = [
  "demarrage",
+ "fichiers_bureau",
+ "logiciels",
  "noyau",
  "pare_feu",
  "proptest",
@@ -2273,6 +2275,7 @@ name = "logiciels"
 version = "0.3.0"
 dependencies = [
  "demarrage",
+ "fichiers_bureau",
  "noyau",
  "proptest",
  "tempfile",
@@ -3950,6 +3953,7 @@ dependencies = [
 name = "systeme"
 version = "0.3.0"
 dependencies = [
+ "acces_distance",
  "comptes_locaux",
  "demarrage",
  "logiciels",

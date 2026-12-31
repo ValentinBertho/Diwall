@@ -5,7 +5,7 @@
 import { computed, inject, ref } from "vue";
 import type { Element, ResultatAnalyse } from "../bindings";
 import { CLE_APPROUVES, CLE_LECTURE_SEULE } from "../lib/approbations";
-import { aSavoir, conclusion, grouper, nonLus, pointsDuBilan, type Ton } from "../lib/bilan";
+import { aSavoir, conclusion, grouper, lanceNonEvalue, nonLus, pointsDuBilan, type Ton } from "../lib/bilan";
 import { nouveautes, phraseChangements } from "../lib/ecart";
 import { dateCourte } from "../lib/format";
 import { t } from "../lib/i18n";
@@ -20,6 +20,8 @@ import ListePoints from "../composants/ListePoints.vue";
 import ResumeChangements from "../composants/ResumeChangements.vue";
 
 const PRIORITES = 3;
+/** Au-delà, la suite est dans le détail de l'analyse. */
+const NOMS_MAX = 5;
 
 const props = defineProps<{ resultat: ResultatAnalyse; elements: Element[]; selection: string | null }>();
 defineEmits<{ naviguer: [vue: IdVue]; selectionner: [e: Element] }>();
@@ -38,6 +40,12 @@ const savoir = computed(() => {
 });
 const nonLu = computed(() => nonLus(props.resultat.rapport));
 const partiels = computed(() => nonLu.value.partiels.map((m) => t(`module.${m}`)));
+const nonJuges = computed(() => props.elements.filter(lanceNonEvalue));
+const nomsNonJuges = computed(() => {
+  const noms = nonJuges.value.map((e) => e.libelle);
+  const reste = noms.length - NOMS_MAX;
+  return reste > 0 ? t("apercu.nomsEtAutres", { noms: noms.slice(0, NOMS_MAX).join(", "), n: reste }) : noms.join(", ");
+});
 const manques = computed(() => {
   const n = nonLu.value;
   return [...n.modules.map((m) => t(`module.${m}`)), ...n.protections.map((e) => e.libelle)];
@@ -77,6 +85,10 @@ const nbChangements = computed(() => (ecart.value ? nouveautes(ecart.value).leng
         <p v-if="partiels.length > 0" class="sous-titre">
           {{ t("apercu.luEnPartie", { n: partiels.length, noms: partiels.join(", ") }) }}
           <button type="button" class="lien" @click="$emit('naviguer', 'detail')">{{ t("apercu.voirLu") }}</button>
+        </p>
+        <p v-if="nonJuges.length > 0" class="sous-titre">
+          {{ t("apercu.lancesNonEvalues", { n: nonJuges.length, noms: nomsNonJuges }) }}
+          <button type="button" class="lien" @click="$emit('naviguer', 'detail')">{{ t("apercu.voirNonEvalues") }}</button>
         </p>
         <p class="cap">{{ meta }}</p>
       </div>

@@ -7,7 +7,7 @@
 // pas tenue (`rapport_export::html::assembler`).
 import type { Changement, Element, RapportExport, ResultatModule, Verdict } from "../bindings";
 import { ICONE_VERDICT, TRACES, type NomIcone } from "../composants/icones/traces";
-import { pointsDuBilan, type Point } from "./bilan";
+import { nombreProfils, pointsDuBilan, type Point } from "./bilan";
 import { contexte, disparus, gravite, nouveautes, texteDiff } from "./ecart";
 import { attributsOrdonnes, libelleAttribut, motifsAffiches, resume, texteValeur } from "./elements";
 import { region, existe, t } from "./i18n";
@@ -88,8 +88,10 @@ function valeursRelevees(x: Element): string {
 }
 
 /** `numero` : repris dans la réponse à copier. */
-function carteElement({ tete: x, membres }: Point, numero: number, tous: Element[]): string {
-  const ou = membres.length > 1 ? t("apercu.dansProfils", { n: membres.length }) : localisation(x, tous);
+function carteElement(point: Point, numero: number, tous: Element[]): string {
+  const x = point.tete;
+  const profils = nombreProfils(point);
+  const ou = profils > 1 ? t("apercu.dansProfils", { n: profils }) : localisation(x, tous);
   const motifs = motifsAffiches(x);
   const raisons = motifs.map((m) => `<p>${e(m.texte)}</p>`).join("");
   const etapes = motifs.flatMap((m) => m.etapes);

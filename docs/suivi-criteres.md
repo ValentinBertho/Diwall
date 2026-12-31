@@ -102,7 +102,7 @@ Tauri ; pas encore sur un vrai Windows. Scan automatique au lancement
 - [~] Tâches Microsoft signées exclues : tâche sous `\Microsoft\` et tous ses fichiers signés par Microsoft ; une tâche rangée sous `\Microsoft\` mais pas signée Microsoft reste affichée
 
 ### VIG-22 — Règles de suspicion
-- [x] Non signé dans un dossier utilisateur ou `%TEMP%` : deux règles (`nonSigneDossierUtilisateur`, `cheminTemporaire`, cette dernière même pour un programme signé, voir questions ouvertes)
+- [x] Non signé hors de Program Files et de Windows, ou dans `%TEMP%` : trois règles (`nonSigneDossierUtilisateur`, `nonSigneHorsProgrammes`, `cheminTemporaire`, cette dernière même pour un programme signé, voir questions ouvertes)
 - [x] Script lancé par PowerShell ou `wscript` : aussi `pwsh`, `cscript`, `mshta`, et les fichiers de script déposés tels quels
 - [x] Nom imitant un composant Windows : nom exact hors du dossier de Windows, ou nom à une lettre près (chiffres pris pour des lettres compris)
 - [x] Chaque règle a un message explicatif (fr et en, affiché sous l'élément)
@@ -157,11 +157,11 @@ sans motif, `Non évalué` sinon ; jamais `À retirer` sans base de réputation.
 
 ### VIG-30 — Détecter les outils d'accès à distance
 - [~] Programmes installés : clés `Uninstall` HKLM (64 et 32 bits) et HKCU, `DisplayName` rapproché du catalogue (préfixe suivi d'une fin de mot), version, éditeur déclaré, dossier d'installation. Testé sur poste fictif ; l'énumération des sous-clés (`Registre::sous_cles`) compile pour Windows mais n'a pas été exécutée
-- [~] Services : `HKLM\SYSTEM\CurrentControlSet\Services`, seuls les services du catalogue sont relus (`ImagePath`, `Start`)
+- [~] Services : `HKLM\SYSTEM\CurrentControlSet\Services`, service reconnu à son nom, au nom de son fichier ou au signataire de ce fichier (30/12/2026)
 - [x] Exécutables portables : Téléchargements, Bureau, `%TEMP%`, `%APPDATA%`, `%LOCALAPPDATA%` ; profondeur 3 et 20 000 entrées par dossier au plus, liens symboliques et jonctions jamais suivis ; signature vérifiée par le `Verificateur` existant
 - [x] Démarrage automatique : service `Start=2` ou commande dans une clé `Run`/`RunOnce`
 - [x] Verdict : `À vérifier` (motif `accesDistanceDetecte`) aggravé par `accesDistancePortable` (Téléchargements, Bureau, Temp), `accesDistanceNonSigne`, `accesDistanceEditeurInattendu`, `accesDistanceDemarrageAuto` ; outil intégré à Windows (Assistance rapide, Bureau à distance activé) : `OK`, informatif
-- [x] Catalogue embarqué (15 outils) derrière un `Catalogue` injecté, remplaçable par la base de réputation (VIG-60)
+- [x] Catalogue embarqué (32 outils) derrière un `Catalogue` injecté, remplaçable par la base de réputation (VIG-60)
 - [x] Lecture seule vérifiée par empreinte de l'arborescence ; aucune entrée ne fait paniquer le module (proptest)
 
 ### VIG-31 — Que faire face à un outil d'accès à distance

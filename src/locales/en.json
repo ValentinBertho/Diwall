@@ -63,7 +63,7 @@
     "systeme": "Windows version and end of support",
     "autres": "Other scanned items",
     "accesDistance": "Software that lets someone control this PC remotely",
-    "logiciels": "Installed programs and Windows services outside the Windows folder. A new program shows up in \"What changed\"; it is only flagged when there is a concrete sign",
+    "logiciels": "Installed programs and Windows services, except those of Windows signed by Microsoft. A new program shows up in \"What changed\"; it is only flagged when there is a concrete sign",
     "reglages": "Protection, network and browsers: settings that unwanted software changes to protect itself or divert your traffic",
     "comptes": "Accounts on this PC and members of the Administrators group. An added administrator account shows up in \"What changed\"; the built-in Administrator and Guest accounts are flagged when they are enabled",
     "navigateurs": "Home page, search engine, startup pages and sites allowed to send notifications, per profile. A change shows up in \"What changed\"; a setting enforced by an extension is flagged",
@@ -138,6 +138,15 @@
       "other": "{n} parts were only partly read: {noms}"
     },
     "voirLu": "See what is missing",
+    "lancesNonEvalues": {
+      "one": "One program that starts with Windows could not be evaluated: {noms}",
+      "other": "{n} programs that start with Windows could not be evaluated: {noms}"
+    },
+    "nomsEtAutres": {
+      "one": "{noms} and {n} other",
+      "other": "{noms} and {n} others"
+    },
+    "voirNonEvalues": "See details",
     "aFaire": "To do first",
     "voirAutres": {
       "one": "Show the other one",
@@ -796,6 +805,10 @@
       "texte": "The author of this program cannot be verified, and it sits where any software can install itself without permission",
       "etape1": "If nobody on this PC recognizes it, stop it from opening with Windows, then uninstall it"
     },
+    "nonSigneHorsProgrammes": {
+      "texte": "The author of this program cannot be verified, and it is stored neither with installed software nor with Windows",
+      "etape1": "If nobody on this PC recognizes it, stop it from opening with Windows, then uninstall it"
+    },
     "cheminTemporaire": {
       "texte": "Launched from the temporary folder, which installed software normally never does"
     },
@@ -804,6 +817,10 @@
     },
     "imitationWindows": {
       "texte": "Uses the name of a Windows component without being one"
+    },
+    "nomProcheWindows": {
+      "texte": "Its name resembles that of a Windows component. It is signed by a publisher, so this may be a coincidence",
+      "etape1": "Check the publisher in Technical details: if you know this software, you can keep it"
     },
     "extHorsStoreTousSites": {
       "texte": "This extension can read and change every site you visit, and it was not installed from the browser's official store",
@@ -839,7 +856,7 @@
       "etape2": "If a stranger had you install it over the phone, disconnect from the Internet, call your bank and change your passwords from another device"
     },
     "accesDistancePortable": {
-      "texte": "Run without installing from Downloads, the Desktop or temporary files, as tech support scammers do"
+      "texte": "Stored in Downloads, on the Desktop or in temporary files: it opens without installing, which tech support scammers often ask for"
     },
     "accesDistanceSignataire": {
       "texte": "Recognized by the signature of a file whose name is not the software's own: an installer, or a renamed copy"

@@ -103,13 +103,18 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
 - Commande lancée, fichier réel derrière les raccourcis et les
   interpréteurs, éditeur vérifié par la signature, état activé ou désactivé
   (comme le Gestionnaire des tâches), déclencheurs des tâches.
-- « À vérifier » pour : programme non signé dans les dossiers personnels,
+- « À vérifier » pour : programme non signé hors de Program Files et de
+  Windows (dossiers personnels, `ProgramData`, dossier Public, autre disque),
   lancement depuis le dossier temporaire, script lancé par PowerShell,
   Windows Script Host ou mshta, nom imitant un composant de Windows.
+- Un programme que Diwall n'a pas su juger reste « Non évalué » et il est
+  nommé dans le bilan, comme pour les services.
 
-**Accès à distance** (AnyDesk, TeamViewer et une douzaine d'autres)
-- Détectés installés, en service ou en copie portable (Téléchargements,
-  Bureau, Temp), avec signature et démarrage automatique.
+**Accès à distance** (AnyDesk, TeamViewer et une trentaine d'autres)
+- Détectés installés, en service ou en copie portable (Téléchargements et
+  Bureau, même déplacés dans OneDrive, et Temp), avec signature et démarrage
+  automatique. Un service est reconnu à son nom, à son fichier ou au
+  signataire de ce fichier. Les programmes en cours d'exécution ne sont pas lus.
 - Toujours « À vérifier » : l'utilisateur répond « Je l'utilise » ou « Je ne
   le reconnais pas ». La seconde réponse ouvre le guide « arnaque au faux
   support » (couper Internet, désinstaller, changer les mots de passe depuis
@@ -119,8 +124,8 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
 - Programmes installés, comme dans Paramètres > Applications installées
   (machine et utilisateur ; composants système et mises à jour écartés) :
   nom, éditeur déclaré, version, date d'installation.
-- Services Windows dont le programme est hors du dossier de Windows (pour un
-  service hébergé par `svchost`, la DLL chargée) : programme, éditeur
+- Services Windows, sauf ceux dont le programme est dans le dossier de
+  Windows et signé par Microsoft (pour un service hébergé par `svchost`, la DLL chargée) : programme, éditeur
   vérifié par la signature, type de démarrage, compte d'exécution.
 - Un nouveau programme ou service apparaît dans « Ce qui a changé » ; il n'est
   « À vérifier » qu'avec un signe concret : service non signé ou à la
@@ -633,7 +638,7 @@ outils/publier-base outil interne : générer la clé, signer, vérifier la base
 
 crates/acces_distance  outils de prise de contrôle à distance : installés, services, copies portables (VIG-30)
 crates/reglages        réglages modifiés : Defender, proxy, DNS, hosts, certificats racine, pages imposées
-crates/logiciels       programmes installés et services hors du dossier de Windows (cahier, lot 2)
+crates/logiciels       programmes installés et services, sauf ceux de Windows (cahier, lot 2)
 crates/fichiers_bureau raccourcis de navigateur détournés, exécutables récents de Téléchargements (cahier, lot 2)
 crates/comptes_locaux  comptes Windows et membres du groupe Administrateurs (cahier, lot 2)
 crates/pare_feu        lecture du pare-feu : profils désactivés, règles autorisées (cahier, lot 2)

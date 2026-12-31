@@ -118,6 +118,7 @@ pub fn suivre(
     mut rapport: Rapport,
     reputation: InfoBase,
 ) -> ResultatAnalyse {
+    crate::accord::accorder(&mut rapport);
     let annulee = rapport.modules.iter().any(|m| m.statut == Statut::Annule);
     let (suivi, avis) = match historique {
         _ if annulee => (Suivi::NonEnregistree, Vec::new()),

@@ -182,6 +182,91 @@
       "programmes": ["DWAgent"],
       "services": ["DWAgent"],
       "aVerifier": true
+    },
+    {
+      "id": "netsupport",
+      "nom": "NetSupport Manager",
+      "editeurs": ["NetSupport Ltd", "NETSUPPORT LTD."],
+      "signataireSuffit": true,
+      "executables": ["client32.exe", "pcictlui.exe", "pcicfgui.exe", "remcmdstub.exe"],
+      "aVerifier": true
+    },
+    {
+      "id": "simplehelp",
+      "nom": "SimpleHelp",
+      "editeurs": ["SimpleHelp Ltd"],
+      "signataireSuffit": true,
+      "executables": ["simplehelpcustomer.exe", "simplegatewayservice.exe"],
+      "aVerifier": true
+    },
+    {
+      "id": "atera",
+      "nom": "Atera",
+      "editeurs": ["Atera Networks Ltd"],
+      "signataireSuffit": true,
+      "executables": ["ateraagent.exe", "atera_agent.exe"],
+      "programmes": ["AteraAgent"],
+      "services": ["AteraAgent"],
+      "aVerifier": true
+    },
+    {
+      "id": "action1",
+      "nom": "Action1",
+      "editeurs": ["Action1 Corporation"],
+      "signataireSuffit": true,
+      "executables": ["action1_agent.exe", "action1_connector.exe", "action1_remote.exe", "action1_update.exe"],
+      "services": ["A1Agent"],
+      "aVerifier": true
+    },
+    {
+      "id": "ninjaone",
+      "nom": "NinjaOne",
+      "editeurs": ["NinjaOne LLC"],
+      "signataireSuffit": true,
+      "executables": ["ninjarmmagent.exe", "ninjarmmagentpatcher.exe", "ninjarmm-cli.exe"],
+      "aVerifier": true
+    },
+    {
+      "id": "anyviewer",
+      "nom": "AnyViewer",
+      "editeurs": ["AOMEI International Network Limited"],
+      "executables": ["anyviewer.exe"],
+      "aVerifier": true
+    },
+    {
+      "id": "todesk",
+      "nom": "ToDesk",
+      "executables": ["todesk.exe", "todesk_service.exe", "todesk_setup.exe"],
+      "aVerifier": true
+    },
+    {
+      "id": "remote-utilities",
+      "nom": "Remote Utilities",
+      "editeurs": ["REMOTE UTILITIES PTE. LTD."],
+      "signataireSuffit": true,
+      "executables": ["rutview.exe", "rutserv.exe"],
+      "aVerifier": true
+    },
+    {
+      "id": "meshcentral",
+      "nom": "MeshCentral",
+      "executables": ["meshagent.exe", "meshagent*.exe", "meshcentral*.exe"],
+      "aVerifier": true
+    },
+    {
+      "id": "syncro",
+      "nom": "Syncro",
+      "editeurs": ["Servably Inc."],
+      "signataireSuffit": true,
+      "executables": ["syncro.installer.exe", "syncro.service.exe", "syncro.app.runner.exe", "syncro.overmind.service.exe", "syncrolive.service.exe", "syncrolive.agent.exe", "kabuto.installer.exe", "kabutosetup.exe", "kabuto.app.runner.exe", "kabuto.service.runner.exe"],
+      "aVerifier": true
+    },
+    {
+      "id": "pdq-connect",
+      "nom": "PDQ Connect",
+      "editeurs": ["PDQ.com Corporation"],
+      "executables": ["pdq-connect.exe", "pdq-connect-agent.exe", "pdq-connect*.exe", "pdqconnectupdater-setup.exe"],
+      "aVerifier": true
     }
   ]
 }

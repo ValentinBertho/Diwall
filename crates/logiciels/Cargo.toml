@@ -9,6 +9,7 @@ publish.workspace = true
 [dependencies]
 noyau.workspace = true
 demarrage.workspace = true
+fichiers_bureau.workspace = true
 
 [dev-dependencies]
 proptest.workspace = true

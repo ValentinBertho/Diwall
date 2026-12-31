@@ -19,14 +19,21 @@ pub mod code {
     /// Programme non signé (ou signature invalide) dans un dossier de
     /// l'utilisateur, là où n'importe quel programme peut écrire sans droits.
     pub const NON_SIGNE_DOSSIER_UTILISATEUR: &str = "nonSigneDossierUtilisateur";
+    /// Programme non signé (ou signature invalide) rangé ailleurs : ni dans
+    /// un dossier de l'utilisateur, ni dans `Program Files`, ni dans Windows
+    /// (`C:\ProgramData`, `C:\Users\Public`, autre disque).
+    pub const NON_SIGNE_HORS_PROGRAMMES: &str = "nonSigneHorsProgrammes";
     /// Programme lancé depuis le dossier temporaire.
     pub const CHEMIN_TEMPORAIRE: &str = "cheminTemporaire";
     /// Script lancé par un interpréteur (PowerShell, Windows Script Host,
     /// mshta) ou fichier de script lancé directement.
     pub const SCRIPT_INTERPRETE: &str = "scriptInterprete";
     /// Nom d'un composant de Windows hors du dossier de Windows, ou nom à
-    /// une lettre près d'un composant de Windows.
+    /// une lettre près sans signature valide.
     pub const IMITATION_WINDOWS: &str = "imitationWindows";
+    /// Nom à une lettre près d'un composant de Windows, mais programme signé
+    /// (`service.exe`) : sans doute une coïncidence, à regarder sans urgence.
+    pub const NOM_PROCHE_WINDOWS: &str = "nomProcheWindows";
     /// Un programme connu est lancé pour ouvrir ou télécharger une adresse.
     pub const LANCE_ADRESSE: &str = "lanceAdresse";
     /// La commande lance autre chose que Diwall ne sait pas lire : seul, ce
@@ -135,8 +142,14 @@ pub fn est_diwall(l: &Lancement, env: &Environnement) -> bool {
         && l.cible.as_deref().is_some_and(|c| env.est_diwall(c))
 }
 
-/// Règle « non signé dans un dossier utilisateur ».
-pub fn non_signe_dossier_utilisateur(l: &Lancement, env: &Environnement) -> Option<Motif> {
+/// Le signataire est-il Microsoft ? Ne vaut que pour une signature valide.
+pub fn signataire_microsoft(signataire: Option<&str>) -> bool {
+    signataire.is_some_and(|s| s.to_lowercase().contains("microsoft"))
+}
+
+/// Règle « non signé hors de Program Files et de Windows » : dossier de
+/// l'utilisateur, ou n'importe quel autre endroit du PC (décision D14).
+pub fn non_signe(l: &Lancement, env: &Environnement) -> Option<Motif> {
     let cible = l.cible.as_ref()?;
     if !matches!(
         l.signature,
@@ -153,16 +166,22 @@ pub fn non_signe_dossier_utilisateur(l: &Lancement, env: &Environnement) -> Opti
     // Les dossiers de la machine l'emportent (utile si un profil est placé
     // de façon inhabituelle, et en test où tout est sous une même racine).
     let s = &env.systeme;
-    let machine = [
-        &s.windows,
-        &s.program_files,
-        &s.program_files_x86,
-        &s.program_data,
-    ];
+    let machine = [&s.windows, &s.program_files, &s.program_files_x86];
     let sous =
         |liste: &[&Option<PathBuf>]| liste.iter().copied().flatten().any(|d| est_sous(cible, d));
-    (sous(&utilisateur) && !sous(&machine)).then(|| Motif {
-        code: code::NON_SIGNE_DOSSIER_UTILISATEUR.into(),
+    if sous(&machine) {
+        return None;
+    }
+    let code = if sous(&utilisateur) && !sous(&[&s.program_data]) {
+        code::NON_SIGNE_DOSSIER_UTILISATEUR
+    } else if s.windows.is_some() && s.program_files.is_some() {
+        code::NON_SIGNE_HORS_PROGRAMMES
+    } else {
+        // Dossiers du système inconnus : impossible de dire « ailleurs ».
+        return None;
+    };
+    Some(Motif {
+        code: code.into(),
         source: None,
     })
 }
@@ -284,7 +303,8 @@ fn composant_imite(base: &str) -> Option<(&'static str, bool)> {
 }
 
 /// Règle « nom qui imite un composant de Windows » : nom exact hors du
-/// dossier de Windows, ou nom à une lettre près (où qu'il soit).
+/// dossier de Windows, ou nom à une lettre près (où qu'il soit). Ce dernier
+/// cas est plus léger si le programme est signé.
 pub fn imitation_windows(l: &Lancement, env: &Environnement) -> Option<Motif> {
     let windows = env.systeme.windows.as_ref();
     [&l.cible, &l.programme]
@@ -298,8 +318,13 @@ pub fn imitation_windows(l: &Lancement, env: &Environnement) -> Option<Motif> {
             }
             let (imite, exact) = composant_imite(base)?;
             let dans_windows = windows.is_some_and(|w| est_sous(p, w));
+            let signe = l.signature == Some(EtatSignature::Valide) && l.cible.as_ref() == Some(p);
+            let code = match (exact, signe) {
+                (false, true) => code::NOM_PROCHE_WINDOWS,
+                _ => code::IMITATION_WINDOWS,
+            };
             (!exact || !dans_windows).then(|| Motif {
-                code: code::IMITATION_WINDOWS.into(),
+                code: code.into(),
                 source: Some(format!("{imite}.exe")),
             })
         })
@@ -314,7 +339,7 @@ pub fn evaluer(l: &Lancement, env: &Environnement) -> Vec<Motif> {
         }];
     }
     [
-        non_signe_dossier_utilisateur(l, env),
+        non_signe(l, env),
         chemin_temporaire(l, env),
         script_interprete(l),
         lance_adresse(l),
@@ -365,6 +390,33 @@ mod tests {
     }
 
     #[test]
+    fn non_signe_hors_de_program_files_et_de_windows() {
+        for ailleurs in [
+            "/r/ProgramData/Updater/updsvc.exe",
+            "/Users/Public/display.exe",
+            "/autre disque/outil.exe",
+        ] {
+            for s in [EtatSignature::NonSigne, EtatSignature::Invalide] {
+                assert_eq!(
+                    codes(&lancement(ailleurs, s)),
+                    [code::NON_SIGNE_HORS_PROGRAMMES],
+                    "{ailleurs}"
+                );
+            }
+            for s in [EtatSignature::Valide, EtatSignature::Inconnue] {
+                assert!(codes(&lancement(ailleurs, s)).is_empty(), "{ailleurs}");
+            }
+        }
+        for range in [
+            "/r/Program Files/A/a.exe",
+            "/r/Program Files (x86)/A/a.exe",
+            "/r/Windows/a.exe",
+        ] {
+            assert!(codes(&lancement(range, EtatSignature::NonSigne)).is_empty());
+        }
+    }
+
+    #[test]
     fn temporaire_meme_signe() {
         let l = lancement("/r/LocalAppData/Temp/x/maj.exe", EtatSignature::Valide);
         assert_eq!(codes(&l), [code::CHEMIN_TEMPORAIRE]);
@@ -403,8 +455,16 @@ mod tests {
                 &format!("/r/Windows/System32/{nom}.exe"),
                 EtatSignature::Valide,
             );
+            // Signé : à regarder, sans urgence. Sinon : imitation.
+            assert_eq!(codes(&l), [code::NOM_PROCHE_WINDOWS], "{nom}");
+            let l = lancement(
+                &format!("/r/Windows/System32/{nom}.exe"),
+                EtatSignature::NonSigne,
+            );
             assert_eq!(codes(&l), [code::IMITATION_WINDOWS], "{nom}");
         }
+        let l = lancement("/r/Program Files/X/service.exe", EtatSignature::Valide);
+        assert_eq!(codes(&l), [code::NOM_PROCHE_WINDOWS]);
         for nom in ["outil", "steam", "onedrive", "discord", "cmdline", "teams"] {
             let l = lancement(
                 &format!("/r/Program Files/{nom}.exe"),
