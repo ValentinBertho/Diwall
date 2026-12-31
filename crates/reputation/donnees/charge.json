@@ -392,6 +392,197 @@
       ],
       "signataireSuffit": true,
       "systeme": false
+    },
+    {
+      "aVerifier": true,
+      "desinstallation": [],
+      "editeurs": [
+        "NetSupport Ltd",
+        "NETSUPPORT LTD."
+      ],
+      "executables": [
+        "client32.exe",
+        "pcictlui.exe",
+        "pcicfgui.exe",
+        "remcmdstub.exe"
+      ],
+      "id": "netsupport",
+      "nom": "NetSupport Manager",
+      "services": [],
+      "signataireSuffit": true,
+      "systeme": false
+    },
+    {
+      "aVerifier": true,
+      "desinstallation": [],
+      "editeurs": [
+        "SimpleHelp Ltd"
+      ],
+      "executables": [
+        "simplehelpcustomer.exe",
+        "simplegatewayservice.exe"
+      ],
+      "id": "simplehelp",
+      "nom": "SimpleHelp",
+      "services": [],
+      "signataireSuffit": true,
+      "systeme": false
+    },
+    {
+      "aVerifier": true,
+      "desinstallation": [
+        "AteraAgent"
+      ],
+      "editeurs": [
+        "Atera Networks Ltd"
+      ],
+      "executables": [
+        "ateraagent.exe",
+        "atera_agent.exe"
+      ],
+      "id": "atera",
+      "nom": "Atera",
+      "services": [
+        "AteraAgent"
+      ],
+      "signataireSuffit": true,
+      "systeme": false
+    },
+    {
+      "aVerifier": true,
+      "desinstallation": [],
+      "editeurs": [
+        "Action1 Corporation"
+      ],
+      "executables": [
+        "action1_agent.exe",
+        "action1_connector.exe",
+        "action1_remote.exe",
+        "action1_update.exe"
+      ],
+      "id": "action1",
+      "nom": "Action1",
+      "services": [
+        "A1Agent"
+      ],
+      "signataireSuffit": true,
+      "systeme": false
+    },
+    {
+      "aVerifier": true,
+      "desinstallation": [],
+      "editeurs": [
+        "NinjaOne LLC"
+      ],
+      "executables": [
+        "ninjarmmagent.exe",
+        "ninjarmmagentpatcher.exe",
+        "ninjarmm-cli.exe"
+      ],
+      "id": "ninjaone",
+      "nom": "NinjaOne",
+      "services": [],
+      "signataireSuffit": true,
+      "systeme": false
+    },
+    {
+      "aVerifier": true,
+      "desinstallation": [],
+      "editeurs": [
+        "AOMEI International Network Limited"
+      ],
+      "executables": [
+        "anyviewer.exe"
+      ],
+      "id": "anyviewer",
+      "nom": "AnyViewer",
+      "services": [],
+      "systeme": false
+    },
+    {
+      "aVerifier": true,
+      "desinstallation": [],
+      "editeurs": [],
+      "executables": [
+        "todesk.exe",
+        "todesk_service.exe",
+        "todesk_setup.exe"
+      ],
+      "id": "todesk",
+      "nom": "ToDesk",
+      "services": [],
+      "systeme": false
+    },
+    {
+      "aVerifier": true,
+      "desinstallation": [],
+      "editeurs": [
+        "REMOTE UTILITIES PTE. LTD."
+      ],
+      "executables": [
+        "rutview.exe",
+        "rutserv.exe"
+      ],
+      "id": "remote-utilities",
+      "nom": "Remote Utilities",
+      "services": [],
+      "signataireSuffit": true,
+      "systeme": false
+    },
+    {
+      "aVerifier": true,
+      "desinstallation": [],
+      "editeurs": [],
+      "executables": [
+        "meshagent.exe",
+        "meshagent*.exe",
+        "meshcentral*.exe"
+      ],
+      "id": "meshcentral",
+      "nom": "MeshCentral",
+      "services": [],
+      "systeme": false
+    },
+    {
+      "aVerifier": true,
+      "desinstallation": [],
+      "editeurs": [
+        "Servably Inc."
+      ],
+      "executables": [
+        "syncro.installer.exe",
+        "syncro.service.exe",
+        "syncro.app.runner.exe",
+        "syncro.overmind.service.exe",
+        "syncrolive.service.exe",
+        "syncrolive.agent.exe",
+        "kabuto.installer.exe",
+        "kabutosetup.exe",
+        "kabuto.app.runner.exe",
+        "kabuto.service.runner.exe"
+      ],
+      "id": "syncro",
+      "nom": "Syncro",
+      "services": [],
+      "signataireSuffit": true,
+      "systeme": false
+    },
+    {
+      "aVerifier": true,
+      "desinstallation": [],
+      "editeurs": [
+        "PDQ.com Corporation"
+      ],
+      "executables": [
+        "pdq-connect.exe",
+        "pdq-connect-agent.exe",
+        "pdq-connect*.exe",
+        "pdqconnectupdater-setup.exe"
+      ],
+      "id": "pdq-connect",
+      "nom": "PDQ Connect",
+      "services": [],
+      "systeme": false
     }
   ],
   "cycleDeVie": {
@@ -49200,7 +49391,7 @@
     },
     "firefox": {}
   },
-  "publieLe": "2026-12-30",
-  "revision": 9,
+  "publieLe": "2026-12-31",
+  "revision": 10,
   "versionFormat": 1
 }
