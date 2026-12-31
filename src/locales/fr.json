@@ -104,7 +104,7 @@
     "baseAucune": "aucune liste utilisable",
     "meta": "Analyse du {date} · {elements}",
     "procheTitre": "Demander à un proche",
-    "procheTexte": "Diwall enregistre une page à envoyer à la personne qui vous aide. Elle l'ouvre sans rien installer, et vous répond point par point",
+    "procheTexte": "Diwall enregistre une page à envoyer à la personne qui vous aide. Elle l'ouvre sans rien installer, et vous répond point par point. Le fichier contient toute l'analyse, pas seulement les points à vérifier",
     "revenirTitre": "Revenir dans un mois",
     "revenirTexte": "Diwall peut vous rappeler de relancer une analyse, chaque mois ou chaque semaine, pour vérifier ce qui a changé sur ce PC",
     "revenirBouton": "Activer le rappel",
@@ -160,7 +160,12 @@
       "one": "{n} profil",
       "other": "dans {n} profils"
     },
-    "procheBouton": "Préparer la page"
+    "procheBouton": "Préparer la page",
+    "reserve": {
+      "taches": "Les tâches réservées à l'administrateur n'ont pas été lues",
+      "exclusions": "Les exclusions de l'antivirus n'ont pas été lues : Windows les réserve à l'administrateur",
+      "module": "Une partie de « {nom} » n'a pas été lue : Windows la réserve à l'administrateur"
+    }
   },
   "colonne": {
     "statut": "Statut",
@@ -358,11 +363,13 @@
     "versionIntrouvable": "La version de Windows n'a pas pu être déterminée",
     "systemeHorsPerimetre": "Windows Server n'est pas pris en charge par Diwall",
     "versionHorsTable": "Cette version de Windows est plus récente que les dates de support connues de Diwall",
-    "tachesIllisibles": "Certaines tâches planifiées ne sont lisibles qu'avec les droits administrateur",
+    "tachesIllisibles": "Certaines tâches planifiées n'ont pas pu être lues",
     "tableCycleDeVieBaseRefusee": "Les dates de support de la liste des logiciels signalés sont illisibles : Diwall utilise celles livrées avec l'application",
     "baseReputationIllisible": "La copie téléchargée de la liste des logiciels signalés n'a pas pu être lue : Diwall utilise celle livrée avec l'application",
     "baseReputationInvalide": "La copie téléchargée de la liste des logiciels signalés a été refusée (signature ou format) : Diwall utilise celle livrée avec l'application",
-    "baseReputationEmbarqueeInvalide": "La liste des logiciels signalés livrée avec Diwall est inutilisable : les verdicts reposent sur les permissions seules"
+    "baseReputationEmbarqueeInvalide": "La liste des logiciels signalés livrée avec Diwall est inutilisable : les verdicts reposent sur les permissions seules",
+    "accesRefuse": "Windows réserve cette lecture à l'administrateur",
+    "tachesReservees": "Les tâches réservées à l'administrateur n'ont pas été lues"
   },
   "erreur": {
     "analyseEnCours": "Une analyse est déjà en cours",
@@ -1134,26 +1141,26 @@
   "retrait": {
     "titre": "Retirer cette extension",
     "ouvrir": {
-      "chrome": "Ouvrir la page des extensions de Chrome",
-      "edge": "Ouvrir la page des extensions d'Edge",
-      "brave": "Ouvrir la page des extensions de Brave",
-      "firefox": "Ouvrir les modules de Firefox"
+      "chrome": "Ouvrir Chrome",
+      "edge": "Ouvrir Edge",
+      "brave": "Ouvrir Brave",
+      "firefox": "Ouvrir Firefox"
     },
-    "ouvert": "La page des extensions s'est ouverte dans le navigateur. Suivez les étapes ci-dessous",
-    "introuvable": "Ouvrez le navigateur vous-même et suivez les étapes ci-dessous",
-    "erreur": "Impossible d'ouvrir le navigateur. Suivez les étapes ci-dessous",
+    "ouvert": "Diwall a lancé le navigateur. S'il affiche un nouvel onglet, c'est normal : suivez les étapes ci-dessus",
+    "introuvable": "Ouvrez le navigateur vous-même et suivez les étapes ci-dessus",
+    "erreur": "Impossible d'ouvrir le navigateur. Suivez les étapes ci-dessus",
     "etapes": {
       "chromium": {
         "1": "Dans la page des extensions, repérez « {nom} »",
         "2": "Cliquez sur Supprimer, puis confirmez",
         "3": "Si l'extension revient ou ne peut pas être supprimée, elle est imposée par un logiciel ou une stratégie : demandez conseil",
-        "ouvrir": "Ouvrez {navigateur}, puis sa page des extensions (menu, Extensions)"
+        "ouvrir": "Dans {navigateur}, ouvrez la page des extensions : menu, puis Extensions"
       },
       "firefox": {
         "1": "Dans Modules et thèmes, ouvrez Extensions et repérez « {nom} »",
         "2": "Cliquez sur les trois points, puis sur Supprimer",
         "3": "Si vous utilisez plusieurs profils Firefox, ouvrez celui indiqué en haut de ce volet",
-        "ouvrir": "Ouvrez {navigateur}, puis Modules et thèmes (menu, Extensions et thèmes)"
+        "ouvrir": "Dans {navigateur}, ouvrez Modules et thèmes : menu, puis Extensions et thèmes"
       }
     },
     "verification": "Diwall vérifiera à la prochaine analyse que l'extension a bien disparu",
@@ -1162,7 +1169,9 @@
     "toujoursPresente": "Toujours présente : {nom} ({lieu}). Le retrait n'a pas abouti",
     "noter": "J'ai retiré l'extension, vérifier à la prochaine analyse",
     "note": "Noté : Diwall vérifiera à la prochaine analyse que l'extension a disparu",
-    "fait": "C'est fait, vérifier à la prochaine analyse"
+    "fait": "C'est fait, vérifier à la prochaine analyse",
+    "adresse": "Adresse de la page des extensions, à coller dans la barre d'adresse du navigateur :",
+    "copierAdresse": "Copier l'adresse"
   },
   "confidentialite": {
     "lien": "Confidentialité",
@@ -1231,7 +1240,7 @@
   },
   "effacer": {
     "titre": "Tout effacer",
-    "texte": "L'historique des analyses, les éléments que vous avez reconnus et les préférences de Diwall seront supprimés de cet ordinateur. Rien d'autre n'est touché",
+    "texte": "L'historique des analyses, les éléments que vous avez reconnus, les retraits d'extension demandés et les préférences de Diwall seront supprimés de cet ordinateur. Rien d'autre n'est touché",
     "irreversible": "Cette opération est définitive",
     "confirmer": "Tout effacer",
     "annuler": "Annuler",
@@ -1289,7 +1298,7 @@
       "version": "Version de Diwall"
     },
     "rienDautre": "Rien d'autre : ni nom, ni chemin, ni nom de profil, ni liste de vos autres extensions",
-    "github": "Votre navigateur ouvrira un formulaire GitHub pré-rempli. Rien n'est envoyé tant que vous ne le validez pas vous-même ; un compte GitHub est nécessaire et le signalement sera public",
+    "github": "Votre navigateur ouvrira un formulaire GitHub pré-rempli. Dès l'ouverture, GitHub reçoit ce qui est affiché ci-dessus, dont l'identifiant public. Le signalement n'est publié que si vous le validez ; il faut un compte GitHub",
     "ouvrir": "Ouvrir le formulaire",
     "annuler": "Annuler"
   },
@@ -1399,7 +1408,7 @@
   "exportRapport": {
     "bouton": "Demander à un proche",
     "titre": "Demander à un proche",
-    "texte": "Diwall enregistre une page à envoyer à la personne qui vous aide. Elle y voit les points à vérifier et vous répond point par point",
+    "texte": "Diwall enregistre une page à envoyer à la personne qui vous aide. Elle y voit les points à vérifier et vous répond point par point. Le fichier contient toute l'analyse : extensions, programmes, comptes et réglages de ce PC",
     "masquer": "Cacher votre nom d'utilisateur et le nom du PC",
     "masquerAide": "Ils sont remplacés par ‹utilisateur› et ‹poste› partout dans le rapport. Les noms d'extensions, de programmes et d'adresses restent visibles",
     "enregistrer": "Enregistrer",

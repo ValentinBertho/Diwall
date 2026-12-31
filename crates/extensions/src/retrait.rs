@@ -1,8 +1,8 @@
 //! Retrait guidé d'une extension (VIG-14) : logique pure.
 //!
 //! Diwall ne retire jamais une extension lui-même (on n'écrit pas dans les
-//! préférences du navigateur, EXT-08). Il **ouvre la page des extensions** du
-//! bon navigateur et du bon profil, puis vérifie au scan suivant si
+//! préférences du navigateur, EXT-08). Il ouvre le bon navigateur sur le bon
+//! profil en lui demandant la page des extensions (Chrome l'ignore), puis vérifie au scan suivant si
 //! l'extension a disparu.
 //!
 //! Ce module :

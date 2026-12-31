@@ -52,7 +52,7 @@ pub fn dossier_utilisateur(
         }
         Ok(_) => {}
         Err(e) => avert.push(Avertissement::new(
-            codes::REGISTRE_ILLISIBLE,
+            e.code(Ruche::Utilisateur),
             Some(format!(r"HKCU\{USER_SHELL_FOLDERS}")),
             e.to_string(),
         )),
@@ -108,7 +108,7 @@ pub fn fichiers(
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
             Err(e) => {
                 avert.push(Avertissement::new(
-                    codes::DOSSIER_ILLISIBLE,
+                    env.code_lecture(&d, &e, codes::DOSSIER_ILLISIBLE),
                     Some(env.chemin_affiche(&d)),
                     e.kind().to_string(),
                 ));

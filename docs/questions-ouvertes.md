@@ -165,14 +165,14 @@ trancher. La spec n'est pas modifiée ; ce fichier fait le lien.
 
 ## Module Démarrage (VIG-20 à VIG-22)
 
-- Tâches illisibles sans droits administrateur. Les fichiers de
-  `System32\Tasks` sont lus directement (pas d'API COM `ITaskService`, qui
-  demanderait du COM en `unsafe` ou la crate `windows`, plus lourde). Sans
-  élévation, beaucoup de fichiers sont refusés : ils sont comptés
-  (`tachesIllisibles`) et signalés par un avertissement. Faut-il proposer
-  « Analyser aussi les tâches protégées » via l'élévation (VIG-4), ou passer
-  par `ITaskService`, qui voit les tâches de l'utilisateur sans droits ? À
-  mesurer sur de vrais postes.
+- Tâches sans droits administrateur. Tranché (D15). Mesuré dans la CI
+  (Windows Server 2022 et 2025, Windows 11) avec un compte standard : le
+  dossier `System32\Tasks` est refusé en entier, 0 tâche lue. Le
+  planificateur de Windows en montre 125 à 185 sur 165 à 257, dont celles de
+  ce compte et celles prévues pour tous, pas celles de SYSTEM. Diwall le lui
+  demande donc (`ITaskService`, dans la crate `systeme`) quand le dossier est
+  refusé. Il ne dit pas combien de tâches il tait : Diwall l'écrit sans
+  donner de nombre.
 - État « désactivé » dans le Gestionnaire des tâches. Réglé (VIG-23) :
   lecture binaire ajoutée au trait `Registre`, attribut suivi `etat`. Voir
   la section « Écritures réversibles ».
@@ -291,12 +291,12 @@ les permissions (`crates/extensions/src/verdict.rs`). Choix à relire :
 
 ## Retrait guidé, confidentialité, distribution (VIG-14, VIG-81, VIG-82)
 
-- URL `chrome://` en argument : Chrome, Edge et Brave acceptent
-  normalement `chrome://extensions/?id=<id>` (resp. `edge://`, `brave://`)
-  passé en ligne de commande avec `--profile-directory`, mais certaines
-  versions refusent d'ouvrir une page interne depuis la ligne de commande ou
-  ouvrent le profil déjà actif si le navigateur tourne. À vérifier sur un vrai
-  PC ; les instructions pas à pas restent affichées dans tous les cas.
+- URL `chrome://` en argument : Chrome ouvre un nouvel onglet au lieu de
+  la page des extensions (essayé sous Linux seulement). L'adresse reste
+  passée au navigateur avec `--profile-directory`, au cas où un autre
+  l'accepte, mais Diwall ne dit plus que la page s'est ouverte : il affiche
+  toujours l'étape « menu, Extensions » et propose de copier l'adresse. À
+  essayer sous Windows avec Chrome, Edge, Brave et Firefox.
 - Firefox : lancé sur `about:addons` sans `-P <profil>` : `-P` exige le
   nom du profil (pas son dossier) et échoue si Firefox est déjà ouvert sur un
   autre profil. L'utilisateur choisit le profil ; les instructions le
@@ -526,8 +526,9 @@ Windows avant de s'y fier :
   la tenir à jour sans nouvelle version.
 - Exclusions de Windows Defender. Depuis Windows 10 1909 environ, la
   clé `Exclusions` n'est lisible qu'en administrateur : sans élévation,
-  l'élément est « non évalué » avec un avertissement. Faut-il le signaler
-  autrement (ex. proposer l'élévation depuis cet élément) ?
+  l'élément est « non évalué » et nommé sous la phrase de fin, sans la
+  retirer (D14). Mesuré : refusée sur Windows 11 et Server 2025, lue sur
+  Server 2022.
 - État de Defender hors stratégies. Seules les stratégies
   (`SOFTWARE\Policies\Microsoft\Windows Defender`) sont lues : un antivirus
   tiers met Defender en veille légitimement, et les valeurs locales sont

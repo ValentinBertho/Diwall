@@ -4,7 +4,7 @@
 // Le verdict dit si un élément est à vérifier ; le danger dit par lequel
 // commencer. Ce n'est pas une note : il ne sert qu'à l'ordre et au ton de
 // la conclusion, et n'est jamais affiché.
-import type { Element, Rapport } from "../bindings";
+import type { Avertissement, Element, Rapport, ResultatModule } from "../bindings";
 import { gravite } from "./ecart";
 import { estConteneur, parLibelle } from "./rapport";
 
@@ -155,13 +155,49 @@ export function aSavoir(e: Element, approuves: ReadonlySet<string>): boolean {
   return e.verdict === "ok" && e.motifs.length > 0 && !approuves.has(e.cle);
 }
 
-/** Parties non lues, parties lues en partie et protections que Diwall n'a pas pu évaluer : tant
- * qu'il y en a, on n'annonce pas « rien d'inquiétant » sans réserve. */
-export function nonLus(rapport: Rapport): { modules: string[]; partiels: string[]; protections: Element[] } {
+/** Lectures que Windows réserve à l'administrateur : normales avec un compte
+ * ordinaire, elles sont nommées sans retirer la phrase de fin. */
+const REFUS: ReadonlySet<string> = new Set(["accesRefuse", "tachesReservees"]);
+const EXCLUSIONS_ANTIVIRUS = /\\Windows Defender\\Exclusions/i;
+
+/** Clé de texte de ce qui a été refusé ; `module` n'est fourni que faute de
+ * nom plus précis. */
+export interface Reserve {
+  quoi: "taches" | "exclusions" | "module";
+  module: string | null;
+}
+
+function reserve(module: string, a: Avertissement): Reserve {
+  if (a.code === "tachesReservees") return { quoi: "taches", module: null };
+  if (EXCLUSIONS_ANTIVIRUS.test(a.chemin ?? "")) return { quoi: "exclusions", module: null };
+  return { quoi: "module", module };
+}
+
+export interface NonLus {
+  modules: string[];
+  partiels: string[];
+  protections: Element[];
+  reserves: Reserve[];
+}
+
+/** Ce que Diwall n'a pas lu. Parties non lues, parties lues en partie et
+ * protections non évaluées : tant qu'il y en a, on n'annonce pas « rien
+ * d'inquiétant » sans réserve. Les `reserves` ne l'interdisent pas. */
+export function nonLus(rapport: Rapport): NonLus {
   const modules = rapport.modules.filter((m) => m.statut.type === "echec" || m.statut.type === "annule").map((m) => m.module);
-  const partiels = rapport.modules.filter((m) => m.statut.type === "partiel").map((m) => m.module);
+  // Une partie dont tous les avertissements sont des refus n'est pas en panne.
+  const enPanne = (m: ResultatModule) => m.avertissements.length === 0 || m.avertissements.some((a) => !REFUS.has(a.code));
+  const partiels = rapport.modules.filter((m) => m.statut.type === "partiel" && enPanne(m)).map((m) => m.module);
+  const reserves = new Map<string, Reserve>();
+  for (const m of rapport.modules) {
+    for (const a of m.avertissements.filter((x) => REFUS.has(x.code))) {
+      const r = reserve(m.module, a);
+      // Une partie déjà nommée comme en panne ne l'est pas deux fois.
+      if (r.quoi !== "module" || !partiels.includes(m.module)) reserves.set(`${r.quoi}:${r.module}`, r);
+    }
+  }
   const protections = rapport.modules.flatMap((m) => m.elements).filter((e) => estProtection(e.cle) && e.verdict === "nonEvalue");
-  return { modules, partiels, protections };
+  return { modules, partiels, protections, reserves: [...reserves.values()] };
 }
 
 const LANCES: ReadonlySet<Element["genre"]> = new Set(["entreeDemarrage", "tachePlanifiee", "service"]);

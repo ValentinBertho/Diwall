@@ -47,7 +47,7 @@
 <p>Cliquez sur <strong>Lancer l'analyse</strong> (ou sur <strong>Analyser</strong> en haut à droite). Diwall lit, sans rien modifier, les extensions de vos navigateurs, ce qui se lance au démarrage, les outils d'accès à distance, les programmes et services, les comptes, les réglages de protection et la version de Windows. Cela prend en général quelques secondes.</p>
 <figure><picture><source srcset="/captures/analyse-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/analyse-clair.webp" width="1600" height="1000" loading="lazy" alt="Analyse en cours : chaque partie de l'analyse avec son état, terminé, en cours ou en attente"></picture><figcaption>Pendant l'analyse, chaque partie affiche son avancement. «&nbsp;Annuler&nbsp;» arrête tout sans rien laisser à moitié.</figcaption></figure>
 <p>Dès cette première analyse, Diwall liste ce qui a été installé ou mis à jour ces 30 derniers jours, d'après les dates relevées sur le PC. Les analyses suivantes lui sont comparées pour vous montrer ce qui a changé.</p>
-<p>Une partie de l'analyse peut se terminer «&nbsp;avec des éléments illisibles&nbsp;», par exemple les tâches planifiées d'un autre compte ou les exclusions de Windows Defender, qui demandent les droits administrateur. Le reste des résultats reste valable&nbsp;; la liste se trouve dans «&nbsp;Ce qui a été lu&nbsp;», en bas de l'écran Détail de l'analyse.</p>
+<p>Une partie de l'analyse peut se terminer «&nbsp;avec des éléments illisibles&nbsp;», par exemple les tâches planifiées ou les exclusions de Windows Defender, que Windows réserve à l'administrateur. Jusqu'à la version 0.3.0, Diwall ne lit aucune tâche planifiée s'il n'est pas lancé en administrateur. Le reste des résultats reste valable&nbsp;; la liste se trouve dans «&nbsp;Ce qui a été lu&nbsp;», en bas de l'écran Détail de l'analyse.</p>
 </div></section>
 <section class="chapitre" id="vue-ensemble" aria-labelledby="t-vue-ensemble"><h2 id="t-vue-ensemble">Lire le bilan</h2><div class="corps">
 <p>Le bilan répond d'abord par une phrase&nbsp;: «&nbsp;Rien d'inquiétant, vous pouvez fermer Diwall&nbsp;», «&nbsp;2 points à regarder, sans urgence&nbsp;» ou «&nbsp;Un point à régler maintenant&nbsp;». En dessous, dans l'ordre&nbsp;:</p>
@@ -103,7 +103,7 @@
 <section class="chapitre" id="retirer-extension" aria-labelledby="t-retirer-extension"><h2 id="t-retirer-extension">Retirer une extension</h2><div class="corps">
 <p>Répondez <strong>Non</strong> à la question. Diwall ne supprime pas l'extension lui-même&nbsp;: c'est le navigateur qui le fait, en toute sécurité.</p>
 <ol class="etapes">
-  <li>Dans le détail, cliquez sur <strong>Ouvrir la page des extensions</strong> de Chrome, Edge, Brave ou Firefox. Pour les autres navigateurs, les étapes sont indiquées.</li>
+  <li>Dans le détail, cliquez sur <strong>Ouvrir la page des extensions</strong> de Chrome, Edge, Brave ou Firefox. Si le navigateur n'affiche qu'un nouvel onglet, allez-y par son menu, puis <strong>Extensions</strong>. Pour les autres navigateurs, les étapes sont indiquées.</li>
   <li>Repérez l'extension par son nom, cliquez sur <strong>Supprimer</strong> et confirmez.</li>
   <li>Revenez dans Diwall et cliquez sur <strong>C'est fait, vérifier à la prochaine analyse</strong>.</li>
 </ol>
@@ -187,7 +187,7 @@
 <figure><picture><source srcset="/captures/mise-a-jour-base-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/mise-a-jour-base-clair.webp" width="1600" height="1000" loading="lazy" alt="Ce qui a été lu&nbsp;: tableau des parties de l'analyse avec leur état, bouton de mise à jour et message «&nbsp;Liste mise à jour&nbsp;»"></picture><figcaption>La mise à jour de la liste.</figcaption></figure>
 </div></section>
 <section class="chapitre" id="rapport" aria-labelledby="t-rapport"><h2 id="t-rapport">Demander à un proche</h2><div class="corps">
-<p><strong>Demander à un proche</strong> (depuis le bilan, «&nbsp;Ce qui a changé&nbsp;» ou la réponse «&nbsp;Je ne sais pas&nbsp;») enregistre une page lisible dans n'importe quel navigateur, sur ordinateur comme sur téléphone, et imprimable en PDF.</p>
+<p><strong>Demander à un proche</strong> (depuis le bilan, «&nbsp;Ce qui a changé&nbsp;» ou la réponse «&nbsp;Je ne sais pas&nbsp;») enregistre une page lisible dans n'importe quel navigateur, sur ordinateur comme sur téléphone, et imprimable en PDF. Le fichier contient toute l'analyse (extensions, programmes, comptes, réglages), pas seulement les points à vérifier&nbsp;: ne l'envoyez qu'à une personne de confiance.</p>
 <ol class="etapes">
   <li>Laissez cochée <strong>Cacher votre nom d'utilisateur et le nom du PC</strong>&nbsp;: ils sont remplacés partout.</li>
   <li>Cochez <strong>Inclure mes notes</strong> si vos notes sur les éléments reconnus peuvent aider.</li>
@@ -205,7 +205,7 @@
 <section class="chapitre" id="signaler" aria-labelledby="t-signaler"><h2 id="t-signaler">Signaler une erreur de verdict</h2><div class="corps">
 <p>Un élément est signalé à tort&nbsp;? En bas du détail, <strong>Signaler une erreur</strong> montre ce qui sera transmis&nbsp;: le type d'élément, son identifiant public, les motifs, la révision de la liste et la version de Diwall. <strong>Rien d'autre</strong>&nbsp;: ni nom, ni chemin, ni profil, ni liste de vos autres extensions.</p>
 <figure><picture><source srcset="/captures/contestation-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/contestation-clair.webp" width="1600" height="1000" loading="lazy" alt="Fenêtre « Signaler une erreur » : liste des cinq informations transmises et rappel que rien d'autre n'est envoyé"></picture><figcaption>Ce qui part avec un signalement.</figcaption></figure>
-<p>Votre navigateur ouvre alors un formulaire GitHub pré-rempli. Rien n'est envoyé tant que vous ne le validez pas&nbsp;; un compte GitHub est nécessaire et le signalement est public.</p>
+<p>Votre navigateur ouvre alors un formulaire GitHub pré-rempli. Dès l'ouverture de cette page, GitHub reçoit ces informations, dont l'identifiant de l'extension. Le signalement n'est publié que si vous le validez, avec un compte GitHub&nbsp;; il est alors public.</p>
 </div></section>
 <section class="chapitre" id="menu" aria-labelledby="t-menu"><h2 id="t-menu">Le menu «&nbsp;…&nbsp;»</h2><div class="corps">
 <p>Le bouton <strong>…</strong> en haut à droite regroupe les options. Vue parc, Nom de ce PC, mise à jour de la liste et accès administrateur sont sous <strong>Réglages avancés</strong>&nbsp;:</p>
@@ -222,7 +222,7 @@
 <tr><td>Nom de ce PC</td><td>Un nom libre («&nbsp;PC de la comptabilité&nbsp;») repris dans les rapports et la vue parc.</td></tr>
 <tr><td>Mettre à jour la liste des logiciels signalés</td><td>Télécharger la liste signée à chaque ouverture (désactivé par défaut).</td></tr>
 <tr><td>Tester l'accès administrateur</td><td>Vérifier que la demande d'autorisation de Windows fonctionne, sans rien modifier.</td></tr>
-<tr><td>Tout effacer</td><td>Supprimer l'historique, les éléments reconnus et les préférences.</td></tr>
+<tr><td>Tout effacer</td><td>Supprimer l'historique et les éléments reconnus.</td></tr>
 </tbody></table></div>
 </div></section>
 <section class="chapitre" id="portable" aria-labelledby="t-portable"><h2 id="t-portable">Le mode portable (clé USB)</h2><div class="corps">
@@ -251,7 +251,7 @@
 <figure><picture><source srcset="/captures/transparence-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/transparence-clair.webp" width="1600" height="1000" loading="lazy" alt="Écran d'accueil d'un poste du parc : encart « Ce poste fait partie d'un parc » avec le dossier de dépôt et la liste de ce qui est relevé et jamais relevé"></picture><figcaption>Ce que voit l'utilisateur d'un poste du parc.</figcaption></figure>
 </div></section>
 <section class="chapitre" id="effacer" aria-labelledby="t-effacer"><h2 id="t-effacer">Tout effacer, désinstaller</h2><div class="corps">
-<p>Menu <strong>…</strong> > <strong>Tout effacer</strong> supprime l'historique des analyses, les éléments reconnus et les préférences de Diwall. Rien d'autre n'est touché. Les sauvegardes des actions faites sur le système sont conservées, pour pouvoir toujours les annuler.</p>
+<p>Menu <strong>…</strong> > <strong>Tout effacer</strong> supprime l'historique des analyses et les éléments reconnus. Jusqu'à la version 0.3.0, les préférences et les retraits d'extension demandés restent&nbsp;: supprimez <code>preferences.json</code> et <code>retraits.json</code> dans <code>%LOCALAPPDATA%\Diwall</code>. Les sauvegardes des actions faites sur le système sont conservées, pour pouvoir toujours les annuler.</p>
 <figure><picture><source srcset="/captures/effacer-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/captures/effacer-clair.webp" width="1600" height="1000" loading="lazy" alt="Fenêtre « Tout effacer » : ce qui sera supprimé, rappel que les sauvegardes des actions sont conservées, mention « opération définitive »"></picture><figcaption>Tout effacer.</figcaption></figure>
 <p>Pour désinstaller complètement&nbsp;: annulez d'abord les actions faites sur le système («&nbsp;Mes décisions&nbsp;»), désactivez le rappel s'il est actif, puis fermez Diwall et supprimez l'exe et le dossier <code>%LOCALAPPDATA%\Diwall</code>.</p>
 </div></section></div>

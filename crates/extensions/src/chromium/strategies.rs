@@ -6,7 +6,7 @@
 
 use std::collections::BTreeSet;
 
-use noyau::{Avertissement, Environnement, Ruche, codes};
+use noyau::{Avertissement, Environnement, Ruche};
 
 /// ID d'extension Chromium : 32 lettres de `a` à `p`.
 pub fn est_id_extension(id: &str) -> bool {
@@ -33,11 +33,7 @@ pub fn ids_imposes(
                 ids.extend(valeurs.iter().filter_map(|(_, v)| id_depuis_valeur(v)))
             }
             Ok(None) => {}
-            Err(e) => avertissements.push(Avertissement::new(
-                codes::REGISTRE_ILLISIBLE,
-                None,
-                e.to_string(),
-            )),
+            Err(e) => avertissements.push(Avertissement::new(e.code(ruche), None, e.to_string())),
         }
     }
     ids
@@ -90,6 +86,6 @@ mod tests {
         assert!(av.is_empty());
         assert!(ids_imposes(r"Microsoft\Edge", &env, &mut av).is_empty());
         assert_eq!(av.len(), 1);
-        assert_eq!(av[0].code, codes::REGISTRE_ILLISIBLE);
+        assert_eq!(av[0].code, noyau::codes::REGISTRE_ILLISIBLE);
     }
 }

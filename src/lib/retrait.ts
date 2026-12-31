@@ -1,12 +1,14 @@
 // Retrait guidé d'une extension (VIG-14) : logique pure.
-// Diwall ouvre la page des extensions ; l'utilisateur retire lui-même, et
+// Diwall ouvre le navigateur ; l'utilisateur va à la page des extensions,
+// retire lui-même (Chrome refuse d'ouvrir cette page à la demande d'un autre
+// programme : il affiche un nouvel onglet), et
 // l'analyse suivante vérifie que l'extension a disparu.
 import type { Element, RetraitDemande, VerificationRetraits } from "../bindings";
 import { ancetres } from "./rapport";
 
-/** Navigateurs dont Diwall sait ouvrir la page des extensions. Les autres
+/** Navigateurs que Diwall sait lancer. Les autres
  * (versions Beta, Dev et Canary, Vivaldi, Opera, Firefox du Store) sont
- * analysés de la même façon, mais l'utilisateur ouvre la page lui-même. */
+ * analysés de la même façon, mais l'utilisateur les ouvre lui-même. */
 export type NavigateurOuvrable = "chrome" | "edge" | "brave" | "firefox";
 const OUVRABLES: readonly string[] = ["chrome", "edge", "brave", "firefox"];
 
@@ -35,11 +37,18 @@ export function navigateurDe(e: Element, elements: Element[]): Navigateur | null
   };
 }
 
-/** Clés de traduction des étapes de retrait, dans l'ordre. Quand Diwall ne
- * peut pas ouvrir la page, une première étape dit comment y aller. */
+/** Clés de traduction des étapes de retrait, dans l'ordre. La première dit
+ * toujours comment aller à la page des extensions : lancer le navigateur ne
+ * suffit pas à l'afficher. */
 export function clesEtapes(nav: Navigateur): string[] {
-  const etapes = [1, 2, 3].map((n) => `retrait.etapes.${nav.famille}.${n}`);
-  return nav.ouvrable ? etapes : [`retrait.etapes.${nav.famille}.ouvrir`, ...etapes];
+  return ["ouvrir", 1, 2, 3].map((n) => `retrait.etapes.${nav.famille}.${n}`);
+}
+
+/** Adresse de la page des extensions, à coller dans la barre d'adresse. */
+export function adressePage(nav: Navigateur): string {
+  if (nav.famille === "firefox") return "about:addons";
+  const marque = nav.id.split("-")[0];
+  return `${["edge", "brave", "vivaldi", "opera"].includes(marque) ? marque : "chrome"}://extensions`;
 }
 
 /** Demande de retrait en attente pour cet élément, s'il y en a une. */

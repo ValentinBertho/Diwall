@@ -20,7 +20,7 @@ use demarrage::regles::{self, Lancement};
 use demarrage::relais;
 use noyau::{
     Avertissement, CleElement, Element, Environnement, EtatSignature, Genre, InfoFichier, Motif,
-    Ruche, Valeur, Verdict, codes,
+    Ruche, SousClesIllisibles, Valeur, Verdict,
 };
 
 use crate::{attr, motifs, type_demarrage};
@@ -104,7 +104,7 @@ pub fn lire(env: &Environnement, avertissements: &mut Vec<Avertissement>) -> Vec
         Ok(None) => return Vec::new(),
         Err(e) => {
             avertissements.push(Avertissement::new(
-                codes::REGISTRE_ILLISIBLE,
+                e.code(Ruche::Machine),
                 Some(format!("HKLM\\{CLE_SERVICES}")),
                 e.to_string(),
             ));
@@ -113,7 +113,7 @@ pub fn lire(env: &Environnement, avertissements: &mut Vec<Avertissement>) -> Vec
     };
     let windows = env.systeme.windows.as_deref();
     let mut lus = Vec::new();
-    let mut illisibles = 0usize;
+    let mut illisibles = SousClesIllisibles::default();
     for nom in sous {
         let chemin = format!("{CLE_SERVICES}\\{nom}");
         let entier = |n: &str| {
@@ -131,8 +131,8 @@ pub fn lire(env: &Environnement, avertissements: &mut Vec<Avertissement>) -> Vec
         let valeurs = match registre.valeurs_texte(Ruche::Machine, &chemin) {
             Ok(Some(v)) => v,
             Ok(None) => continue,
-            Err(_) => {
-                illisibles += 1;
+            Err(e) => {
+                illisibles.noter(Ruche::Machine, &e);
                 continue;
             }
         };
@@ -198,13 +198,7 @@ pub fn lire(env: &Environnement, avertissements: &mut Vec<Avertissement>) -> Vec
             nom,
         });
     }
-    if illisibles > 0 {
-        avertissements.push(Avertissement::new(
-            codes::REGISTRE_ILLISIBLE,
-            Some(format!("HKLM\\{CLE_SERVICES}")),
-            format!("{illisibles} sous-clé(s) illisible(s)"),
-        ));
-    }
+    avertissements.extend(illisibles.avertissement(format!("HKLM\\{CLE_SERVICES}")));
     lus
 }
 

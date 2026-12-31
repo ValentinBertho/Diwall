@@ -10,7 +10,8 @@ use std::path::PathBuf;
 
 use demarrage::ligne_commande::{est_sous, vers_chemin};
 use noyau::{
-    Avertissement, CleElement, Element, Environnement, Genre, Motif, Ruche, Verdict, codes,
+    Avertissement, CleElement, Element, Environnement, Genre, Motif, Ruche, SousClesIllisibles,
+    Verdict,
 };
 
 use crate::{attr, motifs, portee};
@@ -79,21 +80,21 @@ pub fn inventorier(env: &Environnement, avertissements: &mut Vec<Avertissement>)
             Ok(None) => continue,
             Err(e) => {
                 avertissements.push(Avertissement::new(
-                    codes::REGISTRE_ILLISIBLE,
+                    e.code(ruche),
                     Some(format!("{ruche_affichee}\\{base}")),
                     e.to_string(),
                 ));
                 continue;
             }
         };
-        let mut illisibles = 0usize;
+        let mut illisibles = SousClesIllisibles::default();
         for nom in sous {
             let chemin = format!("{base}\\{nom}");
             let valeurs = match env.registre.valeurs_texte(ruche, &chemin) {
                 Ok(Some(v)) => v,
                 Ok(None) => continue,
-                Err(_) => {
-                    illisibles += 1;
+                Err(e) => {
+                    illisibles.noter(ruche, &e);
                     continue;
                 }
             };
@@ -158,13 +159,7 @@ pub fn inventorier(env: &Environnement, avertissements: &mut Vec<Avertissement>)
             }
             elements.push(e);
         }
-        if illisibles > 0 {
-            avertissements.push(Avertissement::new(
-                codes::REGISTRE_ILLISIBLE,
-                Some(format!("{ruche_affichee}\\{base}")),
-                format!("{illisibles} sous-clé(s) illisible(s)"),
-            ));
-        }
+        avertissements.extend(illisibles.avertissement(format!("{ruche_affichee}\\{base}")));
     }
     elements
 }

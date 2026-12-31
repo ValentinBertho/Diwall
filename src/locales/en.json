@@ -104,7 +104,7 @@
     "baseAucune": "no usable list",
     "meta": "Scan of {date} · {elements}",
     "procheTitre": "Ask someone you trust",
-    "procheTexte": "Diwall saves a page to send to the person helping you. They open it without installing anything, and answer point by point",
+    "procheTexte": "Diwall saves a page to send to the person helping you. They open it without installing anything, and answer point by point. The file contains the whole scan, not only the points to check",
     "revenirTitre": "Come back in a month",
     "revenirTexte": "Diwall can remind you to scan again, every month or every week, to check what has changed on this PC",
     "revenirBouton": "Turn on the reminder",
@@ -160,7 +160,12 @@
       "one": "{n} profile",
       "other": "in {n} profiles"
     },
-    "procheBouton": "Prepare the page"
+    "procheBouton": "Prepare the page",
+    "reserve": {
+      "taches": "Tasks reserved for the administrator were not read",
+      "exclusions": "The antivirus exclusions were not read: Windows reserves them for the administrator",
+      "module": "Part of \"{nom}\" was not read: Windows reserves it for the administrator"
+    }
   },
   "colonne": {
     "statut": "Status",
@@ -358,11 +363,13 @@
     "versionIntrouvable": "The Windows version could not be determined",
     "systemeHorsPerimetre": "Windows Server is not supported by Diwall",
     "versionHorsTable": "This Windows version is newer than the support dates Diwall knows",
-    "tachesIllisibles": "Some scheduled tasks can only be read with administrator rights",
+    "tachesIllisibles": "Some scheduled tasks could not be read",
     "tableCycleDeVieBaseRefusee": "The support dates in the list of reported software are unreadable: Diwall uses the ones shipped with the application",
     "baseReputationIllisible": "The downloaded copy of the list of reported software could not be read: Diwall uses the one shipped with the application",
     "baseReputationInvalide": "The downloaded copy of the list of reported software was rejected (signature or format): Diwall uses the one shipped with the application",
-    "baseReputationEmbarqueeInvalide": "The list of reported software shipped with the application is unusable: verdicts rely on permissions only"
+    "baseReputationEmbarqueeInvalide": "The list of reported software shipped with the application is unusable: verdicts rely on permissions only",
+    "accesRefuse": "Windows reserves this information for the administrator",
+    "tachesReservees": "Tasks reserved for the administrator were not read"
   },
   "erreur": {
     "analyseEnCours": "A scan is already running",
@@ -1134,26 +1141,26 @@
   "retrait": {
     "titre": "Remove this extension",
     "ouvrir": {
-      "chrome": "Open Chrome's extensions page",
-      "edge": "Open Edge's extensions page",
-      "brave": "Open Brave's extensions page",
-      "firefox": "Open Firefox add-ons"
+      "chrome": "Open Chrome",
+      "edge": "Open Edge",
+      "brave": "Open Brave",
+      "firefox": "Open Firefox"
     },
-    "ouvert": "The extensions page opened in the browser. Follow the steps below",
-    "introuvable": "Open the browser yourself and follow the steps below",
-    "erreur": "The browser could not be opened. Follow the steps below",
+    "ouvert": "Diwall started the browser. If it shows a new tab, that is normal: follow the steps above",
+    "introuvable": "Open the browser yourself and follow the steps above",
+    "erreur": "The browser could not be opened. Follow the steps above",
     "etapes": {
       "chromium": {
         "1": "On the extensions page, find \"{nom}\"",
         "2": "Click Remove, then confirm",
         "3": "If the extension comes back or cannot be removed, it is enforced by software or a policy: ask for advice",
-        "ouvrir": "Open {navigateur}, then its extensions page (menu, Extensions)"
+        "ouvrir": "In {navigateur}, open the extensions page: menu, then Extensions"
       },
       "firefox": {
         "1": "In Add-ons and themes, open Extensions and find \"{nom}\"",
         "2": "Click the three dots, then Remove",
         "3": "If you use several Firefox profiles, open the one shown at the top of this pane",
-        "ouvrir": "Open {navigateur}, then Add-ons and themes (menu, Add-ons and themes)"
+        "ouvrir": "In {navigateur}, open Add-ons and themes: menu, then Add-ons and themes"
       }
     },
     "verification": "Diwall will check on the next scan that the extension is gone",
@@ -1162,7 +1169,9 @@
     "toujoursPresente": "Still installed: {nom} ({lieu}). The removal did not go through",
     "noter": "I removed the extension, check at the next scan",
     "note": "Noted: Diwall will check at the next scan that the extension is gone",
-    "fait": "Done, check at the next scan"
+    "fait": "Done, check at the next scan",
+    "adresse": "Address of the extensions page, to paste into the browser's address bar:",
+    "copierAdresse": "Copy the address"
   },
   "confidentialite": {
     "lien": "Privacy",
@@ -1231,7 +1240,7 @@
   },
   "effacer": {
     "titre": "Erase everything",
-    "texte": "Scan history, the items you recognized and Diwall's preferences will be deleted from this computer. Nothing else is touched",
+    "texte": "Scan history, the items you recognized, the extension removals you requested and Diwall's preferences will be deleted from this computer. Nothing else is touched",
     "irreversible": "This cannot be undone",
     "confirmer": "Erase everything",
     "annuler": "Cancel",
@@ -1289,7 +1298,7 @@
       "version": "Diwall version"
     },
     "rienDautre": "Nothing else: no name, no path, no profile name, no list of your other extensions",
-    "github": "Your browser will open a pre-filled GitHub form. Nothing is sent until you submit it yourself; a GitHub account is required and the report will be public",
+    "github": "Your browser will open a pre-filled GitHub form. As soon as it opens, GitHub receives what is shown above, including the public identifier. The report is only published if you submit it; a GitHub account is required",
     "ouvrir": "Open the form",
     "annuler": "Cancel"
   },
@@ -1399,7 +1408,7 @@
   "exportRapport": {
     "bouton": "Ask someone you trust",
     "titre": "Ask someone you trust",
-    "texte": "Diwall saves a page to send to the person helping you. They see the points to check and answer you point by point",
+    "texte": "Diwall saves a page to send to the person helping you. They see the points to check and answer you point by point. The file contains the whole scan: extensions, programs, accounts and settings of this PC",
     "masquer": "Hide your user name and the PC name",
     "masquerAide": "They are replaced by ‹utilisateur› and ‹poste› throughout the report. Extension, program and address names stay visible",
     "enregistrer": "Save",

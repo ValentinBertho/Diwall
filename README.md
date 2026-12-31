@@ -206,9 +206,9 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
   - Je ne sais pas : Diwall prépare une page à envoyer à un proche.
 - Corriger ou reporter une protection (Windows, antivirus, pare-feu) :
   « Me le rappeler plus tard » la signale de nouveau après 30 jours.
-- Retirer une extension : Diwall ouvre la page des extensions du bon
-  navigateur et du bon profil, affiche les étapes, et l'analyse suivante
-  confirme la disparition.
+- Retirer une extension : Diwall ouvre le bon navigateur sur le bon
+  profil, affiche les étapes jusqu'à la page des extensions, et l'analyse
+  suivante confirme la disparition.
 - Ouvrir le bon réglage de Windows (applications au démarrage,
   Planificateur de tâches, applications installées, Services, Windows
   Update, protection antivirus, proxy, connexions réseau), avec le chemin
@@ -231,7 +231,8 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
   avant ouverture, sans donnée personnelle
   ([`docs/contestation.md`](docs/contestation.md)).
 - Tester l'accès administrateur : certaines lectures (exclusions de
-  Defender) et l'action « Bloquer » demandent l'élévation.
+  Defender, tâches de Windows et des autres comptes) et l'action « Bloquer »
+  demandent l'élévation.
 - Ouvrir un rapport reçu (menu « … » ou glisser-déposer d'un `.html`
   ou `.json`) : affiché en lecture seule sous un bandeau « Rapport du PC X,
   analysé le… ».
@@ -241,8 +242,9 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
   mise à jour de la base au lancement : préférences du menu « … ».
 - Quelqu'un a pris la main sur mon PC : bouton présent sur tous les
   écrans, avec les étapes à suivre après une arnaque au faux support.
-- Tout effacer : historique, approbations, rappel et sa tâche planifiée,
-  nom du poste, réglages du parc, identifiant de secours du poste.
+- Tout effacer : historique, approbations, préférences, retraits
+  demandés, rappel et sa tâche planifiée, nom du poste, réglages du parc,
+  identifiant de secours du poste.
 
 ### Mode aidant et mode parc
 
@@ -289,7 +291,8 @@ illisible est mis de côté (`….illisible-<horodatage>`), jamais effacé.
 « Tout effacer… », dans le menu de la barre d'outils, supprime l'historique
 et les approbations, mais garde les sauvegardes (sans elles, les actions ne
 pourraient plus être annulées). « Tout effacer » supprime aussi
-`rappel.json`, `poste.txt`, `poste-libelle.json`, `parc.json` et la tâche
+`preferences.json`, `retraits.json`, `rappel.json`, `poste.txt`,
+`poste-libelle.json`, `parc.json` et la tâche
 de rappel. Les rapports exportés sont écrits là où vous les enregistrez ;
 en mode parc, le rapport du poste (et le référentiel, si vous le publiez)
 dans le dossier choisi. Rien à côté de l'exe hors mode portable, rien dans
@@ -337,9 +340,11 @@ lancement ».
 
 ### Retirer une extension
 
-Le volet de détail d'une extension propose « Ouvrir la page des extensions » :
-Diwall lance le navigateur concerné sur sa page de gestion (bon profil pour
-Chrome, Edge et Brave ; `about:addons` pour Firefox) et affiche les étapes.
+Le volet de détail d'une extension affiche les étapes, propose de copier
+l'adresse de la page des extensions et d'ouvrir le navigateur concerné (bon
+profil pour Chrome, Edge et Brave). Chrome n'accepte pas qu'un autre
+programme ouvre cette page : il affiche un nouvel onglet, d'où l'étape
+« menu, puis Extensions ».
 Pour les autres navigateurs, Diwall ne lance rien (une version Beta partage
 l'exe de la version stable, qui ouvrirait le mauvais navigateur) : il
 affiche les étapes et note la demande. L'analyse suivante confirme que

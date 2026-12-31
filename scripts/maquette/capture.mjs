@@ -155,6 +155,11 @@ const PLANS = [
   { nom: "transparence", scenario: "transparence" },
   { nom: "aucun-probleme", scenario: "rien" },
   { nom: "detail", scenario: "resultat", apres: nav("Détail de l'analyse") },
+  { nom: "retrait-extension", scenario: "resultat", apres: async (p) => {
+    await p.locator(".points .donnee", { hasText: "PDF Converter Express" }).first().click();
+    await p.getByRole("button", { name: /^Non/ }).click();
+    await p.getByText("Ouvrir Chrome").scrollIntoViewIfNeeded();
+  } },
   { nom: "volet-question", scenario: "resultat", apres: async (p) => {
     await p.locator(".points .donnee", { hasText: "AnyDesk" }).first().click();
   } },
