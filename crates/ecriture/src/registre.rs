@@ -2,7 +2,7 @@
 //! avec **contrôle d'écart** : on relit l'état juste avant d'écrire ; s'il
 //! n'est plus celui que l'utilisateur a vu, rien n'est écrit.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Mutex;
 
 use crate::ErreurEcriture;
@@ -39,8 +39,12 @@ pub trait RegistreEcriture: Send + Sync {
         valeur: &ValeurRegistre,
     ) -> Result<(), ErreurEcriture>;
 
-    /// Supprime une valeur (absente : succès). Ne supprime jamais de clé.
+    /// Supprime une valeur (absente : succès). Ne supprime pas la clé.
     fn supprimer(&self, portee: Portee, chemin: &str, nom: &str) -> Result<(), ErreurEcriture>;
+
+    /// Retire la clé si elle ne contient plus rien, ni valeur ni sous-clé
+    /// (absente ou non vide : succès, rien n'est fait).
+    fn retirer_cle_vide(&self, portee: Portee, chemin: &str) -> Result<(), ErreurEcriture>;
 }
 
 /// Applique les opérations dans l'ordre, après avoir vérifié que chacune
@@ -88,7 +92,18 @@ pub fn verifier_ecart(
 fn ecrire_une(op: &Operation, registre: &dyn RegistreEcriture) -> Result<(), ErreurEcriture> {
     match &op.apres {
         Some(v) => registre.ecrire(op.portee, op.cle.chemin(), &op.nom, v),
-        None => registre.supprimer(op.portee, op.cle.chemin(), &op.nom),
+        None => {
+            registre.supprimer(op.portee, op.cle.chemin(), &op.nom)?;
+            // Une liste de blocage vide compte encore comme une règle : le
+            // navigateur resterait « Géré par votre organisation ».
+            if op.cle.est_blocage()
+                && let Err(e) = registre.retirer_cle_vide(op.portee, op.cle.chemin())
+            {
+                // La valeur, elle, est bien retirée : l'écriture est faite.
+                tracing::warn!(cle = op.cle.nom_court(), erreur = %e, "clé vide non retirée");
+            }
+            Ok(())
+        }
     }
 }
 
@@ -97,6 +112,8 @@ fn ecrire_une(op: &Operation, registre: &dyn RegistreEcriture) -> Result<(), Err
 #[derive(Debug, Default)]
 pub struct RegistreEcritureMemoire {
     valeurs: Mutex<BTreeMap<(Portee, String, String), ValeurRegistre>>,
+    /// Clés existantes, même sans valeur.
+    cles: Mutex<BTreeSet<(Portee, String)>>,
     /// Écritures refusées (clé en lecture seule, droits insuffisants).
     refus: Mutex<Vec<(Portee, String)>>,
     /// Journal des écritures effectuées, pour les assertions.
@@ -116,7 +133,21 @@ impl RegistreEcritureMemoire {
         if let Ok(mut m) = self.valeurs.lock() {
             m.insert(cle(portee, chemin, nom), v);
         }
+        self.creer_cle(portee, chemin);
         self
+    }
+
+    fn creer_cle(&self, portee: Portee, chemin: &str) {
+        if let Ok(mut c) = self.cles.lock() {
+            c.insert((portee, chemin.to_lowercase()));
+        }
+    }
+
+    /// La clé existe-t-elle, même vide ?
+    pub fn cle_existe(&self, portee: Portee, chemin: &str) -> bool {
+        self.cles
+            .lock()
+            .is_ok_and(|c| c.contains(&(portee, chemin.to_lowercase())))
     }
 
     /// Toute écriture sous `chemin` échouera.
@@ -207,6 +238,7 @@ impl RegistreEcriture for RegistreEcritureMemoire {
             .lock()
             .map_err(|_| ErreurEcriture::Registre("verrou".into()))?
             .insert(cle(portee, chemin, nom), valeur.clone());
+        self.creer_cle(portee, chemin);
         self.noter(format!("ecrire {} {nom}", portee.prefixe()));
         Ok(())
     }
@@ -220,6 +252,15 @@ impl RegistreEcriture for RegistreEcritureMemoire {
             .map_err(|_| ErreurEcriture::Registre("verrou".into()))?
             .remove(&cle(portee, chemin, nom));
         self.noter(format!("supprimer {} {nom}", portee.prefixe()));
+        Ok(())
+    }
+
+    fn retirer_cle_vide(&self, portee: Portee, chemin: &str) -> Result<(), ErreurEcriture> {
+        if self.valeurs_de(portee, chemin).is_empty()
+            && let Ok(mut c) = self.cles.lock()
+        {
+            c.remove(&(portee, chemin.to_lowercase()));
+        }
         Ok(())
     }
 }
@@ -261,6 +302,37 @@ mod tests {
             ),
             None
         );
+    }
+
+    #[test]
+    fn blocage_annule_ne_laisse_pas_de_liste_vide() {
+        let cle = CleAutorisee::BlocageEdge;
+        let bloquer = |nom: &str| Operation {
+            portee: Portee::Machine,
+            cle,
+            nom: nom.into(),
+            avant: None,
+            apres: Some(ValeurRegistre::Texte("a".repeat(32))),
+        };
+        let faire = |reg: &RegistreEcritureMemoire, op: Operation| {
+            appliquer(&[op], reg).unwrap_or_else(|e| panic!("{e}"));
+        };
+        let reg = RegistreEcritureMemoire::new();
+        faire(&reg, bloquer("1"));
+        faire(&reg, bloquer("1").inverse());
+        assert!(!reg.cle_existe(Portee::Machine, cle.chemin()));
+
+        // Un autre blocage est là : la clé reste, avec lui.
+        let autre = ValeurRegistre::Texte("b".repeat(32));
+        let reg =
+            RegistreEcritureMemoire::new().avec(Portee::Machine, cle.chemin(), "1", autre.clone());
+        faire(&reg, bloquer("2"));
+        faire(&reg, bloquer("2").inverse());
+        assert_eq!(
+            reg.valeurs_de(Portee::Machine, cle.chemin()),
+            [("1".to_owned(), autre)]
+        );
+        assert!(reg.cle_existe(Portee::Machine, cle.chemin()));
     }
 
     #[test]

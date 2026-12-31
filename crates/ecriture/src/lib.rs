@@ -24,8 +24,12 @@
 //! élevé, qui reçoit l'opération sous forme de jetons revalidés
 //! ([`arguments`]).
 //!
-//! Ce que la crate ne fait PAS : supprimer une clé, écrire une valeur hors
-//! de la liste fermée, écrire dans les profils de navigateur
+//! Une liste de blocage qui n'a plus aucune valeur après une annulation est
+//! retirée : vide, elle suffit pour que le navigateur affiche « Géré par
+//! votre organisation ».
+//!
+//! Ce que la crate ne fait PAS : supprimer une clé qui contient quelque
+//! chose, écrire une valeur hors de la liste fermée, écrire dans les profils de navigateur
 //! (`Preferences`, `Secure Preferences`) ou les fichiers de l'utilisateur.
 //! Aucun `unsafe` : l'écriture Windows passe par l'API sûre de `winreg`.
 

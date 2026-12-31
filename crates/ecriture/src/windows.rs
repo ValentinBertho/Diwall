@@ -134,4 +134,23 @@ impl RegistreEcriture for RegistreEcritureWindows {
             Err(e) => Err(err(e)),
         }
     }
+
+    fn retirer_cle_vide(&self, portee: Portee, chemin: &str) -> Result<(), ErreurEcriture> {
+        let absente = |e: &std::io::Error| e.kind() == std::io::ErrorKind::NotFound;
+        let infos = match racine(portee)
+            .open_subkey_with_flags(chemin, KEY_QUERY_VALUE)
+            .and_then(|c| c.query_info())
+        {
+            Ok(i) => i,
+            Err(e) if absente(&e) => return Ok(()),
+            Err(e) => return Err(err(e)),
+        };
+        if infos.values > 0 || infos.sub_keys > 0 {
+            return Ok(());
+        }
+        match racine(portee).delete_subkey(chemin) {
+            Err(e) if !absente(&e) => Err(err(e)),
+            _ => Ok(()),
+        }
+    }
 }
