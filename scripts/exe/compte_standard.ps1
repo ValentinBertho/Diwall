@@ -1,13 +1,16 @@
 # Essai sur une machine jetable de la CI : ce que lit Diwall en
 # administrateur, puis avec un compte standard créé pour l'essai.
 # $Essai : le test `windows_compte` compilé. Échoue si l'un des deux échoue.
-param([Parameter(Mandatory)][string]$Essai)
+# $Exe : Diwall. Lancé par le compte standard avec les arguments du processus
+# élevé, il doit refuser (code 65) et ne rien écrire.
+param([Parameter(Mandatory)][string]$Essai, [Parameter(Mandatory)][string]$Exe)
 $ErrorActionPreference = 'Stop'
 if ($env:DIWALL_TESTS_REELS -ne '1') { throw 'réservé à la CI' }
 
 $dossier = 'C:\EssaiDiwall'
 New-Item -ItemType Directory $dossier -Force | Out-Null
 Copy-Item $Essai "$dossier\essai.exe"
+Copy-Item $Exe "$dossier\diwall.exe"
 Copy-Item C:\Windows\System32\where.exe "$dossier\cible.exe"
 
 $mdp = 'Aa1!' + [guid]::NewGuid().ToString('N')
@@ -70,4 +73,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$dossier\releve.ps1" -Compt
 $admin = $LASTEXITCODE
 "######## COMPTE STANDARD"
 Lancer "-NoProfile -ExecutionPolicy Bypass -File $dossier\releve.ps1 -Compte standard"
-if ($admin -ne 0 -or $code -ne 0) { throw "échec : administrateur $admin, compte standard $code" }
+$standard = $code
+
+# Bloque l'extension aaaa… dans Edge : valeur « 9000 », absente avant.
+$liste = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\ExtensionInstallBlocklist'
+$jetons = "blocage-edge h:39303030 absente sz:$('61' * 32)"
+$existait = Test-Path $liste
+Lancer "-NoProfile -Command exit (Start-Process $dossier\diwall.exe -ArgumentList '--action-privilegiee ecrire-registre $jetons' -Wait -PassThru).ExitCode"
+if ($code -ne 65) { throw "écriture sans droits : code $code au lieu de 65" }
+if ((Test-Path $liste) -ne $existait -or (Get-ItemProperty $liste -ErrorAction SilentlyContinue).'9000') { throw 'écriture sans droits : registre modifié' }
+
+if ($admin -ne 0 -or $standard -ne 0) { throw "échec : administrateur $admin, compte standard $standard" }

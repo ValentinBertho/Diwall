@@ -531,6 +531,15 @@ l'utilisateur déplace lui-même.
   ordinaire y voit ses tâches et celles prévues pour tous. La phrase de fin
   est suivie de « Les tâches réservées à l'administrateur n'ont pas été
   lues ». Si le planificateur ne répond pas non plus, la réserve reste.
+- **D16 (31/12/2026) — liste de blocage vide.** Annuler un blocage laissait
+  une clé `ExtensionInstallBlocklist` vide. Mesuré avec Edge et Chrome : le
+  navigateur la compte comme une règle et reste « Géré par votre
+  organisation ». Diwall retire donc cette clé quand elle ne contient plus
+  rien. C'est la seule suppression de clé permise. Limite : si la clé était
+  déjà là, vide, avant le blocage, elle est retirée aussi.
+- **D17 (31/12/2026) — publication après la CI.** `release.yml` rejoue toute
+  la CI sur le commit du tag au lieu de chercher un résultat passé : un
+  commit poussé par un workflow n'en a pas.
 
 ### Écarts et points à trancher (propositions)
 - **Référentiel commun (3.4).** Tranché (D7) : confirmation locale de

@@ -56,9 +56,9 @@ Tous ces critères sont vérifiés sur fixtures ; aucun n'a encore été confron
 - [x] Vérification au scan suivant : demande enregistrée dans `%LOCALAPPDATA%\Diwall\retraits.json` ; l'analyse suivante confirme le retrait (module Extensions complet) ou affiche un rappel
 
 ### VIG-15 — Action « bloquer » par stratégie (avancée)
-- [~] Écrit la stratégie de liste de blocage pour l'ID concerné (admin) : `HKLM\SOFTWARE\Policies\{Google\Chrome, Microsoft\Edge, BraveSoftware\Brave}\ExtensionInstallBlocklist`, une valeur `REG_SZ` ajoutée au premier numéro libre, aucune autre valeur touchée ; écrite par le processus élevé (action privilégiée `ecrire-registre`, jetons revalidés) ; ID validé (32 lettres a–p), joker `*` refusé. Testé sur registre en mémoire ; écriture réelle sous Windows non testée. Firefox exclu de cette version (voir questions ouvertes)
+- [x] Écrit la stratégie de liste de blocage pour l'ID concerné (admin) : `HKLM\SOFTWARE\Policies\{Google\Chrome, Microsoft\Edge, BraveSoftware\Brave}\ExtensionInstallBlocklist`, une valeur `REG_SZ` ajoutée au premier numéro libre, aucune autre valeur touchée ; écrite par le processus élevé (action privilégiée `ecrire-registre`, jetons revalidés) ; ID validé (32 lettres a–p), joker `*` refusé. Testé sur registre en mémoire et, en CI, dans le vrai registre, directement et par l'exe (`crates/ecriture/tests/windows_reel.rs`). Firefox exclu de cette version (voir questions ouvertes)
 - [x] Avertit de l'affichage « géré par votre organisation » (et de l'impossibilité de réinstaller) dans la revue, avant toute écriture
-- [x] Réversible depuis l'historique : vue « Actions », « Annuler » supprime exactement la valeur ajoutée, après contrôle d'écart
+- [x] Réversible depuis l'historique : vue « Actions », « Annuler » supprime exactement la valeur ajoutée, après contrôle d'écart, et la clé si elle est vide (D16)
 
 ## Epic VIG-E5 — Version de Windows
 

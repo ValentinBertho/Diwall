@@ -3,6 +3,10 @@
 # - build : compile l'exe portable Windows (MSVC), en lecture seule sur le
 #   dépôt et SANS cache (un cache empoisonné ne doit pas finir dans une
 #   release). Vérifie que le tag correspond à la version de package.json.
+# - ci : rejoue toute la CI (ci.yml) sur le commit du tag. Un commit poussé
+#   par un workflow (liste signée, fiche du site) ne déclenche pas la CI de
+#   main : on ne se fie donc pas à un résultat passé. Sans succès, rien
+#   n'est signé ni publié.
 # - publier : seul job en écriture. Il n'exécute AUCUN code du projet (pas de
 #   checkout) : il télécharge l'exe, calcule SHA256SUMS, crée la release en
 #   brouillon, y joint les fichiers, puis la publie. Une release déjà publiée
@@ -37,6 +41,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
   build:
     runs-on: windows-latest
     permissions:
@@ -94,7 +103,7 @@ jobs:
   # N'exécute aucun code du projet : envoie le paquet à SignPath, attend
   # l'approbation donnée sur leur site, puis contrôle la signature reçue.
   signer:
-    needs: build
+    needs: [build, ci]
     if: ${{ vars.SIGNPATH_ORGANISATION != '' }}
     runs-on: windows-latest
     permissions:
@@ -138,9 +147,10 @@ jobs:
           retention-days: 7
 
   publier:
-    needs: [build, signer]
-    # « signer » sauté : exe non signé. « signer » en échec : rien n'est publié.
-    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.signer.result == 'success' || needs.signer.result == 'skipped') }}
+    needs: [build, ci, signer]
+    # « signer » sauté : exe non signé. « signer » ou « ci » en échec : rien
+    # n'est publié.
+    if: ${{ !cancelled() && needs.ci.result == 'success' && needs.build.result == 'success' && (needs.signer.result == 'success' || needs.signer.result == 'skipped') }}
     runs-on: ubuntu-24.04
     environment: release
     # Aucune écriture sur CE dépôt : le jeton dédié n'agit que sur Diwall-releases.

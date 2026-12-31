@@ -11,6 +11,8 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # Appelé par release.yml sur le commit du tag.
+  workflow_call:
 
 permissions: {}
 
@@ -68,6 +70,16 @@ jobs:
         env:
           DIWALL_TESTS_REELS: "1"
         run: cargo test -p systeme -p rappel --no-fail-fast --test windows_reel --test windows_duree -- --ignored --nocapture --test-threads=1
+      # Écrit puis annule sur les six clés de la liste fermée, directement puis
+      # par l'exe avec les arguments de son processus élevé.
+      - name: Écriture puis annulation dans le vrai registre
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        env:
+          DIWALL_TESTS_REELS: "1"
+        run: |
+          $env:DIWALL_EXE = (Resolve-Path target/release/diwall.exe).Path
+          cargo test -p ecriture --no-fail-fast --test windows_reel -- --ignored --nocapture --test-threads=1
       - name: Lecture en administrateur et avec un compte standard
         if: ${{ !cancelled() }}
         shell: pwsh
@@ -76,7 +88,7 @@ jobs:
         run: |
           $essai = cargo test -p systeme --test windows_compte --no-run --message-format=json |
             ConvertFrom-Json | Where-Object { $_.executable -and $_.target.name -eq 'windows_compte' }
-          scripts/exe/compte_standard.ps1 $essai.executable
+          scripts/exe/compte_standard.ps1 $essai.executable target/release/diwall.exe
       - name: Ouvrir l'exe
         if: ${{ !cancelled() }}
         shell: pwsh

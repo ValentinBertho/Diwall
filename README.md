@@ -329,7 +329,9 @@ depuis « Mes décisions ».
 Garde-fous : l'état actuel est sauvegardé avant toute écriture ; juste avant
 d'écrire, Diwall le relit et n'écrit rien s'il a changé depuis la revue ;
 seule une liste fermée de clés peut être écrite (crate `ecriture`) ;
-l'annulation remet la valeur d'origine à l'identique.
+l'annulation remet la valeur d'origine à l'identique. Si une liste de blocage
+est vide après l'annulation, Diwall retire aussi la clé : vide, elle suffit
+pour que le navigateur affiche « Géré par votre organisation ».
 
 ### Au lancement
 
@@ -396,8 +398,10 @@ d'exception par programme ; ne pas conseiller de le désactiver pour Diwall.
    avec le marqueur d'empreinte `<code data-champ="sha256-vX.Y.Z">à venir</code>`.
    La fiche « Télécharger » et ce marqueur sont remplis par la release
    (`scripts/site/maj_telechargement.py`).
+   Faire les essais de [`docs/essais-windows.md`](docs/essais-windows.md).
 2. Pousser un tag `vX.Y.Z` identique. `.github/workflows/release.yml`
-   compile l'exe sans cache, calcule `SHA256SUMS` et publie la release dans
+   rejoue toute la CI sur le commit du tag (rien n'est publié si elle
+   échoue), compile l'exe sans cache, calcule `SHA256SUMS` et publie la release dans
    le dépôt public [`ValentinBertho/Diwall-releases`](https://github.com/ValentinBertho/Diwall-releases)
    (une release déjà publiée n'est jamais modifiée).
 

@@ -795,7 +795,6 @@ fn gestion_poste(l: &mut Lecteur) -> (BTreeSet<String>, bool) {
 
 /// La liste de blocage ne contient-elle que des extensions bloquées par
 /// Diwall ? Une seule autre valeur, et la règle est signalée comme avant.
-/// Une clé vide (blocages annulés) n'impose rien.
 fn pose_par_diwall(l: &mut Lecteur, cle: &str, blocages: &BTreeSet<(String, String)>) -> bool {
     let cle_min = cle.to_lowercase();
     let (Some(noms), Some(valeurs)) = (l.noms(Ruche::Machine, cle), l.textes(Ruche::Machine, cle))
