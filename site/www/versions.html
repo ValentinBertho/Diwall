@@ -33,7 +33,7 @@
       <h2 id="v0.4.0">0.4.0 · bêta</h2>
       <ul>
         <li>Extension signalée par une liste publique : la raison donnée par la liste est affichée, par exemple « Classée logiciel espion par Malicious Extension Sentry ». Pour un logiciel malveillant ou espion, Diwall demande une confirmation avant de ne plus la signaler.</li>
-        <li>Démarrage : Diwall lit aussi les programmes d'ouverture de session (Winlogon), ceux lancés à la place d'un autre (débogueurs Image File Execution Options) et les bibliothèques AppInit_DLLs, sans les modifier.</li>
+        <li>Démarrage : Diwall lit aussi les programmes d'ouverture de session (Winlogon), ceux lancés à la place d'un autre (débogueurs Image File Execution Options) et les bibliothèques AppInit_DLLs, sans les modifier. Un programme lancé à la place d'un outil d'accessibilité de Windows est toujours « À vérifier ».</li>
         <li>Un programme non signé lancé au démarrage passe « À vérifier » où qu'il soit rangé, sauf dans Program Files et Windows. Un service rangé dans le dossier de Windows n'est ignoré que s'il est signé par Microsoft.</li>
         <li>Onze outils d'accès à distance de plus sont reconnus. Bureau et Téléchargements sont trouvés même déplacés dans OneDrive.</li>
         <li>Avec un compte sans droits administrateur, les tâches planifiées de ce compte et celles prévues pour tous sont lues. Une lecture refusée par Windows n'empêche plus la phrase de fin : ce qui n'a pas été lu est nommé juste en dessous.</li>

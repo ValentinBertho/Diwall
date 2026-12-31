@@ -170,6 +170,9 @@ const PLANS = [
     await partie("Démarrage")(p);
     await p.locator(".donnee", { hasText: "taskmgr.exe" }).first().click();
   } },
+  { nom: "accessibilite-remplacee", scenario: "signalee", apres: async (p) => {
+    await p.locator(".points .donnee", { hasText: "sethc.exe" }).first().click();
+  } },
   { nom: "volet-question", scenario: "resultat", apres: async (p) => {
     await p.locator(".points .donnee", { hasText: "AnyDesk" }).first().click();
   } },

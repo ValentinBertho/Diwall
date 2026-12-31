@@ -651,12 +651,9 @@ Limites connues :
 
 ## Raisons et clés sensibles, 31/12/2026
 
-- Débogueur signé posé sur un outil d'accessibilité. `cmd.exe` à la place de
-  `sethc.exe` ou `utilman.exe` ouvre une console sur l'écran de connexion :
-  c'est une porte dérobée connue. Avec les règles communes, cette entrée est
-  « Non évalué », et elle est nommée sous la phrase de fin. Un autre programme
-  signé à la place d'un outil d'accessibilité est « OK ». Proposition : passer
-  tout débogueur de ces outils « À vérifier ». À trancher.
+- Débogueur signé posé sur un outil d'accessibilité (`cmd.exe` à la place de
+  `sethc.exe`) : tranché, « À vérifier » (D20). Le remplacement du fichier
+  lui-même dans `System32`, sans débogueur, n'est pas contrôlé.
 - Débogueurs filtrés par chemin (`UseFilter`, sous-clés numérotées) et
   `SilentProcessExit` : pas lus.
 - Après la mise à jour de Diwall, une entrée `Winlogon`, IFEO ou

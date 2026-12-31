@@ -109,8 +109,9 @@ dossiers Démarrage, tâches planifiées hors Microsoft, `Shell` et `Userinit` d
   lancement depuis le dossier temporaire, script lancé par PowerShell,
   Windows Script Host ou mshta, nom imitant un composant de Windows.
 - `Winlogon`, débogueurs et `AppInit_DLLs` : montrés seulement s'ils ne sont
-  pas à leur valeur normale, avec les mêmes règles. Diwall ne propose pas de
-  les modifier.
+  pas à leur valeur normale, avec les mêmes règles. Un programme lancé à la
+  place d'un outil d'accessibilité est toujours « À vérifier ». Diwall ne
+  propose pas de les modifier.
 - Un programme que Diwall n'a pas su juger reste « Non évalué » et il est
   nommé dans le bilan, comme pour les services.
 

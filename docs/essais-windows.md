@@ -119,6 +119,7 @@ reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution 
 |---|---|---|---|
 | Analyser avant la commande | Ni « Shell (Winlogon) », ni « Userinit (Winlogon) », ni « AppInit_DLLs » dans Démarrage | ☐ | ☐ |
 | Copier un programme non signé en `C:\ProgramData\essai.exe`, lancer la commande, analyser | « essai.exe (diwall-essai.exe) » est « À vérifier », sans bouton « Ne plus l'ouvrir avec Windows » | ☐ | ☐ |
+| Même commande avec `sethc.exe` à la place de `diwall-essai.exe` et `cmd.exe` comme programme, analyser | « cmd.exe (sethc.exe) » est « À vérifier » et en tête du bilan. Retirer cette clé aussitôt | ☐ | ☐ |
 | Ouvrir une extension classée logiciel malveillant ou espion, répondre « Oui, je l'utilise » | La raison et sa source sont affichées ; une confirmation est demandée, « Annuler » ne change rien | ☐ | ☐ |
 
 Le dernier essai demande une extension réellement signalée : ne l'installer que

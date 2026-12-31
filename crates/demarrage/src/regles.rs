@@ -39,6 +39,9 @@ pub mod code {
     /// La commande lance autre chose que Diwall ne sait pas lire : seul, ce
     /// motif donne « Non évalué », pas « À vérifier ».
     pub const LANCEMENT_OPAQUE: &str = "lancementOpaque";
+    /// Un programme prend la place d'un outil d'accessibilité de Windows, que
+    /// l'écran de connexion peut ouvrir (décision D20). Source : l'outil.
+    pub const ACCESSIBILITE_REMPLACEE: &str = "accessibiliteRemplacee";
     /// Le navigateur est lancé avec une extension prise dans un dossier.
     pub const CHARGE_EXTENSION: &str = "chargeExtension";
 }
@@ -81,6 +84,18 @@ pub const INTERPRETEURS: &[&str] = &[
     "wscript.exe",
     "cscript.exe",
     "mshta.exe",
+];
+
+/// Programmes que l'écran de connexion peut ouvrir : touches rémanentes,
+/// options d'ergonomie, clavier visuel, loupe, narrateur, choix de l'écran.
+const OUTILS_ACCESSIBILITE: &[&str] = &[
+    "sethc.exe",
+    "utilman.exe",
+    "osk.exe",
+    "magnify.exe",
+    "narrator.exe",
+    "displayswitch.exe",
+    "atbroker.exe",
 ];
 
 /// Extensions de scripts exécutés par un interpréteur.
@@ -239,6 +254,20 @@ pub fn lancement_opaque(l: &Lancement) -> Option<Motif> {
     })
 }
 
+/// Règle « prend la place d'un outil d'accessibilité » : `remplace` est le nom
+/// du programme dont la clé porte le débogueur. Ces outils s'ouvrent avant la
+/// connexion, avec tous les droits : la signature du remplaçant ne rassure
+/// pas (`cmd.exe` est signé par Microsoft).
+pub fn accessibilite_remplacee(remplace: &str) -> Option<Motif> {
+    OUTILS_ACCESSIBILITE
+        .iter()
+        .any(|o| o.eq_ignore_ascii_case(remplace))
+        .then(|| Motif {
+            code: code::ACCESSIBILITE_REMPLACEE.into(),
+            source: Some(remplace.to_owned()),
+        })
+}
+
 /// Y a-t-il un motif de méfiance, et pas seulement un lancement illisible ?
 pub fn suspect(motifs: &[Motif]) -> bool {
     motifs.iter().any(|m| m.code != code::LANCEMENT_OPAQUE)
@@ -374,6 +403,13 @@ mod tests {
 
     fn codes(l: &Lancement) -> Vec<String> {
         evaluer(l, &env()).into_iter().map(|m| m.code).collect()
+    }
+
+    #[test]
+    fn outils_d_accessibilite_quelle_que_soit_la_casse() {
+        assert!(accessibilite_remplacee("SETHC.EXE").is_some());
+        assert!(accessibilite_remplacee("Magnify.exe").is_some());
+        assert!(accessibilite_remplacee("taskmgr.exe").is_none());
     }
 
     #[test]

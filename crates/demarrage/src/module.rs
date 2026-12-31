@@ -598,11 +598,20 @@ impl Analyse<'_> {
                     // Le nom du programme lancé d'abord : c'est lui que la
                     // question « Connaissez-vous ce programme ? » vise.
                     let lance = r.lancement.cible.as_deref().and_then(Path::file_name);
+                    let accessibilite = regles::accessibilite_remplacee(&nom);
                     let libelle = match lance {
                         Some(l) => format!("{} ({nom})", l.to_string_lossy()),
                         None => nom,
                     };
-                    entrees.push(a.entree_registre(&segments, &libelle, parent, &valeur, &[r]));
+                    let mut e = a.entree_registre(&segments, &libelle, parent, &valeur, &[r]);
+                    if let Some(motif) = accessibilite {
+                        // Plus précis que « programme non identifié ».
+                        e.motifs
+                            .retain(|m| m.code != regles::code::LANCEMENT_OPAQUE);
+                        e.motifs.insert(0, motif);
+                        e.verdict = Verdict::AVerifier;
+                    }
+                    entrees.push(e);
                 }
                 entrees
             });

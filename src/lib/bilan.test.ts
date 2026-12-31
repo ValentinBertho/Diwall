@@ -43,6 +43,11 @@ describe("bilan", () => {
     expect(conclusion([...urgentP, ...banal], false)).toEqual({ ton: "maintenant", n: 1, autres: 1 });
   });
 
+  it("outil d'accessibilité remplacé : à régler maintenant", () => {
+    const e = signale("a", "entreeDemarrage", "cmd.exe (sethc.exe)", "accessibiliteRemplacee");
+    expect(conclusion(pointsDuBilan([e]), false).ton).toBe("maintenant");
+  });
+
   it("accès à distance : en tête et urgent s'il démarre avec Windows, sans urgence s'il est seulement présent", () => {
     const outil = (cle: string, ...codes: string[]) =>
       avec(el(cle, "outilAccesDistance", null, cle, "aVerifier"), "accesDistanceDetecte", ...codes);

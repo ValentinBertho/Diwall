@@ -128,6 +128,9 @@
     entree("emplacement:ifeo/hklm", "demarrage:ifeo/hklm/taskmgr.exe", "tm.exe (taskmgr.exe)", "C:\\ProgramData\\Outils\\tm.exe", "%ProgramData%\\Outils\\tm.exe", "nonSigne", null, {
       verdict: "aVerifier", motifs: ["nonSigneHorsProgrammes"],
     });
+    entree("emplacement:ifeo/hklm", "demarrage:ifeo/hklm/sethc.exe", "cmd.exe (sethc.exe)", "C:\\Windows\\System32\\cmd.exe", "%SystemRoot%\\System32\\cmd.exe", "valide", "Microsoft Windows", {
+      verdict: "aVerifier", motifs: [{ code: "accessibiliteRemplacee", source: "sethc.exe" }],
+    });
   }
   entree("emplacement:demarrage-utilisateur", "demarrage:dossier/utilisateur/notion.lnk", "Notion.lnk", "%LOCALAPPDATA%\\Programs\\Notion\\Notion.exe", "%LOCALAPPDATA%\\Programs\\Notion\\Notion.exe", "valide", "Notion Labs, Inc.");
   const tache = (cle, libelle, programme, editeur, declencheurs, auteur) =>
