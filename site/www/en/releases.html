@@ -30,10 +30,10 @@
       <h1>Release notes</h1>
       <p class="discret">Each published version is listed here with its SHA-256 checksum. Any change to the privacy policy is announced here.</p>
 
-      <h2 id="prochaine">Next version · not published yet</h2>
+      <h2 id="v0.4.0">0.4.0 · beta</h2>
       <ul>
         <li>Extension reported by a public list: the reason given by the list is shown, for instance “Classified as spyware by Malicious Extension Sentry”. For malware or spyware, Diwall asks for confirmation before it stops reporting it.</li>
-        <li>Startup: Diwall also reads sign-in programs (Winlogon), those started in place of another one (Image File Execution Options debuggers) and AppInit_DLLs libraries, without changing them.</li>
+        <li>Startup: Diwall also reads sign-in programs (Winlogon), those started in place of another one (Image File Execution Options debuggers) and AppInit_DLLs libraries, without changing them. A program started in place of a Windows accessibility tool is always “To check”.</li>
         <li>An unsigned program started with Windows is “To check” wherever it is stored, except in Program Files and Windows. A service stored in the Windows folder is only skipped if it is signed by Microsoft.</li>
         <li>Eleven more remote access tools are recognized. Desktop and Downloads are found even when moved to OneDrive.</li>
         <li>With an account without administrator rights, the scheduled tasks of that account and those meant for everyone are read. A read refused by Windows no longer prevents the closing sentence: what was not read is named just below it.</li>
@@ -42,6 +42,7 @@
         <li>“Erase everything” also erases the preferences and the list of requested removals.</li>
         <li>Privacy policy: no additional data is kept or sent. Diwall reads three more registry locations, named above.</li>
       </ul>
+      <p>SHA-256 checksum: <code data-champ="sha256-v0.4.0">coming</code></p>
 
       <h2 id="v0.3.0">0.3.0 · beta</h2>
       <ul>

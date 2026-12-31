@@ -1077,6 +1077,11 @@
       "etape1": "If you do not develop extensions, turn this entry off",
       "etape2": "If in doubt, ask someone you trust before typing a password in this browser"
     },
+    "accessibiliteRemplacee": {
+      "texte": "A known way to get into a PC without a password: this program takes the place of a Windows accessibility tool",
+      "etape1": "If you did not set this up yourself, show this page to someone who knows computers or to a repair shop before you keep using this PC",
+      "etape2": "To restore the Windows tool, the Debugger value must be deleted at the location shown in Technical details"
+    },
     "lancementOpaque": {
       "texte": "This program launches another one that Diwall could not identify. It cannot tell whether this is normal",
       "etape1": "If you know this software, there is nothing to do",

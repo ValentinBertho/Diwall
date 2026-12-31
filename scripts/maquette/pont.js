@@ -128,6 +128,9 @@
     entree("emplacement:ifeo/hklm", "demarrage:ifeo/hklm/taskmgr.exe", "tm.exe (taskmgr.exe)", "C:\\ProgramData\\Outils\\tm.exe", "%ProgramData%\\Outils\\tm.exe", "nonSigne", null, {
       verdict: "aVerifier", motifs: ["nonSigneHorsProgrammes"],
     });
+    entree("emplacement:ifeo/hklm", "demarrage:ifeo/hklm/sethc.exe", "cmd.exe (sethc.exe)", "C:\\Windows\\System32\\cmd.exe", "%SystemRoot%\\System32\\cmd.exe", "valide", "Microsoft Windows", {
+      verdict: "aVerifier", motifs: [{ code: "accessibiliteRemplacee", source: "sethc.exe" }],
+    });
   }
   entree("emplacement:demarrage-utilisateur", "demarrage:dossier/utilisateur/notion.lnk", "Notion.lnk", "%LOCALAPPDATA%\\Programs\\Notion\\Notion.exe", "%LOCALAPPDATA%\\Programs\\Notion\\Notion.exe", "valide", "Notion Labs, Inc.");
   const tache = (cle, libelle, programme, editeur, declencheurs, auteur) =>
@@ -256,14 +259,14 @@
     },
   };
   const rapportExterne = {
-    schema: "diwall.rapport", schemaVersion: 1, genereLeUnixMs: maintenant, application: { nom: "Diwall", version: "0.3.0" }, langue: "fr",
+    schema: "diwall.rapport", schemaVersion: 1, genereLeUnixMs: maintenant, application: { nom: "Diwall", version: "0.4.0" }, langue: "fr",
     masquage: { actif: true, categories: ["utilisateur"] }, poste: { id: "1111222233334444", nom: null, libelle: "Comptabilité" },
     base: { revision: 1, publieLe: "2026-12-11", origine: "embarquee" }, resume: resume(5, 0),
     analyse: rapport, comparaison: { referenceUnixMs: maintenant - 7 * jour, epinglee: null, ecart },
     acceptes: [{ cle: "acces:anydesk", empreinte: "e", dateUnixMs: maintenant - 12 * jour, note: "Installé par mon fils pour m'aider" }],
   };
   const etat = {
-    version: "0.3.0",
+    version: "0.4.0",
     modules: ["versionWindows", "extensions", "demarrage", "accesDistance"],
     analyseEnCours: scenario === "analyse",
     dernierResultat: scenario === "accueil" || scenario === "analyse" || scenario === "transparence" ? null : dernierResultat,
@@ -330,7 +333,7 @@
               { champ: "identifiant", valeur: id },
               { champ: "motifs", valeur: (el?.motifs ?? []).map((m) => m.code).join(", ") },
               { champ: "revision", valeur: "1" },
-              { champ: "version", valeur: "0.3.0" },
+              { champ: "version", valeur: "0.4.0" },
             ],
             url: "https://github.com/ValentinBertho/Diwall/issues/new?template=contestation.yml",
           };

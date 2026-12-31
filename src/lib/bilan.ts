@@ -22,6 +22,7 @@ const DANGER: Record<string, number> = {
   hostsSecurite: 84,
   hostsRedirection: 83,
   antivirusEnPause: 82,
+  accessibiliteRemplacee: 82,
   pareFeuDesactive: 80,
   // Fichier signé, présent mais rien ne dit qu'il a servi.
   accesDistancePortable: 79,

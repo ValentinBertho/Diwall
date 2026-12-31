@@ -147,7 +147,7 @@ fn programme_lance_a_la_place_d_un_autre() {
             )
             .avec_valeur(
                 hklm,
-                &format!(r"{IFEO_32}\sethc.exe"),
+                &format!(r"{IFEO_32}\regedit.exe"),
                 "Debugger",
                 "cmd.exe",
             ),
@@ -161,9 +161,50 @@ fn programme_lance_a_la_place_d_un_autre() {
     assert!(!m.contains_key("demarrage:ifeo/hklm32/outil.exe"));
     assert_eq!(m["demarrage:ifeo/hklm/taskmgr.exe"].verdict, Verdict::Ok);
     // Une console à la place d'un programme : signée, mais pas « OK ».
-    let sethc = &m["demarrage:ifeo/hklm32/sethc.exe"];
-    assert_eq!(sethc.verdict, Verdict::NonEvalue);
-    assert_eq!(motifs(sethc), ["lancementOpaque"]);
+    let console = &m["demarrage:ifeo/hklm32/regedit.exe"];
+    assert_eq!(console.verdict, Verdict::NonEvalue);
+    assert_eq!(motifs(console), ["lancementOpaque"]);
+}
+
+/// Décision D20 : à la place d'un outil d'accessibilité, tout programme est
+/// à vérifier, même signé : il s'ouvre sur l'écran de connexion.
+#[test]
+fn outil_d_accessibilite_remplace() {
+    let hklm = Ruche::Machine;
+    let (_, m) = analyser(
+        RegistreMemoire::new()
+            .avec_valeur(
+                hklm,
+                &format!(r"{IFEO}\sethc.exe"),
+                "Debugger",
+                r"%SystemRoot%\System32\cmd.exe",
+            )
+            .avec_valeur(
+                hklm,
+                &format!(r"{IFEO}\utilman.exe"),
+                "Debugger",
+                r#""%ProgramFiles%\Outil\remplace.exe""#,
+            )
+            .avec_valeur(
+                hklm,
+                &format!(r"{IFEO}\osk.exe"),
+                "Debugger",
+                r"%APPDATA%\x\espion.exe",
+            ),
+    );
+    let console = &m["demarrage:ifeo/hklm/sethc.exe"];
+    assert_eq!(console.verdict, Verdict::AVerifier);
+    // Le motif précis remplace « programme non identifié ».
+    assert_eq!(motifs(console), ["accessibiliteRemplacee"]);
+    assert_eq!(console.motifs[0].source.as_deref(), Some("sethc.exe"));
+    let signe = &m["demarrage:ifeo/hklm/utilman.exe"];
+    assert_eq!(signe.verdict, Verdict::AVerifier);
+    assert_eq!(motifs(signe), ["accessibiliteRemplacee"]);
+    // Les autres motifs restent.
+    assert_eq!(
+        motifs(&m["demarrage:ifeo/hklm/osk.exe"]),
+        ["accessibiliteRemplacee", "nonSigneDossierUtilisateur"]
+    );
 }
 
 #[test]

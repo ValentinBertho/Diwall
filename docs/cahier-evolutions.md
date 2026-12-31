@@ -555,6 +555,12 @@ l'utilisateur déplace lui-même.
   sur la commande que Windows lance vraiment, avec le nom du programme
   remplacé en argument. Diwall ne propose pas de modifier ces clés : une
   erreur dans `Winlogon` empêcherait d'ouvrir une session.
+- **D20 (31/12/2026) — outils d'accessibilité remplacés.** Un débogueur posé
+  sur `sethc`, `utilman`, `osk`, `magnify`, `narrator`, `displayswitch` ou
+  `atbroker` est « À vérifier » quel que soit le programme lancé, même signé
+  par Microsoft : l'écran de connexion ouvre ces outils avant le mot de passe.
+  Le bilan le range dans « À régler maintenant ». Exception aux règles
+  communes de D19.
 
 ### Écarts et points à trancher (propositions)
 - **Référentiel commun (3.4).** Tranché (D7) : confirmation locale de

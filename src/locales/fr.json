@@ -1077,6 +1077,11 @@
       "etape1": "Si vous ne développez pas d'extension, désactivez cette entrée",
       "etape2": "En cas de doute, demandez à un proche avant de saisir un mot de passe dans ce navigateur"
     },
+    "accessibiliteRemplacee": {
+      "texte": "Une façon connue d'entrer dans un PC sans mot de passe : ce programme prend la place d'un outil d'accessibilité de Windows",
+      "etape1": "Si vous n'avez pas réglé cela vous-même, montrez cette page à un proche qui s'y connaît ou à un réparateur avant de continuer à utiliser ce PC",
+      "etape2": "Pour rétablir l'outil de Windows, la valeur Debugger est à supprimer à l'emplacement indiqué dans Détails techniques"
+    },
     "lancementOpaque": {
       "texte": "Ce programme en lance un autre que Diwall n'a pas pu identifier. Il ne peut pas dire si c'est normal",
       "etape1": "Si vous connaissez ce logiciel, il n'y a rien à faire",
