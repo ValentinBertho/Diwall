@@ -46,7 +46,11 @@ windows = { version = "0.62", features = [
 [target.'cfg(windows)'.dev-dependencies]
 acces_distance.workspace = true
 demarrage.workspace = true
+extensions.workspace = true
+fichiers_bureau.workspace = true
 logiciels.workspace = true
+reglages.workspace = true
+version_windows.workspace = true
 tempfile.workspace = true
 
 [lints.rust]
