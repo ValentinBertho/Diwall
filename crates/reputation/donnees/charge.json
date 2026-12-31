@@ -713,7 +713,7 @@
       }
     ]
   },
-  "derniereVersion": "0.3.0",
+  "derniereVersion": "0.4.0",
   "extensions": {
     "chromium": {
       "aaakfiobbojanlacpbeejjimehmpoffh": {
@@ -56023,6 +56023,6 @@
     "firefox": {}
   },
   "publieLe": "2026-12-31",
-  "revision": 11,
+  "revision": 12,
   "versionFormat": 1
 }
