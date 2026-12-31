@@ -1,5 +1,6 @@
 //! Lectures sur un vrai Windows : registre, signatures, démarrage et
-//! services. Rien n'est écrit. Réservé aux machines jetables de la CI (les
+//! services. Rien n'est écrit, sauf deux valeurs d'essai retirées aussitôt
+//! (`cles_sensibles_lues`). Réservé aux machines jetables de la CI (les
 //! tests ne lisent jamais les vrais profils d'un utilisateur) : ignoré par
 //! défaut, et refusé sans `DIWALL_TESTS_REELS=1`.
 #![cfg(windows)]
@@ -84,6 +85,14 @@ fn demarrage_et_services_de_windows_sans_bruit() {
     let v = systeme::verificateur_systeme();
     let demarrage = analyser(&demarrage::ModuleDemarrage::new(v.clone()));
     let logiciels = analyser(&logiciels::ModuleLogiciels::new(v.clone()));
+    // `Winlogon` et `AppInit_DLLs` d'un Windows neuf ne sont pas montrés.
+    for e in &demarrage {
+        let cle = e.cle.as_str();
+        assert!(
+            !cle.contains(":winlogon/") && !cle.contains(":appinit/"),
+            "{e:?}"
+        );
+    }
     let mut bruit = Vec::new();
     let mut absentes = Vec::new();
     for e in demarrage.iter().chain(&logiciels) {
@@ -154,4 +163,82 @@ fn demarrage_et_services_de_windows_sans_bruit() {
     );
     assert!(absentes.len() <= 5, "cibles non trouvées : {absentes:#?}");
     assert!(disparus.len() <= 5, "services sans fichier : {disparus:#?}");
+}
+
+/// Valeur créée par `reg.exe`, clé retirée à la fin du test même s'il échoue.
+struct ValeurEssai {
+    cle: &'static str,
+    nom: &'static str,
+    cle_creee: bool,
+}
+
+fn reg(args: &[&str]) -> bool {
+    std::process::Command::new("reg.exe")
+        .args(args)
+        .status()
+        .unwrap()
+        .success()
+}
+
+impl ValeurEssai {
+    fn nouvelle(cle: &'static str, nom: &'static str, valeur: &str, cle_creee: bool) -> Self {
+        assert!(!reg(&["query", cle, "/v", nom]), "déjà présente : {cle}");
+        assert!(reg(&[
+            "add", cle, "/v", nom, "/t", "REG_SZ", "/d", valeur, "/f"
+        ]));
+        Self {
+            cle,
+            nom,
+            cle_creee,
+        }
+    }
+}
+
+impl Drop for ValeurEssai {
+    fn drop(&mut self) {
+        if self.cle_creee {
+            reg(&["delete", self.cle, "/f"]);
+        } else {
+            reg(&["delete", self.cle, "/v", self.nom, "/f"]);
+        }
+    }
+}
+
+/// Un débogueur et un `Shell` d'utilisateur posés dans le vrai registre sont
+/// trouvés, une seule fois chacun, avec les règles habituelles.
+#[test]
+#[ignore = "écrit deux valeurs d'essai dans le vrai registre"]
+fn cles_sensibles_lues() {
+    reserve_a_la_ci();
+    let dossier = tempfile::tempdir().unwrap();
+    let programme = dossier.path().join("essai.exe");
+    std::fs::write(&programme, b"MZ").unwrap();
+    let programme = programme.to_string_lossy();
+    let _debogueur = ValeurEssai::nouvelle(
+        r"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\diwall-essai.exe",
+        "Debugger",
+        &programme,
+        true,
+    );
+    let _shell = ValeurEssai::nouvelle(
+        r"HKCU\Software\Microsoft\Windows NT\CurrentVersion\Winlogon",
+        "Shell",
+        &format!("explorer.exe,{programme}"),
+        false,
+    );
+    let elements = analyser(&demarrage::ModuleDemarrage::new(
+        systeme::verificateur_systeme(),
+    ));
+    let debogueurs: Vec<_> = elements
+        .iter()
+        .filter(|e| e.cle.as_str().ends_with("/diwall-essai.exe"))
+        .collect();
+    assert_eq!(debogueurs.len(), 1, "{debogueurs:#?}");
+    assert_eq!(debogueurs[0].verdict, Verdict::AVerifier);
+    assert_eq!(debogueurs[0].libelle, "essai.exe (diwall-essai.exe)");
+    let shell = elements
+        .iter()
+        .find(|e| e.cle.as_str() == "demarrage:winlogon/hkcu/shell")
+        .unwrap();
+    assert_eq!(shell.verdict, Verdict::AVerifier, "{shell:#?}");
 }

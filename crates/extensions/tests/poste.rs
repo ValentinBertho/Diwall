@@ -586,6 +586,7 @@ impl extensions::SourceReputation for ReputationTest {
             }),
             (extensions::Famille::Firefox, "bloqueur@exemple.org") => Some(Reputation::Risquee {
                 source: "liste TEST".into(),
+                raison: Some("espion"),
             }),
             // Même identifiant, autre famille : pas de confusion.
             (extensions::Famille::Firefox, i) if i == A => Some(Reputation::Malveillante {
@@ -622,6 +623,10 @@ fn vig13_reputation_de_la_base() {
         (Verdict::AVerifier, vec!["extRisquee"])
     );
     assert_eq!(ff.motifs[0].source.as_deref(), Some("liste TEST"));
+    // La raison donnée par la liste, sans compter comme un changement du PC.
+    assert_eq!(ff.valeur("raisonSignalement"), Some(&txt("espion")));
+    assert!(!ff.attributs_suivis.contains("raisonSignalement"));
+    assert_eq!(a.valeur("raisonSignalement"), None);
     // Les autres verdicts ne changent pas.
     assert_eq!(
         verdict_et_motifs(r.ext("chrome", "Default", C)),

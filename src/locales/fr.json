@@ -59,7 +59,7 @@
   },
   "sectionDescription": {
     "extensions": "Extensions des navigateurs Chrome, Edge, Brave, Firefox, Vivaldi et Opera",
-    "demarrage": "Programmes lancés à l'ouverture de session et tâches planifiées",
+    "demarrage": "Programmes lancés à l'ouverture de session ou à la place d'un autre, et tâches planifiées",
     "systeme": "Version de Windows et fin du support",
     "autres": "Autres éléments analysés",
     "accesDistance": "Logiciels permettant de contrôler ce PC à distance",
@@ -525,7 +525,9 @@
     "dateFichier": "Date",
     "tailleKo": "Taille (Kio)",
     "etatAntivirus": "Antivirus",
-    "relais": "Lancé par l'intermédiaire de"
+    "relais": "Lancé par l'intermédiaire de",
+    "raisonSignalement": "Raison du signalement",
+    "chargee": "Chargée par Windows"
   },
   "code": {
     "etat": {
@@ -600,7 +602,10 @@
     "nature": {
       "registre": "Clé du registre",
       "dossier": "Dossier Démarrage",
-      "taches": "Tâches planifiées"
+      "taches": "Tâches planifiées",
+      "winlogon": "Ouverture de session (Winlogon)",
+      "ifeo": "Débogueur (Image File Execution Options)",
+      "appinit": "Bibliothèques AppInit_DLLs"
     },
     "declencheurs": {
       "ouvertureSession": "Ouverture de session",
@@ -708,6 +713,16 @@
       "actif": "Actif",
       "insuffisant": "Coupé ou trop ancien",
       "enPause": "En pause"
+    },
+    "raisonSignalement": {
+      "malveillant": "Logiciel malveillant",
+      "espion": "Logiciel espion",
+      "rechercheDetournee": "Recherches détournées",
+      "logicielsAjoutes": "Installe d'autres logiciels",
+      "publicitaire": "Logiciel publicitaire",
+      "indesirable": "Logiciel indésirable",
+      "faille": "Faille de sécurité",
+      "suspecte": "Suspecte"
     }
   },
   "resume": {
@@ -855,7 +870,17 @@
     "extRisquee": {
       "texte": "Cette extension est signalée comme risquée (publicité, collecte de données ou comportement douteux)",
       "etape1": "Si vous ne l'utilisez pas vraiment, retirez-la depuis la page des extensions du navigateur",
-      "etape2": "Si vous y tenez, vérifiez ses avis récents et ce qu'elle peut faire"
+      "etape2": "Si vous y tenez, vérifiez ses avis récents et ce qu'elle peut faire",
+      "raison": {
+        "malveillant": "Classée logiciel malveillant par {source}",
+        "espion": "Classée logiciel espion par {source}",
+        "rechercheDetournee": "Classée par {source} parmi les extensions qui détournent vos recherches",
+        "logicielsAjoutes": "Classée par {source} parmi les extensions qui installent d'autres logiciels sans le dire clairement",
+        "publicitaire": "Classée logiciel publicitaire par {source}",
+        "indesirable": "Classée logiciel indésirable par {source}",
+        "faille": "Signalée par {source} pour une faille de sécurité grave",
+        "suspecte": "Classée suspecte par {source}"
+      }
     },
     "accesDistanceDetecte": {
       "texte": "Ce logiciel permet de contrôler ce PC à distance",
@@ -1849,9 +1874,17 @@
     "groupe": {
       "one": "Votre réponse vaut pour {n} profil",
       "other": "Votre réponse vaut pour les {n} profils concernés"
+    },
+    "confirmer": {
+      "texte": "D'après la liste publique citée plus haut, cette extension est dangereuse. Si vous continuez, Diwall ne la signalera plus, sauf si elle change",
+      "annuler": "Annuler",
+      "oui": "Ne plus la signaler"
     }
   },
   "localisation": {
-    "registre": "Liste de démarrage de Windows"
+    "registre": "Liste de démarrage de Windows",
+    "winlogon": "Lancé à l'ouverture de session",
+    "ifeo": "Lancé à la place d'un autre",
+    "appinit": "Chargé dans les autres programmes"
   }
 }

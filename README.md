@@ -99,7 +99,8 @@ Nightly, Vivaldi, Opera, Opera GX et Firefox du Microsoft Store)
 - « À vérifier » pour un programme non signé ou à la signature invalide.
 
 **Démarrage** (clés `Run` et `RunOnce` de l'utilisateur et de la machine,
-dossiers Démarrage, tâches planifiées hors Microsoft)
+dossiers Démarrage, tâches planifiées hors Microsoft, `Shell` et `Userinit` de
+`Winlogon`, débogueurs `Image File Execution Options`, `AppInit_DLLs`)
 - Commande lancée, fichier réel derrière les raccourcis et les
   interpréteurs, éditeur vérifié par la signature, état activé ou désactivé
   (comme le Gestionnaire des tâches), déclencheurs des tâches.
@@ -107,6 +108,9 @@ dossiers Démarrage, tâches planifiées hors Microsoft)
   Windows (dossiers personnels, `ProgramData`, dossier Public, autre disque),
   lancement depuis le dossier temporaire, script lancé par PowerShell,
   Windows Script Host ou mshta, nom imitant un composant de Windows.
+- `Winlogon`, débogueurs et `AppInit_DLLs` : montrés seulement s'ils ne sont
+  pas à leur valeur normale, avec les mêmes règles. Diwall ne propose pas de
+  les modifier.
 - Un programme que Diwall n'a pas su juger reste « Non évalué » et il est
   nommé dans le bilan, comme pour les services.
 
@@ -640,7 +644,7 @@ crates/destinations  « Ouvrir le bon réglage » : écran Windows par élément
 crates/rapport_export  rapport partageable : structure, masquage, page HTML sans script, relecture (cahier 1.1)
 crates/historique   historique des analyses (JSON), écarts, approbations (VIG-50, VIG-51, VIG-53)
 crates/extensions   navigateurs, profils, extensions Chromium et Firefox, réglages des profils (VIG-10 à 12, lot 2)
-crates/demarrage    clés Run/RunOnce, dossiers Démarrage, tâches planifiées, règles de suspicion (VIG-20 à 22)
+crates/demarrage    clés Run/RunOnce, dossiers Démarrage, tâches planifiées, Winlogon, IFEO, AppInit_DLLs, règles de suspicion (VIG-20 à 22)
 crates/reputation   base de réputation signée : format, signature, copie embarquée ou locale (VIG-60)
 crates/rappel       rappel d'analyse (mensuel, hebdomadaire ou discret) : tâche planifiée de l'utilisateur, réparation si l'exe a bougé (VIG-70)
 outils/publier-base outil interne : générer la clé, signer, vérifier la base (VIG-62)

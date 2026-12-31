@@ -107,7 +107,30 @@ indique lequel choisir.
 | Menu « Plus d'options », « Tout effacer », confirmer | L'accueil revient ; la tâche a disparu | ☐ | ☐ |
 | Ouvrir `%LOCALAPPDATA%\Diwall` | Plus d'historique, de préférences ni de retraits. Restent les sauvegardes des modifications et le journal technique | ☐ | ☐ |
 
-## 7. Remettre le PC en état
+## 7. Autres clés de démarrage et extension signalée
+
+Sur une machine virtuelle ou un PC de test. Dans PowerShell en administrateur :
+
+```powershell
+reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\diwall-essai.exe" /v Debugger /d "C:\ProgramData\essai.exe" /f
+```
+
+| Essai | Attendu | Win 10 | Win 11 |
+|---|---|---|---|
+| Analyser avant la commande | Ni « Shell (Winlogon) », ni « Userinit (Winlogon) », ni « AppInit_DLLs » dans Démarrage | ☐ | ☐ |
+| Copier un programme non signé en `C:\ProgramData\essai.exe`, lancer la commande, analyser | « essai.exe (diwall-essai.exe) » est « À vérifier », sans bouton « Ne plus l'ouvrir avec Windows » | ☐ | ☐ |
+| Ouvrir une extension classée logiciel malveillant ou espion, répondre « Oui, je l'utilise » | La raison et sa source sont affichées ; une confirmation est demandée, « Annuler » ne change rien | ☐ | ☐ |
+
+Le dernier essai demande une extension réellement signalée : ne l'installer que
+dans un profil vide d'une machine de test, ou s'en passer.
+
+Retirer la clé ensuite :
+
+```powershell
+reg delete "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\diwall-essai.exe" /f
+```
+
+## 8. Remettre le PC en état
 
 - « Mes décisions » : aucune modification « Appliquée ».
 - Chrome, Edge et Brave : plus de « Géré par votre organisation ».

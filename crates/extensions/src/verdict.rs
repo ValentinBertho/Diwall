@@ -68,7 +68,12 @@ pub enum Reputation {
     Malveillante { source: String },
     /// Comportement douteux signalé (publicité injectée, collecte
     /// excessive…) ; `source` = origine du signalement.
-    Risquee { source: String },
+    /// `raison` : code de la raison donnée par cette source (liste fermée de
+    /// la base), si elle en donne une.
+    Risquee {
+        source: String,
+        raison: Option<&'static str>,
+    },
     /// Signalée sans raison connue : aucun comportement n'est reproché.
     SansRaison { source: String },
     /// Connue mais sans signalement : n'influence pas le verdict.
@@ -203,7 +208,7 @@ pub fn decider(e: Entree<'_>) -> Decision {
         Source::Strategie | Source::Store => decision(Verdict::Ok, Vec::new()),
     };
     let (code, source) = match e.reputation {
-        Some(Reputation::Risquee { source }) => (code::RISQUEE, source),
+        Some(Reputation::Risquee { source, .. }) => (code::RISQUEE, source),
         Some(Reputation::SansRaison { source }) => (code::SANS_RAISON, source),
         _ => return regles,
     };
@@ -335,6 +340,7 @@ mod tests {
     fn reputation_risquee_au_moins_a_verifier() {
         let r = Reputation::Risquee {
             source: "liste-y".into(),
+            raison: Some("espion"),
         };
         let store = decider(Entree {
             source: Source::Store,

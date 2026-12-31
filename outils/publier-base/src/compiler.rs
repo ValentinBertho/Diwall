@@ -26,7 +26,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use reputation::modele::{est_date, est_id_chromium, est_id_firefox};
-use reputation::{EntreeExtension, Niveau};
+use reputation::{EntreeExtension, Niveau, Raison};
 use serde::Deserialize;
 
 /// Durée de vie d'une entrée « risquée » non reconfirmée.
@@ -141,6 +141,31 @@ fn sans_raison(p: &Preuve) -> bool {
         .is_some_and(|m| MOTIFS_SANS_RAISON.contains(&m.trim().to_lowercase().as_str()))
 }
 
+/// Raisons des sources rangées dans la liste fermée de la base, de la plus à
+/// la moins grave. Un motif absent d'ici n'est pas publié.
+const RAISONS: &[(&str, Raison)] = &[
+    ("malware", Raison::Malveillant),
+    ("spyware", Raison::Espion),
+    ("search hijacking", Raison::RechercheDetournee),
+    ("bundling unwanted software", Raison::LogicielsAjoutes),
+    ("adware", Raison::Publicitaire),
+    ("potentially unwanted software", Raison::Indesirable),
+    ("potentially unwanted", Raison::Indesirable),
+    ("critical vulnerability", Raison::Faille),
+    ("in store but suspicious", Raison::Suspecte),
+];
+
+/// Raison la plus grave donnée par ces preuves.
+fn raison<'a>(preuves: impl Iterator<Item = &'a Preuve>) -> Option<Raison> {
+    preuves
+        .filter_map(|p| {
+            let motif = p.motif.as_deref()?.trim().to_lowercase();
+            RAISONS.iter().position(|(m, _)| *m == motif)
+        })
+        .min()
+        .map(|i| RAISONS[i].1)
+}
+
 /// Résultat de la compilation : entrées par famille, et preuves écartées
 /// (source inconnue, identifiant ou date mal formés) pour le compte rendu.
 #[derive(Debug, Default)]
@@ -246,6 +271,14 @@ pub fn compiler(
             depuis,
             sans_raison: niveau == Niveau::Risquee
                 && signalements.iter().all(|(p, _, _)| sans_raison(p)),
+            // Seulement celle de la source affichée : la phrase dit « classée
+            // … par … ».
+            raison: raison(
+                signalements
+                    .iter()
+                    .filter(|(_, s, _)| s.id == source.id)
+                    .map(|(p, _, _)| *p),
+            ),
         };
         match famille {
             Famille::Chromium => c.chromium.insert(id.to_owned(), entree),
@@ -532,6 +565,49 @@ mod tests {
             compiler(&sources(), &pr, &[], AUJ).unwrap().chromium[A].niveau,
             Niveau::Risquee
         );
+    }
+
+    #[test]
+    fn raison_publiee_dans_une_liste_fermee() {
+        let raison = |motifs: &[(&str, &str)]| {
+            let pr: Vec<Preuve> = motifs
+                .iter()
+                .map(|(source, motif)| {
+                    let mut x = p(A, source, Signal::Signalement, "2026-12-01");
+                    x.motif = Some((*motif).into());
+                    x
+                })
+                .collect();
+            let c = compiler(&sources(), &pr, &[], AUJ).unwrap();
+            c.chromium[A].raison
+        };
+        assert_eq!(raison(&[("liste", "Malware")]), Some(Raison::Malveillant));
+        assert_eq!(raison(&[("liste", " spyware ")]), Some(Raison::Espion));
+        assert_eq!(raison(&[("liste", "Adware")]), Some(Raison::Publicitaire));
+        // La plus grave de la même source.
+        assert_eq!(
+            raison(&[("liste", "Adware"), ("liste", "Spyware")]),
+            Some(Raison::Espion)
+        );
+        // Un motif vague ou inconnu n'est pas publié, même tel quel.
+        assert_eq!(raison(&[("liste", "Policy Violation")]), None);
+        assert_eq!(raison(&[("liste", "<b>Autre</b>")]), None);
+        // La raison d'une source n'est jamais attribuée à une autre : c'est
+        // « koi », plus fiable, qui est affichée.
+        assert_eq!(
+            raison(&[("koi", "Adware"), ("liste", "Malware")]),
+            Some(Raison::Publicitaire)
+        );
+        // Rien de plus dans l'entrée quand il n'y a pas de raison.
+        let c = compiler(
+            &sources(),
+            &[p(A, "liste", Signal::Signalement, "2026-12-01")],
+            &[],
+            AUJ,
+        )
+        .unwrap();
+        let v = serde_json::to_value(&c.chromium[A]).unwrap();
+        assert!(v.get("raison").is_none());
     }
 
     #[test]

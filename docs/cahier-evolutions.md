@@ -540,6 +540,21 @@ l'utilisateur déplace lui-même.
 - **D17 (31/12/2026) — publication après la CI.** `release.yml` rejoue toute
   la CI sur le commit du tag au lieu de chercher un résultat passé : un
   commit poussé par un workflow n'en a pas.
+- **D18 (31/12/2026) — raison d'un signalement.** La base publie la raison
+  donnée par la source, dans le champ facultatif `raison` et une liste fermée
+  de huit valeurs. `versionFormat` reste à 1 : les versions déjà publiées
+  ignorent le champ, et une valeur future est lue comme absente. Le verdict
+  reste « À vérifier ». Ne plus signaler une extension classée logiciel
+  malveillant ou espion demande une confirmation. « Policy Violation » et
+  « Removal reason Unknown » ne sont pas des raisons : ces entrées gardent
+  `sansRaison`.
+- **D19 (31/12/2026) — `Winlogon`, débogueurs IFEO et `AppInit_DLLs`.** Lus
+  par le module Démarrage, en lecture seule, avec les mêmes règles de
+  signature et de dossier. Un `Shell` ou un `Userinit` normal (le fichier de
+  Windows seul, signé par Microsoft) n'est pas montré. Le débogueur est jugé
+  sur la commande que Windows lance vraiment, avec le nom du programme
+  remplacé en argument. Diwall ne propose pas de modifier ces clés : une
+  erreur dans `Winlogon` empêcherait d'ouvrir une session.
 
 ### Écarts et points à trancher (propositions)
 - **Référentiel commun (3.4).** Tranché (D7) : confirmation locale de

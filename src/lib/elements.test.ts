@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Element } from "../bindings";
-import { afficherVerdict, attributsOrdonnes, enfants, motifsAffiches, nombreDescendants, resume, texteMotif, texteValeur } from "./elements";
+import { afficherVerdict, attributsOrdonnes, demandeConfirmation, enfants, motifsAffiches, nombreDescendants, nomConteneur, resume, texteMotif, texteValeur } from "./elements";
 
 function el(cle: string, libelle: string, parent: string | null = null): Element {
   return { cle, genre: "navigateur", parent, libelle, attributs: {}, attributsSuivis: [], verdict: "nonEvalue", motifs: [] };
@@ -38,6 +38,37 @@ describe("elements", () => {
     // Un numéro de révision interne ne s'affiche pas.
     expect(texteMotif({ code: "supportExpire", source: "cycleDeVie:2026-12-22" })).not.toContain("cycleDeVie");
     expect(texteMotif({ code: "inconnu.x", source: null })).toBe("inconnu.x");
+  });
+
+  it("raison donnée par la liste publique", () => {
+    const ext = (raison?: string, code = "extRisquee"): Element => ({
+      ...el("ext", "Bons plans"),
+      genre: "extensionChromium",
+      verdict: "aVerifier",
+      attributs: raison ? { raisonSignalement: { type: "texte", valeur: raison } } : {},
+      motifs: [{ code, source: "Malicious Extension Sentry" }],
+    });
+    const texte = (e: Element) => motifsAffiches(e)[0].texte;
+    expect(texte(ext("espion"))).toBe("Classée logiciel espion par Malicious Extension Sentry");
+    expect(texte(ext("publicitaire"))).toBe("Classée logiciel publicitaire par Malicious Extension Sentry");
+    expect(motifsAffiches(ext("espion"))[0].etapes.length).toBeGreaterThan(0);
+    // Sans raison, ou raison d'une version future : la phrase générale.
+    expect(texte(ext())).toContain("signalée comme risquée");
+    expect(texte(ext("future"))).toBe(texte(ext()));
+    // Ne plus signaler demande une confirmation pour les deux plus graves.
+    expect(["malveillant", "espion", "publicitaire", "suspecte", "future"].map((r) => demandeConfirmation(ext(r)))).toEqual([true, true, false, false, false]);
+    expect(demandeConfirmation(ext("espion", "extSansRaison"))).toBe(false);
+  });
+
+  it("emplacements du registre nommés par ce qu'ils font", () => {
+    const c = (nature: string): Element => ({ ...el("e", "HKLM\\X"), genre: "emplacementDemarrage", attributs: { nature: { type: "texte", valeur: nature } } });
+    expect(["registre", "winlogon", "ifeo", "appinit", "dossier"].map((n) => nomConteneur(c(n)))).toEqual([
+      "Liste de démarrage de Windows",
+      "Lancé à l'ouverture de session",
+      "Lancé à la place d'un autre",
+      "Chargé dans les autres programmes",
+      "HKLM\\X",
+    ]);
   });
 
   it("conteneurs du démarrage sans verdict propre", () => {

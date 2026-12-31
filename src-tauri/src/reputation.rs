@@ -39,6 +39,7 @@ impl SourceReputation for ReputationExtensions {
             },
             Niveau::Risquee => Reputation::Risquee {
                 source: entree.source.clone(),
+                raison: entree.raison.map(reputation::Raison::code),
             },
             Niveau::Saine => Reputation::Connue,
         })
@@ -199,7 +200,7 @@ mod tests {
         let charge = r#"{"versionFormat":1,"revision":2,"publieLe":"2026-12-11",
             "extensions":{"chromium":{
               "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa":{"niveau":"malveillante","source":"test"},
-              "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb":{"niveau":"risquee","source":"test"},
+              "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb":{"niveau":"risquee","source":"test","raison":"espion"},
               "cccccccccccccccccccccccccccccccc":{"niveau":"saine","source":"test"}},
               "firefox":{}},
             "accesDistance":[]}"#;
@@ -214,7 +215,8 @@ mod tests {
         assert_eq!(
             a.extension(Famille::Chromium, "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"),
             Some(Reputation::Risquee {
-                source: "test".into()
+                source: "test".into(),
+                raison: Some("espion"),
             })
         );
         assert_eq!(

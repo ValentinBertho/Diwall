@@ -42,6 +42,44 @@ pub enum Niveau {
     Saine,
 }
 
+/// Raison donnée par la source, dans une liste fermée : le texte affiché est
+/// celui de l'interface, jamais celui de la source.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Raison {
+    Malveillant,
+    Espion,
+    RechercheDetournee,
+    LogicielsAjoutes,
+    Publicitaire,
+    Indesirable,
+    Faille,
+    Suspecte,
+}
+
+impl Raison {
+    /// Code stable, celui de la base : contrat avec l'interface.
+    pub fn code(self) -> &'static str {
+        match self {
+            Raison::Malveillant => "malveillant",
+            Raison::Espion => "espion",
+            Raison::RechercheDetournee => "rechercheDetournee",
+            Raison::LogicielsAjoutes => "logicielsAjoutes",
+            Raison::Publicitaire => "publicitaire",
+            Raison::Indesirable => "indesirable",
+            Raison::Faille => "faille",
+            Raison::Suspecte => "suspecte",
+        }
+    }
+}
+
+/// Une raison ajoutée plus tard à la liste ne doit pas rendre la base
+/// illisible pour cette version : elle compte comme absente.
+fn raison_connue<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<Raison>, D::Error> {
+    let v = serde_json::Value::deserialize(d)?;
+    Ok(serde_json::from_value(v).ok())
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct EntreeExtension {
@@ -57,6 +95,13 @@ pub struct EntreeExtension {
     /// aucun comportement précis. Ignoré jusqu'à la version 0.1.8.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub sans_raison: bool,
+    /// Raison donnée par `source`. Ignorée jusqu'à la version 0.3.0.
+    #[serde(
+        default,
+        deserialize_with = "raison_connue",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub raison: Option<Raison>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -452,6 +497,40 @@ mod tests {
             Base::depuis_json(r#"{"versionFormat":2,"revision":1,"publieLe":"2026-01-01"}"#),
             Err(ErreurBase::FormatRecent(2))
         );
+    }
+
+    #[test]
+    fn raison_dans_une_liste_fermee() {
+        let raison = |champ: &str| {
+            let b = Base::depuis_json(&charge(&format!(
+                r#"{{"chromium":{{"abcdefghijklmnopabcdefghijklmnop":{{"niveau":"risquee","source":"x"{champ}}}}}}}"#
+            )))
+            .unwrap();
+            b.extension(
+                FamilleNavigateur::Chromium,
+                "abcdefghijklmnopabcdefghijklmnop",
+            )
+            .unwrap()
+            .raison
+        };
+        assert_eq!(raison(""), None);
+        assert_eq!(raison(r#","raison":"espion""#), Some(Raison::Espion));
+        // Raison d'une version future : la base reste lisible.
+        assert_eq!(raison(r#","raison":"future""#), None);
+        assert_eq!(raison(r#","raison":{"x":1}"#), None);
+        // Le code est bien celui écrit dans la base.
+        for r in [
+            Raison::Malveillant,
+            Raison::Espion,
+            Raison::RechercheDetournee,
+            Raison::LogicielsAjoutes,
+            Raison::Publicitaire,
+            Raison::Indesirable,
+            Raison::Faille,
+            Raison::Suspecte,
+        ] {
+            assert_eq!(serde_json::to_value(r).unwrap(), r.code());
+        }
     }
 
     #[test]
