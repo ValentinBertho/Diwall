@@ -104,7 +104,7 @@
     "baseAucune": "no usable list",
     "meta": "Scan of {date} · {elements}",
     "procheTitre": "Ask someone you trust",
-    "procheTexte": "Diwall saves a page to send to the person helping you. The file contains the whole scan, not only the points to check. They open it without installing anything, and answer point by point",
+    "procheTexte": "Diwall saves a page to send to the person helping you. They open it without installing anything, and answer point by point. The file contains the whole scan, not only the points to check",
     "revenirTitre": "Come back in a month",
     "revenirTexte": "Diwall can remind you to scan again, every month or every week, to check what has changed on this PC",
     "revenirBouton": "Turn on the reminder",
@@ -1170,7 +1170,7 @@
     "noter": "I removed the extension, check at the next scan",
     "note": "Noted: Diwall will check at the next scan that the extension is gone",
     "fait": "Done, check at the next scan",
-    "adresse": "Or paste this address into the address bar:",
+    "adresse": "Address of the extensions page, to paste into the browser's address bar:",
     "copierAdresse": "Copy the address"
   },
   "confidentialite": {

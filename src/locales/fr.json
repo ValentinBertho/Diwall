@@ -104,7 +104,7 @@
     "baseAucune": "aucune liste utilisable",
     "meta": "Analyse du {date} · {elements}",
     "procheTitre": "Demander à un proche",
-    "procheTexte": "Diwall enregistre une page à envoyer à la personne qui vous aide. Le fichier contient toute l'analyse, pas seulement les points à vérifier. Elle l'ouvre sans rien installer, et vous répond point par point",
+    "procheTexte": "Diwall enregistre une page à envoyer à la personne qui vous aide. Elle l'ouvre sans rien installer, et vous répond point par point. Le fichier contient toute l'analyse, pas seulement les points à vérifier",
     "revenirTitre": "Revenir dans un mois",
     "revenirTexte": "Diwall peut vous rappeler de relancer une analyse, chaque mois ou chaque semaine, pour vérifier ce qui a changé sur ce PC",
     "revenirBouton": "Activer le rappel",
@@ -1170,7 +1170,7 @@
     "noter": "J'ai retiré l'extension, vérifier à la prochaine analyse",
     "note": "Noté : Diwall vérifiera à la prochaine analyse que l'extension a disparu",
     "fait": "C'est fait, vérifier à la prochaine analyse",
-    "adresse": "Ou collez cette adresse dans la barre d'adresse :",
+    "adresse": "Adresse de la page des extensions, à coller dans la barre d'adresse du navigateur :",
     "copierAdresse": "Copier l'adresse"
   },
   "confidentialite": {
