@@ -30,6 +30,16 @@
       <h1>Release notes</h1>
       <p class="discret">Each published version is listed here with its SHA-256 checksum. Any change to the privacy policy is announced here.</p>
 
+      <h2 id="v0.4.1">0.4.1 · beta</h2>
+      <ul>
+        <li>Services: some booby-trapped services were not shown, because their command started with a signed Windows file. They are now listed and judged on what they really start. A fake “svchost.exe”, stored elsewhere than the Windows one, has to be fixed now.</li>
+        <li>If Diwall cannot tell what an active service starts, the summary no longer says “you can close Diwall”.</li>
+        <li>An extension that the public list classifies as malware or spyware is now “to fix now” instead of “not urgent”. Diwall advises removing it.</li>
+        <li>The items of the summary are better ordered: an unsigned service comes before less serious items.</li>
+        <li>Privacy policy: no additional data is kept or sent.</li>
+      </ul>
+      <p>SHA-256 checksum: <code data-champ="sha256-v0.4.1">coming</code></p>
+
       <h2 id="v0.4.0">0.4.0 · beta</h2>
       <ul>
         <li>Extension reported by a public list: the reason given by the list is shown, for instance “Classified as spyware by Malicious Extension Sentry”. For malware or spyware, Diwall asks for confirmation before it stops reporting it.</li>

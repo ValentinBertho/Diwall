@@ -131,6 +131,31 @@ Retirer la clé ensuite :
 reg delete "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\diwall-essai.exe" /f
 ```
 
+### Services piégés
+
+Toujours sur une machine de test, en administrateur. Les deux services ne sont
+jamais démarrés. Copier d'abord un programme non signé en
+`C:\ProgramData\essai.dll`.
+
+```powershell
+sc.exe create diwall-essai1 binPath= 'rundll32.exe C:\ProgramData\essai.dll,Main' start= demand
+sc.exe create diwall-essai2 binPath= 'cmd.exe /c net.exe help' start= demand
+```
+
+| Essai | Attendu | Win 10 | Win 11 |
+|---|---|---|---|
+| Analyser avant les commandes | Dans Programmes et services, aucun service au nom suivi de `_` et d'un code (`cbdhsvc_1a2b3`) | ☐ | ☐ |
+| Lancer les commandes, analyser | « diwall-essai1 » est « À vérifier » ; « diwall-essai2 » est « Non évalué » | ☐ | ☐ |
+| Retirer « diwall-essai1 » seulement, analyser un PC sans autre point à vérifier | Le bilan dit « Rien d'inquiétant dans ce qui a été lu » et nomme « diwall-essai2 » | ☐ | ☐ |
+| Extension classée logiciel malveillant ou espion, comme plus haut | Le bilan la compte dans « à régler maintenant » et conseille de la retirer | ☐ | ☐ |
+
+Retirer les services ensuite :
+
+```powershell
+sc.exe delete diwall-essai1
+sc.exe delete diwall-essai2
+```
+
 ## 8. Remettre le PC en état
 
 - « Mes décisions » : aucune modification « Appliquée ».

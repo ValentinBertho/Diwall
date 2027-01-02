@@ -30,6 +30,16 @@
       <h1>Notes de version</h1>
       <p class="discret">Chaque version publiée est listée ici avec son empreinte SHA-256. Toute modification de la politique de confidentialité y est signalée.</p>
 
+      <h2 id="v0.4.1">0.4.1 · bêta</h2>
+      <ul>
+        <li>Services : certains services piégés n'étaient pas montrés, parce qu'un fichier de Windows signé ouvrait leur commande. Ils sont maintenant listés et jugés sur ce qu'ils lancent vraiment. Un faux « svchost.exe », placé ailleurs que celui de Windows, est à régler maintenant.</li>
+        <li>Si Diwall n'arrive pas à savoir ce que lance un service actif, le bilan ne dit plus « vous pouvez fermer Diwall ».</li>
+        <li>Une extension que la liste publique classe logiciel malveillant ou espion est « à régler maintenant », et non plus « sans urgence ». Diwall conseille de la retirer.</li>
+        <li>L'ordre des points du bilan est plus juste : un service non signé passe avant des points moins graves.</li>
+        <li>Politique de confidentialité : aucune donnée de plus n'est gardée ou envoyée.</li>
+      </ul>
+      <p>Empreinte SHA-256 : <code data-champ="sha256-v0.4.1">à venir</code></p>
+
       <h2 id="v0.4.0">0.4.0 · bêta</h2>
       <ul>
         <li>Extension signalée par une liste publique : la raison donnée par la liste est affichée, par exemple « Classée logiciel espion par Malicious Extension Sentry ». Pour un logiciel malveillant ou espion, Diwall demande une confirmation avant de ne plus la signaler.</li>
