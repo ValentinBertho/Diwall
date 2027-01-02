@@ -120,7 +120,8 @@ fn demarrage_et_services_de_windows_sans_bruit() {
         }
     }
     // D21 : un service lancé par un programme de Windows n'est montré que s'il
-    // est piégé, ou si sa DLL est celle d'un tiers.
+    // est piégé, ou si sa DLL est celle d'un tiers. Les instances par
+    // utilisateur (`cbdhsvc_1a2b3`), sans DLL propre, ne sont pas montrées.
     let env = systeme::environnement_systeme();
     let windows = env.systeme.windows.clone().unwrap();
     for s in logiciels::services::lire(&env, &mut Vec::new()) {
@@ -128,7 +129,7 @@ fn demarrage_et_services_de_windows_sans_bruit() {
             .programme
             .as_deref()
             .is_some_and(|p| demarrage::ligne_commande::est_sous(p, &windows));
-        if de_windows && (s.detour.is_some() || s.faux_hote) {
+        if de_windows && (s.detour.is_some() || s.faux_hote || s.cible.is_none()) {
             bruit.push(format!("détour : {} ({})", s.nom, s.commande));
         }
     }

@@ -483,7 +483,9 @@ fn services_pieges_tous_listes() {
     let r = service(r, "v-instance_1a2b3", 0xD0, &p.to_string(), 2);
     let r = service(r, "Modele", 0x60, SVCHOST, 3);
     let r = avec_dll(r, "Modele", r"%SystemRoot%\System32\normale.dll");
-    let r = service(r, "Modele_ab12", 0xE0, SVCHOST, 3);
+    // Windows écrit le chemin développé dans l'instance.
+    let developpe = SVCHOST.replace("%SystemRoot%", &texte(racine, "Windows"));
+    let r = service(r, "Modele_ab12", 0xE0, &developpe, 3);
     let r = service(r, "Modele_ab13", 0xE0, SVCHOST, 3);
     let r = avec_dll(r, "Modele_ab13", &dll.display().to_string());
     // « Non évalué », et nommé dans le bilan : rien ne dit que le fichier

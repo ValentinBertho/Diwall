@@ -26,7 +26,7 @@ use demarrage::regles::{self, Lancement};
 use demarrage::relais;
 use noyau::{
     Avertissement, CleElement, Element, Environnement, EtatSignature, Genre, InfoFichier, Motif,
-    Registre, Ruche, SousClesIllisibles, Valeur, Verdict,
+    Ruche, SousClesIllisibles, Valeur, Verdict,
 };
 
 use crate::{attr, motifs, type_demarrage};
@@ -212,8 +212,12 @@ fn detours(commande: &str, env: &Environnement) -> Vec<Lancement> {
 
 /// Instance d'un service par utilisateur, copie fidèle de son modèle
 /// (`CDPUserSvc_1a2b3` pour `CDPUserSvc`) : le modèle est lu à sa place.
-/// Le nom et le type seuls ne prouvent rien, ils se choisissent.
-fn copie_du_modele(nom: &str, chemin: &str, commande: &str, registre: &dyn Registre) -> bool {
+/// Le nom et le type seuls ne prouvent rien, ils se choisissent. Windows
+/// développe les variables dans l'instance (`C:\Windows\…`), pas dans le
+/// modèle (`%SystemRoot%\…`) : la comparaison se fait une fois développé.
+fn copie_du_modele(nom: &str, chemin: &str, commande: &str, env: &Environnement) -> bool {
+    let registre = &env.registre;
+    let comparable = |v: &str| developper(&normaliser_service(v), env).to_lowercase();
     let Some((modele, suffixe)) = nom.rsplit_once('_') else {
         return false;
     };
@@ -232,9 +236,9 @@ fn copie_du_modele(nom: &str, chemin: &str, commande: &str, registre: &dyn Regis
     let texte = |cle: &str, n: &str| {
         registre
             .valeur_texte(Ruche::Machine, cle, n)
-            .map(|v| v.map(|v| v.trim().to_lowercase()))
+            .map(|v| v.map(|v| comparable(&v)))
     };
-    if texte(&chemin_modele, "ImagePath") != Ok(Some(commande.to_lowercase())) {
+    if texte(&chemin_modele, "ImagePath") != Ok(Some(comparable(commande))) {
         return false;
     }
     ["", "\\Parameters"].iter().all(
@@ -297,8 +301,7 @@ pub fn lire(env: &Environnement, avertissements: &mut Vec<Avertissement>) -> Vec
         let Some(commande) = texte("ImagePath") else {
             continue;
         };
-        if genre & TYPE_INSTANCE_UTILISATEUR != 0
-            && copie_du_modele(&nom, &chemin, &commande, registre.as_ref())
+        if genre & TYPE_INSTANCE_UTILISATEUR != 0 && copie_du_modele(&nom, &chemin, &commande, env)
         {
             continue;
         }
