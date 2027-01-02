@@ -5,7 +5,7 @@
 import { computed, inject, ref } from "vue";
 import type { Element, ResultatAnalyse } from "../bindings";
 import { CLE_APPROUVES, CLE_LECTURE_SEULE } from "../lib/approbations";
-import { aSavoir, conclusion, grouper, lanceNonEvalue, nonLus, pointsDuBilan, type Ton } from "../lib/bilan";
+import { aSavoir, conclusion, grouper, lanceNonEvalue, nonLus, pointsDuBilan, serviceOpaque, type Ton } from "../lib/bilan";
 import { nouveautes, phraseChangements } from "../lib/ecart";
 import { dateCourte } from "../lib/format";
 import { t } from "../lib/i18n";
@@ -53,7 +53,7 @@ const manques = computed(() => {
   const n = nonLu.value;
   return [...n.modules.map((m) => t(`module.${m}`)), ...n.protections.map((e) => e.libelle)];
 });
-const bilan = computed(() => conclusion(points.value, manques.value.length + partiels.value.length > 0));
+const bilan = computed(() => conclusion(points.value, manques.value.length + partiels.value.length > 0 || props.elements.some(serviceOpaque)));
 const ALLURE: Record<Ton, { classe: string; icone: NomIcone }> = {
   calme: { classe: "succes", icone: "coche" },
   incomplet: { classe: "neutre", icone: "info" },

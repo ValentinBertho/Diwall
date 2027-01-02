@@ -382,24 +382,23 @@ impl Analyse<'_> {
             if self.catalogue.par_service(&s.nom).is_some() {
                 continue;
             }
-            let Some(fichier) = s.cible else {
-                continue;
-            };
-            let service = Service {
-                nom: s.nom,
-                image: Some(fichier.clone()),
-                automatique: matches!(
-                    s.type_demarrage,
-                    logiciels::type_demarrage::AUTOMATIQUE
-                        | logiciels::type_demarrage::AUTOMATIQUE_DIFFERE
-                ),
-            };
-            let outil = nom_fichier(&fichier)
-                .and_then(|n| self.catalogue.par_executable(&n))
-                .map(|o| o.id.clone());
-            match outil {
-                Some(id) => self.detection(&id).services.push(service),
-                None => self.services_inconnus.push((fichier, service)),
+            for fichier in s.variantes().into_iter().filter_map(|v| v.cible) {
+                let service = Service {
+                    nom: s.nom.clone(),
+                    image: Some(fichier.clone()),
+                    automatique: matches!(
+                        s.type_demarrage,
+                        logiciels::type_demarrage::AUTOMATIQUE
+                            | logiciels::type_demarrage::AUTOMATIQUE_DIFFERE
+                    ),
+                };
+                let outil = nom_fichier(&fichier)
+                    .and_then(|n| self.catalogue.par_executable(&n))
+                    .map(|o| o.id.clone());
+                match outil {
+                    Some(id) => self.detection(&id).services.push(service),
+                    None => self.services_inconnus.push((fichier, service)),
+                }
             }
         }
     }

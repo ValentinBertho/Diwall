@@ -3,11 +3,22 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use noyau::{Contexte, ErreurModule, InfoFichier, Module, SortieModule, Verificateur};
+use noyau::{
+    Contexte, Element, ErreurModule, InfoFichier, Module, SortieModule, Verdict, Verificateur,
+};
 
 use crate::{programmes, services};
 
 pub const ID_MODULE: &str = "logiciels";
+
+fn doute(v: Verdict) -> u8 {
+    match v {
+        Verdict::Ok => 0,
+        Verdict::NonEvalue => 1,
+        Verdict::AVerifier => 2,
+        Verdict::ARetirer => 3,
+    }
+}
 
 /// Module « Programmes et services ». Le vérificateur de signature est
 /// injecté (`WinVerifyTrust` sous Windows, mémoire en test).
@@ -38,25 +49,34 @@ impl Module for ModuleLogiciels {
             if ctx.annulation.est_annulee() {
                 break;
             }
-            let (info, present) = match &s.cible {
-                Some(c) => cache
-                    .entry(c.clone())
-                    .or_insert_with(|| {
-                        if demarrage::ligne_commande::existe(c) {
-                            (self.verificateur.verifier(c), true)
-                        } else {
-                            (InfoFichier::inconnu(), false)
-                        }
-                    })
-                    .clone(),
-                None => (InfoFichier::inconnu(), false),
-            };
-            if services::composant_de_windows(s, &info) {
-                continue;
+            let mut retenu: Option<Element> = None;
+            for v in s.variantes() {
+                let (info, present) = match &v.cible {
+                    Some(c) => cache
+                        .entry(c.clone())
+                        .or_insert_with(|| {
+                            if demarrage::ligne_commande::existe(c) {
+                                (self.verificateur.verifier(c), true)
+                            } else {
+                                (InfoFichier::inconnu(), false)
+                            }
+                        })
+                        .clone(),
+                    None => (InfoFichier::inconnu(), false),
+                };
+                if services::composant_de_windows(&v, &info) {
+                    continue;
+                }
+                let e = services::decrire(&v, &info, present, env);
+                // Plusieurs fichiers lancés : le plus douteux est montré.
+                if retenu
+                    .as_ref()
+                    .is_none_or(|r| doute(e.verdict) > doute(r.verdict))
+                {
+                    retenu = Some(e);
+                }
             }
-            sortie
-                .elements
-                .push(services::decrire(s, &info, present, env));
+            sortie.elements.extend(retenu);
         }
         Ok(sortie)
     }

@@ -562,6 +562,25 @@ l'utilisateur déplace lui-même.
   Le bilan le range dans « À régler maintenant ». Exception aux règles
   communes de D19.
 
+- **D21 (02/01/2027) — aucun service passé sous silence, dangers mieux
+  classés.** Suite à l'audit de la 0.4.0.
+  - Seul un composant de Windows est écarté de la liste : son programme ou sa
+    DLL, dans le dossier de Windows et signé par Microsoft. Étaient écartés à
+    tort : une DLL tierce lancée par `rundll32`, un `svchost.exe` placé
+    ailleurs, une `ServiceDll` illisible ou introuvable, une commande sans
+    chemin complet (`cmd /c …`, `%COMSPEC%`), un outil de Windows lancé par
+    `cmd`, une fausse instance « par utilisateur ».
+  - Un `svchost.exe` hors de `System32` et `SysWOW64` est « À vérifier » et à
+    régler maintenant, même signé.
+  - Un service actif dont le lancement n'est pas identifié interdit « vous
+    pouvez fermer Diwall » : la phrase devient « Rien d'inquiétant dans ce qui
+    a été lu ». Exception à D14, pour les services seulement.
+  - Une clé de service refusée est signalée au lieu d'être ignorée.
+  - Une extension que sa source classe logiciel malveillant ou espion est à
+    régler maintenant, et la marche à suivre est de la retirer. Son verdict
+    reste « À vérifier » (D18). Les autres raisons restent sans urgence.
+  - Chaque motif qui alerte a un rang ; un test échoue si l'un est oublié.
+
 ### Écarts et points à trancher (propositions)
 - **Référentiel commun (3.4).** Tranché (D7) : confirmation locale de
   l'empreinte, jamais d'effet sur « À retirer ». Le référentiel n'est pas

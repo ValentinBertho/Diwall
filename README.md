@@ -131,7 +131,10 @@ dossiers Démarrage, tâches planifiées hors Microsoft, `Shell` et `Userinit` d
   nom, éditeur déclaré, version, date d'installation.
 - Services Windows, sauf ceux dont le programme est dans le dossier de
   Windows et signé par Microsoft (pour un service hébergé par `svchost`, la DLL chargée) : programme, éditeur
-  vérifié par la signature, type de démarrage, compte d'exécution.
+  vérifié par la signature, type de démarrage, compte d'exécution. Un service
+  qui passe par `cmd`, `rundll32` ou PowerShell est toujours listé. Si Diwall
+  n'identifie pas ce qu'il lance, le bilan ne dit pas « vous pouvez fermer
+  Diwall ».
 - Un nouveau programme ou service apparaît dans « Ce qui a changé » ; il n'est
   « À vérifier » qu'avec un signe concret : service non signé ou à la
   signature invalide, lancé depuis les dossiers personnels ou le dossier

@@ -122,7 +122,9 @@ export interface MotifAffiche {
 
 export function motifsAffiches(e: Element): MotifAffiche[] {
   return e.motifs.map((m) => {
-    const base = `motif.${m.code}`;
+    // Classée malveillante ou espion : « si vous y tenez » n'a plus cours,
+    // la marche à suivre est celle d'une extension dangereuse.
+    const base = m.code === "extRisquee" && demandeConfirmation(e) ? "motif.extSignalee" : `motif.${m.code}`;
     const etapes: string[] = [];
     for (let i = 1; existe(`${base}.etape${i}`); i++) etapes.push(t(`${base}.etape${i}`));
     return { texte: texteMotif(m, e), etapes };

@@ -434,8 +434,9 @@ impl Environnement {
     /// Valeur d'une variable d'environnement Windows connue (insensible à la
     /// casse), pour développer `%VAR%` dans une ligne de commande. Seules les
     /// variables dont l'environnement connaît la valeur sont résolues.
-    pub fn variable(&self, nom: &str) -> Option<&Path> {
+    pub fn variable(&self, nom: &str) -> Option<PathBuf> {
         let s = &self.systeme;
+        let communs = |d: &Option<PathBuf>| d.as_ref().map(|d| d.join("Common Files"));
         let v = match nom.to_ascii_lowercase().as_str() {
             "localappdata" => &self.local_app_data,
             "appdata" => &self.app_data,
@@ -445,9 +446,24 @@ impl Environnement {
             "programfiles" | "programw6432" => &s.program_files,
             "programfiles(x86)" => &s.program_files_x86,
             "temp" | "tmp" => &s.temp,
+            "comspec" => {
+                return s
+                    .windows
+                    .as_ref()
+                    .map(|w| w.join("System32").join("cmd.exe"));
+            }
+            "systemdrive" => {
+                return s
+                    .windows
+                    .as_ref()
+                    .and_then(|w| w.ancestors().last())
+                    .map(Path::to_path_buf);
+            }
+            "commonprogramfiles" | "commonprogramw6432" => return communs(&s.program_files),
+            "commonprogramfiles(x86)" => return communs(&s.program_files_x86),
             _ => return None,
         };
-        v.as_deref()
+        v.clone()
     }
 
     /// Code d'avertissement d'un fichier ou d'un dossier non lu : `autre`,
@@ -612,13 +628,12 @@ mod tests {
     fn variables_connues() {
         let racine = Path::new("/r");
         let env = Environnement::sous_racine(racine, Arc::new(RegistreMemoire::new()));
-        assert_eq!(
-            env.variable("WINDIR"),
-            Some(racine.join("Windows").as_path())
-        );
+        assert_eq!(env.variable("WINDIR"), Some(racine.join("Windows")));
         assert_eq!(env.variable("SystemRoot"), env.variable("windir"));
         assert_eq!(env.variable("tmp"), env.variable("TEMP"));
         assert!(env.variable("PATH").is_none());
+        let cmd = env.variable("ComSpec");
+        assert!(cmd.is_some_and(|c| c.ends_with("Windows/System32/cmd.exe")));
     }
 
     #[test]

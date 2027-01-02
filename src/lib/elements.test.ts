@@ -52,6 +52,9 @@ describe("elements", () => {
     expect(texte(ext("espion"))).toBe("Classée logiciel espion par Malicious Extension Sentry");
     expect(texte(ext("publicitaire"))).toBe("Classée logiciel publicitaire par Malicious Extension Sentry");
     expect(motifsAffiches(ext("espion"))[0].etapes.length).toBeGreaterThan(0);
+    // Classée espion : aucune étape ne propose de la garder.
+    expect(motifsAffiches(ext("espion"))[0].etapes).toEqual(["Retirez-la depuis la page des extensions du navigateur"]);
+    expect(motifsAffiches(ext("publicitaire"))[0].etapes).toHaveLength(2);
     // Sans raison, ou raison d'une version future : la phrase générale.
     expect(texte(ext())).toContain("signalée comme risquée");
     expect(texte(ext("future"))).toBe(texte(ext()));
