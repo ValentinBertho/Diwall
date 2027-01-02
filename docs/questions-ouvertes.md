@@ -663,3 +663,14 @@ Limites connues :
   ne le vérifie pas : il dit seulement si Windows est réglé pour les charger.
 - Une des 9 221 extensions de la base est signalée sans motif par sa source :
   elle garde la phrase générale (« signalée comme risquée »).
+
+## Services, 02/01/2027
+
+- Commande de récupération (`FailureCommand`), lancée quand un service
+  s'arrête en erreur : pas lue.
+- Un outil de Windows renommé, ou absent de la liste des relais, est encore
+  jugé sur sa seule signature (limite de D11).
+- Pilotes : toujours hors de la liste.
+- Un service qui lance un script ou part du dossier temporaire est « À
+  vérifier », mais sans urgence, comme au démarrage. À trancher : le passer en
+  « à régler maintenant ».

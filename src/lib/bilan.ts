@@ -6,11 +6,12 @@
 // la conclusion, et n'est jamais affiché.
 import type { Avertissement, Element, Rapport, ResultatModule } from "../bindings";
 import { gravite } from "./ecart";
+import { demandeConfirmation } from "./elements";
 import { estConteneur, parLibelle } from "./rapport";
 
 /** Danger de chaque motif, du plus au moins pressant. À partir de
  * `URGENT`, le PC est exposé ou compromis maintenant. */
-const DANGER: Record<string, number> = {
+export const DANGER: Record<string, number> = {
   extSignalee: 100,
   // Joignable à tout moment, sans que personne ne l'ait ouvert.
   accesDistanceDemarrageAuto: 97,
@@ -36,6 +37,8 @@ const DANGER: Record<string, number> = {
   signaturePerdue: 70,
   telechargementSignatureInvalide: 69,
   serviceSignatureInvalide: 68,
+  // Lancé par Windows, le plus souvent avec tous les droits.
+  serviceNonSigne: 67,
   dnsInconnu: 66,
   nomProcheWindows: 65,
   proxyActif: 64,
@@ -54,29 +57,42 @@ const DANGER: Record<string, number> = {
   extPoseeParLogiciel: 53,
   extSansRaison: 45,
   extHorsStorePermissionSensible: 52,
+  extHorsStorePermissionsInconnues: 52,
   extGagnePermissionSensible: 51,
   programmeDossierExpose: 50,
+  reglageImposeParExtension: 49,
   pageImposee: 48,
   strategiesNavigateurs: 47,
   reglageImposeUserJs: 46,
   nonSigneDossierUtilisateur: 45,
   nonSigneHorsProgrammes: 45,
   exclusionsDefender: 44,
+  telechargementNonSigne: 44,
   finSupportJ30: 43,
   esuAVerifier: 42,
   editeurChange: 41,
   raccourciAdresse: 40,
+  finSupportJ90: 39,
 };
 const DANGER_INCONNU = 30;
 export const URGENT = 80;
+/** Extension que sa source classe logiciel malveillant ou espion : le même
+ * motif `extRisquee` couvre aussi une simple publicité. Juste après celles
+ * qui sont « À retirer ». */
+const DANGER_EXTENSION_MALVEILLANTE = 99;
+
+function dangerMotif(e: Element, code: string): number {
+  if (code === "extRisquee" && demandeConfirmation(e)) return DANGER_EXTENSION_MALVEILLANTE;
+  return DANGER[code] ?? DANGER_INCONNU;
+}
 
 export function danger(e: Element): number {
-  return Math.max(0, ...e.motifs.map((m) => DANGER[m.code] ?? DANGER_INCONNU));
+  return Math.max(0, ...e.motifs.map((m) => dangerMotif(e, m.code)));
 }
 
 /** Motif qui place l'élément à son rang : c'est lui qu'on affiche. */
 export function motifPrincipal(e: Element): Element["motifs"][number] | null {
-  return e.motifs.reduce<Element["motifs"][number] | null>((a, m) => (a === null || (DANGER[m.code] ?? DANGER_INCONNU) > (DANGER[a.code] ?? DANGER_INCONNU) ? m : a), null);
+  return e.motifs.reduce<Element["motifs"][number] | null>((a, m) => (a === null || dangerMotif(e, m.code) > dangerMotif(e, a.code) ? m : a), null);
 }
 
 /** À régler maintenant, par opposition à « sans urgence ». */
@@ -213,6 +229,13 @@ export function lanceNonEvalue(e: Element): boolean {
     return (v?.type === "texte" || v?.type === "booleen") && v.valeur === valeur;
   };
   return !vaut("etat", "desactivee") && !vaut("typeDemarrage", "desactive") && !vaut("fichierPresent", false);
+}
+
+/** Service actif qui lance quelque chose que Diwall n'a pas su identifier :
+ * aucun service de Windows ne démarre ainsi. Le nommer ne suffit pas, la
+ * phrase de fin ne peut pas dire de fermer Diwall. */
+export function serviceOpaque(e: Element): boolean {
+  return e.genre === "service" && lanceNonEvalue(e) && e.motifs.some((m) => m.code === "lancementOpaque");
 }
 
 export type Ton = "calme" | "incomplet" | "sansUrgence" | "maintenant";

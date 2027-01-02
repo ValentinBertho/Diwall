@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Element, Rapport, Valeur } from "../bindings";
-import { ajoutsRecents, aSavoir, clesDuPoint, conclusion, estProtection, lanceNonEvalue, motifPrincipal, nombreProfils, nonLus, pointsDuBilan, urgent } from "./bilan";
+import { ajoutsRecents, aSavoir, clesDuPoint, conclusion, DANGER, estProtection, lanceNonEvalue, motifPrincipal, nombreProfils, nonLus, pointsDuBilan, serviceOpaque, urgent } from "./bilan";
 import { el } from "./fixtures.test-utils";
+import { _catalogues } from "./i18n";
 
 const txt = (valeur: string): Valeur => ({ type: "texte", valeur });
 const avec = (e: Element, ...codes: string[]): Element => ({ ...e, motifs: codes.map((code) => ({ code, source: null })) });
@@ -61,6 +62,36 @@ describe("bilan", () => {
     expect(conclusion(pointsDuBilan([pose]), false).ton).toBe("sansUrgence");
     // Non signé : l'exception ne vaut pas.
     expect(urgent(outil("x", "accesDistancePortable", "accesDistanceNonSigne"))).toBe(true);
+  });
+
+  it("extension classée malveillante ou espion : à régler maintenant, une simple publicité non", () => {
+    const ext = (raison: string, ...autres: string[]) =>
+      avec(el(raison, "extensionChromium", null, raison, "aVerifier", { raisonSignalement: txt(raison) }), ...autres, "extRisquee");
+    const l = ["publicitaire", "espion", "malveillant", "suspecte"].map((r) => ext(r));
+    expect(l.map(urgent)).toEqual([false, true, true, false]);
+    expect(conclusion(pointsDuBilan(l), false)).toEqual({ ton: "maintenant", n: 2, autres: 2 });
+    // Devant un simple pare-feu coupé, derrière « À retirer ».
+    const retirer = avec(el("r", "extensionChromium", null, "zzz", "aRetirer"), "extSignalee");
+    const pareFeu = signale("pf", "reglageSysteme", "pareFeu", "pareFeuDesactive");
+    expect(pointsDuBilan([pareFeu, ext("malveillant"), retirer]).map((p) => p.tete.cle)).toEqual(["r", "malveillant", "pf"]);
+    // C'est ce motif qui est affiché, pas les permissions.
+    expect(motifPrincipal(ext("espion", "extHorsStoreTousSites"))?.code).toBe("extRisquee");
+  });
+
+  it("chaque motif a un rang, sauf ceux qui n'alertent pas", () => {
+    const INFORMATIFS = ["accesDistanceRegleEntrante", "autreAdministrateurAncien", "certificatAntivirus", "diwallLuiMeme", "lancementOpaque", "nouvelOngletParExtension"];
+    const sansRang = Object.keys(_catalogues.fr.motif).filter((c) => DANGER[c] === undefined);
+    expect(sansRang.sort()).toEqual(INFORMATIFS);
+  });
+
+  it("service au lancement non identifié : pas de phrase de fin sans réserve", () => {
+    const s = (attributs: Record<string, Valeur> = {}, genre: Element["genre"] = "service") =>
+      avec(el("s", genre, null, "s", "nonEvalue", attributs), "lancementOpaque");
+    expect(serviceOpaque(s())).toBe(true);
+    expect(serviceOpaque(s({ fichierPresent: { type: "inconnu" } }))).toBe(true);
+    expect(serviceOpaque(s({ typeDemarrage: txt("desactive") }))).toBe(false);
+    expect(serviceOpaque(s({}, "entreeDemarrage"))).toBe(false);
+    expect(serviceOpaque(el("s", "service", null, "s", "nonEvalue"))).toBe(false);
   });
 
   it("programme signé au nom proche d'un composant de Windows : sans urgence", () => {

@@ -288,7 +288,14 @@ fn services_hors_du_dossier_de_windows() {
         &texte(racine, r"Program Files\X\x.sys"),
         3,
     );
-    let r = service(r, "AppSvc_1a2b3", 0xE0, &agent.display().to_string(), 3);
+    let r = service(r, "AppSvc", 0x60, r"%SystemRoot%\System32\spoolsv.exe", 3);
+    let r = service(
+        r,
+        "AppSvc_1a2b3",
+        0xE0,
+        r"%SystemRoot%\System32\spoolsv.exe",
+        3,
+    );
     let r = r.avec_entier(
         Ruche::Machine,
         &format!(r"{CLE_SERVICES}\SansImage"),
@@ -390,6 +397,171 @@ fn services_ranges_dans_windows() {
     }
 }
 
+/// Un service lu, avec sa DLL s'il en a une.
+fn avec_dll(r: RegistreMemoire, nom: &str, dll: &str) -> RegistreMemoire {
+    let cle = format!(r"{CLE_SERVICES}\{nom}\Parameters");
+    r.avec_valeur(Ruche::Machine, &cle, "ServiceDll", dll)
+}
+
+/// Décision D21 : aucun service piégé ne passe sous silence parce qu'un
+/// fichier signé de Windows est en tête de sa commande.
+#[test]
+fn services_pieges_tous_listes() {
+    const SVCHOST: &str = r"%SystemRoot%\System32\svchost.exe -k netsvcs";
+    let temp = tempfile_racine();
+    let racine = temp.path();
+    let mut v = VerificateurMemoire::new();
+    for nom in [
+        "cmd.exe",
+        "rundll32.exe",
+        "net.exe",
+        "svchost.exe",
+        "normale.dll",
+        r"WindowsPowerShell\v1.0\powershell.exe",
+    ] {
+        let f = fichier(racine, &format!(r"Windows\System32\{nom}"));
+        v = v.signe(&f, "Microsoft Windows");
+    }
+    // `powershell` seul est trouvé dans System32 pour ce test.
+    fichier(racine, r"Windows\System32\powershell.exe");
+    let pirate = fichier(racine, r"ProgramData\x\pirate.exe");
+    let dll = fichier(racine, r"ProgramData\x\pirate.dll");
+    let faux = fichier(racine, r"ProgramData\x\svchost.exe");
+    let copie = fichier(racine, r"Windows\Temp\svchost.exe");
+    let sain = fichier(racine, r"Program Files\Sain\sain.exe");
+    let v = v
+        .non_signe(&pirate, None)
+        .non_signe(&dll, None)
+        .non_signe(&faux, None)
+        .signe(&copie, "Microsoft Windows")
+        .signe(&sain, "Éditeur SA");
+
+    let r = RegistreMemoire::new();
+    // Rassurants : toujours écartés.
+    let r = avec_dll(
+        service(r, "Normal", 0x20, SVCHOST, 2),
+        "Normal",
+        r"%SystemRoot%\System32\normale.dll",
+    );
+    let r = avec_dll(
+        service(r, "NomSeul", 0x20, r"System32\svchost -k x", 2),
+        "NomSeul",
+        "normale.dll",
+    );
+    // `À vérifier` : ce qui est lancé est douteux.
+    let p = pirate.display();
+    let r = service(
+        r,
+        "v-rundll",
+        0x10,
+        &format!("rundll32.exe {},Main", dll.display()),
+        2,
+    );
+    let r = service(r, "v-comspec", 0x10, &format!("%COMSPEC% /c {p}"), 2);
+    let r = service(
+        r,
+        "v-relatif",
+        0x10,
+        &format!(r"System32\cmd.exe /c {p}"),
+        2,
+    );
+    let r = service(r, "v-script", 0x10, "cmd /c powershell -enc SQBFAFgA", 2);
+    let s = format!("\"{}\"", sain.display());
+    let r = service(r, "v-premier", 0x10, &format!("cmd /c {p} & {s}"), 2);
+    let r = service(r, "v-second", 0x10, &format!("cmd /c {s} & {p}"), 2);
+    let r = avec_dll(
+        service(r, "v-hote-ailleurs", 0x20, &faux.display().to_string(), 2),
+        "v-hote-ailleurs",
+        r"%SystemRoot%\System32\normale.dll",
+    );
+    let r = avec_dll(
+        service(r, "v-hote-copie", 0x20, &copie.display().to_string(), 2),
+        "v-hote-copie",
+        r"%SystemRoot%\System32\normale.dll",
+    );
+    // Instance par utilisateur sans modèle, ou différente de son modèle.
+    let r = service(r, "v-instance_1a2b3", 0xD0, &p.to_string(), 2);
+    let r = service(r, "Modele", 0x60, SVCHOST, 3);
+    let r = avec_dll(r, "Modele", r"%SystemRoot%\System32\normale.dll");
+    // Windows écrit le chemin développé dans l'instance.
+    let developpe = SVCHOST.replace("%SystemRoot%", &texte(racine, "Windows"));
+    let r = service(r, "Modele_ab12", 0xE0, &developpe, 3);
+    let r = service(r, "Modele_ab13", 0xE0, SVCHOST, 3);
+    let r = avec_dll(r, "Modele_ab13", &dll.display().to_string());
+    // « Non évalué », et nommé dans le bilan : rien ne dit que le fichier
+    // est absent.
+    let r = service(r, "n-outil", 0x10, "cmd /c net.exe user x y /add", 2);
+    let r = service(r, "n-relatif", 0x10, r"ailleurs\x.exe", 2);
+    let r = service(r, "n-variable", 0x10, r"%INCONNUE%\x.exe", 2);
+    let r = avec_dll(
+        service(r, "n-dll-relative", 0x20, SVCHOST, 2),
+        "n-dll-relative",
+        r"x\pirate.dll",
+    );
+    let r = service(r, "n-dll-refusee", 0x20, SVCHOST, 2).avec_cle_refusee(
+        Ruche::Machine,
+        &format!(r"{CLE_SERVICES}\n-dll-refusee\Parameters"),
+    );
+    // Aucune DLL déclarée : rien n'est chargé, mais le service est listé.
+    let r = service(r, "sans-dll", 0x20, SVCHOST, 2);
+
+    let elements = analyser(racine, r, v);
+    let mut vus = Vec::new();
+    for e in &elements {
+        let nom = e.cle.as_str().trim_start_matches("service:");
+        vus.push(nom);
+        let present = e.valeur(attr::FICHIER_PRESENT);
+        match nom {
+            "sans-dll" => {
+                assert_eq!(e.verdict, Verdict::NonEvalue);
+                assert_eq!(present, Some(&Valeur::Booleen(false)));
+            }
+            n if n.starts_with("n-") => {
+                assert_eq!(e.verdict, Verdict::NonEvalue, "{e:?}");
+                assert_ne!(present, Some(&Valeur::Booleen(false)), "{n}");
+                assert_eq!(codes(e), ["lancementOpaque"], "{n}");
+            }
+            n => assert_eq!(e.verdict, Verdict::AVerifier, "{n} {e:?}"),
+        }
+        if nom.starts_with("v-hote") {
+            assert!(codes(e).contains(&"imitationWindows"), "{e:?}");
+        }
+    }
+    assert_eq!(
+        vus,
+        [
+            "modele_ab13",
+            "n-dll-refusee",
+            "n-dll-relative",
+            "n-outil",
+            "n-relatif",
+            "n-variable",
+            "sans-dll",
+            "v-comspec",
+            "v-hote-ailleurs",
+            "v-hote-copie",
+            "v-instance_1a2b3",
+            "v-premier",
+            "v-relatif",
+            "v-rundll",
+            "v-script",
+            "v-second",
+        ]
+    );
+}
+
+/// Une clé de service refusée est dite, elle n'est pas ignorée.
+#[test]
+fn service_refuse_donne_un_avertissement() {
+    let r = service(RegistreMemoire::new(), "Cache", 0x10, r"C:\x.exe", 2)
+        .avec_cle_refusee(Ruche::Machine, &format!(r"{CLE_SERVICES}\Cache"));
+    let env = Environnement::sous_racine(Path::new("/r"), Arc::new(r));
+    let mut avertissements = Vec::new();
+    assert!(services::lire(&env, &mut avertissements).is_empty());
+    assert_eq!(avertissements.len(), 1);
+    assert_eq!(avertissements[0].code, "accesRefuse");
+}
+
 /// Téléchargements déplacé dans OneDrive : le vrai dossier compte, l'ancien
 /// aussi.
 #[test]
@@ -437,6 +609,8 @@ fn verdicts_des_services() {
         programme: Some(sous(racine, relatif)),
         cible: Some(sous(racine, relatif)),
         detour: None,
+        autres: Vec::new(),
+        faux_hote: false,
         dans_windows: false,
         type_demarrage: "automatique",
         compte: None,
